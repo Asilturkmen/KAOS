@@ -42,6 +42,7 @@ Assets/KAOS/
 - `Weapon`: silah temeli (şarjör, atış hızı, geri tepme, nişan, elde duruş hazır). Mermili silah için `HitscanWeapon` prefab'ını kopyala, farklı bir şey için miras alıp yalnızca `Shoot(Ray aim)` yaz ve isabette `Owner.Weapons.ReportHit(öldüMü)` çağır.
 - `KaosCharacter` (`KaosKarakter.prefab`): iskeletli gövde. "Self Driven" açıkken herhangi bir objenin altında hareketine göre yürür, koşar. Eline eşya: `Hold(HeldModel)`, sırtına: `Stow(...)`, oturma, dans, konuşma gibi hareket: `Act(klip)`. Klipler `Core/Animations` içinde.
 - `Kaos.Araclar`: haritadaki araçlar çalınıp sürülür. `Arac.Surulen` oyuncunun sürdüğü araçtır (yayaysa null). Aracı kodla sürmek için `arac.Sur(gaz, yön, elFreni)`, hasar için üstündeki `Health`. Çarpan araç ezilir ve parça döker (`AracHasar`). Yeni araç yapacaksan bu sistemi kullan.
+- `Kaos.BinaIci`: içi gezilen binalar (Prime Living yurdu, Bilgisayar Mühendisliği). Yeni bina içi `ArtSource/icler/BENIOKU.md`'deki yolla eklenir; kapı için `Kapi`, oturulacak yer için `Otur`, asansör için `Asansor` hazır.
 - `Kaos.Minimap`: haritada görünmesini istediğin şey için `Minimap.Ekle(...)`, kaldırmak için `Minimap.Sil(...)`.
 - `Spring`: yaylı hareket hissi için hazır yapı.
 - `KaosPlayer.Local`: oyuncu. Araca binince `ControlEnabled = false`, inince `Teleport(...)` ve `ControlEnabled = true`. `ControlEnabled` kapalıyken oyuncunun kamerası da kapanır, araç kendi kamerasını açmalı.

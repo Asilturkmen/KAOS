@@ -11,13 +11,28 @@ Koordinat: metre, x doğu, y kuzey. Oyundaki yer: `Unity X = x + 303`, `Unity Z 
 | `bolge_muhendislik/meydan/orta/guney/yurtlar.py` | Binalar, her biri `@bina("KOD")` |
 | `bolge_acik.py`, `bolge_esya.py` | CL Meydanı, amfi, yol tabelaları / bank, lamba, araba, durak gibi tekrar eden eşyalar |
 | `kampus_zemin.py` + `kampus_zemin_fbx.py` | Yol, kaldırım, saha, çizgi, bordür ve bütün ağaç/eşya yerleşimi |
+| `kampus_peyzaj.py` | Zemin karışımı (çim, kuru ot, toprak), ağaç ve çalıların türü ve yeri, elle dikilen köşeler. Bölge listeleri dosyanın başında |
+| `kampus_peyzaj_ilk.npz` | `kampus_zemin.py`'nin ilk çıktısı. Peyzaj hep buradan başlar, o yüzden kaç kez çalışsa aynı sonucu verir |
+| `kampus_zemin_ek.py` | Kaldırım ortasına sonradan konan çim yatakları ve patikalar (`Zemin_Ek.fbx`). Peyzaj da aynı listeyi okur |
+| `kampus_yaprak.py`, `kampus_peyzaj_doku.py` | Yaprak dokusu (gerçek 3B yapraktan Blender'da pişirilir) / çim, toprak, bordür, kabuk dokuları |
 | `kampus_agac.py`, `kampus_dokular.py`, `kampus_zemin_doku.py`, `kampus_harita_resmi.py` | Ağaçlar ve dokular |
 | `kampus_osm.json`, `kampus_binalar.json` | Harita verisi, © OpenStreetMap contributors, ODbL 1.0 |
 
-Pencere çerçevelerinin çizgileri `kampus_renk.CERCEVE` tablosundadır; doku (`Pencere.png`, alfa 0 = cam) ve 3B çıtalar aynı tablodan çıkar. `kampus_kit.SONRA[KOD]` bina bittikten sonra çağrılır; CMPE'nin içi böyle açılır.
+Pencere çerçevelerinin çizgileri `kampus_renk.CERCEVE` tablosundadır; doku (`Pencere.png`, alfa 0 = cam) ve 3B çıtalar aynı tablodan çıkar. `kampus_kit.SONRA[KOD]` bina bittikten sonra çağrılır; CMPE'nin içi böyle açılır (`../icler/cmpe_kabuk.py`, plan `../icler/cmpe_plan.py`).
 
 Her yapı üç mesh olarak çıkar: `KOD` (yakın), `KOD_L1` (uzak, sade), `KOD_C` (çarpışma).
 
     blender -b --factory-startup -P kampus_uret.py -- bolge_meydan.py --fbx <mutlak yol>/Assets/KAOS/Features/Kampus/Models/Bina_Meydan.fbx
 
-Yalnızca `kampus_zemin.py` için `numpy scipy shapely pillow` gerekir.
+Peyzajı değiştirmek için sıra (`F` = `Assets/KAOS/Features`, `G` geçici klasör, yollar mutlak):
+
+    python kampus_zemin_ek.py G/zemin_ek.npz                                   # yalnızca yatak ya da patika değiştiyse
+    blender -b --factory-startup -P kampus_zemin_fbx.py -- G/zemin_ek.npz F/Kampus/Models/Zemin_Ek.fbx
+    python kampus_peyzaj.py F
+    python ../salamis/salamis_yama.py G F                                      # G: salamis_zemin.py'nin çıktı klasörü
+
+Sonra Unity'de **KAOS > Kampüsü Kur**, ardından **KAOS > Salamis Yolu'nu Kur**. `kampus_zemin.py` yeniden çalışırsa bitki yerleşimini ve `Zemin_Kontrol.png`'yi eskisiyle ezer, peşinden `kampus_peyzaj.py` gerekir.
+
+Yakındaki çim telleri (`CimCizer`) `Data/Ot.bytes` haritasından çizilir: "Hafif" ayarda 7 m, normalde 17 m çevrede.
+
+`kampus_peyzaj.py` `scipy contourpy pillow shapely`, `kampus_zemin.py` `numpy scipy shapely pillow` gerekir.

@@ -1,0 +1,9 @@
+Bu klasördeki modeller, sesler ve yerleşimler koddan üretildi (ArtSource/icler). Dışarıdan alınmış model, doku, ses ya da fotoğraf yoktur.
+
+Bakılarak bilgi alınan yerler (hiçbir görsel kopyalanmadı):
+- Prime Living: DAÜ yurtlar sayfası (dormitories.emu.edu.tr) ve Google Haritalar'daki herkese açık fotoğraflar.
+- Bilgisayar Mühendisliği: oda numaraları ve laboratuvar adları bölümün kendi sayfalarından (cmpe.emu.edu.tr) ve ders izlencelerinden;
+  hol, merdiven, kantin, derslik ve amfinin görünüşü aynı mimarideki eş binanın sayfasından (ee.emu.edu.tr/en/facilities).
+- Odaların binadaki yeri gerçek kat planı bulunamadığı için tahmindir.
+
+Kapı sesleri Features/Fakulte/Audio içindeki kodla üretilmiş seslerin kopyasıdır.
