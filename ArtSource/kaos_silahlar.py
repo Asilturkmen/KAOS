@@ -1,5 +1,5 @@
-"""KAOS silah, el ve karakter modellerini üretir.
-Çalıştır: blender -b -P ArtSource/kaos_modeller.py -- Assets/KAOS/Core/Models/KaosModeller.fbx [önizleme klasörü]
+"""KAOS silah modellerini üretir (karakter ve eller: kaos_karakter.py).
+Çalıştır: blender -b -P ArtSource/kaos_silahlar.py -- Assets/KAOS/Core/Models/Silahlar.fbx [önizleme klasörü]
 Ölçüler Unity ekseninde yazılır: x sağ, y yukarı, z ileri, birim metre.
 """
 import bpy, math, sys
@@ -166,110 +166,7 @@ def pistol():
     finish("Tabanca_Sarjor")
 
 
-# ------------------------------------------------------------------ Eldivenli eller
-def sleeve(wrist, elbow, r=.041):
-    w, e = Vector(wrist), Vector(elbow); d = (e - w).normalized()
-    cyl(w - d * .01, w + d * .035, r * .92, "Koyu", bevel=.006)
-    cyl(w + d * .03, w + d * .062, r * 1.13, "Krem", bevel=.008)
-    tube([w + d * .055, w + d * .16 + Vector((0, .004, 0)), e], [r, r * 1.2, r * 1.35], "Kirmizi")
-
-
-def right_hand(name, grip_top, elbow):
-    """Kabzayı saran sağ el. Kabza yaklaşık x=0 çevresinde, z -0.06..0.01."""
-    t = grip_top
-    ball((.021, t - .045, -.05), (.024, .052, .036), "Koyu")
-    ball((.008, t - .035, -.078), (.026, .040, .020), "Koyu")
-    for i in range(3):
-        y = t - .034 - i * .0235; z = -.004 - i * .006
-        tube([(.034, y, -.035 + z), (.033, y, .006 + z), (.010, y - .002, .026 + z), (-.018, y - .002, .018 + z), (-.029, y, -.006 + z)], [.0125, .0125, .012, .0115, .0105], "Koyu", 5)
-        ball((.0415, y, -.012 + z), (.006, .009, .013), "Turuncu", 14)
-    tube([(.033, t - .008, -.035), (.031, t - .006, .015), (.017, t - .014, .044), (.004, t - .018, .049)], [.0125, .012, .011, .010], "Koyu", 5)
-    tube([(.0, t - .012, -.082), (-.024, t - .004, -.055), (-.030, t + .002, -.015)], [.014, .0125, .011], "Koyu", 5)
-    sleeve((.022, t - .062, -.095), elbow)
-    finish(name)
-
-
-def left_hand_rifle():
-    ball((-.004, -.026, .41), (.034, .022, .048), "Koyu")
-    for i in range(4):
-        z = .372 + i * .0245
-        tube([(-.012, -.030, z), (.018, -.030, z + .002), (.037, -.008, z + .004), (.036, .022, z + .004)], [.0125, .0125, .012, .0105], "Koyu", 5)
-        ball((.030, -.026, z + .003), (.010, .008, .009), "Turuncu", 14)
-    tube([(-.026, -.028, .385), (-.040, -.004, .405), (-.037, .026, .43)], [.0145, .013, .011], "Koyu", 5)
-    sleeve((-.026, -.052, .365), (-.19, -.21, .02))
-    finish("Tufek_SolEl")
-
-
-def left_hand_pistol():
-    t = -.02
-    ball((-.030, t - .058, -.022), (.020, .048, .036), "Koyu")
-    for i in range(4):
-        y = t - .040 - i * .0225; z = .004 - i * .005
-        tube([(-.040, y, -.03 + z), (-.036, y, .020 + z), (-.008, y - .001, .044 + z), (.026, y - .001, .034 + z), (.045, y, .008 + z)], [.0125, .0125, .012, .0115, .0105], "Koyu", 5)
-        ball((-.0455, y, -.004 + z), (.006, .009, .013), "Turuncu", 14)
-    tube([(-.032, t - .022, -.045), (-.040, t - .002, -.010), (-.034, t + .006, .035)], [.014, .0125, .0105], "Koyu", 5)
-    sleeve((-.045, t - .085, -.06), (-.19, -.24, -.33))
-    finish("Tabanca_SolEl")
-
-
-# ------------------------------------------------------------------ Karakter (1.8 m, ayak y=0)
-def character():
-    # Kalça
-    ball((0, .93, 0), (.165, .115, .125), "Koyu")
-    cyl((0, .985, 0), (0, 1.03, 0), .162, "Krem", bevel=.012)
-    box((0, 1.008, .155), (.07, .05, .025), "Turuncu", .008)
-    for s in (-1, 1): box((s * .165, .95, .02), (.05, .10, .10), "Krem", .015)
-    finish("Karakter_Kalca", (0, .95, 0))
-    # Gövde: mont, yaka, çapraz kayış, ışıklı sırt çantası
-    tube([(0, 1.06, 0), (0, 1.20, .005), (0, 1.36, 0), (0, 1.42, -.005)], [.165, .185, .195, .105], "Kirmizi", 8)
-    for s in (-1, 1): ball((s * .19, 1.40, 0), (.085, .075, .085), "Kirmizi")
-    ring((0, 1.505, 0), .098, .034, "Krem", axis="y")
-    tube([(0, 1.08, .168), (0, 1.20, .188), (0, 1.34, .194), (0, 1.44, .150)], .009, "Krem", 4)
-    box((-.075, 1.31, .180), (.085, .06, .035), "Koyu", .01); box((-.075, 1.318, .199), (.05, .012, .008), "Isik", .003)
-    box((0, 1.27, -.22), (.27, .32, .13), "Krem", .04, 4); box((0, 1.20, -.295), (.18, .13, .04), "Turuncu", .015)
-    ring((0, 1.35, -.288), .038, .010, "Isik")
-    for s in (-1, 1): tube([(s * .11, 1.42, -.17), (s * .125, 1.47, -.02), (s * .125, 1.38, .16), (s * .12, 1.18, .165), (s * .13, 1.10, .02)], .016, "Koyu", 4)
-    finish("Karakter_Govde", (0, 1.03, 0))
-    # Kafa: kask, vizör, ışıklı gözler ve iki küçük boynuz
-    cyl((0, 1.45, 0), (0, 1.53, 0), .062, "Koyu")
-    ball((0, 1.645, -.005), (.168, .165, .178), "Krem", 40)
-    ball((0, 1.640, .048), (.142, .098, .145), "Vizor", 40)
-    for s in (-1, 1):
-        ball((s * .052, 1.648, .184), (.022, .030, .012), "Isik", 20)
-        cyl((s * .150, 1.640, -.01), (s * .188, 1.640, -.01), .050, "Koyu", bevel=.010); cyl((s * .184, 1.640, -.01), (s * .194, 1.640, -.01), .028, "Turuncu", bevel=.004)
-        tube([(s * .085, 1.775, .02), (s * .118, 1.825, .025), (s * .122, 1.868, .045)], [.030, .021, .006], "Turuncu", 6)
-    tube([(0, 1.772, .118), (0, 1.812, .0), (0, 1.775, -.115), (0, 1.67, -.180)], .017, "Kirmizi", 5)
-    finish("Karakter_Kafa", (0, 1.48, 0))
-    for s, side in ((1, "Sag"), (-1, "Sol")):
-        x = s * .235
-        tube([(x, 1.40, 0), (x + s * .012, 1.28, 0), (x + s * .015, 1.155, 0)], [.068, .062, .056], "Kirmizi")
-        ball((x + s * .045, 1.405, 0), (.055, .062, .075), "Krem")
-        finish(f"Karakter_UstKol{side}", (x, 1.40, 0))
-        cyl((x + s * .015, 1.175, 0), (x + s * .015, 1.135, 0), .062, "Koyu", bevel=.012)
-        tube([(x + s * .015, 1.14, 0), (x + s * .015, 1.03, 0), (x + s * .015, .97, 0)], [.054, .054, .046], "Kirmizi")
-        cyl((x + s * .015, .985, 0), (x + s * .015, .945, 0), .058, "Krem", bevel=.010)
-        ball((x + s * .015, .895, .005), (.040, .055, .048), "Koyu")
-        for i in range(4): tube([(x + s * .018, .875, -.030 + i * .021), (x + s * .012, .835, -.028 + i * .021), (x - s * .004, .815, -.026 + i * .021)], .0125, "Koyu", 4)
-        tube([(x - s * .012, .91, .04), (x - s * .018, .875, .062)], .0135, "Koyu", 4)
-        finish(f"Karakter_AltKol{side}", (x + s * .015, 1.155, 0))
-        lx = s * .095
-        tube([(lx, .90, 0), (lx + s * .008, .72, .008), (lx + s * .005, .52, 0)], [.092, .084, .066], "Koyu")
-        box((lx + s * .083, .73, .0), (.035, .11, .09), "Krem", .012)
-        finish(f"Karakter_Uyluk{side}", (lx, .92, 0))
-        ball((lx + s * .005, .505, .045), (.056, .066, .042), "Krem")
-        tube([(lx + s * .005, .50, 0), (lx + s * .005, .36, -.012), (lx + s * .005, .20, 0)], [.064, .068, .056], "Koyu")
-        cyl((lx + s * .005, .275, 0), (lx + s * .005, .235, 0), .075, "Krem", bevel=.012)
-        tube([(lx + s * .005, .22, 0), (lx + s * .005, .11, 0)], [.066, .064], "Kirmizi")
-        plate([(-.085, .025), (-.08, .115), (.03, .125), (.12, .085), (.175, .055), (.18, .025)], .122, "Kirmizi", .028, lx + s * .005)
-        plate([(-.095, .0), (-.095, .035), (.188, .035), (.188, .0)], .134, "Krem", .012, lx + s * .005)
-        box((lx + s * .005, .09, .085), (.128, .02, .035), "Turuncu", .006)
-        finish(f"Karakter_Baldir{side}", (lx + s * .005, .505, 0))
-
-
 rifle(); pistol()
-right_hand("Tufek_SagEl", -.045, (.11, -.30, -.40))
-right_hand("Tabanca_SagEl", -.022, (.13, -.24, -.40))
-left_hand_rifle(); left_hand_pistol(); character()
 
 for o in bpy.data.objects: print("MODEL", o.name, len(o.data.polygons))
 bpy.ops.object.select_all(action="SELECT")
@@ -277,11 +174,6 @@ bpy.ops.export_scene.fbx(filepath=args[0], use_selection=True, axis_forward="-Z"
                          apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="OFF", bake_anim=False)
 
 if len(args) > 1:  # Önizleme
-    PIV = {"Karakter_Kalca": (0, .95, 0), "Karakter_Govde": (0, 1.03, 0), "Karakter_Kafa": (0, 1.48, 0)}
-    for s, d in ((1, "Sag"), (-1, "Sol")):
-        PIV |= {f"Karakter_UstKol{d}": (s * .235, 1.40, 0), f"Karakter_AltKol{d}": (s * .25, 1.155, 0), f"Karakter_Uyluk{d}": (s * .095, .92, 0), f"Karakter_Baldir{d}": (s * .1, .505, 0)}
-    for o in bpy.data.objects:
-        if o.name in PIV: o.location = B(PIV[o.name])
     sc = bpy.context.scene; sc.render.engine = "BLENDER_WORKBENCH"; sc.render.resolution_x = 1000; sc.render.resolution_y = 700
     sc.display.shading.light = "STUDIO"; sc.display.shading.color_type = "MATERIAL"; sc.display.shading.show_cavity = True; sc.display.shading.show_shadows = True
     sc.world = bpy.data.worlds.new("w"); sc.world.color = (.5, .55, .6)
@@ -291,4 +183,3 @@ if len(args) > 1:  # Önizleme
         e, t = B(eye), B(target); cam.location = e; cam.rotation_mode = "QUATERNION"; cam.rotation_quaternion = (t - e).to_track_quat("-Z", "Y"); cam.data.ortho_scale = size
         sc.render.filepath = f"{args[1]}/{file}.png"; bpy.ops.render.render(write_still=True)
     shot("m_tufek", "Tufek", (-2, .6, 1), (0, -.06, .15), 1.25); shot("m_tabanca", "Tabanca", (-2, .7, 1), (0, -.07, -.03), .75)
-    shot("m_on", "Karakter", (1.2, 1.6, 3), (0, .93, 0), 2.7); shot("m_arka", "Karakter", (-1.6, 1.7, -3), (0, .93, 0), 2.7)

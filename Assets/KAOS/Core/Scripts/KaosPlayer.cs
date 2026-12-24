@@ -5,7 +5,7 @@ namespace Kaos
 {
     /// <summary>
     /// Ortak birinci şahıs oyuncu: tuşları okur, hareket/kamera/silah parçalarını sırayla çalıştırır.
-    /// WASD koş, Ctrl yürü, Shift kay, C eğil, Space zıpla, sol tık ateş, sağ tık nişan, R şarjör, E kullan.
+    /// WASD koş, Ctrl yürü, Shift kay, C eğil, Space zıpla, sol tık ateş, sağ tık nişan, R şarjör, H silahı sırta as, E kullan.
     /// </summary>
     [RequireComponent(typeof(CharacterController), typeof(Health))]
     [RequireComponent(typeof(PlayerMotor), typeof(PlayerView), typeof(PlayerWeapons))]
@@ -19,6 +19,7 @@ namespace Kaos
         [SerializeField] Key jumpKey = Key.Space;
         [SerializeField] Key reloadKey = Key.R;
         [SerializeField] Key interactKey = Key.E;
+        [SerializeField] Key holsterKey = Key.H;
 
         [Header("Ayarlar")]
         [SerializeField] float interactRange = 3.5f;
@@ -27,6 +28,9 @@ namespace Kaos
 
         CharacterController body;
         bool controlEnabled = true;
+        Transform seat;
+        Vector3 standPosition;
+        Vector3 bodyOffset;
 
         public static KaosPlayer Local { get; private set; }
         /// <summary>Esc menüsü açık mı? Oyun durmaz, yalnızca oyuncu girdisi kesilir.</summary>
@@ -44,12 +48,15 @@ namespace Kaos
         /// <summary>Şu an bakılan ve E ile kullanılabilecek obje, yoksa null.</summary>
         public IInteractable Target { get; private set; }
 
+        public bool IsSeated => seat != null;
+
         /// <summary>Araca binince false, inince true yap. Kapalıyken hareket, çarpışma, silah, gövde ve kamera durur.</summary>
         public bool ControlEnabled
         {
             get => controlEnabled;
             set
             {
+                LeaveSeat();
                 controlEnabled = value;
                 body.enabled = value;
                 View.gameObject.SetActive(value);
@@ -70,6 +77,7 @@ namespace Kaos
             Sounds = GetComponent<PlayerSounds>();
             Fx = GetComponent<CombatFx>();
             Health.Died += Respawn;
+            bodyOffset = character.transform.localPosition;
             character.SetFirstPerson(true);
         }
 
@@ -96,10 +104,13 @@ namespace Kaos
             if (!controlEnabled) return;
 
             if (locked) CameraRig.Look(mouse.delta.ReadValue());
-            Motor.Tick(MenuOpen ? new MoveInput { SpeedMultiplier = 1f } : ReadMove(keyboard));
+            var move = MenuOpen ? new MoveInput { SpeedMultiplier = 1f } : ReadMove(keyboard);
+            if (seat != null && (move.Move != Vector2.zero || move.JumpPressed || move.Crouch)) Stand();
+            if (seat == null) Motor.Tick(move);
+            else CameraRig.SeatedEye = character.Head.position.y - transform.position.y + 0.09f;
             if (transform.position.y < -40f) Respawn();
-            CameraRig.Tick(Weapons.Current != null ? Weapons.Current.AimFov : 0f);
-            Weapons.Tick(keyboard, mouse, locked && !MenuOpen, keyboard[reloadKey].wasPressedThisFrame);
+            CameraRig.Tick(Weapons.InHand != null ? Weapons.InHand.AimFov : 0f);
+            Weapons.Tick(keyboard, mouse, locked && !MenuOpen, keyboard[reloadKey].wasPressedThisFrame, keyboard[holsterKey].wasPressedThisFrame);
             character.Pose(new CharacterPose
             {
                 Velocity = Motor.Velocity,
@@ -110,12 +121,47 @@ namespace Kaos
                 StridePhase = Motor.StridePhase,
             });
 
+            if (seat != null) character.transform.SetPositionAndRotation(seat.position, seat.rotation);
+
             FindTarget();
             if (Target != null && !MenuOpen && keyboard[interactKey].wasPressedThisFrame) Target.Interact(this);
         }
 
+        /// <summary>Oyuncuyu oturtur: koltuk, araçta yolcu yeri... Bakabilir ve elindekini kullanabilir, hareket edince kalkar.</summary>
+        /// <param name="at">Karakterin kök noktası (ayak hizası) ve baktığı yön. Hareket ederse oyuncu da onunla gider.</param>
+        public void Sit(Transform at, AnimationClip clip)
+        {
+            LeaveSeat();
+            standPosition = transform.position;
+            Motor.Stop();
+            body.enabled = false;
+            seat = at;
+            transform.SetPositionAndRotation(at.position, at.rotation);
+            transform.SetParent(at, true);
+            CameraRig.Snap();
+            character.Act(clip);
+        }
+
+        /// <summary>Oturduğu yerden kalkar, oturmadan önce durduğu yere döner.</summary>
+        public void Stand()
+        {
+            if (seat != null) Teleport(standPosition, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
+        }
+
+        void LeaveSeat()
+        {
+            if (seat == null) return;
+            seat = null;
+            transform.SetParent(null, true);
+            CameraRig.SeatedEye = 0f;
+            character.Act(null);
+            character.transform.SetLocalPositionAndRotation(bodyOffset, Quaternion.identity);
+            body.enabled = controlEnabled;
+        }
+
         public void Teleport(Vector3 position, Quaternion rotation)
         {
+            LeaveSeat();
             var wasEnabled = body.enabled;
             body.enabled = false;
             transform.SetPositionAndRotation(position, rotation);

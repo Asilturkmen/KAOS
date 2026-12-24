@@ -1,0 +1,3 @@
+Bu klasördeki hareket klipleri Quaternius'un Universal Animation Library 1 ve 2 (Standard) paketlerinden alındı.
+Lisans: CC0 1.0 (kamu malı). https://quaternius.com
+KAOS karakteri kendi modelimizdir: ArtSource/kaos_karakter.py

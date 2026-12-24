@@ -29,6 +29,8 @@ namespace Kaos
 
         public Camera Camera => cam;
         public float Pitch => pitch;
+        /// <summary>Otururken göz yüksekliği, ayaktayken 0.</summary>
+        public float SeatedEye { get; set; }
         public float BobWeight { get; private set; }
         /// <summary>Bakışın dönüş hızı (derece/sn), yumuşatılmış. Silah savrulması bunu kullanır.</summary>
         public Vector2 LookVelocity { get; private set; }
@@ -71,7 +73,7 @@ namespace Kaos
 
             var walking = motor.IsGrounded && !motor.IsSliding ? Mathf.Clamp01(motor.Speed / motor.RunSpeed) : 0f;
             BobWeight = Damp(BobWeight, walking, 10f, dt);
-            eyeHeight = Damp(eyeHeight, motor.EyeHeight, 22f, dt);
+            eyeHeight = Damp(eyeHeight, SeatedEye > 0f ? SeatedEye : motor.EyeHeight, SeatedEye > 0f ? 9f : 22f, dt);
             SmoothSteps(dt);
             landing.Step(Vector3.zero, 15f, 0.7f, dt);
 

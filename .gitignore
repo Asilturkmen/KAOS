@@ -92,3 +92,4 @@ mono_crash.*
 tmpinst-dir.stamp
 # END unity vcs doctor
 
+__pycache__/
