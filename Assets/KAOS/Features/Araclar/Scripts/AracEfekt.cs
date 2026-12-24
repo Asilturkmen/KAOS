@@ -67,6 +67,13 @@ namespace Kaos.Araclar
             p.Emit(new ParticleSystem.EmitParams { position = yer, velocity = hiz, startSize = boy, startColor = renk, startLifetime = omur * Random.Range(0.8f, 1.2f), rotation = Random.Range(0f, 360f) }, 1);
         }
 
+        /// <summary>Sert çarpmada vurulan yerden kalkan toz. siddet 0-1.</summary>
+        public void Toz(Vector3 yer, Vector3 hiz, float siddet)
+        {
+            var n = Mathf.RoundToInt(Mathf.Lerp(3f, 11f, siddet));
+            for (var i = 0; i < n; i++) Puskurt(duman, yer + Random.insideUnitSphere * 0.5f, hiz * 0.25f + Random.insideUnitSphere * 2.2f + Vector3.up * 0.9f, Random.Range(0.7f, 1.5f) * (0.6f + siddet), new Color(0.62f, 0.6f, 0.56f, 0.38f), 1.1f);
+        }
+
         public void Patlat(Vector3 yer, float boy)
         {
             for (var i = 0; i < 34; i++) Puskurt(alev, yer + Random.insideUnitSphere * boy * 0.4f, Random.onUnitSphere * Random.Range(2f, 9f) + Vector3.up * 3f, Random.Range(1.4f, 3.2f), Color.white, 0.6f);

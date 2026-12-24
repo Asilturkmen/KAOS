@@ -18,6 +18,8 @@ namespace Kaos.Araclar
         {
             public Transform mentese;
             public float aciklik;
+            [Tooltip("Kapıya takılı ayna, onunla birlikte açılır.")] public Transform ayna;
+            [NonSerialized] public Vector3 aynaYeri;
         }
 
         [SerializeField] string ad = "Araba";
@@ -26,6 +28,7 @@ namespace Kaos.Araclar
         [SerializeField, Tooltip("İnilecek yerler, sırayla denenir.")] Transform[] inis;
         [SerializeField] Transform direksiyon;
         [SerializeField] float direksiyonEgimi = 62f;
+        [SerializeField] Transform gosterge;
         [SerializeField] Kapi[] kapilar;
         [SerializeField, Tooltip("Otobüs gibi, sürücü inse de F ile açılan kapılar.")] bool yolcuKapisi;
         [SerializeField] GameObject farIsigi;
@@ -48,6 +51,7 @@ namespace Kaos.Araclar
         float carpmaSaati;
         Coroutine binis;
         Material[][] asilMalzeme;
+        AracHasar hasar;   // F1 gibi ezilmeyen araçta yok
 
         /// <summary>Oyuncunun şu an sürdüğü araç, yoksa null.</summary>
         public static Arac Surulen { get; private set; }
@@ -57,6 +61,11 @@ namespace Kaos.Araclar
         public string Ad => ad;
         public Transform Goz => goz;
         public Transform Surucu => surucu;
+        /// <summary>Torpidodaki göstergenin yeri. F1 gibi kendi ekranı olan araçta boş.</summary>
+        public Transform Gosterge => gosterge;
+        public Transform Direksiyon => direksiyon;
+        public float DireksiyonEgimi => direksiyonEgimi;
+        public float DireksiyonYaricapi => yolcuKapisi ? 0.24f : 0.185f;
         public float KameraUzakligi => kameraUzakligi;
         public float KameraYuksekligi => kameraYuksekligi;
         public AudioClip MotorSesi => motorSesi;
@@ -83,7 +92,9 @@ namespace Kaos.Araclar
             if (Fizik != null) return;
             Fizik = GetComponent<AracFizik>();
             Can = GetComponent<Health>();
+            TryGetComponent(out hasar);
             kapiAcisi = new float[kapilar.Length];
+            foreach (var k in kapilar) if (k.ayna != null) k.aynaYeri = k.ayna.localPosition;
             Can.Died += Patla;
             farIsigi.SetActive(false);
             stopIsigi.SetActive(false);
@@ -105,8 +116,9 @@ namespace Kaos.Araclar
             AlarmBitis = 0f;
             farIsigi.SetActive(false);
             stopIsigi.SetActive(false);
-            for (var i = 0; i < kapilar.Length; i++) { kapiAcisi[i] = 0f; kapilar[i].mentese.localRotation = Quaternion.identity; }
+            for (var i = 0; i < kapilar.Length; i++) { kapiAcisi[i] = 0f; KapiCevir(kapilar[i], 0f); }
             if (Can.Current < Can.Max) Can.ResetHealth();
+            if (hasar != null) hasar.Onar();
             Fizik.Suruluyor = false;
             Fizik.Govde.interpolation = RigidbodyInterpolation.None;
             Fizik.Govde.collisionDetectionMode = CollisionDetectionMode.Discrete;
@@ -251,8 +263,15 @@ namespace Kaos.Araclar
                 var hedef = kapiAcik ? kapilar[i].aciklik : 0f;
                 if (kapiAcisi[i] == hedef) continue;
                 kapiAcisi[i] = Mathf.MoveTowards(kapiAcisi[i], hedef, (yolcuKapisi ? 130f : 230f) * Time.deltaTime);
-                kapilar[i].mentese.localRotation = Quaternion.Euler(0f, kapiAcisi[i], 0f);
+                KapiCevir(kapilar[i], kapiAcisi[i]);
             }
+        }
+
+        static void KapiCevir(Kapi k, float aci)
+        {
+            var don = Quaternion.Euler(0f, aci, 0f);
+            k.mentese.localRotation = don;
+            if (k.ayna != null) k.ayna.SetLocalPositionAndRotation(k.mentese.localPosition + don * (k.aynaYeri - k.mentese.localPosition), don);
         }
 
         /// <summary>Ters dönen ya da sıkışan aracı olduğu yerde tekerlekleri üstüne koyar.</summary>
@@ -281,6 +300,7 @@ namespace Kaos.Araclar
                 AracDunya.Instance.Ses.Carpma(nokta.point, 0.4f);
                 return;
             }
+            if (hasar != null) hasar.Carp(c);
             if (darbe < 1.2f || Time.time < carpmaSaati) return;
             carpmaSaati = Time.time + 0.12f;
             AracDunya.Instance.Ses.Carpma(nokta.point, Mathf.Clamp01(darbe / 9f));
@@ -320,6 +340,7 @@ namespace Kaos.Araclar
             g.AddForce(Vector3.up * 5.5f, ForceMode.VelocityChange);
             g.AddTorque(Random.insideUnitSphere * 2.2f, ForceMode.VelocityChange);
             AracDunya.Instance.Patlat(this, icinde ? KaosPlayer.Local.Health : null);
+            if (hasar != null) hasar.Patla();
         }
 
         void OnDestroy()

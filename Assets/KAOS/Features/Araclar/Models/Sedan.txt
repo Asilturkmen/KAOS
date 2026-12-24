@@ -11,3 +11,16 @@ InisSag -1.4420 0.1000 0.0200 0.0
 Egzoz -0.4800 0.2682 -2.2900 0.0
 FarSol -0.6400 0.7450 2.1300 0.0
 FarSag 0.6400 0.7450 2.1300 0.0
+Parca_Kaput 0.0000 1.0073 1.0900 0.0
+Parca_Bagaj 0.0000 1.1158 -1.6550 0.0
+Parca_TamponOn 0.0000 0.3910 1.8928 0.0
+Parca_TamponArka 0.0000 0.3998 -1.9362 0.0
+Parca_KapiYolcu -0.8600 0.0000 0.9800 0.0
+Parca_KapiArkaSag 0.8521 0.0000 -0.0900 0.0
+Parca_KapiArkaSol -0.8521 0.0000 -0.0900 0.0
+Parca_CamOn 0.0000 1.1866 0.6980 0.0
+Parca_CamArka 0.0000 1.2212 -1.2887 0.0
+Parca_CamSag 0.7035 1.1357 -1.0596 0.0
+Parca_CamSol -0.7035 1.1357 -1.0596 0.0
+Parca_AynaSag 0.9346 1.0273 0.9336 0.0
+Parca_AynaSol -0.9346 1.0273 0.9336 0.0

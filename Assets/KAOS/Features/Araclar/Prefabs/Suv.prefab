@@ -293,6 +293,7 @@ GameObject:
   - component: {fileID: 3045420350081978003}
   - component: {fileID: 7528540032503994374}
   - component: {fileID: 4381411028967666241}
+  - component: {fileID: 7511063011102421308}
   m_Layer: 0
   m_Name: Suv
   m_TagString: Untagged
@@ -326,6 +327,7 @@ Transform:
   - {fileID: 8211223971387797711}
   - {fileID: 4418116555375032587}
   - {fileID: 2449494885329666379}
+  - {fileID: 3862358859009308045}
   - {fileID: 8768511397466962060}
   - {fileID: 8487853469860942063}
   - {fileID: 7662474431210918376}
@@ -473,6 +475,9 @@ MonoBehaviour:
     nokta: {x: 0.8035, y: 0.365, z: -1.33}
     on: 0
   yaricap: 0.365
+  ortakSurus: 1
+  motorCarpani: 0.96
+  tutunmaCarpani: 0.96
   guc: 135
   azamiIvme: 5.4
   azamiHiz: 51
@@ -480,7 +485,7 @@ MonoBehaviour:
   arkaPay: 0.5
   vitesSayisi: 6
   tutunma: 1.05
-  elFreniTutunma: 0.42
+  elFreniTutunma: 0.4
   frenIvmesi: 9.5
   direksiyonAcisi: 36
   yaylanma: 0.12
@@ -509,9 +514,11 @@ MonoBehaviour:
   - {fileID: 7662474431210918376}
   direksiyon: {fileID: 3072733896455368329}
   direksiyonEgimi: 62
+  gosterge: {fileID: 3862358859009308045}
   kapilar:
   - mentese: {fileID: 5536362174790232797}
     aciklik: -62
+    ayna: {fileID: 0}
   yolcuKapisi: 0
   farIsigi: {fileID: 7327567614756822468}
   stopIsigi: {fileID: 325911764523964629}
@@ -532,6 +539,32 @@ MonoBehaviour:
   korna: {fileID: 8300000, guid: b4801a21f982105478d0faa514357d03, type: 3}
   kapiAcSesi: {fileID: 8300000, guid: 7965e3dad12685e418fca3fd0cd2fffd, type: 3}
   kapiSesi: {fileID: 8300000, guid: 1d5e86c915ee82740941c8292b73f057, type: 3}
+--- !u!114 &7511063011102421308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1460980570144366415}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 148e5556287a99a468bcbba9a69797f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Araclar.AracHasar
+  parcalar:
+  - gorsel: {fileID: 7454768072085918043}
+    tur: 0
+    cam: 2
+  - gorsel: {fileID: 4510302447114145697}
+    tur: 4
+    cam: 2
+  - gorsel: {fileID: 5799217643456401614}
+    tur: 0
+    cam: -1
+  - gorsel: {fileID: 6623233788866779986}
+    tur: 0
+    cam: -1
+  orta: {fileID: 8429391408586194577}
 --- !u!1 &1504665308245911116
 GameObject:
   m_ObjectHideFlags: 0
@@ -828,6 +861,37 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.38, y: 1.27, z: -0.12}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1293036234508742957}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3881351530476320940
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3862358859009308045}
+  m_Layer: 0
+  m_Name: Gosterge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3862358859009308045
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3881351530476320940}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0.38, y: 1.06689, z: 0.4634652}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
