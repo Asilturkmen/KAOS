@@ -28,7 +28,7 @@ if al("--iz"):
             for p in o.data.polygons:
                 c = [o.data.vertices[i].co for i in p.vertices]
                 if min(v.z for v in c) < 2.4 and max(v.z for v in c) > .12: alcak.append(yv([(v.x, v.y) for v in c]))
-        iz[ad] = dict(kutle=[[yv(q["P"]), [yv(h) for h in (q["IC"] or [])]] for q in planlar[ad] if q["z0"] < 2.4], alcak=alcak)
+        iz[ad] = dict(kutle=[[yv(q["P"]), [yv(h) for h in (q["IC"] or [])]] for q in planlar[ad] if q["z0"] < 2.4], alcak=alcak, saksi=[[yv(p), round(float(z), 2)] for p, z in K.SAKSI.get(ad, [])])
     json.dump(iz, open(yol, "w"), separators=(",", ":"))
 
 if al("--fbx"):

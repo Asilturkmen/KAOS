@@ -1,0 +1,286 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Kaos.Araclar
+{
+    /// <summary>
+    /// Park hâlindeki yüzlerce aracı yönetir. Uzaktakiler yalnızca çizilir, oyuncuya yaklaşanlar sürülebilen gerçek araca
+    /// dönüşür. Çalınıp bir yere bırakılan araç orada kalır, çok uzaklaşınca park yerine döner.
+    /// </summary>
+    public class AracDunya : MonoBehaviour
+    {
+        [Serializable]
+        public class Tip
+        {
+            public string ad;
+            public Arac prefab;
+            public Mesh orta, uzak, ek;
+            [Tooltip("Modelde boyanın kaçıncı malzeme olduğu, yoksa -1.")] public int ortaBoya, uzakBoya;
+            public Vector3 boyut;
+        }
+
+        class Park
+        {
+            public int tip, renk;
+            public Vector3 yer;
+            public Quaternion yon;
+            public Matrix4x4 m;
+            public Arac gercek;
+            public Minimap.Minimap.Isaret isaret;
+        }
+
+        class Obek
+        {
+            public Mesh mesh;
+            public RenderParams[] ayar;
+            public Matrix4x4[] liste = new Matrix4x4[16];
+            public int say;
+        }
+
+        const float OrtaUzaklik = 60f, GolgeUzaklik = 50f, CizimUzaklik = 420f;
+        const int EnCokSerbest = 10;
+
+        [SerializeField] Tip[] tipler;
+        [SerializeField] Material[] boyalar;
+        [SerializeField] Material aracMalzemesi;
+        [SerializeField] Material yanikMalzeme;
+        [SerializeField] TextAsset parkListesi;
+        [SerializeField] AracKamera kamera;
+        [SerializeField] AracSes ses;
+        [SerializeField] AracEfekt efekt;
+        [SerializeField] KaosCharacter surucu;
+        [SerializeField] AnimationClip surusKlibi;
+
+        readonly List<Park> parklar = new();
+        readonly List<Arac> gercekler = new();
+        readonly Dictionary<Arac, float> yananlar = new();
+        readonly Dictionary<(int, int, int), Obek> obekler = new();
+        readonly Plane[] duzlem = new Plane[6];
+        readonly Collider[] temas = new Collider[32];
+        Stack<Arac>[] havuz;
+        Camera kam;
+        Vector3 sonYer;
+        Quaternion sonYon;
+        float sonFov;
+        bool degisti = true;
+
+        public static AracDunya Instance { get; private set; }
+        public AracKamera Kamera => kamera;
+        public AracSes Ses => ses;
+        public Material YanikMalzeme => yanikMalzeme;
+        /// <summary>Şu an gerçek araç olarak duranların listesi.</summary>
+        public IReadOnlyList<Arac> Gercekler => gercekler;
+
+        void Awake()
+        {
+            Instance = this;
+            havuz = new Stack<Arac>[tipler.Length];
+            for (var i = 0; i < havuz.Length; i++) havuz[i] = new Stack<Arac>();
+            foreach (var satir in parkListesi.text.Split('\n'))
+            {
+                var a = satir.Trim().Split(' ');
+                if (a.Length < 5) continue;
+                float F(int i) => float.Parse(a[i], CultureInfo.InvariantCulture);
+                var p = new Park { tip = Array.FindIndex(tipler, t => t.ad == a[0]), renk = int.Parse(a[1]), yer = new Vector3(F(2), 0f, F(3)), yon = Quaternion.Euler(0f, F(4), 0f) };
+                p.m = Matrix4x4.TRS(p.yer, p.yon, Vector3.one);
+                parklar.Add(p);
+                if (a[0] == "Otobus") p.isaret = Minimap.Minimap.Ekle(p.yer, Minimap.Simge.Otobus, "DAÜ Otobüsü");
+                else if (a[0] == "DaVinci") p.isaret = Minimap.Minimap.Ekle(p.yer, Minimap.Simge.Yildiz, "DA VINCI");
+            }
+            surucu.gameObject.SetActive(false);
+        }
+
+        void Update()
+        {
+            var oyuncu = KaosPlayer.Local;
+            if (oyuncu == null) return;
+            if (Arac.Surulen != null)
+            {
+                // Oyuncu araçla birlikte gider; harita ve başkasının özellikleri onu doğru yerde görür
+                oyuncu.Teleport(Arac.Surulen.transform.position + Vector3.up * 0.1f, Quaternion.Euler(0f, Arac.Surulen.transform.eulerAngles.y, 0f));
+                if (Arac.Surulen.Can.Current < Arac.Surulen.Can.Max * 0.45f) efekt.Izle(Arac.Surulen);
+            }
+            var yer = oyuncu.transform.position;
+            var yaricap = 30f + (Arac.Surulen != null ? Mathf.Min(Arac.Surulen.Fizik.Govde.linearVelocity.magnitude * 1.1f, 55f) : 0f);
+            GercegeCevir(yer, yaricap);
+            if (Time.frameCount % 15 == 0) Topla(yer, yaricap + 14f);
+            foreach (var p in parklar) if (p.isaret != null) p.isaret.Yer = p.gercek != null ? p.gercek.transform.position : p.yer;
+        }
+
+        void GercegeCevir(Vector3 yer, float yaricap)
+        {
+            var hak = 3;
+            for (var n = 0; n < hak; n++)
+            {
+                Park en = null;
+                var enYakin = yaricap * yaricap;
+                foreach (var p in parklar)
+                {
+                    if (p.gercek != null) continue;
+                    var u = (p.yer - yer).sqrMagnitude;
+                    if (u >= enYakin || Dolu(p)) continue;
+                    enYakin = u;
+                    en = p;
+                }
+                if (en == null) return;
+                var a = havuz[en.tip].Count > 0 ? havuz[en.tip].Pop() : null;
+                if (a == null)
+                {
+                    a = Instantiate(tipler[en.tip].prefab, en.yer, en.yon, transform);
+                    a.name = tipler[en.tip].ad;
+                    hak = 0;   // yeni araç yaratmak pahalı, karede bir tane
+                }
+                a.Tip = en.tip;
+                a.ParkYeri = parklar.IndexOf(en);
+                a.gameObject.SetActive(true);
+                var y = Physics.Raycast(en.yer + Vector3.up * 1.5f, Vector3.down, out var h, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.rigidbody == null ? h.point.y : 0f;
+                a.Kur(boyalar[en.renk], new Vector3(en.yer.x, y, en.yer.z), en.yon);
+                en.gercek = a;
+                gercekler.Add(a);
+                degisti = true;
+            }
+        }
+
+        /// <summary>Park yerinde başka bir araç ya da oyuncu duruyor mu?</summary>
+        bool Dolu(Park p)
+        {
+            var b = tipler[p.tip].boyut;
+            var n = Physics.OverlapBoxNonAlloc(p.yer + Vector3.up * 1f, new Vector3(b.x * 0.5f, 0.5f, b.z * 0.5f), temas, p.yon, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < n; i++) if (temas[i].attachedRigidbody != null || temas[i] is CharacterController) return true;
+            return false;
+        }
+
+        void Topla(Vector3 yer, float uzaklik)
+        {
+            var serbest = 0;
+            Arac enUzak = null;
+            var enUzakU = 110f * 110f;
+            for (var i = gercekler.Count - 1; i >= 0; i--)
+            {
+                var a = gercekler[i];
+                if (a == Arac.Surulen) continue;
+                var p = parklar[a.ParkYeri];
+                var u = (a.transform.position - yer).sqrMagnitude;
+                if (a.Yandi)
+                {
+                    if (Time.time > yananlar[a] + (u > 900f ? 15f : 60f)) Kaldir(a);
+                    continue;
+                }
+                if (a.Can.Current < a.Can.Max * 0.45f) efekt.Izle(a);
+                var yerinde = !a.Calindi && (a.transform.position - p.yer).sqrMagnitude < 0.25f;
+                if (yerinde) { if (u > uzaklik * uzaklik) Kaldir(a); continue; }
+                serbest++;
+                if (u > enUzakU) { enUzakU = u; enUzak = a; }
+            }
+            if (serbest > EnCokSerbest && enUzak != null) Kaldir(enUzak);
+        }
+
+        void Kaldir(Arac a)
+        {
+            parklar[a.ParkYeri].gercek = null;
+            gercekler.Remove(a);
+            yananlar.Remove(a);
+            a.gameObject.SetActive(false);
+            havuz[a.Tip].Push(a);
+            degisti = true;
+        }
+
+        /// <param name="haric">Patlamadan ayrıca hasar almayacak olan, yoksa null.</param>
+        public void Patlat(Arac a, Health haric)
+        {
+            yananlar[a] = Time.time;
+            var yer = a.transform.position + Vector3.up * 0.8f;
+            efekt.Patlat(yer, a.KameraUzakligi * 0.5f);
+            ses.Patlama(yer);
+            var canlar = new HashSet<Health>();
+            foreach (var c in Physics.OverlapSphere(yer, 9f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var u = Mathf.Clamp01(1f - Vector3.Distance(c.ClosestPointOnBounds(yer), yer) / 9f);
+                var h = c.GetComponentInParent<Health>();
+                if (h != null && h != a.Can && h != haric && canlar.Add(h)) h.TakeDamage(170f * u * u, a.gameObject);
+                if (c.attachedRigidbody != null && c.attachedRigidbody != a.Fizik.Govde) c.attachedRigidbody.AddExplosionForce(5f, yer, 9f, 0.8f, ForceMode.VelocityChange);
+            }
+        }
+
+        // ------------------------------------------------------------ görünen sürücü
+        public void SurucuKoy(Arac a)
+        {
+            surucu.transform.SetParent(a.Surucu, false);
+            surucu.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            surucu.gameObject.SetActive(true);
+            surucu.Act(surusKlibi);
+            SurucuGorunsun(!kamera.Icerden);
+        }
+
+        public void SurucuGorunsun(bool gorunsun) => surucu.SetFirstPerson(!gorunsun);
+
+        public void SurucuKaldir()
+        {
+            surucu.transform.SetParent(transform, false);
+            surucu.gameObject.SetActive(false);
+        }
+
+        // ------------------------------------------------------------ uzaktaki araçların çizimi
+        void LateUpdate()
+        {
+            if (surucu.gameObject.activeSelf) surucu.Pose(new CharacterPose { Grounded = true });
+            if (kam == null || !kam.isActiveAndEnabled)
+            {
+                kam = Camera.main;
+                if (kam == null) foreach (var c in Camera.allCameras) if (c.targetTexture == null) { kam = c; break; }
+                degisti = true;
+            }
+            if (kam == null) return;
+            var t = kam.transform;
+            if (degisti || (t.position - sonYer).sqrMagnitude > 1f || Quaternion.Angle(t.rotation, sonYon) > 2f || Mathf.Abs(kam.fieldOfView - sonFov) > 1f) Yenile(t);
+            foreach (var o in obekler.Values)
+                if (o.say > 0) for (var s = 0; s < o.ayar.Length; s++) Graphics.RenderMeshInstanced(o.ayar[s], o.mesh, s, o.liste, o.say);
+        }
+
+        void Yenile(Transform t)
+        {
+            degisti = false;
+            sonYer = t.position;
+            sonYon = t.rotation;
+            sonFov = kam.fieldOfView;
+            foreach (var o in obekler.Values) o.say = 0;
+            GeometryUtility.CalculateFrustumPlanes(kam, duzlem);
+            var k = Mathf.Sqrt(QualitySettings.lodBias * 0.5f) * Mathf.Clamp(60f / sonFov, 0.8f, 3f);
+            foreach (var p in parklar)
+            {
+                if (p.gercek != null) continue;
+                var tip = tipler[p.tip];
+                var buyuk = tip.boyut.z > 8f ? 1.6f : 1f;
+                var u = Vector3.Distance(p.yer, sonYer);
+                if (u > CizimUzaklik * k * buyuk) continue;
+                if (u > 50f)
+                {
+                    var disi = false;
+                    for (var i = 0; i < 4 && !disi; i++) disi = duzlem[i].GetDistanceToPoint(p.yer + Vector3.up) < -tip.boyut.z;
+                    if (disi) continue;
+                }
+                var duzey = u < GolgeUzaklik ? 0 : u < OrtaUzaklik * k * buyuk ? 1 : 2;
+                Ekle(p.tip, p.renk, duzey, p.m);
+                if (tip.ek != null) Ekle(p.tip, -1, duzey == 2 ? 1 : duzey, p.m);
+            }
+        }
+
+        void Ekle(int tip, int renk, int duzey, Matrix4x4 m)
+        {
+            if (!obekler.TryGetValue((tip, renk, duzey), out var o))
+            {
+                var t = tipler[tip];
+                var mesh = renk < 0 ? t.ek : duzey < 2 ? t.orta : t.uzak;
+                var boya = renk < 0 ? -1 : duzey < 2 ? t.ortaBoya : t.uzakBoya;
+                obekler[(tip, renk, duzey)] = o = new Obek { mesh = mesh, ayar = new RenderParams[mesh.subMeshCount] };
+                for (var s = 0; s < o.ayar.Length; s++)
+                    o.ayar[s] = new RenderParams(s == boya ? boyalar[renk] : aracMalzemesi) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 5000f), shadowCastingMode = duzey == 0 ? ShadowCastingMode.On : ShadowCastingMode.Off, receiveShadows = true };
+            }
+            if (o.say == o.liste.Length) Array.Resize(ref o.liste, o.say * 2);
+            o.liste[o.say++] = m;
+        }
+    }
+}

@@ -11,3 +11,7 @@ SUTUN = 8  # palet 8 x 8 kutu
 PENCERE = ["ikili", "ikili_perde", "dortlu", "dar", "izgara", "uclu", "serit", "camduvar", "camkapi", "kapi", "parmaklik", "vitrin", "balkon", "dar_uzun", "koyu", "kucuk"]
 # Metre ölçüsünde döşenen malzemeler (renk yerine bunların adı da verilebilir)
 DOSEME = ["Kiremit_Cati", "KoyuKiremit_Cati", "DuzCati", "TasKaplama", "Tugla", "Trapez", "Parke", "TasDoseme", "Su", "Harita"]
+# Çerçeve çizgileri: tip -> (dikey çizgiler 0..1, yatay çizgiler yukarıdan 0..1, kalınlık (kutu = 1024), renk). Doku da 3B çerçeve de bunu okur.
+CERCEVE = dict(ikili=([0, .5, 1], [0, 1], 44, "Beyaz"), ikili_perde=([0, .5, 1], [0, 1], 44, "Beyaz"), dortlu=([0, .5, 1], [0, .34, 1], 46, "Beyaz"), dar=([0, 1], [0, .3, 1], 70, "Beyaz"), izgara=([0, .25, .5, .75, 1], [0, .25, .5, .75, 1], 30, "Beyaz"),
+    uclu=([0, .333, .667, 1], [0, .3, 1], 34, "Beyaz"), serit=([0, .25, .5, .75, 1], [0, 1], 26, "Gri"), camduvar=([0, .5, 1], [0, .28, 1], 22, "Antrasit"), camkapi=([0, .5, 1], [0, .24, 1], 40, "GriAcik"), parmaklik=([0, .5, 1], [0, 1], 44, "Beyaz"),
+    vitrin=([0, 1], [0, .2, 1], 26, "Antrasit"), balkon=([0, .5, 1], [0, 1], 52, "Beyaz"), dar_uzun=([0, 1], [0, .33, .66, 1], 80, "Beyaz"), koyu=([0, .5, 1], [0, .5, 1], 26, "Antrasit"), kucuk=([0, 1], [0, 1], 110, "Beyaz"))

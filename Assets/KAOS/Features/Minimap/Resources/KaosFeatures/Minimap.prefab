@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8864071989466690723
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4312495756971427222}
+  - component: {fileID: 4528892463122621223}
+  m_Layer: 0
+  m_Name: Minimap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4312495756971427222
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8864071989466690723}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4528892463122621223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8864071989466690723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 809d56fd3c9d51043a486e48981dde84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Minimap.Minimap
+  harita: {fileID: 2800000, guid: 8736cf4ccf4dbf745b4afc0159945265, type: 3}
+  malzeme: {fileID: 2100000, guid: 7aa2d01f551e4d84eadf388cf784f910, type: 2}
+  yerler: {fileID: 4900000, guid: 415c7ba0924586649ade8596ad50e3e5, type: 3}
+  ok: {fileID: 2800000, guid: 3068c488cb1ecd94183f378c1bd3116e, type: 3}
+  simgeler:
+  - {fileID: 2800000, guid: dd089f46c6788c54eb5d14206b54b282, type: 3}
+  - {fileID: 2800000, guid: ba1f8ee876530f941b5a77ca0392829b, type: 3}
+  - {fileID: 2800000, guid: b577bf476c017634da3d07e080dec3ad, type: 3}
+  - {fileID: 2800000, guid: 94296ac96aa6eec418c8c8e38657eed1, type: 3}
+  - {fileID: 2800000, guid: 881dc862ead85144f81285d5c8913a8e, type: 3}
+  - {fileID: 2800000, guid: ed0e32c3870cdcc489d5a716b32174dd, type: 3}
+  boy: 0.25
+  yayaYaricapi: 75
+  aracYaricapi: 190

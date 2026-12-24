@@ -22,7 +22,7 @@ from contextlib import contextmanager
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kampus_renk import RENK, SUTUN, PENCERE, DOSEME
+from kampus_renk import RENK, SUTUN, PENCERE, DOSEME, CERCEVE
 
 BINALAR = {}
 _ren = list(RENK)
@@ -84,16 +84,19 @@ def genislet(p, d):
 
 # ---------------------------------------------------------------- mesh toplama
 class _M:
-    def __init__(s): s.v, s.f, s.m, s.uv = [], [], [], []
-    def yuz(s, pts, mat, uv):
-        n = len(s.v); s.v += [tuple(map(float, p)) for p in pts]; s.f.append(tuple(range(n, n + len(pts)))); s.m.append(mat); s.uv.append(uv)
+    def __init__(s): s.v, s.f, s.m, s.uv, s.k = [], [], [], [], []
+    def yuz(s, pts, mat, uv, k=None):
+        """k: yüzün köşe rengi. Camda (en / 16, boy / 16, oda numarası, 0 düz / 0.5 perdesiz camekan / 1 aynalı): KampusCam.shader arkadaki odayı bundan kurar."""
+        n = len(s.v); s.v += [tuple(map(float, p)) for p in pts]; s.f.append(tuple(range(n, n + len(pts)))); s.m.append(mat); s.uv.append(uv); s.k.append(k)
 
 
 _S = {}
+SONRA = {}
+SAKSI = {}  # bina -> [(plan, toprak kotu)]: kampus_zemin.py içlerine bitki diker
 
 
 def _yeni():
-    _S.clear(); _S.update(L0=_M(), L1=_M(), C=_M(), kutle=[], plan=[])
+    _S.clear(); _S.update(L0=_M(), L1=_M(), C=_M(), kutle=[], plan=[], kapi=[], saksi=[])
 
 
 def _renk_uv(renk, s, t):
@@ -115,10 +118,42 @@ def _kapak(M, renk, plan, z, ic=(), ters=False):
         _dortgen(M, renk, [(p.x, p.y, z) for p in P], [(.5, .95 if not ters else .5)] * 3, [(p.x, p.y) for p in P])
 
 
-def _pencere(M, tip, P, ayna=False):
-    i = PENCERE.index(tip); c, r = i % 4, i // 4; k = .004; u0, u1, v0, v1 = c / 4 + k, (c + 1) / 4 - k, 1 - (r + 1) / 4 + k, 1 - r / 4 - k
+def _pencere(M, tip, P, ayna=False, ku=(0, 1), kv=(0, 1)):
+    """ku, kv: dokunun yalnızca bir parçası kullanılacaksa (soldan ve alttan 0..1)."""
+    i = PENCERE.index(tip); c, r = i % 4, i // 4; k = .004; u, v = (lambda t: c / 4 + k + (.25 - 2 * k) * t), (lambda t: 1 - (r + 1) / 4 + k + (.25 - 2 * k) * t); u0, u1, v0, v1 = u(ku[0]), u(ku[1]), v(kv[0]), v(kv[1])
     if ayna: u0, u1 = u1, u0
-    M.yuz(P, "Pencere", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    en, boy = math.dist(P[0][:2], P[1][:2]), P[3][2] - P[0][2]; butun = tip in ("camduvar", "koyu", "vitrin", "serit", "camkapi")   # yan yana dizilen camekan: perdesiz, hepsi aynı oda
+    t = (round(math.degrees(math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]))) * 3.7, 0, 0) if butun else P[0]; oda = abs(math.sin(t[0] * 12.9 + t[1] * 78.2 + t[2] * 37.7) * 437.5) % 1
+    M.yuz(P, "Pencere", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], (min(en / 16 / (ku[1] - ku[0]), 1), min(boy / 16 / (kv[1] - kv[0]), 1), oda, .5 if butun else float(ayna)))
+    if M is _S["L0"]:
+        if P[0][2] < .5: _S["kapi"].append((np.array(P[0][:2]), np.array(P[1][:2])))
+        if tip in CERCEVE: _cerceve3b(M, tip, P, en, boy, ku, kv)
+
+
+def _cerceve3b(M, tip, P, w, h, ku=(0, 1), kv=(0, 1), der=.05):
+    """Camın önüne gerçek çerçeve: dokudaki çizgilerin tam üstüne oturan çıtalar."""
+    if w < .25 or h < .25: return
+    xs, ys, kal, renk = CERCEVE[tip]; xs = [0] + [t for t in ((x - ku[0]) / (ku[1] - ku[0]) for x in xs) if .02 < t < .98] + [1]; ys = [0] + [t for t in (1 - (1 - y - kv[0]) / (kv[1] - kv[0]) for y in ys) if .02 < t < .98] + [1]; A = np.array(P[0][:2]); z0 = P[0][2]; d = (np.array(P[1][:2]) - A) / w; n = np.array([d[1], -d[0]]); kx, kz = kal / 1024 * w / (ku[1] - ku[0]), kal / 1024 * h / (kv[1] - kv[0]); kx, kz = min(kx, .11), min(kz, .11)
+    q = lambda x, y, o: (*(A + d * x + n * o), z0 + y); on, yan, alt = [(.4, .93)] * 4, [(.4, .5)] * 4, [(.4, .2)] * 4
+    def cita(x0, x1, y0, y1, o, sol, sag, ust, dip):
+        _dortgen(M, renk, [q(x0, y0, o), q(x1, y0, o), q(x1, y1, o), q(x0, y1, o)], on)
+        if sol: _dortgen(M, renk, [q(x0, y0, 0), q(x0, y0, o), q(x0, y1, o), q(x0, y1, 0)], yan)
+        if sag: _dortgen(M, renk, [q(x1, y0, o), q(x1, y0, 0), q(x1, y1, 0), q(x1, y1, o)], yan)
+        if ust: _dortgen(M, renk, [q(x0, y1, o), q(x1, y1, o), q(x1, y1, 0), q(x0, y1, 0)], on)
+        if dip: _dortgen(M, renk, [q(x0, y0, 0), q(x1, y0, 0), q(x1, y0, o), q(x0, y0, o)], alt)
+    for i, x in enumerate(xs):
+        if i == 0: cita(0, kx, 0, h, der, 0, 1, 0, 0)
+        elif i == len(xs) - 1: cita(w - kx, w, 0, h, der, 1, 0, 0, 0)
+        else: cita(x * w - kx / 2, x * w + kx / 2, kz, h - kz, der * .8, 1, 1, 0, 0)
+    for i, y in enumerate(ys):
+        if i == 0: cita(kx, w - kx, h - kz, h, der, 0, 0, 0, 1)
+        elif i == len(ys) - 1: cita(kx, w - kx, 0, kz, der, 0, 0, 1, 0)
+        else: cita(kx, w - kx, h * (1 - y) - kz / 2, h * (1 - y) + kz / 2, der * .8, 0, 0, 1, 1)
+    if tip == "parmaklik":
+        for i in range(max(2, round(w / .16))): x = (i + .5) * w / max(2, round(w / .16)); cita(x - .009, x + .009, 0, h, .13, 1, 1, 0, 0)
+        for y in (.12, .5, .88): cita(0, w, y * h - .01, y * h + .01, .135, 0, 0, 1, 1)
+    if tip == "camkapi":
+        for x in (.5 - .055, .5 + .055): cita(x * w - .015, x * w + .015, h * .3, h * .52, .1, 1, 1, 1, 1)
 
 
 # ---------------------------------------------------------------- cephe
@@ -163,7 +198,7 @@ def _prizma(M, a, b, z0, z1, der, renk, n):
 
 
 def _uret_kutle(k, hepsi, rnd):
-    L0, L1, C = _S["L0"], _S["L1"], _S["C"]; oteki = [o for o in hepsi if o is not k]; no = 0
+    L0, L1, C = _S["L0"], _S["L1"], _S["C"]; oteki = [o for o in hepsi if o is not k]; no = 0; kr = random.Random(int(abs(k["P"][0][0] * 7 + k["P"][0][1] * 13)))
     gizli = lambda p, z: any(o["z0"] - .01 <= z <= o["z1"] + .01 and _icinde(p[0], p[1], o["P"]) and not any(_icinde(p[0], p[1], h) for h in o["IC"]) for o in oteki)
     for halka in [k["P"]] + k["IC"]:
         for i, (a, b) in enumerate(zip(halka, halka[1:] + halka[:1])):
@@ -195,6 +230,8 @@ def _uret_kutle(k, hepsi, rnd):
                         r = [(.2, .4)] * 4; mm = [(0, 0), (g, 0), (g, 1), (0, 1)]; ic = renk if renk not in DOSEME else "BeyazKirli"
                         _dortgen(L0, ic, [(*p, za), (*pi, za), (*pi, zb), (*p, zb)], r, mm); _dortgen(L0, ic, [(*qi, za), (*q, za), (*q, zb), (*qi, zb)], r, mm); _dortgen(L0, ic, [(*p, za), (*q, za), (*qi, za), (*pi, za)], [(.2, .8)] * 4, mm); _dortgen(L0, ic, [(*pi, zb), (*qi, zb), (*q, zb), (*p, zb)], [(.2, .2)] * 4, mm)
                         if c["denizlik"] and c["den"] > .3: _prizma(L0, p - d * .06, q + d * .06, za - .07, za, .07, "BeyazKirli", n)
+                        if kt and .75 < c["den"] < 1.4 and not c["balkon"] and c["boy"] < 2.4 and kr.random() < .13 and abs(z + c["den"] - .5) > .3 and not gizli(A + d * s + n * .5, za - .5):
+                            _eks.append((0., 0., 0., 0.)); klima(*(A + d * (s + kr.choice((-.3, .3)) * min(1, en / 1.6))), za - .47, math.degrees(math.atan2(n[1], n[0]))); _eks.pop()
                         if c["sove"]:
                             se, sc, sr = c["sove"]
                             for x0, x1, y0, y1 in ((s - en / 2 - se, s + en / 2 + se, zb, zb + se), (s - en / 2 - se, s + en / 2 + se, za - se, za), (s - en / 2 - se, s - en / 2, za, zb), (s + en / 2, s + en / 2 + se, za, zb)): _prizma(L0, A + d * x0, A + d * x1, y0, y1, sc, sr, n); _duvar(L1, sr, A, B, y0, y1, x0, x1, K, n, .03)
@@ -212,6 +249,7 @@ def _uret_kutle(k, hepsi, rnd):
             if k["zd"] != k["duvar"]: _duvar(L1, k["zd"], A, B, k["z0"], k["z0"] + k["zh"], 0, L, K); _duvar(L1, k["duvar"], A, B, k["z0"] + k["zh"], ust, 0, L, K)
             else: _duvar(L1, k["duvar"], A, B, k["z0"], ust, 0, L, K)
             if k["par"]: _duvar(L0, k["duvar"], A, B, k["z1"], ust, 0, L, K)
+            _duvar_esya(k, A, B, d, n, L, ust, gizli)
     if k["bant"]:
         br, bh, bc = k["bant"]
         for halka in [k["P"]]:
@@ -234,6 +272,36 @@ def _uret_kutle(k, hepsi, rnd):
     if k["tavan"]:
         for M in (L0, L1): _kapak(M, "BeyazKirli", k["P"], k["z0"], k["IC"], True)
         if k["kati"]: _cap_c(k["P"], k["z0"], k["IC"])
+
+
+def _acik(A, d, n, L, z, gizli, dolu=()):
+    """Duvarın z kotunda başka kütleyle ve kapıyla kesilmeyen aralıkları: [(s0, s1)]."""
+    f = lambda s: not gizli(A + d * s + n * .12, z) and not any(a < s < b for a, b in dolu); m = max(2, int(L / .5) + 1); t = [L * i / m for i in range(m + 1)]; t[0], t[-1] = .02, L - .02; v = [f(s) for s in t]; r = []; bas = 0.0 if v[0] else None
+    for s0, s1, a, b in zip(t, t[1:], v, v[1:]):
+        if a == b: continue
+        for _ in range(6): o = (s0 + s1) / 2; s0, s1 = (o, s1) if f(o) == a else (s0, o)
+        if b: bas = s1
+        else: r.append((bas, s0)); bas = None
+    if bas is not None: r.append((bas, L))
+    return [q for q in r if q[1] - q[0] > .15]
+
+
+def _duvar_esya(k, A, B, d, n, L, ust, gizli):
+    """Çıplak kutu görünümünü kıran parçalar: yerde subasman, tepede harpuşta, köşede yağmur borusu."""
+    M = _S["L0"]; H = k["z1"] - k["z0"]; koyu = "BetonKoyu" if k["zd"] in ("Beyaz", "BeyazKirli", "Krem", "Bej", "BejTas", "GriAcik") else "GriKoyu"
+    if k["par"] and not k["bant"] and k["duvar"] not in DOSEME and L > .3:
+        for a, b in _acik(A, d, n, L, ust - .05, gizli): _prizma(M, A + d * (a - (.06 if a < .05 else 0)), A + d * (b + (.06 if b > L - .05 else 0)), ust - .05, ust + .07, .06, "BeyazKirli" if k["duvar"] == "Beyaz" else k["duvar"], n)
+    if abs(k["z0"]) < .05 and H > 2.4 and L > .3:
+        dolu = []
+        for p, q in _S["kapi"]:
+            a, b = sorted(((p - A) @ d, (q - A) @ d))
+            if abs((p - A) @ n) < .6 and abs((q - A) @ n) < .6: dolu.append((a - .06, b + .06))
+        for a, b in _acik(A, d, n, L, .2, gizli, dolu): _prizma(M, A + d * (a - (.035 if a < .05 else 0)), A + d * (b + (.035 if b > L - .05 else 0)), -.05, .32, .035, koyu, n)
+        if H > 5.5 and L > 9 and k["duvar"] not in DOSEME:
+            s = .2; c = A + d * s
+            if not any(gizli(c + n * .2, z) for z in (.5, H * .35, H * .7, H - .4)) and not any(a < s + .1 and b > s - .1 for a, b in dolu):
+                _prizma(M, c - d * .05, c + d * .05, .12, ust - .25, .1, "BeyazKirli", n); _prizma(M, c - d * .11, c + d * .11, ust - .42, ust - .2, .17, "BeyazKirli", n)
+                for z in np.arange(1.2, H, 2.4): _prizma(M, c - d * .075, c + d * .075, z, z + .05, .115, "Gri", n)
 
 
 def _cap_c(plan, z, ic=()):
@@ -276,6 +344,24 @@ def plaka(plan, z0, z1, renk="Beyaz", ust=None, kati=False, uzak=True, ic=()):
     if kati:
         for a, b in zip(P, P[1:] + P[:1]): _S["C"].yuz([(*a, z0), (*b, z0), (*b, z1), (*a, z1)], "c", None)
         _cap_c(P, z1, IC); _cap_c(P, z0, IC)
+
+
+def saksi(plan, h=.75, kal=.22, renk="Beyaz", toprak="Kahve"):
+    """Alçak duvarlı çiçeklik. İçine bitkiyi kampus_zemin.py diker (kampus_iz.json üzerinden)."""
+    P = _ccw(plan); ic = genislet(P, -kal); plaka(P, 0, h - .07, renk, kati=True, ic=[ic]); plaka(genislet(P, .035), h - .07, h, "BeyazKirli" if renk == "Beyaz" else "BejTas", ic=[genislet(ic, -.02)], uzak=False)
+    plaka(ic, 0, h - .13, toprak, uzak=False); _S["saksi"].append(([_g(p) for p in ic], _z(h - .13)))
+
+
+def tas_oturak(cx, cy, r, a0, a1, h=.42, en=.5, ara=.15, bas=True):
+    """Kavisli taş duvar, üstü ahşap latalı oturak."""
+    n = max(4, round(abs(a1 - a0) / 9)); plaka(yay(cx, cy, r, a0, a1, n) + yay(cx, cy, r - en, a1, a0, n), 0, h, "TasKaplama", ust="Beton", kati=True)
+    if bas:
+        for i in range(int(math.radians(abs(a1 - a0)) * r / ara)): a = a0 + (a1 - a0) * (i + .5) / int(math.radians(abs(a1 - a0)) * r / ara); t = math.radians(a); kutu((cx + (r - en / 2) * math.cos(t), cy + (r - en / 2) * math.sin(t), h + .035), (en + .1, ara * .72, .05), "KahveKoyu" if i % 4 else "Kahve", don=a, uzak=False)
+
+
+def tas_saksi(x, y, r, h=.4, n=14):
+    """Yuvarlak taş çiçeklik."""
+    P = cokgen(x, y, r, n); ic = cokgen(x, y, r - .2, n); plaka(P, 0, h, "TasKaplama", ust="Beton", kati=True, ic=[ic]); plaka(ic, 0, h - .08, "Kahve", uzak=False); _S["saksi"].append(([_g(p) for p in ic], _z(h - .08)))
 
 
 def sacak(plan, z, kal=.25, renk="Beyaz", uzak=True): plaka(plan, z, z + kal, renk, uzak=uzak)
@@ -426,7 +512,15 @@ def yazi(metin, x, y, z, boy, renk="Siyah", yon=270, kalin=.04, ortala=True, ara
 
 def klima(x, y, z, yon=270):
     """Duvara asılı klima dış ünitesi."""
-    with yerel(x, y, yon): kutu((.2, 0, z), (.34, .85, .6), "BeyazKirli", uzak=False); kutu((.375, -.1, z), (.02, .48, .48), "Gri", uzak=False)
+    with yerel(x, y, yon):
+        X = lambda *p: (*_g(p[:2]), _z(p[2])); M = _S["L0"]; kutu((.24, 0, z), (.3, .84, .58), "BeyazKirli", uzak=False); kutu((.24, 0, z + .3), (.33, .87, .03), "GriAcik", uzak=False)
+        for r0, r1, o0, o1, renk, t in ((.255, .225, .391, .405, "GriAcik", .9), (.225, .2, .405, .394, "Gri", .5)):
+            for i in range(14):
+                a, b = (math.tau * (i + j) / 14 for j in (0, 1)); _dortgen(M, renk, [X(o0, -.12 + r0 * math.cos(a), z + r0 * math.sin(a)), X(o0, -.12 + r0 * math.cos(b), z + r0 * math.sin(b)), X(o1, -.12 + r1 * math.cos(b), z + r1 * math.sin(b)), X(o1, -.12 + r1 * math.cos(a), z + r1 * math.sin(a))], [(.5, t)] * 4)
+        _dortgen(M, "Antrasit", [X(.394, -.12 + .2 * math.cos(math.tau * i / 14), z + .2 * math.sin(math.tau * i / 14)) for i in range(14)], [(.5, .5)] * 14)
+        for i in range(5): a = math.tau * i / 5; b = a + .75; _dortgen(M, "GriKoyu", [X(.397, -.12, z), X(.397, -.12 + .18 * math.cos(a), z + .18 * math.sin(a)), X(.402, -.12 + .18 * math.cos(b), z + .18 * math.sin(b))], [(.5, .8)] * 3)
+        kutu((.408, -.12, z), (.01, .4, .012), "GriAcik", uzak=False); kutu((.408, -.12, z), (.01, .012, .4), "GriAcik", uzak=False); [kutu((.394, .29, z - .18 + i * .06), (.008, .16, .02), "Gri", uzak=False) for i in range(7)]
+        [kutu((.2, s * .3, z - .31), (.4, .04, .04), "GriKoyu", uzak=False) for s in (-1, 1)]; kutu((.05, .46, z - .1), (.05, .05, .5), "BeyazKirli", uzak=False)
 
 
 def carpisma_kutu(c, s, don=0):
@@ -452,6 +546,7 @@ def _mesh(ad, M, renkli=True):
         ads = list(dict.fromkeys(M.m)); uv = me.uv_layers.new(name="UV")
         for a in ads: me.materials.append(bpy.data.materials.get(a) or bpy.data.materials.new(a))
         me.polygons.foreach_set("material_index", [ads.index(m) for m in M.m]); uv.data.foreach_set("uv", [c for u in M.uv for q in u for c in q])
+        if "Pencere" in ads: me.color_attributes.new("Col", "BYTE_COLOR", "CORNER").data.foreach_set("color_srgb", [c for f, k in zip(M.f, M.k) for _ in f for c in (k or (1, 1, 1, 1))])
     import bmesh
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bm.to_mesh(me); bm.free()
     if renkli: me.polygons.foreach_set("use_smooth", [True] * len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(32))
@@ -461,5 +556,7 @@ def _mesh(ad, M, renkli=True):
 def uret(ad):
     _yeni(); rnd = random.Random(ad); _eks[:] = [(0., 0., 0., 0.)]; BINALAR[ad]()
     for k in list(_S["kutle"]): _uret_kutle(k, _S["kutle"], rnd)
+    SAKSI[ad] = list(_S["saksi"])
+    if ad in SONRA: SONRA[ad]()   # içi gezilen binada kabuğu açar
     r = [_mesh(ad, _S["L0"]), _mesh(ad + "_L1", _S["L1"]), _mesh(ad + "_C", _S["C"], False)]; u = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons) if o else 0
     print(f"BINA {ad}: yakin {u(r[0])} uzak {u(r[1])} carpisma {u(r[2])} ucgen, yukseklik {max(v[2] for v in _S['L0'].v):.1f} m"); return r, [dict(P=p, IC=i, z0=a, z1=b) for p, i, a, b in _S["plan"]]
