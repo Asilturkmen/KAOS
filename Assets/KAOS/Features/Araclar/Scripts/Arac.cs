@@ -307,7 +307,6 @@ namespace Kaos.Araclar
             if (Surulen == this) AracDunya.Instance.Kamera.Sars(darbe);
             if (darbe > 2.5f && KaosPlayer.Local != null) KaosPlayer.Local.Fx.Impact(nokta.point, nokta.normal, Mathf.Min(24, Mathf.RoundToInt(darbe * 3f)));
             if (darbe > 4f) Can.TakeDamage((darbe - 3f) * 9f, kaynak);
-            if (darbe > 9f && Surulen == this) KaosPlayer.Local.Health.TakeDamage((darbe - 8f) * 5f, gameObject);
         }
 
         void Patla()
@@ -317,11 +316,10 @@ namespace Kaos.Araclar
             var icinde = Surulen == this;
             if (icinde)
             {
-                // Sürücü patlamadan savrularak kurtulur ama yaralanır
+                // Kaza aracı kırar, sürücünün canını götürmez: patlamadan savrularak kurtulur
                 In();
                 var p = KaosPlayer.Local;
                 p.Motor.AddVelocity((p.transform.position - transform.position).normalized * 7f + Vector3.up * 8f);
-                p.Health.TakeDamage(45f, gameObject);
             }
             Farlar = false;
             AlarmBitis = 0f;

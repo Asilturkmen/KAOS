@@ -7,6 +7,7 @@ namespace Kaos
     {
         static float? sensitivity;
         static float? fov;
+        static float? volume;
 
         public static float Sensitivity
         {
@@ -19,6 +20,21 @@ namespace Kaos
             get => fov ??= PlayerPrefs.GetFloat("kaos.fov", 80f);
             set => Save("kaos.fov", ref fov, value);
         }
+
+        /// <summary>Oyunun genel ses düzeyi, 0-1.</summary>
+        public static float Volume
+        {
+            get => volume ??= PlayerPrefs.GetFloat("kaos.ses", 1f);
+            set
+            {
+                Save("kaos.ses", ref volume, value);
+                ApplyVolume();
+            }
+        }
+
+        // Kare alınınca çubuğun ortası kulağa da yarı ses gibi gelir
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void ApplyVolume() => AudioListener.volume = Volume * Volume;
 
         /// <summary>Zayıf bilgisayarlar için hafif görüntü: düşük çözünürlük, sade gölge, daha yakın görüş mesafesi.</summary>
         public static bool LightGraphics
