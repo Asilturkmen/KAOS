@@ -1,0 +1,50 @@
+using UnityEngine;
+
+namespace Kaos
+{
+    /// <summary>Mermi izi ve isabet kıvılcımı. Objeler baştan yaratılır, atış başına yeni obje çıkmaz.</summary>
+    public class CombatFx : MonoBehaviour
+    {
+        const int TracerCount = 12;
+        const float TracerTime = 0.06f;
+
+        [SerializeField] ParticleSystem sparks;
+        [SerializeField] LineRenderer tracerTemplate;
+
+        readonly LineRenderer[] tracers = new LineRenderer[TracerCount];
+        readonly float[] hideAt = new float[TracerCount];
+        int next;
+
+        void Awake()
+        {
+            tracers[0] = tracerTemplate;
+            for (var i = 1; i < TracerCount; i++) tracers[i] = Instantiate(tracerTemplate, tracerTemplate.transform.parent);
+            foreach (var tracer in tracers) tracer.enabled = false;
+        }
+
+        void Update()
+        {
+            for (var i = 0; i < TracerCount; i++)
+                if (tracers[i].enabled && Time.time >= hideAt[i]) tracers[i].enabled = false;
+        }
+
+        public void Tracer(Vector3 from, Vector3 to)
+        {
+            tracers[next].SetPosition(0, from);
+            tracers[next].SetPosition(1, to);
+            tracers[next].enabled = true;
+            hideAt[next] = Time.time + TracerTime;
+            next = (next + 1) % TracerCount;
+        }
+
+        public void Impact(Vector3 point, Vector3 normal, int count = 8)
+        {
+            var emit = new ParticleSystem.EmitParams { position = point + normal * 0.02f };
+            for (var i = 0; i < count; i++)
+            {
+                emit.velocity = (normal + Random.insideUnitSphere * 0.8f) * Random.Range(2f, 5f);
+                sparks.Emit(emit, 1);
+            }
+        }
+    }
+}

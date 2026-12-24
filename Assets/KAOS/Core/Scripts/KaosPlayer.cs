@@ -3,29 +3,48 @@ using UnityEngine.InputSystem;
 
 namespace Kaos
 {
-    /// <summary>Ortak yürüyen oyuncu. WASD, Shift koş, Space zıpla, E kullan, Esc fareyi bırak.</summary>
+    /// <summary>
+    /// Ortak birinci şahıs oyuncu: tuşları okur, hareket/kamera/silah parçalarını sırayla çalıştırır.
+    /// WASD koş, Ctrl yürü, Shift kay, C eğil, Space zıpla, sol tık ateş, sağ tık nişan, R şarjör, E kullan.
+    /// </summary>
     [RequireComponent(typeof(CharacterController), typeof(Health))]
+    [RequireComponent(typeof(PlayerMotor), typeof(PlayerView), typeof(PlayerWeapons))]
+    [RequireComponent(typeof(PlayerSounds), typeof(CombatFx), typeof(KaosHud))]
     public class KaosPlayer : MonoBehaviour
     {
-        [SerializeField] Camera view;
-        [SerializeField] float walkSpeed = 6f;
-        [SerializeField] float runSpeed = 11f;
-        [SerializeField] float jumpHeight = 1.6f;
-        [SerializeField] float gravity = -22f;
-        [SerializeField] float lookSensitivity = 0.12f;
+        [Header("Tuşlar")]
+        [SerializeField] Key walkKey = Key.LeftCtrl;
+        [SerializeField] Key slideKey = Key.LeftShift;
+        [SerializeField] Key crouchKey = Key.C;
+        [SerializeField] Key jumpKey = Key.Space;
+        [SerializeField] Key reloadKey = Key.R;
+        [SerializeField] Key interactKey = Key.E;
+
+        [Header("Ayarlar")]
         [SerializeField] float interactRange = 3.5f;
+        [SerializeField] float aimSpeedMultiplier = 0.55f;
+        [SerializeField] KaosCharacter character;
 
         CharacterController body;
-        IInteractable target;
-        float pitch;
-        float verticalSpeed;
         bool controlEnabled = true;
 
         public static KaosPlayer Local { get; private set; }
-        public Camera View => view;
-        public Health Health { get; private set; }
+        /// <summary>Esc menüsü açık mı? Oyun durmaz, yalnızca oyuncu girdisi kesilir.</summary>
+        public bool MenuOpen { get; private set; }
 
-        /// <summary>Araca binince false, inince true yap. Kapalıyken yürüme, çarpışma ve kamera durur.</summary>
+        public Camera View => CameraRig.Camera;
+        public Health Health { get; private set; }
+        public PlayerMotor Motor { get; private set; }
+        public PlayerView CameraRig { get; private set; }
+        public PlayerWeapons Weapons { get; private set; }
+        public PlayerSounds Sounds { get; private set; }
+        public CombatFx Fx { get; private set; }
+        /// <summary>Oyuncunun gövdesi. Kendi kamerandan yalnızca bacakları ve gölgesi görünür.</summary>
+        public KaosCharacter Character => character;
+        /// <summary>Şu an bakılan ve E ile kullanılabilecek obje, yoksa null.</summary>
+        public IInteractable Target { get; private set; }
+
+        /// <summary>Araca binince false, inince true yap. Kapalıyken hareket, çarpışma, silah, gövde ve kamera durur.</summary>
         public bool ControlEnabled
         {
             get => controlEnabled;
@@ -33,9 +52,10 @@ namespace Kaos
             {
                 controlEnabled = value;
                 body.enabled = value;
-                view.gameObject.SetActive(value);
-                verticalSpeed = 0f;
-                target = null;
+                View.gameObject.SetActive(value);
+                character.gameObject.SetActive(value);
+                Motor.Stop();
+                Target = null;
             }
         }
 
@@ -44,10 +64,23 @@ namespace Kaos
             Local = this;
             body = GetComponent<CharacterController>();
             Health = GetComponent<Health>();
+            Motor = GetComponent<PlayerMotor>();
+            CameraRig = GetComponent<PlayerView>();
+            Weapons = GetComponent<PlayerWeapons>();
+            Sounds = GetComponent<PlayerSounds>();
+            Fx = GetComponent<CombatFx>();
             Health.Died += Respawn;
+            character.SetFirstPerson(true);
         }
 
-        void Start() => Cursor.lockState = CursorLockMode.Locked;
+        void Start() => SetMenu(false);
+
+        public void SetMenu(bool open)
+        {
+            MenuOpen = open;
+            Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = open;
+        }
 
         void Update()
         {
@@ -55,16 +88,30 @@ namespace Kaos
             var mouse = Mouse.current;
             if (keyboard == null || mouse == null) return;
 
-            if (keyboard.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
-            else if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+            // Fareyi geri kilitleyen tık ateş etmesin diye kilit durumu önce okunur
+            var locked = Cursor.lockState == CursorLockMode.Locked;
+            if (keyboard.escapeKey.wasPressedThisFrame) SetMenu(!MenuOpen);
+            else if (!MenuOpen && !locked && mouse.leftButton.wasPressedThisFrame) SetMenu(false);
 
             if (!controlEnabled) return;
 
-            if (Cursor.lockState == CursorLockMode.Locked) Look(mouse.delta.ReadValue());
-            Move(keyboard);
+            if (locked) CameraRig.Look(mouse.delta.ReadValue());
+            Motor.Tick(MenuOpen ? new MoveInput { SpeedMultiplier = 1f } : ReadMove(keyboard));
             if (transform.position.y < -40f) Respawn();
+            CameraRig.Tick(Weapons.Current != null ? Weapons.Current.AimFov : 0f);
+            Weapons.Tick(keyboard, mouse, locked && !MenuOpen, keyboard[reloadKey].wasPressedThisFrame);
+            character.Pose(new CharacterPose
+            {
+                Velocity = Motor.Velocity,
+                Grounded = Motor.IsGrounded,
+                Crouching = Motor.IsCrouching,
+                Sliding = Motor.IsSliding,
+                LookPitch = CameraRig.Pitch,
+                StridePhase = Motor.StridePhase,
+            });
+
             FindTarget();
-            if (target != null && keyboard.eKey.wasPressedThisFrame) target.Interact(this);
+            if (Target != null && !MenuOpen && keyboard[interactKey].wasPressedThisFrame) Target.Interact(this);
         }
 
         public void Teleport(Vector3 position, Quaternion rotation)
@@ -73,51 +120,37 @@ namespace Kaos
             body.enabled = false;
             transform.SetPositionAndRotation(position, rotation);
             body.enabled = wasEnabled;
-            verticalSpeed = 0f;
+            Motor.Stop();
+            CameraRig.Snap();
         }
+
+        MoveInput ReadMove(Keyboard k) => new()
+        {
+            Move = new Vector2(
+                (k.dKey.isPressed ? 1f : 0f) - (k.aKey.isPressed ? 1f : 0f),
+                (k.wKey.isPressed ? 1f : 0f) - (k.sKey.isPressed ? 1f : 0f)),
+            Walk = k[walkKey].isPressed,
+            Crouch = k[crouchKey].isPressed,
+            JumpPressed = k[jumpKey].wasPressedThisFrame,
+            SlidePressed = k[slideKey].wasPressedThisFrame,
+            SlideHeld = k[slideKey].isPressed,
+            SpeedMultiplier = Weapons.Current != null && Weapons.Current.IsAiming ? aimSpeedMultiplier : 1f,
+        };
 
         void Respawn()
         {
             Health.ResetHealth();
+            Weapons.RefillAll();
             var spawn = KaosGame.Instance.RandomSpawn();
             Teleport(spawn.position, spawn.rotation);
         }
 
-        void Look(Vector2 delta)
-        {
-            delta *= lookSensitivity;
-            transform.Rotate(0f, delta.x, 0f);
-            pitch = Mathf.Clamp(pitch - delta.y, -88f, 88f);
-            view.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
-        }
-
-        void Move(Keyboard k)
-        {
-            var x = (k.dKey.isPressed ? 1f : 0f) - (k.aKey.isPressed ? 1f : 0f);
-            var z = (k.wKey.isPressed ? 1f : 0f) - (k.sKey.isPressed ? 1f : 0f);
-            var direction = transform.TransformDirection(Vector3.ClampMagnitude(new Vector3(x, 0f, z), 1f));
-
-            if (body.isGrounded)
-                verticalSpeed = k.spaceKey.wasPressedThisFrame ? Mathf.Sqrt(-2f * gravity * jumpHeight) : -2f;
-            verticalSpeed += gravity * Time.deltaTime;
-
-            var speed = k.leftShiftKey.isPressed ? runSpeed : walkSpeed;
-            body.Move((direction * speed + Vector3.up * verticalSpeed) * Time.deltaTime);
-        }
-
         void FindTarget()
         {
-            target = Physics.Raycast(view.transform.position, view.transform.forward, out var hit, interactRange)
+            var view = View.transform;
+            Target = Physics.Raycast(view.position, view.forward, out var hit, interactRange)
                 ? hit.collider.GetComponentInParent<IInteractable>()
                 : null;
-        }
-
-        void OnGUI()
-        {
-            if (!controlEnabled) return;
-            var center = new Vector2(Screen.width, Screen.height) / 2f;
-            GUI.DrawTexture(new Rect(center.x - 2f, center.y - 2f, 4f, 4f), Texture2D.whiteTexture);
-            if (target != null) GUI.Label(new Rect(center.x + 14f, center.y - 10f, 400f, 24f), $"[E] {target.Prompt}");
         }
     }
 }
