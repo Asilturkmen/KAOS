@@ -8,7 +8,19 @@ Tek ortak harita, herkes kafasındakini ekliyor: araba, uzaylı, silah, ne olurs
 2. Bir kere `git lfs install` çalıştır, sonra repoyu klonla.
 3. Projeyi aç, `Assets/KAOS/Map/KaosMap.unity` sahnesini aç, Play'e bas.
 
-Kontroller: **WASD** yürü, **Shift** koş, **Space** zıpla, **E** kullan, **Esc** fareyi bırak.
+## Kontroller
+
+| Tuş | Ne yapar |
+|---|---|
+| WASD | Koş |
+| Ctrl (basılı) | Yavaş yürü |
+| Shift | Kay. Havada basılı tutarsan inince kayarsın, kayarken zıplarsan hızın korunur |
+| C (basılı) | Eğil |
+| Space | Zıpla |
+| Sol tık / Sağ tık | Ateş / Nişan |
+| R, 1-9, tekerlek | Şarjör, silah değiştir |
+| E | Kullan |
+| Esc | Menü: fare hassasiyeti ve görüş açısı (kendi bilgisayarında saklanır) |
 
 ## Kendi özelliğini ekle
 
@@ -34,6 +46,11 @@ Harita sahnesine dokunmana gerek yok. Oyun başlayınca `Resources/KaosFeatures`
 | Ne | Ne işe yarar |
 |---|---|
 | `KaosPlayer.Local` | Oyuncu. Araca binince `ControlEnabled = false`, inince `Teleport(...)` ve `ControlEnabled = true` |
+| `KaosPlayer.Local.Motor.AddVelocity(v)` | Oyuncuyu it: patlama, zıplama tahtası |
+| `KaosPlayer.Local.Weapons.Add(silahPrefab)` | Oyuncuya silah ver |
+| `WeaponPickup` | Yerden E ile alınan silah |
+| `HitscanWeapon` / `Weapon` | Yeni silah: `Core/Weapons/Tufek.prefab`'ı kendi klasörüne kopyalayıp değerleri değiştir, ya da `Weapon`'dan miras alıp `Shoot` yaz |
+| `KaosKarakter.prefab` | Animasyonlu karakter. Sahneye koyup hareket ettirince kendisi yürür, koşar |
 | `IInteractable` | E ile kullanılan her şey. Objede collider olmalı |
 | `Health` | Ortak can. `TakeDamage(miktar, kaynak)`, `Died` olayı. Silah uzaylıyı, uzaylı oyuncuyu bununla vurur |
 | `KaosGame.RandomPoint(50f)` | Merkezden en fazla 50 m uzakta rastgele zemin noktası |

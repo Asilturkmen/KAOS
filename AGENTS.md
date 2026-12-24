@@ -14,6 +14,8 @@ Buna göre davran:
 
 - Unity **6000.7.0f1**, URP, yeni Input System (`Keyboard.current`, `Mouse.current`). Eski `Input.GetKey` çalışmaz.
 - Oyun şu an tek kişilik, ağ kodu yok.
+- Görünüm: stilize, yumuşak hatlı, hafif çizgi film. Ortak renkler `Core/Models/Materials` içinde. Modeller `ArtSource/kaos_modeller.py` ile Blender'da üretilir.
+- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, 1-9, Esc, fare. Yeni özellikte bunlarla çakışan tuş seçme.
 - Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 1500 x 1500 m, merkez `(0, 0, 0)`, zemin `y = 0`.
 
 ```
@@ -32,6 +34,11 @@ Assets/KAOS/
 
 ## Ortak kodu kullan, yenisini yazma
 
+- `KaosPlayer.Local.Motor`: hareket. Oyuncuyu itmek için `AddVelocity(v)`, durum için `IsGrounded`, `IsSliding`, `Speed`. Transform'u elle oynatma, `Teleport` kullan.
+- `KaosPlayer.Local.Weapons`: `Add(silahPrefab)` silah verir. Yerdeki silah için `WeaponPickup` kullan.
+- `Weapon`: silah temeli (şarjör, atış hızı, geri tepme, nişan, elde duruş hazır). Mermili silah için `HitscanWeapon` prefab'ını kopyala, farklı bir şey için miras alıp yalnızca `Shoot(Ray aim)` yaz ve isabette `Owner.Weapons.ReportHit(öldüMü)` çağır.
+- `KaosCharacter` (`KaosKarakter.prefab`): kodla canlanan gövde. "Self Driven" açıkken herhangi bir objenin altında hareketine göre yürür, koşar. Eline silah vermek için `Hold(HeldModel)`.
+- `Spring`: yaylı hareket hissi için hazır yapı.
 - `KaosPlayer.Local`: oyuncu. Araca binince `ControlEnabled = false`, inince `Teleport(...)` ve `ControlEnabled = true`. `ControlEnabled` kapalıyken oyuncunun kamerası da kapanır, araç kendi kamerasını açmalı.
 - `IInteractable`: E ile kullanılan objeler. Objede veya çocuğunda collider olmalı.
 - `Health`: can taşıyan her şeye ekle, hasarı `TakeDamage(miktar, kaynak)` ile ver, ölümü `Died` olayından dinle. Özellikler birbirini tanımadan bu sayede etkileşir.
