@@ -1,0 +1,5 @@
+F1 arabası (Models, Textures, Audio)
+
+Model: Mert Demirdöven'in KuzgunK01 projesi (Blender). Unity'ye ArtSource/f1/aktar.py ve doku.py ile verilir; .blend dosyası bu depoda yoktur.
+Motor sesi: ArtSource/f1/sesler.py ile kodla üretildi.
+Kaplama: Red Bull RB22 (2026) görünümüdür. Red Bull, Oracle, Ford, Mobil 1 ve diğer logolar kendi sahiplerinin markasıdır; CC0 ya da açık lisanslı DEĞİLDİR.
