@@ -473,6 +473,53 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 0
   m_ApplyActiveColorSpace: 1
+--- !u!1 &3015157334972542660
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6854658368830244201}
+  - component: {fileID: 2081853431818498684}
+  m_Layer: 0
+  m_Name: Enkaz
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6854658368830244201
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3015157334972542660}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 631552874257765633}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2081853431818498684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3015157334972542660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 641b22b60617b3842bef398fabead587, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Araclar.Enkaz
+  camMalzemesi: {fileID: 2100000, guid: 0543eec3d736a854cb1e84de4c80dc90, type: 2}
+  sacMalzemesi: {fileID: 2100000, guid: 83797cd548e26bc4b83ead3d6f2781ac, type: 2}
+  camSesi: {fileID: 8300000, guid: 695e9ca8bec63a648904f40d6be18945, type: 3}
 --- !u!1 &3357291864441631326
 GameObject:
   m_ObjectHideFlags: 0
@@ -507,6 +554,7 @@ Transform:
   - {fileID: 5596467445338855096}
   - {fileID: 6780547172920457791}
   - {fileID: 2595558154269562015}
+  - {fileID: 6854658368830244201}
   - {fileID: 1229283849136776040}
   - {fileID: 4970901721824222547}
   m_Father: {fileID: 0}

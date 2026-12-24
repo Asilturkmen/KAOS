@@ -300,12 +300,34 @@ namespace Kaos.Araclar
             gevsek++;
             d.aci = 0f;
             d.hiz = d.acan * Mathf.Lerp(30f, d.tanim.tur == ParcaTuru.Kapi ? 180f : 380f, siddet);
+            if (d.tanim.tur == ParcaTuru.Kapi) KapiylaGidenler(d);
             if (d.tanim.tur != ParcaTuru.Tampon) return;
             // tampon vurulan ucundan sarkar, öteki ucundan tutunur
             var tutan = darbe.x > 0f ? -1f : 1f;
             d.mil = d.icKutu.center + Vector3.right * (tutan * d.icKutu.extents.x * 0.85f);
             d.kol = Vector3.right * (-tutan * 0.7f);
             d.acan = tutan;
+        }
+
+        /// <summary>Kapı yerinden oynayınca köşesindeki ayna düşer, üstündeki yazı (taksi, güvenlik) dökülür.</summary>
+        void KapiylaGidenler(Durum kapi)
+        {
+            foreach (var d in durumlar)
+            {
+                if (d.tanim.tur == ParcaTuru.Ayna && d.hal == Hal.Saglam && !d.kopacak && d.yer.x * kapi.kutu.center.x > 0f && Mathf.Abs(d.yer.z - kapi.yer.z) < 0.4f) Koparacak(d, 0.05f, Vector3.zero);
+                if (d.t.name != "Ek") continue;
+                var m = ezilme.Kopya(d.ez);
+                var alan = kapi.kutu;
+                alan.Expand(new Vector3(0.12f, 0.05f, 0.05f));
+                m.GetVertices(koseler);
+                for (var alt = 0; alt < m.subMeshCount; alt++)
+                {
+                    m.GetTriangles(ucgenler, alt);
+                    for (var i = ucgenler.Count - 3; i >= 0; i -= 3)
+                        if (alan.Contains((koseler[ucgenler[i]] + koseler[ucgenler[i + 1]] + koseler[ucgenler[i + 2]]) / 3f)) ucgenler.RemoveRange(i, 3);
+                    m.SetTriangles(ucgenler, alt, false);
+                }
+            }
         }
 
         /// <summary>Uzaktan sağlam görünmesin diye ezilen araç, seçilemeyecek kadar uzaklaşana dek yakın modelle çizilir.</summary>
@@ -442,7 +464,9 @@ namespace Kaos.Araclar
         {
             if (d.hal == Hal.Gevsek) gevsek--;
             if (d.kopacak) { d.kopacak = false; kopacak--; }
+            var saglamdi = d.hal == Hal.Saglam;
             d.hal = Hal.Kopuk;
+            if (saglamdi && d.tanim.tur == ParcaTuru.Kapi) KapiylaGidenler(d);
             KopukParca++;
             d.t.GetPositionAndRotation(out var yer, out var yon);
             var kopya = ezilme.Ayir(d.ez);

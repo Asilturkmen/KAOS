@@ -293,6 +293,7 @@ GameObject:
   - component: {fileID: 3045420350081978003}
   - component: {fileID: 7528540032503994374}
   - component: {fileID: 4381411028967666241}
+  - component: {fileID: 7511063011102421308}
   m_Layer: 0
   m_Name: Suv
   m_TagString: Untagged
@@ -517,6 +518,7 @@ MonoBehaviour:
   kapilar:
   - mentese: {fileID: 5536362174790232797}
     aciklik: -62
+    ayna: {fileID: 0}
   yolcuKapisi: 0
   farIsigi: {fileID: 7327567614756822468}
   stopIsigi: {fileID: 325911764523964629}
@@ -537,6 +539,32 @@ MonoBehaviour:
   korna: {fileID: 8300000, guid: b4801a21f982105478d0faa514357d03, type: 3}
   kapiAcSesi: {fileID: 8300000, guid: 7965e3dad12685e418fca3fd0cd2fffd, type: 3}
   kapiSesi: {fileID: 8300000, guid: 1d5e86c915ee82740941c8292b73f057, type: 3}
+--- !u!114 &7511063011102421308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1460980570144366415}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 148e5556287a99a468bcbba9a69797f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Araclar.AracHasar
+  parcalar:
+  - gorsel: {fileID: 7454768072085918043}
+    tur: 0
+    cam: 2
+  - gorsel: {fileID: 4510302447114145697}
+    tur: 4
+    cam: 2
+  - gorsel: {fileID: 5799217643456401614}
+    tur: 0
+    cam: -1
+  - gorsel: {fileID: 6623233788866779986}
+    tur: 0
+    cam: -1
+  orta: {fileID: 8429391408586194577}
 --- !u!1 &1504665308245911116
 GameObject:
   m_ObjectHideFlags: 0

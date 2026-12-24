@@ -30,7 +30,7 @@ Araçta (yanına gidip **E** ile çal, yine **E** ile in):
 | Tuş | Ne yapar |
 |---|---|
 | W / S, A / D | Gaz, fren ve geri, direksiyon |
-| Space | El freni |
+| Space | El freni (virajda kısa basıp gaza dön: drift) |
 | C | Kamera |
 | H | Korna |
 | L | Farlar |

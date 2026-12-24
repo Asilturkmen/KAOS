@@ -498,6 +498,7 @@ GameObject:
   - component: {fileID: 4977863704692429378}
   - component: {fileID: 5518025288419056840}
   - component: {fileID: 8918467449254333788}
+  - component: {fileID: 6406715188362831437}
   m_Layer: 0
   m_Name: Otobus
   m_TagString: Untagged
@@ -707,12 +708,16 @@ MonoBehaviour:
   kapilar:
   - mentese: {fileID: 6737663935934616336}
     aciklik: 86
+    ayna: {fileID: 0}
   - mentese: {fileID: 1164471403054438497}
     aciklik: -86
+    ayna: {fileID: 0}
   - mentese: {fileID: 2139775666389249979}
     aciklik: 86
+    ayna: {fileID: 0}
   - mentese: {fileID: 583587995577931223}
     aciklik: -86
+    ayna: {fileID: 0}
   yolcuKapisi: 1
   farIsigi: {fileID: 1869561017746139635}
   stopIsigi: {fileID: 909799166101329041}
@@ -736,6 +741,41 @@ MonoBehaviour:
   korna: {fileID: 8300000, guid: ee6ab147525059f4887350ff8be89cee, type: 3}
   kapiAcSesi: {fileID: 8300000, guid: 49313c7ba17fd4a438d9e1316f7a9bff, type: 3}
   kapiSesi: {fileID: 8300000, guid: 49313c7ba17fd4a438d9e1316f7a9bff, type: 3}
+--- !u!114 &6406715188362831437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4241899093000784151}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 148e5556287a99a468bcbba9a69797f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Araclar.AracHasar
+  parcalar:
+  - gorsel: {fileID: 6309398030710539735}
+    tur: 0
+    cam: 1
+  - gorsel: {fileID: 7842888519850958784}
+    tur: 4
+    cam: 1
+  - gorsel: {fileID: 1971919132168875033}
+    tur: 4
+    cam: 1
+  - gorsel: {fileID: 3946079549312937928}
+    tur: 4
+    cam: 1
+  - gorsel: {fileID: 5080781066524645415}
+    tur: 4
+    cam: 1
+  - gorsel: {fileID: 2822650981458335163}
+    tur: 0
+    cam: -1
+  - gorsel: {fileID: 1139885841502135125}
+    tur: 0
+    cam: -1
+  orta: {fileID: 126638439767050903}
 --- !u!1 &4658696858331202112
 GameObject:
   m_ObjectHideFlags: 0

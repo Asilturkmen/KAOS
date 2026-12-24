@@ -18,6 +18,8 @@ namespace Kaos.Araclar
         {
             public Transform mentese;
             public float aciklik;
+            [Tooltip("Kapıya takılı ayna, onunla birlikte açılır.")] public Transform ayna;
+            [NonSerialized] public Vector3 aynaYeri;
         }
 
         [SerializeField] string ad = "Araba";
@@ -92,6 +94,7 @@ namespace Kaos.Araclar
             Can = GetComponent<Health>();
             TryGetComponent(out hasar);
             kapiAcisi = new float[kapilar.Length];
+            foreach (var k in kapilar) if (k.ayna != null) k.aynaYeri = k.ayna.localPosition;
             Can.Died += Patla;
             farIsigi.SetActive(false);
             stopIsigi.SetActive(false);
@@ -113,7 +116,7 @@ namespace Kaos.Araclar
             AlarmBitis = 0f;
             farIsigi.SetActive(false);
             stopIsigi.SetActive(false);
-            for (var i = 0; i < kapilar.Length; i++) { kapiAcisi[i] = 0f; kapilar[i].mentese.localRotation = Quaternion.identity; }
+            for (var i = 0; i < kapilar.Length; i++) { kapiAcisi[i] = 0f; KapiCevir(kapilar[i], 0f); }
             if (Can.Current < Can.Max) Can.ResetHealth();
             if (hasar != null) hasar.Onar();
             Fizik.Suruluyor = false;
@@ -260,8 +263,15 @@ namespace Kaos.Araclar
                 var hedef = kapiAcik ? kapilar[i].aciklik : 0f;
                 if (kapiAcisi[i] == hedef) continue;
                 kapiAcisi[i] = Mathf.MoveTowards(kapiAcisi[i], hedef, (yolcuKapisi ? 130f : 230f) * Time.deltaTime);
-                kapilar[i].mentese.localRotation = Quaternion.Euler(0f, kapiAcisi[i], 0f);
+                KapiCevir(kapilar[i], kapiAcisi[i]);
             }
+        }
+
+        static void KapiCevir(Kapi k, float aci)
+        {
+            var don = Quaternion.Euler(0f, aci, 0f);
+            k.mentese.localRotation = don;
+            if (k.ayna != null) k.ayna.SetLocalPositionAndRotation(k.mentese.localPosition + don * (k.aynaYeri - k.mentese.localPosition), don);
         }
 
         /// <summary>Ters dönen ya da sıkışan aracı olduğu yerde tekerlekleri üstüne koyar.</summary>

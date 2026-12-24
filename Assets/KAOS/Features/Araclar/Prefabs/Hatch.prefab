@@ -336,8 +336,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   - {fileID: 2100000, guid: be0a0c45ae3f69843a54f46086728ccd, type: 2}
+  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   - {fileID: 2100000, guid: 7cbd6901a8b52b0469c9e4cd203854cd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -500,6 +500,7 @@ GameObject:
   - component: {fileID: 8297823729154754272}
   - component: {fileID: 4909822716421916005}
   - component: {fileID: 560642009035341425}
+  - component: {fileID: 6806397612542422159}
   m_Layer: 0
   m_Name: Hatch
   m_TagString: Untagged
@@ -724,6 +725,7 @@ MonoBehaviour:
   kapilar:
   - mentese: {fileID: 7647622199550245267}
     aciklik: -62
+    ayna: {fileID: 0}
   yolcuKapisi: 0
   farIsigi: {fileID: 7935272645187419915}
   stopIsigi: {fileID: 8067680686729556328}
@@ -744,6 +746,32 @@ MonoBehaviour:
   korna: {fileID: 8300000, guid: b4801a21f982105478d0faa514357d03, type: 3}
   kapiAcSesi: {fileID: 8300000, guid: 7965e3dad12685e418fca3fd0cd2fffd, type: 3}
   kapiSesi: {fileID: 8300000, guid: 1d5e86c915ee82740941c8292b73f057, type: 3}
+--- !u!114 &6806397612542422159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3051589027960008935}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 148e5556287a99a468bcbba9a69797f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Araclar.AracHasar
+  parcalar:
+  - gorsel: {fileID: 8998002253003625326}
+    tur: 0
+    cam: 2
+  - gorsel: {fileID: 8981006542754551321}
+    tur: 4
+    cam: 2
+  - gorsel: {fileID: 7476922461500185545}
+    tur: 0
+    cam: -1
+  - gorsel: {fileID: 8530297256202460093}
+    tur: 0
+    cam: -1
+  orta: {fileID: 2064989376971519183}
 --- !u!1 &6152313704954113436
 GameObject:
   m_ObjectHideFlags: 0
@@ -1090,9 +1118,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   - {fileID: 2100000, guid: be0a0c45ae3f69843a54f46086728ccd, type: 2}
   - {fileID: 2100000, guid: 7cbd6901a8b52b0469c9e4cd203854cd, type: 2}
-  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

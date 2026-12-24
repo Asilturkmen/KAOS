@@ -46,6 +46,10 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 ## Araçlar
 
 - Modeller `ArtSource/arac` içinde. `aktar.py` ile FBX'i yenilersen malzeme sırası değişebilir: ardından mutlaka **KAOS > Araçları Kur** çalıştır, yoksa cam ile gövde rengi karışır.
+- Sürüş ArabaSumo'dan uyarlandı (`AracFizik`). `ortakSurus` açık araçlar aynı ayarı kullanır, kuvvetler ağırlıkla ölçeklenir; otobüs, DA VINCI ve F1 kendi sayılarıyla gider. Sayıları değiştirirsen ölç, Sedan'ın değerleri: 0-100 4,4 sn, son hız 185 km/s, 54 km/s virajda 1,25 g ve 8 derece yatma, 0,25 sn el freni ile 40 derece drift.
+- El freni aniden çekilince arkayı savuran itki `SavurmaGucu` ve `SavurmaHizi`. Basılı tutunca araç kendi etrafında döner, bilerek böyle.
+- Hasar `AracHasar` (ezik, cam, kopan parça, teker), enkaz `Enkaz`. Eşikler `Direncler` tablosunda. Kopan parça için FBX'te `<Model>_<Ad>` mesh'i ve `.txt`'de `Parca_<Ad>` pivotu gerekir, şimdilik yalnızca Sedan ve Spor'da var. Diğerlerinde ezilme, cam, sürücü kapısı ve teker çalışır.
+- Araç kamerasını betikle çekerken `Camera.Render()` bir önceki karenin yerini gösterir. `targetTexture` verip iki kare bekle. Unity penceresi odakta değilken oyun menüyü açar ve tuşlar kesilir, testte aracı `Arac.Sur(...)` ile sür.
 - Park yerleri `ArtSource/arac/park.py`'den gelir, `KampusCizer` araç çizmez.
 
 ## Hız (önemli)

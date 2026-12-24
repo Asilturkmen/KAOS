@@ -343,7 +343,7 @@ namespace Kaos.Araclar.Editor
             so = new SerializedObject(a);
             var kp = so.FindProperty("kapilar");
             kp.arraySize = kapilar.Count;
-            for (var i = 0; i < kapilar.Count; i++) { var t = kp.GetArrayElementAtIndex(i); t.FindPropertyRelative("mentese").objectReferenceValue = kapilar[i].Item1; t.FindPropertyRelative("aciklik").floatValue = kapilar[i].Item2; }
+            for (var i = 0; i < kapilar.Count; i++) { var t = kp.GetArrayElementAtIndex(i); t.FindPropertyRelative("mentese").objectReferenceValue = kapilar[i].Item1; t.FindPropertyRelative("aciklik").floatValue = kapilar[i].Item2; if (kapilar[i].Item1.name == "Kapi") t.FindPropertyRelative("ayna").objectReferenceValue = kok.transform.Find("AynaSag"); }
             so.ApplyModifiedPropertiesWithoutUndo();
             HasarKur(kok, ezilen, orta);
             var p = PrefabUtility.SaveAsPrefabAsset(kok, K + "Prefabs/" + ad + ".prefab");
