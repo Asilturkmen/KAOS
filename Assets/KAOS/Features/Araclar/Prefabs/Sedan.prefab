@@ -90,6 +90,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &386419942712545992
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 23626967512098188}
+  m_Layer: 0
+  m_Name: Gosterge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &23626967512098188
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386419942712545992}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0.36, y: 0.8904377, z: 0.5019999}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3547661940554015420}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &464067389483951223
 GameObject:
   m_ObjectHideFlags: 0
@@ -786,6 +817,7 @@ Transform:
   - {fileID: 3320877156134298336}
   - {fileID: 8026165447677475484}
   - {fileID: 1302387659031780072}
+  - {fileID: 23626967512098188}
   - {fileID: 736404943344685457}
   - {fileID: 604290848884850071}
   - {fileID: 7929746629547484824}
@@ -933,6 +965,9 @@ MonoBehaviour:
     nokta: {x: 0.7864, y: 0.325, z: -1.33}
     on: 0
   yaricap: 0.325
+  ortakSurus: 1
+  motorCarpani: 1
+  tutunmaCarpani: 1
   guc: 105
   azamiIvme: 5.4
   azamiHiz: 53
@@ -940,7 +975,7 @@ MonoBehaviour:
   arkaPay: 0
   vitesSayisi: 5
   tutunma: 1.1
-  elFreniTutunma: 0.42
+  elFreniTutunma: 0.4
   frenIvmesi: 9.5
   direksiyonAcisi: 36
   yaylanma: 0.095
@@ -969,6 +1004,7 @@ MonoBehaviour:
   - {fileID: 7929746629547484824}
   direksiyon: {fileID: 2900983090226667003}
   direksiyonEgimi: 62
+  gosterge: {fileID: 23626967512098188}
   kapilar:
   - mentese: {fileID: 6607221587695974715}
     aciklik: -62

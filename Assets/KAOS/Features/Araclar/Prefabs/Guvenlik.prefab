@@ -488,6 +488,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1774058477052683777
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1039034143559992555}
+  m_Layer: 0
+  m_Name: Gosterge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1039034143559992555
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1774058477052683777}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0.38, y: 1.06689, z: 0.4634652}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2204055438413276906}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2150741574285823060
 GameObject:
   m_ObjectHideFlags: 0
@@ -752,6 +783,7 @@ Transform:
   - {fileID: 5049175816935251029}
   - {fileID: 502353904452676230}
   - {fileID: 7574569239629790120}
+  - {fileID: 1039034143559992555}
   - {fileID: 3809380203114952852}
   - {fileID: 1785594065549502723}
   - {fileID: 6727778599629300708}
@@ -902,6 +934,9 @@ MonoBehaviour:
     nokta: {x: 0.8035, y: 0.365, z: -1.33}
     on: 0
   yaricap: 0.365
+  ortakSurus: 1
+  motorCarpani: 0.96
+  tutunmaCarpani: 0.96
   guc: 155.25
   azamiIvme: 5.4
   azamiHiz: 51
@@ -909,7 +944,7 @@ MonoBehaviour:
   arkaPay: 0.5
   vitesSayisi: 6
   tutunma: 1.05
-  elFreniTutunma: 0.42
+  elFreniTutunma: 0.4
   frenIvmesi: 9.5
   direksiyonAcisi: 36
   yaylanma: 0.12
@@ -938,6 +973,7 @@ MonoBehaviour:
   - {fileID: 6727778599629300708}
   direksiyon: {fileID: 9157442202893663365}
   direksiyonEgimi: 62
+  gosterge: {fileID: 1039034143559992555}
   kapilar:
   - mentese: {fileID: 6703939588602465919}
     aciklik: -62

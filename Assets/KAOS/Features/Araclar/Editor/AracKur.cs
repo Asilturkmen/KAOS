@@ -21,8 +21,8 @@ namespace Kaos.Araclar.Editor
         class Ozellik
         {
             public string model, gorunenAd, ek, motor = "Motor", korna = "Korna";
-            public float kutle, guc, ivme, azamiHiz, arkaPay, tutunma = 1.1f, yay = 0.095f, agirlik = 0.5f, direksiyon = 36f, fren = 9.5f, denge = 0.6f, elFreni = 0.42f, can = 300f, kameraU = 6f, kameraY = 1.45f, egim = 62f, surucuBoyu = 0.88f;
-            public int vites = 5;
+            public float kutle, guc, ivme, azamiHiz, arkaPay, tutunma = 1.1f, yay = 0.095f, agirlik = 0.5f, direksiyon = 36f, fren = 9.5f, denge = 0.6f, elFreni = 0.4f, can = 300f, kameraU = 6f, kameraY = 1.45f, egim = 62f, surucuBoyu = 0.88f;
+            public int vites = 5; public bool ozelSurus; public float gozEgim, dirZ; public Vector3 gozKay; public float motorC = 1f, tutunmaC = 1f;   // ozelSurus kapalıysa araç sumodaki ortak sürüşle gider
             public Vector2 perde = new(0.5f, 2.5f);
             public Vector3 minder;           // koltuk minderinin üst ortası
             public Bounds[] kutular;
@@ -35,15 +35,15 @@ namespace Kaos.Araclar.Editor
             var d = new Dictionary<string, Ozellik>
             {
                 ["Sedan"] = new() { model = "Sedan", gorunenAd = "Sedan", kutle = 1350, guc = 105, ivme = 5.4f, azamiHiz = 53, minder = new(0.36f, 0.505f, -0.08f), kutular = new[] { Kutu(1.76f, 0.27f, 0.96f, -2.26f, 2.16f), Kutu(1.24f, 0.96f, 1.42f, -1.35f, 0.62f) } },
-                ["Hatch"] = new() { model = "Hatch", gorunenAd = "Hatchback", kutle = 1080, guc = 78, ivme = 5.2f, azamiHiz = 47, yay = 0.09f, perde = new(0.55f, 2.7f), kameraU = 5.5f, minder = new(0.35f, 0.535f, -0.10f), kutular = new[] { Kutu(1.70f, 0.27f, 0.97f, -1.85f, 1.90f), Kutu(1.26f, 0.97f, 1.49f, -1.60f, 0.58f) } },
-                ["Suv"] = new() { model = "Suv", gorunenAd = "SUV", kutle = 1750, guc = 135, ivme = 5.4f, azamiHiz = 51, arkaPay = 0.5f, vites = 6, yay = 0.12f, agirlik = 0.62f, surucuBoyu = 0.95f, tutunma = 1.05f, denge = 0.75f, kameraU = 6.4f, kameraY = 1.7f, perde = new(0.48f, 2.2f), minder = new(0.38f, 0.675f, -0.10f), kutular = new[] { Kutu(1.80f, 0.36f, 1.12f, -2.12f, 2.16f), Kutu(1.34f, 1.12f, 1.67f, -1.90f, 0.60f) } },
-                ["Spor"] = new() { model = "Spor", gorunenAd = "Spor Araba", motor = "MotorSpor", kutle = 1400, guc = 340, ivme = 8.8f, azamiHiz = 79, arkaPay = 0.65f, vites = 6, yay = 0.065f, agirlik = 0.38f, surucuBoyu = 0.8f, tutunma = 1.32f, fren = 12f, denge = 0.8f, elFreni = 0.4f, kameraU = 5.8f, kameraY = 1.25f, perde = new(0.42f, 2.35f), minder = new(0.36f, 0.375f, -0.28f), kutular = new[] { Kutu(1.80f, 0.24f, 0.82f, -2.16f, 2.18f), Kutu(1.18f, 0.82f, 1.24f, -1.45f, 0.55f) } },
-                ["Pikap"] = new() { model = "Pikap", gorunenAd = "Pikap", kutle = 1950, guc = 145, ivme = 5.0f, azamiHiz = 47, arkaPay = 0.7f, yay = 0.13f, agirlik = 0.66f, tutunma = 1.02f, surucuBoyu = 0.92f, denge = 0.75f, can = 380, kameraU = 7f, kameraY = 1.8f, perde = new(0.42f, 2.0f), minder = new(0.40f, 0.765f, 0.02f), kutular = new[] { Kutu(1.82f, 0.42f, 1.10f, -2.68f, 2.38f), Kutu(1.40f, 1.10f, 1.72f, -0.86f, 0.70f) } },
-                ["Panelvan"] = new() { model = "Panelvan", gorunenAd = "Panelvan", kutle = 1500, guc = 88, ivme = 4.4f, azamiHiz = 43, yay = 0.11f, agirlik = 0.62f, tutunma = 1.0f, surucuBoyu = 1f, denge = 0.75f, kameraU = 6.4f, kameraY = 1.9f, perde = new(0.5f, 2.4f), minder = new(0.40f, 0.625f, 0.20f), kutular = new[] { Kutu(1.76f, 0.28f, 1.05f, -2.14f, 2.02f), Kutu(1.50f, 1.05f, 1.80f, -2.10f, 0.72f) } },
-                ["Otobus"] = new() { model = "Otobus", gorunenAd = "DAÜ Otobüsü", motor = "Dizel", korna = "KornaOtobus", kutle = 9000, guc = 230, ivme = 2.7f, azamiHiz = 27, arkaPay = 1, yay = 0.10f, agirlik = 0.95f, direksiyon = 46f, tutunma = 0.98f, fren = 7.5f, denge = 1.1f, elFreni = 0.55f, surucuBoyu = 1f, can = 900, kameraU = 13.5f, kameraY = 3.0f, egim = 38f, perde = new(0.62f, 2.0f), minder = new(0.66f, 1.21f, 4.06f), kutular = new[] { Kutu(2.52f, 0.36f, 3.10f, -6.34f, 5.62f) } },
-                ["DaVinci"] = new() { model = "DaVinci", gorunenAd = "DA VINCI", motor = "Elektrik", korna = "KornaKucuk", kutle = 420, guc = 24, ivme = 4.8f, azamiHiz = 25, arkaPay = 1, vites = 1, yay = 0.075f, agirlik = 0.36f, surucuBoyu = 0.84f, can = 180, kameraU = 4.4f, kameraY = 1.25f, egim = 60f, perde = new(0.35f, 2.3f), minder = new(0f, 0.41f, -0.12f), kutular = new[] { Kutu(1.36f, 0.24f, 0.78f, -1.30f, 1.36f), Kutu(0.92f, 0.78f, 1.31f, -0.85f, 0.45f) } },
+                ["Hatch"] = new() { tutunmaC = 1.04f, model = "Hatch", gorunenAd = "Hatchback", kutle = 1080, guc = 78, ivme = 5.2f, azamiHiz = 47, yay = 0.09f, perde = new(0.55f, 2.7f), kameraU = 5.5f, minder = new(0.35f, 0.535f, -0.10f), kutular = new[] { Kutu(1.70f, 0.27f, 0.97f, -1.85f, 1.90f), Kutu(1.26f, 0.97f, 1.49f, -1.60f, 0.58f) } },
+                ["Suv"] = new() { motorC = .96f, tutunmaC = .96f, model = "Suv", gorunenAd = "SUV", kutle = 1750, guc = 135, ivme = 5.4f, azamiHiz = 51, arkaPay = 0.5f, vites = 6, yay = 0.12f, agirlik = 0.62f, surucuBoyu = 0.95f, tutunma = 1.05f, denge = 0.75f, kameraU = 6.4f, kameraY = 1.7f, perde = new(0.48f, 2.2f), minder = new(0.38f, 0.675f, -0.10f), kutular = new[] { Kutu(1.80f, 0.36f, 1.12f, -2.12f, 2.16f), Kutu(1.34f, 1.12f, 1.67f, -1.90f, 0.60f) } },
+                ["Spor"] = new() { motorC = 1.08f, tutunmaC = 1.04f, model = "Spor", gorunenAd = "Spor Araba", motor = "MotorSpor", kutle = 1400, guc = 340, ivme = 8.8f, azamiHiz = 79, arkaPay = 0.65f, vites = 6, yay = 0.065f, agirlik = 0.38f, surucuBoyu = 0.8f, tutunma = 1.32f, fren = 12f, denge = 0.8f, kameraU = 5.8f, kameraY = 1.25f, perde = new(0.42f, 2.35f), minder = new(0.36f, 0.375f, -0.28f), kutular = new[] { Kutu(1.80f, 0.24f, 0.82f, -2.16f, 2.18f), Kutu(1.18f, 0.82f, 1.24f, -1.45f, 0.55f) } },
+                ["Pikap"] = new() { motorC = .96f, tutunmaC = .96f, model = "Pikap", gorunenAd = "Pikap", kutle = 1950, guc = 145, ivme = 5.0f, azamiHiz = 47, arkaPay = 0.7f, yay = 0.13f, agirlik = 0.66f, tutunma = 1.02f, surucuBoyu = 0.92f, denge = 0.75f, can = 380, kameraU = 7f, kameraY = 1.8f, perde = new(0.42f, 2.0f), minder = new(0.40f, 0.765f, 0.02f), kutular = new[] { Kutu(1.82f, 0.42f, 1.10f, -2.68f, 2.38f), Kutu(1.40f, 1.10f, 1.72f, -0.86f, 0.70f) } },
+                ["Panelvan"] = new() { dirZ = -.13f, gozKay = new(0f, .02f, -.09f), motorC = .92f, tutunmaC = .96f, model = "Panelvan", gorunenAd = "Panelvan", kutle = 1500, guc = 88, ivme = 4.4f, azamiHiz = 43, yay = 0.11f, agirlik = 0.62f, tutunma = 1.0f, surucuBoyu = 1f, denge = 0.75f, kameraU = 6.4f, kameraY = 1.9f, perde = new(0.5f, 2.4f), minder = new(0.40f, 0.625f, 0.20f), kutular = new[] { Kutu(1.76f, 0.28f, 1.05f, -2.14f, 2.02f), Kutu(1.50f, 1.05f, 1.80f, -2.10f, 0.72f) } },
+                ["Otobus"] = new() { gozEgim = 13f, gozKay = new(0f, -.2f, -.16f), ozelSurus = true, model = "Otobus", gorunenAd = "DAÜ Otobüsü", motor = "Dizel", korna = "KornaOtobus", kutle = 9000, guc = 230, ivme = 2.7f, azamiHiz = 27, arkaPay = 1, yay = 0.10f, agirlik = 0.95f, direksiyon = 46f, tutunma = 0.98f, fren = 7.5f, denge = 1.1f, elFreni = 0.55f, surucuBoyu = 1f, can = 900, kameraU = 13.5f, kameraY = 3.0f, egim = 38f, perde = new(0.62f, 2.0f), minder = new(0.66f, 1.21f, 4.06f), kutular = new[] { Kutu(2.52f, 0.36f, 3.10f, -6.34f, 5.62f) } },
+                ["DaVinci"] = new() { ozelSurus = true, elFreni = 0.42f, model = "DaVinci", gorunenAd = "DA VINCI", motor = "Elektrik", korna = "KornaKucuk", kutle = 420, guc = 24, ivme = 4.8f, azamiHiz = 25, arkaPay = 1, vites = 1, yay = 0.075f, agirlik = 0.36f, surucuBoyu = 0.84f, can = 180, kameraU = 4.4f, kameraY = 1.25f, egim = 60f, perde = new(0.35f, 2.3f), minder = new(0f, 0.41f, -0.12f), kutular = new[] { Kutu(1.36f, 0.24f, 0.78f, -1.30f, 1.36f), Kutu(0.92f, 0.78f, 1.31f, -0.85f, 0.45f) } },
             };
-            Ozellik Kopya(string kaynak, string ad, string ek) { var o = d[kaynak]; return new Ozellik { model = o.model, gorunenAd = ad, ek = ek, kutle = o.kutle, guc = o.guc * 1.15f, ivme = o.ivme, azamiHiz = o.azamiHiz, arkaPay = o.arkaPay, vites = o.vites, yay = o.yay, agirlik = o.agirlik, tutunma = o.tutunma, denge = o.denge, kameraU = o.kameraU, kameraY = o.kameraY, surucuBoyu = o.surucuBoyu, perde = o.perde, minder = o.minder, kutular = o.kutular }; }
+            Ozellik Kopya(string kaynak, string ad, string ek) { var o = d[kaynak]; return new Ozellik { model = o.model, gorunenAd = ad, ek = ek, kutle = o.kutle, guc = o.guc * 1.15f, ivme = o.ivme, azamiHiz = o.azamiHiz, arkaPay = o.arkaPay, vites = o.vites, yay = o.yay, agirlik = o.agirlik, tutunma = o.tutunma, denge = o.denge, kameraU = o.kameraU, kameraY = o.kameraY, surucuBoyu = o.surucuBoyu, motorC = o.motorC, tutunmaC = o.tutunmaC, perde = o.perde, minder = o.minder, kutular = o.kutular }; }
             d["Taksi"] = Kopya("Sedan", "Taksi", "Sedan_Taksi");
             d["Guvenlik"] = Kopya("Suv", "DAÜ Güvenlik", "Suv_Guvenlik");
             return d;
@@ -279,7 +279,7 @@ namespace Kaos.Araclar.Editor
             }
             var tekerler = new List<Transform>();
             for (var i = 0; i < 4; i++) { var t = Bos("Teker" + i, nokta["Teker" + i]); yakin.Add(Parca(o.model + "_Teker", t)); tekerler.Add(t); if (i % 2 == 0) t.localRotation = Quaternion.Euler(0f, 180f, 0f); }
-            var dir = Bos("Direksiyon", nokta["Direksiyon"]);
+            var dir = Bos("Direksiyon", nokta["Direksiyon"] + Vector3.forward * o.dirZ);
             dir.localRotation = Quaternion.Euler(-o.egim, 0f, 0f);
             yakin.Add(Parca(o.model + "_Direksiyon", dir, false));
             var orta = Parca(o.model + "_L1", Bos("Orta", Vector3.zero));
@@ -317,7 +317,7 @@ namespace Kaos.Araclar.Editor
             Ata(can, ("max", o.can));
             var f = kok.AddComponent<AracFizik>();
             var solOn = nokta["Teker0"];
-            Ata(f, ("yaricap", solOn.y), ("guc", o.guc), ("azamiIvme", o.ivme), ("azamiHiz", o.azamiHiz), ("geriHiz", buyuk ? 5f : 10f), ("arkaPay", o.arkaPay), ("vitesSayisi", o.vites), ("tutunma", o.tutunma), ("elFreniTutunma", o.elFreni), ("frenIvmesi", o.fren), ("direksiyonAcisi", o.direksiyon), ("yaylanma", o.yay), ("denge", o.denge * 0.6f), ("yatmaz", buyuk ? 0.5f : 0.22f), ("agirlikMerkezi", new Vector3(0f, o.agirlik, buyuk ? -0.7f : 0.04f)));
+            Ata(f, ("yaricap", solOn.y), ("ortakSurus", !o.ozelSurus), ("motorCarpani", o.motorC), ("tutunmaCarpani", o.tutunmaC), ("guc", o.guc), ("azamiIvme", o.ivme), ("azamiHiz", o.azamiHiz), ("geriHiz", buyuk ? 5f : 10f), ("arkaPay", o.arkaPay), ("vitesSayisi", o.vites), ("tutunma", o.tutunma), ("elFreniTutunma", o.elFreni), ("frenIvmesi", o.fren), ("direksiyonAcisi", o.direksiyon), ("yaylanma", o.yay), ("denge", o.denge * 0.6f), ("yatmaz", buyuk ? 0.5f : 0.22f), ("agirlikMerkezi", new Vector3(0f, o.agirlik, buyuk ? -0.7f : 0.04f)));
             var so = new SerializedObject(f);
             var dz = so.FindProperty("tekerler");
             dz.arraySize = 4;
@@ -333,10 +333,13 @@ namespace Kaos.Araclar.Editor
             var a = kok.AddComponent<Arac>();
             var surucu = Bos("Surucu", o.minder - Kalca() * o.surucuBoyu + Vector3.up * 0.09f);
             surucu.localScale = Vector3.one * o.surucuBoyu;   // kask alçak tavandan çıkmasın
-            var goz = Bos("Goz", nokta["Goz"]);
+            var goz = Bos("Goz", nokta["Goz"] + o.gozKay);
+            goz.localRotation = Quaternion.Euler(o.gozEgim, 0f, 0f);
+            var gosterge = Bos("Gosterge", GostergeYeri(model[o.model].GetComponent<MeshFilter>().sharedMesh, dir.localPosition, dir.localRotation, goz.localPosition));
+            gosterge.localRotation = Quaternion.Euler(14f, 0f, 0f);
             // arka koltuğa ve otobüsün iki yanına da inilebilsin diye birkaç aday
             var inisler = new List<Transform> { Bos("Inis", nokta["Inis"]), Bos("InisSag", nokta["InisSag"]), Bos("InisArka", new Vector3(0f, .1f, -lod.size * .5f - .9f)) };
-            Ata(a, ("ad", o.gorunenAd), ("surucu", surucu), ("goz", goz), ("inis", inisler), ("direksiyon", dir), ("direksiyonEgimi", o.egim), ("yolcuKapisi", buyuk), ("farIsigi", far.gameObject), ("stopIsigi", stop.gameObject), ("boyali", yakin.Append(orta).Append(uzak).ToArray()), ("kameraUzakligi", o.kameraU), ("kameraYuksekligi", o.kameraY), ("motorSesi", Ses(o.motor)), ("motorPerdesi", o.perde), ("korna", Ses(o.korna)), ("kapiAcSesi", Ses(buyuk ? "HavaliKapi" : "KapiAc")), ("kapiSesi", Ses(buyuk ? "HavaliKapi" : "Kapi")));
+            Ata(a, ("ad", o.gorunenAd), ("surucu", surucu), ("goz", goz), ("inis", inisler), ("direksiyon", dir), ("direksiyonEgimi", o.egim), ("gosterge", gosterge), ("yolcuKapisi", buyuk), ("farIsigi", far.gameObject), ("stopIsigi", stop.gameObject), ("boyali", yakin.Append(orta).Append(uzak).ToArray()), ("kameraUzakligi", o.kameraU), ("kameraYuksekligi", o.kameraY), ("motorSesi", Ses(o.motor)), ("motorPerdesi", o.perde), ("korna", Ses(o.korna)), ("kapiAcSesi", Ses(buyuk ? "HavaliKapi" : "KapiAc")), ("kapiSesi", Ses(buyuk ? "HavaliKapi" : "Kapi")));
             so = new SerializedObject(a);
             var kp = so.FindProperty("kapilar");
             kp.arraySize = kapilar.Count;
@@ -367,6 +370,24 @@ namespace Kaos.Araclar.Editor
                 t.FindPropertyRelative("cam").intValue = System.Array.FindIndex(r.sharedMaterials, m => m.name == "Cam");
             }
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Göstergenin yeri: sürücünün gözünden, direksiyonun göbeği ile üst kenarı arasından bakınca görülen torpido yüzü.</summary>
+        static Vector3 GostergeYeri(Mesh m, Vector3 dir, Quaternion egim, Vector3 goz)
+        {
+            var g = new GameObject("olcu");
+            var c = g.AddComponent<MeshCollider>();
+            c.sharedMesh = m;
+            Physics.SyncTransforms();
+            var orta = dir + egim * new Vector3(0f, 0f, 0.105f);
+            var yon = (orta - goz).normalized;
+            var z = float.MaxValue;
+            foreach (var dx in new[] { -0.14f, 0f, 0.14f })
+                foreach (var dy in new[] { -0.03f, 0f, 0.03f })
+                    if (c.Raycast(new Ray(goz + new Vector3(dx, dy, 0f), yon), out var h, 1.4f) && h.point.z > dir.z) z = Mathf.Min(z, h.point.z);
+            Object.DestroyImmediate(g);
+            if (z > 100f) z = orta.z + 0.14f;
+            return goz + yon * ((z - 0.018f - goz.z) / yon.z);
         }
 
         static Vector3? kalca;
@@ -461,6 +482,13 @@ namespace Kaos.Araclar.Editor
             karakter.name = "Surucu";
             var surucu = karakter.GetComponent<KaosCharacter>();
             Ata(surucu, ("selfDriven", false));
+            var gorunmez = Yap("Gorunmez", "Universal Render Pipeline/Particles/Unlit");
+            gorunmez.SetColor("_BaseColor", Color.clear);
+            Saydam(gorunmez);
+            Ata(karakter.AddComponent<AracSurucu>(), ("gorunmez", gorunmez));
+            var gosterge = Bos("Gosterge").gameObject.AddComponent<AracGosterge>().GetComponent<MeshRenderer>();
+            gosterge.sharedMaterial = Yap("Gosterge", "Universal Render Pipeline/Particles/Unlit");
+            gosterge.shadowCastingMode = ShadowCastingMode.Off;
 
             Ata(d, ("boyalar", Enumerable.Range(0, 10).Select(i => mal["Boya" + i]).ToArray()), ("aracMalzemesi", mal["Arac"]), ("yanikMalzeme", mal["Yanik"]), ("parkListesi", AssetDatabase.LoadAssetAtPath<TextAsset>(K + "Data/Park.txt")), ("kamera", kamera), ("ses", ses), ("efekt", efekt), ("surucu", surucu), ("surusKlibi", Klip()));
             var so = new SerializedObject(d);

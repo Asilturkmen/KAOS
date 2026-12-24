@@ -326,6 +326,7 @@ Transform:
   - {fileID: 8211223971387797711}
   - {fileID: 4418116555375032587}
   - {fileID: 2449494885329666379}
+  - {fileID: 3862358859009308045}
   - {fileID: 8768511397466962060}
   - {fileID: 8487853469860942063}
   - {fileID: 7662474431210918376}
@@ -473,6 +474,9 @@ MonoBehaviour:
     nokta: {x: 0.8035, y: 0.365, z: -1.33}
     on: 0
   yaricap: 0.365
+  ortakSurus: 1
+  motorCarpani: 0.96
+  tutunmaCarpani: 0.96
   guc: 135
   azamiIvme: 5.4
   azamiHiz: 51
@@ -480,7 +484,7 @@ MonoBehaviour:
   arkaPay: 0.5
   vitesSayisi: 6
   tutunma: 1.05
-  elFreniTutunma: 0.42
+  elFreniTutunma: 0.4
   frenIvmesi: 9.5
   direksiyonAcisi: 36
   yaylanma: 0.12
@@ -509,6 +513,7 @@ MonoBehaviour:
   - {fileID: 7662474431210918376}
   direksiyon: {fileID: 3072733896455368329}
   direksiyonEgimi: 62
+  gosterge: {fileID: 3862358859009308045}
   kapilar:
   - mentese: {fileID: 5536362174790232797}
     aciklik: -62
@@ -828,6 +833,37 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.38, y: 1.27, z: -0.12}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1293036234508742957}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3881351530476320940
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3862358859009308045}
+  m_Layer: 0
+  m_Name: Gosterge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3862358859009308045
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3881351530476320940}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0.38, y: 1.06689, z: 0.4634652}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -118,7 +118,7 @@ Transform:
   m_GameObject: {fileID: 576175988747205060}
   serializedVersion: 2
   m_LocalRotation: {x: -0.5150381, y: 0, z: 0, w: 0.8571673}
-  m_LocalPosition: {x: 0.4, y: 0.95, z: 0.64}
+  m_LocalPosition: {x: 0.4, y: 0.95, z: 0.51}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -723,6 +723,7 @@ Transform:
   - {fileID: 2848967909797760037}
   - {fileID: 9182119599072193257}
   - {fileID: 3236674199769744287}
+  - {fileID: 7497807251149723272}
   - {fileID: 6440867526848155691}
   - {fileID: 5635984501733849262}
   - {fileID: 3398311329133040101}
@@ -870,6 +871,9 @@ MonoBehaviour:
     nokta: {x: 0.785, y: 0.32, z: -1.38}
     on: 0
   yaricap: 0.32
+  ortakSurus: 1
+  motorCarpani: 0.92
+  tutunmaCarpani: 0.96
   guc: 88
   azamiIvme: 4.4
   azamiHiz: 43
@@ -877,7 +881,7 @@ MonoBehaviour:
   arkaPay: 0
   vitesSayisi: 5
   tutunma: 1
-  elFreniTutunma: 0.42
+  elFreniTutunma: 0.4
   frenIvmesi: 9.5
   direksiyonAcisi: 36
   yaylanma: 0.11
@@ -906,6 +910,7 @@ MonoBehaviour:
   - {fileID: 3398311329133040101}
   direksiyon: {fileID: 3864620583457322079}
   direksiyonEgimi: 62
+  gosterge: {fileID: 7497807251149723272}
   kapilar:
   - mentese: {fileID: 1453241980009852027}
     aciklik: -62
@@ -985,7 +990,7 @@ Transform:
   m_GameObject: {fileID: 4658541578545686603}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.4, y: 1.22, z: 0.18}
+  m_LocalPosition: {x: 0.4, y: 1.24, z: 0.09}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1143,6 +1148,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6469658130144072457
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7497807251149723272}
+  m_Layer: 0
+  m_Name: Gosterge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7497807251149723272
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6469658130144072457}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0.4, y: 1.0188994, z: 0.6159313}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8135697164610512960}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6763629114634887473
 GameObject:
   m_ObjectHideFlags: 0
