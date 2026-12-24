@@ -57,7 +57,25 @@ namespace Kaos.Kafe
         /// <summary>Elinde başka bir özelliğin eşyası varsa kafe karışmaz.</summary>
         public static bool ElBos => KaosPlayer.Local.Weapons.Carried == null;
 
-        void Awake() => Instance = this;
+        void Awake()
+        {
+            Instance = this;
+            // İçerideki yüzlerce parça uzaktan seçilmiyor: 42 m'den sonra müşteri ve bardaklar, 70 m'den sonra mobilya çizilmez.
+            // Küçük parçaların gölgesi görünmüyor ama kafeyi iki kat pahalı yapıyordu, yalnızca bina ve mobilya gölge düşürür.
+            var hepsi = new List<Renderer>();
+            var mobilya = new List<Renderer>();
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                if (r.name == "Bina" || r is ParticleSystemRenderer) continue;
+                hepsi.Add(r);
+                if (r.name == "Ic" || r.name == "Camlar") mobilya.Add(r);
+                else r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            var l = gameObject.AddComponent<LODGroup>();
+            l.SetLODs(new[] { new LOD(0.5f, hepsi.ToArray()), new LOD(0.3f, mobilya.ToArray()) });
+            l.localReferencePoint = Vector3.up * 2f;
+            l.size = 16f;
+        }
 
         public void Ver(Esya esya)
         {

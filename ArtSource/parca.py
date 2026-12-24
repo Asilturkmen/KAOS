@@ -134,10 +134,11 @@ def yazi(metin, c, boy, mat, don=0, kalin=.02, rx=0, ortala=True):
     global _font
     import os, glob
     if _font is None: _font = bpy.data.fonts.load(glob.glob(os.path.join(bpy.utils.resource_path("LOCAL"), "datafiles", "fonts", "Inter.woff2"))[0])
-    cu = bpy.data.curves.new("y", "FONT"); cu.body = metin; cu.font = _font; cu.size = boy; cu.extrude = kalin / 2; cu.offset = boy * .022; cu.resolution_u = 4; cu.align_x = "CENTER" if ortala else "LEFT"; cu.align_y = "CENTER"
+    cu = bpy.data.curves.new("y", "FONT"); cu.body = metin; cu.font = _font; cu.size = boy; cu.extrude = kalin / 2; cu.offset = 0; cu.resolution_u = 4; cu.align_x = "CENTER" if ortala else "LEFT"; cu.align_y = "CENTER"
     o = bpy.data.objects.new("y", cu); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     for v in bm.verts: v.co.x *= -1
-    _ekle(bm, mat, _mat4(c, (rx, don, 0))); bpy.data.objects.remove(o)
+    bmesh.ops.reverse_faces(bm, faces=bm.faces)  # recalc_face_normals K gibi harfleri ters çevirebiliyor
+    _ekle(bm, mat, _mat4(c, (rx, don, 0)), kapali=False); bpy.data.objects.remove(o)
 
 
 def nokta(ad, x=0, y=0, z=0, don=0):

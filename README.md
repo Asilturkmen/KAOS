@@ -21,7 +21,7 @@ Tek ortak harita, herkes kafasındakini ekliyor: araba, uzaylı, silah, ne olurs
 | R, 1-9, tekerlek | Şarjör, silah değiştir |
 | H | Silahını sırtına as, geri çek |
 | E | Kullan |
-| Esc | Menü: fare hassasiyeti ve görüş açısı (kendi bilgisayarında saklanır) |
+| Esc | Menü: fare hassasiyeti, görüş açısı, görüntü kalitesi (kendi bilgisayarında saklanır). Oyun kasarsa görüntüyü **Hafif** yap |
 
 ## Kendi özelliğini ekle
 
@@ -58,8 +58,22 @@ Harita sahnesine dokunmana gerek yok. Oyun başlayınca `Resources/KaosFeatures`
 
 ## Harita
 
-2000 x 2000 m düz çim zemin, dört yanı sınır dağlarıyla çevrili. Merkez `(0, 0, 0)`, zemin `y = 0`.
+2000 x 2000 m düz zemin, dört yanı sınır dağlarıyla çevrili. Merkez `(0, 0, 0)`, zemin `y = 0`.
 
 Tam ortada **KAOS Kahve** var: espresso makinesi, değirmen, buhar çubuğu, kumda Türk kahvesi, latte art, pasta vitrini, radyo ve sipariş veren müşteriler. Tarifler tezgâhın arkasındaki tahtada yazıyor. Kahve içmek canını doldurur.
+
+Kafenin çevresinde **Doğu Akdeniz Üniversitesi'nin kuzey kampüsü** var, gerçek ölçülerinde: mühendislik binaları, CL meydanı, kütüphane, rektörlük, fakülteler, yurtlar, stadyum, spor sahaları, yollar, otoparklar ve ağaçlar. Binaların içine girilmiyor. Birkaç yer:
+
+| Yer | Konum (x, z) |
+|---|---|
+| Stadyum | -73, 113 |
+| Bilgisayar Mühendisliği | 248, 226 |
+| CL meydanı | 540, -191 |
+| Kütüphane | 552, -296 |
+| Rektörlük | 293, -187 |
+
+Geniş boş çimler kuzeydoğuda (x > 450, z > 300), batıda (x < -430) ve güneybatıda (x < 100, z < -450).
+
+Yol ve bina yerleri: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL. Kampüsü yeniden üretmek için: [ArtSource/kampus/BENIOKU.md](ArtSource/kampus/BENIOKU.md).
 
 Agent'lar için teknik ipuçları: [docs/AGENT_NOTLARI.md](docs/AGENT_NOTLARI.md)

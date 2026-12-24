@@ -8,6 +8,7 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 |---|---|
 | En basit özellik | `Features/_Ornek` |
 | Bina, istasyon, eşya taşıma, oturma, NPC, kendi kamerası | `Features/Kafe` |
+| Çok sayıda ağaç/eşya, uzak model, büyük alan | `Features/Kampus` |
 | Mermili silah | `Core/Weapons/Tufek.prefab` |
 | Kodla model | `ArtSource/parca.py` (kit) + `ArtSource/kaos_kafe.py` (kullanımı) |
 
@@ -19,6 +20,29 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 - Yuvarlak, organik şekiller için `ArtSource/yontu.py` (karakter bununla yapıldı).
 - FBX'ten gelen malzemeleri kullanma. Aynı isimde `.mat` oluşturup ModelImporter'da remap et.
 - `Karakter.fbx` için "Bake Axis Conversion" kapalı kalmalı, yoksa iskelet ters döner.
+- Blender yazılarında `curve.offset` verme, "A"nın orta çizgisini siler. Kalın yazıda `recalc_face_normals` da "K" gibi harfleri ters çevirebiliyor, yüzleri kendin çevir (`parca.yazi`).
+- Uzak modeli (LOD) elle yazıyorsan taşıyıcı ince parçaları da koy, yoksa lamba başı havada kalır.
+
+## Kampüs (DAÜ kuzey kampüsü)
+
+- Dünyanın büyük kısmı artık kampüs. Oyundaki yer: `Unity X = x + 303`, `Unity Z = y + 120` (x doğu, y kuzey, kampüs metresi). CL Meydanı (540, 0, -191), Bilgisayar Mühendisliği (248, 0, 226), kütüphane (552, 0, -296), stadyum (-73, 0, 113), kafe (0, 0, 0).
+- Boş, düz yer arıyorsan: kuzeydoğu (X > 450, Z > 300), batı (X < -430) ve güneybatı (X < 100, Z < -450) tamamen boş çim.
+- Binaların içi yok, dışları çarpışmalı. Üstlerine, çatılarına obje koyabilirsin; `Physics.Raycast` ile yüksekliği bul.
+- Yollar asfalt, kenarlarında 11-14 cm kaldırım var. Araba yapan: tekerlek yarıçapını buna göre seç.
+- Prefab'ı elle düzenleme. Üretim adımları: `ArtSource/kampus/BENIOKU.md`, sonra Unity'de **KAOS > Kampüsü Kur**.
+- Ağaç ve eşyalar GameObject değil, `KampusCizer` toplu çiziyor. Çarpışmaları `Kampus/Bitki ve Esya/Carpismalar` altında oyun başlayınca kurulur.
+
+## Hız (önemli)
+
+Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
+
+- Modelin 2 bin üçgenden büyükse FBX ayarında **Generate Mesh LODs** kutusunu işaretle, uzakta kendiliğinden sadeleşir (çok malzemeli modelde çalışmaz, o zaman `LODGroup` koy).
+- Uzaktan görünmeyen küçük parçaları `LODGroup` ile kapat (örnek: `Kafe.Awake`).
+- Aynı şeyden yüzlerce varsa GameObject açma, `Graphics.RenderMeshInstanced` kullan (örnek: `KampusCizer`).
+- Gölge, objeyi birkaç kez daha çizdirir. Bardak, iç mekân eşyası, oturan karakter gibi gölgesi seçilmeyen parçalarda kapat (kafede üçgeni dörtte bir azalttı).
+- Büyük, uzak objede gölge düşürmeyi kapat. Gölge mesafesi 50 m.
+- Malzeme sayısı üçgenden pahalıdır: tek palet dokusu (kampüsteki `Duvar`) onlarca malzemenin yerini tutar.
+- Esc menüsündeki "Görüntü: Hafif" seçeneği `Mobile` kalite düzeyini açar, orada da dene.
 
 ## El ve eşya
 
@@ -31,9 +55,10 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 - `Physics.Raycast` trigger collider'a da çarpar: `IInteractable` kutusunu trigger yapınca oyuncu takılmaz ama E ile kullanılır.
 - `ControlEnabled = false` oyuncunun kamerasını ve ses dinleyicisini kapatır. Kendi kamerana `AudioListener` koy.
 - `KaosFeatures` prefab'ı kendi dönüşü ve konumuyla doğar. `Start` içinde `KaosPlayer.Local` hazırdır.
-- Rastgele yer için `KaosGame.RandomPoint` kullan, kafenin üstüne düşmez.
+- Rastgele yer için `KaosGame.RandomPoint` kullan, kafenin ve binaların içine düşmez.
 - Konsoldaki `UnityEditor.Search.SearchDatabase` hatası Unity'nin kendi hatası, bizim değil.
 - Kapalı mekânda ışık sızmasın diye küçük menzilli, gölgesiz nokta ışık yeterli (kafede 5,5 m).
+- Oyunu derlemek (Build) `Assets/Settings` ve `ProjectSettings` içindeki birkaç dosyayı kendiliğinden değiştirir. Commit'ten önce `git status` ile bak, bilerek yapmadıklarını geri al.
 
 ## Test
 
