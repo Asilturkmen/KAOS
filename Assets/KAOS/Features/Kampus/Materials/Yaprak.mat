@@ -32,8 +32,9 @@ Material:
     - _Cesit: 0.6
     - _Cull: 0
     - _Cutoff: 0.4
-    - _Isik: 0.45
+    - _Isik: 0.6
     - _Ruzgar: 1
+    - _Yan: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

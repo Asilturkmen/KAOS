@@ -120,11 +120,12 @@ def _kapak(M, renk, plan, z, ic=(), ters=False):
 
 def _pencere(M, tip, P, ayna=False, ku=(0, 1), kv=(0, 1)):
     """ku, kv: dokunun yalnızca bir parçası kullanılacaksa (soldan ve alttan 0..1)."""
+    aynali = tip == "petrol"; tip = "koyu" if aynali else tip   # petrol: içi görünmeyen, göğü yansıtan renkli cam giydirme
     i = PENCERE.index(tip); c, r = i % 4, i // 4; k = .004; u, v = (lambda t: c / 4 + k + (.25 - 2 * k) * t), (lambda t: 1 - (r + 1) / 4 + k + (.25 - 2 * k) * t); u0, u1, v0, v1 = u(ku[0]), u(ku[1]), v(kv[0]), v(kv[1])
     if ayna: u0, u1 = u1, u0
     en, boy = math.dist(P[0][:2], P[1][:2]), P[3][2] - P[0][2]; butun = tip in ("camduvar", "koyu", "vitrin", "serit", "camkapi")   # yan yana dizilen camekan: perdesiz, hepsi aynı oda
     t = (round(math.degrees(math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]))) * 3.7, 0, 0) if butun else P[0]; oda = abs(math.sin(t[0] * 12.9 + t[1] * 78.2 + t[2] * 37.7) * 437.5) % 1
-    M.yuz(P, "Pencere", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], (min(en / 16 / (ku[1] - ku[0]), 1), min(boy / 16 / (kv[1] - kv[0]), 1), oda, .5 if butun else float(ayna)))
+    M.yuz(P, "Pencere", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], (min(en / 16 / (ku[1] - ku[0]), 1), min(boy / 16 / (kv[1] - kv[0]), 1), oda, .25 if aynali else .5 if butun else float(ayna)))
     if M is _S["L0"]:
         if P[0][2] < .5: _S["kapi"].append((np.array(P[0][:2]), np.array(P[1][:2])))
         if tip in CERCEVE: _cerceve3b(M, tip, P, en, boy, ku, kv)
@@ -174,7 +175,7 @@ def kutle(plan, kat=1, kat_h=3.5, taban=0.0, duvar="Beyaz", cephe=STANDART, zemi
     """Cepheli gövde. Döndürdüğü değer: en üst kotu (parapet hariç).
     plan: noktalar (yerel eksende). ic: avlu delikleri. kat, kat_h, zemin_h: kat sayısı ve yükseklikleri (zemin_h farklıysa).
     cephe: tüm duvarların pencere düzeni, None = penceresiz. zemin: zemin kat farklıysa onun düzeni (None = penceresiz).
-    kenar={i: düzen | None | [kat kat düzen]}: tek tek duvar ayarı. Avlu duvarları plan kenarlarından sonra numaralanır.
+    kenar={i: düzen | None | [kat kat düzen] | "acik" | dict(delik={kat: (s0, s1, yükseklik)})}: tek tek duvar ayarı ("acik": içi gezilen yapıda duvarsız kenar). Avlu duvarları plan kenarlarından sonra numaralanır.
     bant=(renk, yükseklik, çıkıntı): çatı hizasında renkli şerit. silme=(renk, yükseklik, çıkıntı): kat aralarında yatay şerit.
     cati: üst yüzey malzemesi veya None (üstüne besik/kirma koyacaksan). esya: düz çatıya klima, su deposu, güneş enerjisi serpiştir.
     tavan=True: alt yüz de kapanır (havada duran kütle, kolonlu zemin için)."""
@@ -205,6 +206,16 @@ def _uret_kutle(k, hepsi, rnd):
             A, B = np.array(a, float), np.array(b, float); L = float(np.linalg.norm(B - A)); e = no; no += 1
             if L < .05: continue
             d = (B - A) / L; n = np.array([d[1], -d[0]]); K = dict(L=L, z0=k["z0"], H=k["H"]); ozel = k["kenar"].get(e, "yok"); ust = k["z1"] + k["par"]
+            if ozel == "acik":   # içi gezilen yapıda iki kütlenin birleştiği ya da kapı olan kenar: yakında duvar da çarpışma da yok
+                _duvar(L1, k["zd"], A, B, k["z0"], k["z1"], 0, L, K); continue
+            delik = ozel.get("delik") if isinstance(ozel, dict) else None
+            if delik:   # {kat: (s0, s1, yükseklik)}: o katta kapı boşluğu, gerisi sağır duvar
+                for kt in range(k["kat"]):
+                    a0 = k["z0"] + (k["zh"] + (kt - 1) * k["kat_h"] if kt else 0); a1 = a0 + (k["kat_h"] if kt else k["zh"]) + (k["par"] if kt == k["kat"] - 1 else 0); s0, s1, yk = delik.get(kt, (L, L, 0))
+                    for x0, x1, y0, y1 in ((0, s0, a0, a1), (s1, L, a0, a1), (s0, s1, a0 + yk, a1)):
+                        _duvar(L0, k["duvar"], A, B, y0, y1, x0, x1, K)
+                        if x1 - x0 > .01: C.yuz([(*(A + d * x0), y0), (*(A + d * x1), y0), (*(A + d * x1), y1), (*(A + d * x0), y1)], "c", None)
+                _duvar(L1, k["duvar"], A, B, k["z0"], ust, 0, L, K); continue
             if k["kati"]: C.yuz([(*A, k["z0"]), (*B, k["z0"]), (*B, ust), (*A, ust)], "c", None)
             # tümü başka kütlenin içindeyse duvarı hiç çizme
             if all(gizli(A + d * L * t + n * .05, z) for t in (.02, .25, .5, .75, .98) for z in (k["z0"] + .1, k["z1"] - .1)) and not k["par"]: continue

@@ -34,6 +34,7 @@ Material:
     - _Cutoff: 0.4
     - _Isik: 0.3
     - _Ruzgar: 0
+    - _Yan: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
