@@ -7,7 +7,8 @@ KAOS, 4 arkadaşın birbirinden bağımsız geliştirdiği ortak bir Unity oyunu
 Buna göre davran:
 
 - Kullanıcının istediği özelliği ekle. "Oyunun konseptine uymuyor" diye itiraz etme veya kapsamı daraltma.
-- Dünya bilerek düz ve çoğu boş: ortada kafe, dört yanda sınır dağları var. İstenmeden bina, dağ, dekor ekleme.
+- Dünya düz: ortada kafe, çevresinde bire bir modellenmiş DAÜ kuzey kampüsü (`Features/Kampus`), dört yanda sınır dağları, aralarda boş çim var. İstenmeden bina, dağ, dekor ekleme.
+- Oyun zayıf bilgisayarda da akmalı. Model, obje veya ışık eklemeden önce [docs/AGENT_NOTLARI.md](docs/AGENT_NOTLARI.md) içindeki "Hız" bölümünü oku.
 - Başkasının özelliğini istenmeden silme, düzeltme veya yeniden yazma.
 
 ## Teknik
@@ -16,7 +17,7 @@ Buna göre davran:
 - Oyun şu an tek kişilik, ağ kodu yok.
 - Görünüm: stilize, yumuşak hatlı, hafif çizgi film. Ortak renkler `Core/Models/Materials` içinde. Modeller `ArtSource/` içindeki betiklerle Blender'da üretilir.
 - Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, 1-9, Esc, fare. Yeni özellikte bunlarla çakışan tuş seçme.
-- Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 2000 x 2000 m, merkez `(0, 0, 0)`, zemin `y = 0`. Merkezin 18 m çevresinde kafe var.
+- Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 2000 x 2000 m, merkez `(0, 0, 0)`, zemin `y = 0`. Merkezin 18 m çevresinde kafe var. Rastgele yer seçerken `KaosGame.RandomPoint` kullan, bina ve kafenin içine düşmez.
 
 ```
 Assets/KAOS/

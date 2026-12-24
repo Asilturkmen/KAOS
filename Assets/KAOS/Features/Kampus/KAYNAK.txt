@@ -1,0 +1,10 @@
+Doğu Akdeniz Üniversitesi kuzey kampüsü
+
+Bina tabanları, yollar, kaldırımlar, sahalar ve otoparklar: © OpenStreetMap contributors
+Lisans: Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright
+Kullanılan veri: ArtSource/kampus/kampus_osm.json ve kampus_binalar.json (aynı lisansla).
+
+Modeller, dokular ve renkler ArtSource/kampus içindeki betiklerle bu proje için üretildi.
+Dokuların içinde fotoğraf ya da uydu görüntüsü yoktur, hazır model kullanılmadı; binalar kampüs
+fotoğraflarına bakılarak kuruldu. Ağaç, çim ve toprak alanlarının yerleri uydu görüntüsünden çıkarıldı.
+Okulla resmi bir bağı yoktur.

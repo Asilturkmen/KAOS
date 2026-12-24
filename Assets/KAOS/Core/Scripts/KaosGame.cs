@@ -19,7 +19,11 @@ namespace Kaos
 
         public static KaosGame Instance { get; private set; }
 
-        void Awake() => Instance = this;
+        void Awake()
+        {
+            Instance = this;
+            KaosSettings.ApplyGraphics();
+        }
 
         void Start()
         {
@@ -33,11 +37,18 @@ namespace Kaos
             }
         }
 
-        /// <summary>Merkezden en fazla radius uzakta, zemin üstünde rastgele nokta. Ortadaki kafenin üstüne düşmez.</summary>
+        /// <summary>Merkezden en fazla radius uzakta, zemin üstünde rastgele nokta. Kafenin ve binaların içine düşmez.</summary>
         public static Vector3 RandomPoint(float radius = 940f)
         {
-            var p = Random.insideUnitCircle.normalized * Mathf.Lerp(CafeRadius, Mathf.Max(radius, CafeRadius), Mathf.Sqrt(Random.value));
-            return new Vector3(p.x, 0f, p.y);
+            var point = Vector3.zero;
+            for (int i = 0; i < 40; i++)
+            {
+                var p = Random.insideUnitCircle.normalized * Mathf.Lerp(CafeRadius, Mathf.Max(radius, CafeRadius), Mathf.Sqrt(Random.value));
+                point = new Vector3(p.x, 0f, p.y);
+                // yukarıdan bakınca yarım metreden yüksek bir şey varsa orası çatı ya da duvardır
+                if (!Physics.SphereCast(point + Vector3.up * 150f, 1.5f, Vector3.down, out _, 147.5f, ~0, QueryTriggerInteraction.Ignore)) break;
+            }
+            return point;
         }
 
         public Transform RandomSpawn() => spawnPoints[Random.Range(0, spawnPoints.Length)];
