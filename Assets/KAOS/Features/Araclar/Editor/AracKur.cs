@@ -75,7 +75,8 @@ namespace Kaos.Araclar.Editor
                 var once = EditorJsonUtility.ToJson(i);
                 i.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
                 i.animationType = ModelImporterAnimationType.None;
-                i.importAnimation = i.importCameras = i.importLights = i.importBlendShapes = i.importVisibility = i.isReadable = i.generateSecondaryUV = i.addCollider = false;
+                i.importAnimation = i.importCameras = i.importLights = i.importBlendShapes = i.importVisibility = i.generateSecondaryUV = i.addCollider = false;
+                i.isReadable = true;   // çarpınca ezilen mesh kopyası bundan alınır
                 i.importNormals = ModelImporterNormals.Import;
                 i.importTangents = ModelImporterTangents.None;
                 i.meshCompression = ModelImporterMeshCompression.Off;
@@ -174,6 +175,13 @@ namespace Kaos.Araclar.Editor
             y.SetColor("_BaseColor", new Color(.05f, .045f, .042f));
             y.SetFloat("_Smoothness", .15f);
             d["Yanik"] = y;
+            foreach (var (ad, renk, parlak) in new[] { ("CamKirigi", new Color(.62f, .74f, .74f), .95f), ("SacKiymigi", new Color(.33f, .34f, .36f), .5f) })
+            {
+                var m = Yap(ad);
+                m.SetColor("_BaseColor", renk);
+                m.SetFloat("_Smoothness", parlak);
+                d[ad] = m;
+            }
             foreach (var (ad, ekle) in new[] { ("Duman", false), ("Alev", true), ("Iz", false) })
             {
                 var m = Yap(ad, "Universal Render Pipeline/Particles/Unlit");
@@ -251,12 +259,23 @@ namespace Kaos.Araclar.Editor
 
             // yakın model: gövde, kapılar, tekerlekler, direksiyon
             var yakin = new List<Renderer> { Parca(o.model, Bos("Govde", Vector3.zero)) };
+            var ezilen = new List<(Renderer, ParcaTuru)> { (yakin[0], ParcaTuru.Sabit) };
             var kapilar = new List<(Transform, float)>();
             foreach (var (n, yer) in nokta.Where(n => n.Key.StartsWith("Kapi")))
             {
                 var t = Bos(n, yer);
                 yakin.Add(Parca(o.model + "_" + n, t));
+                ezilen.Add((yakin[^1], ParcaTuru.Kapi));
                 kapilar.Add((t, n == "Kapi" ? -62f : n.EndsWith("A") ? 86f : -86f));
+            }
+            // kopabilen parçalar: modelde hangisi ayrılmışsa
+            foreach (var n in KopanParcalar)
+            {
+                if (!model.ContainsKey(o.model + "_" + n)) continue;
+                if (!nokta.TryGetValue("Parca_" + n, out var yer)) throw new System.Exception(o.model + ".txt içinde Parca_" + n + " satırı yok");
+                var cam = n.StartsWith("Cam");
+                yakin.Add(Parca(o.model + "_" + n, Bos(n, yer), !cam));
+                ezilen.Add((yakin[^1], cam ? ParcaTuru.Cam : System.Enum.GetValues(typeof(ParcaTuru)).Cast<ParcaTuru>().First(t => n.StartsWith(t.ToString()))));
             }
             var tekerler = new List<Transform>();
             for (var i = 0; i < 4; i++) { var t = Bos("Teker" + i, nokta["Teker" + i]); yakin.Add(Parca(o.model + "_Teker", t)); tekerler.Add(t); if (i % 2 == 0) t.localRotation = Quaternion.Euler(0f, 180f, 0f); }
@@ -266,8 +285,9 @@ namespace Kaos.Araclar.Editor
             var orta = Parca(o.model + "_L1", Bos("Orta", Vector3.zero));
             var uzak = Parca(o.model + "_L2", Bos("Uzak", Vector3.zero), false);
             Renderer ek = o.ek != null ? Parca(o.ek, Bos("Ek", Vector3.zero), false) : null;
+            if (ek != null) ezilen.Add((ek, ParcaTuru.Sabit));
             var far = Bos("FarIsigi", Vector3.zero);
-            Parca(o.model + "_Far", far, false);
+            ezilen.Add((Parca(o.model + "_Far", far, false), ParcaTuru.Sabit));
             var isik = Bos("Isik", (nokta["FarSol"] + nokta["FarSag"]) / 2f + Vector3.forward * 0.1f, far).gameObject.AddComponent<Light>();
             isik.transform.localRotation = Quaternion.Euler(4f, 0f, 0f);
             isik.type = LightType.Spot;
@@ -278,7 +298,7 @@ namespace Kaos.Araclar.Editor
             isik.color = new Color(1f, .93f, .8f);
             isik.shadows = LightShadows.None;
             var stop = Bos("StopIsigi", Vector3.zero);
-            Parca(o.model + "_Stop", stop, false);
+            ezilen.Add((Parca(o.model + "_Stop", stop, false), ParcaTuru.Sabit));
 
             var lod = kok.AddComponent<LODGroup>();
             Renderer[] Ekli(IEnumerable<Renderer> r) => (ek != null ? r.Append(ek) : r).ToArray();
@@ -322,9 +342,31 @@ namespace Kaos.Araclar.Editor
             kp.arraySize = kapilar.Count;
             for (var i = 0; i < kapilar.Count; i++) { var t = kp.GetArrayElementAtIndex(i); t.FindPropertyRelative("mentese").objectReferenceValue = kapilar[i].Item1; t.FindPropertyRelative("aciklik").floatValue = kapilar[i].Item2; }
             so.ApplyModifiedPropertiesWithoutUndo();
+            HasarKur(kok, ezilen, orta);
             var p = PrefabUtility.SaveAsPrefabAsset(kok, K + "Prefabs/" + ad + ".prefab");
             Object.DestroyImmediate(kok);
             return p.GetComponent<Arac>();
+        }
+
+        static readonly string[] KopanParcalar = { "Kaput", "Bagaj", "TamponOn", "TamponArka", "KapiYolcu", "KapiArkaSag", "KapiArkaSol", "AynaSag", "AynaSol", "CamOn", "CamArka", "CamSag", "CamSol" };
+
+        static void HasarKur(GameObject kok, List<(Renderer, ParcaTuru)> ezilen, Renderer orta)
+        {
+            var h = kok.AddComponent<AracHasar>();
+            h.enabled = false;   // ilk çarpmada kendini açar
+            Ata(h, ("orta", orta));
+            var so = new SerializedObject(h);
+            var dz = so.FindProperty("parcalar");
+            dz.arraySize = ezilen.Count;
+            for (var i = 0; i < ezilen.Count; i++)
+            {
+                var (r, tur) = ezilen[i];
+                var t = dz.GetArrayElementAtIndex(i);
+                t.FindPropertyRelative("gorsel").objectReferenceValue = r.GetComponent<MeshFilter>();
+                t.FindPropertyRelative("tur").enumValueIndex = (int)tur;
+                t.FindPropertyRelative("cam").intValue = System.Array.FindIndex(r.sharedMaterials, m => m.name == "Cam");
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static Vector3? kalca;
@@ -412,6 +454,8 @@ namespace Kaos.Araclar.Editor
             parlama.color = new Color(1f, .6f, .25f);
             parlama.enabled = false;
             Ata(efekt, ("duman", Parcacik("Duman", mal["Duman"], 260, 2.1f, -.03f)), ("alev", Parcacik("Alev", mal["Alev"], 160, 1.5f, -.08f)), ("iz", iz), ("parlama", parlama));
+
+            Ata(Bos("Enkaz").gameObject.AddComponent<Enkaz>(), ("camMalzemesi", mal["CamKirigi"]), ("sacMalzemesi", mal["SacKiymigi"]), ("camSesi", Ses("Cam")));
 
             var karakter = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/KAOS/Core/KaosKarakter.prefab"), kok.transform);
             karakter.name = "Surucu";

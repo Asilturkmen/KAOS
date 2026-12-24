@@ -48,6 +48,7 @@ namespace Kaos.Araclar
         float carpmaSaati;
         Coroutine binis;
         Material[][] asilMalzeme;
+        AracHasar hasar;   // F1 gibi ezilmeyen araçta yok
 
         /// <summary>Oyuncunun şu an sürdüğü araç, yoksa null.</summary>
         public static Arac Surulen { get; private set; }
@@ -83,6 +84,7 @@ namespace Kaos.Araclar
             if (Fizik != null) return;
             Fizik = GetComponent<AracFizik>();
             Can = GetComponent<Health>();
+            TryGetComponent(out hasar);
             kapiAcisi = new float[kapilar.Length];
             Can.Died += Patla;
             farIsigi.SetActive(false);
@@ -107,6 +109,7 @@ namespace Kaos.Araclar
             stopIsigi.SetActive(false);
             for (var i = 0; i < kapilar.Length; i++) { kapiAcisi[i] = 0f; kapilar[i].mentese.localRotation = Quaternion.identity; }
             if (Can.Current < Can.Max) Can.ResetHealth();
+            if (hasar != null) hasar.Onar();
             Fizik.Suruluyor = false;
             Fizik.Govde.interpolation = RigidbodyInterpolation.None;
             Fizik.Govde.collisionDetectionMode = CollisionDetectionMode.Discrete;
@@ -281,6 +284,7 @@ namespace Kaos.Araclar
                 AracDunya.Instance.Ses.Carpma(nokta.point, 0.4f);
                 return;
             }
+            if (hasar != null) hasar.Carp(c);
             if (darbe < 1.2f || Time.time < carpmaSaati) return;
             carpmaSaati = Time.time + 0.12f;
             AracDunya.Instance.Ses.Carpma(nokta.point, Mathf.Clamp01(darbe / 9f));
@@ -320,6 +324,7 @@ namespace Kaos.Araclar
             g.AddForce(Vector3.up * 5.5f, ForceMode.VelocityChange);
             g.AddTorque(Random.insideUnitSphere * 2.2f, ForceMode.VelocityChange);
             AracDunya.Instance.Patlat(this, icinde ? KaosPlayer.Local.Health : null);
+            if (hasar != null) hasar.Patla();
         }
 
         void OnDestroy()
