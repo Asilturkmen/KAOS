@@ -1,5 +1,5 @@
 """KAOS silah modellerini üretir (karakter ve eller: kaos_karakter.py).
-Çalıştır: blender -b -P ArtSource/kaos_modeller.py -- Assets/KAOS/Core/Models/Silahlar.fbx [önizleme klasörü]
+Çalıştır: blender -b -P ArtSource/kaos_silahlar.py -- Assets/KAOS/Core/Models/Silahlar.fbx [önizleme klasörü]
 Ölçüler Unity ekseninde yazılır: x sağ, y yukarı, z ileri, birim metre.
 """
 import bpy, math, sys

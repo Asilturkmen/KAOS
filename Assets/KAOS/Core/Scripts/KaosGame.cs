@@ -10,8 +10,8 @@ namespace Kaos
     {
         const string FeaturePath = "KaosFeatures";
 
-        /// <summary>Dünya 1500x1500 m, merkezi (0,0,0), zemin y = 0.</summary>
-        public const float WorldSize = 1500f;
+        /// <summary>Dünya 2000x2000 m, merkezi (0,0,0), zemin y = 0. Kenarlar dağlarla çevrili.</summary>
+        public const float WorldSize = 2000f;
 
         [SerializeField] KaosPlayer playerPrefab;
         [SerializeField] Transform[] spawnPoints;
@@ -33,7 +33,7 @@ namespace Kaos
         }
 
         /// <summary>Merkezden en fazla radius uzakta, zemin üstünde rastgele nokta.</summary>
-        public static Vector3 RandomPoint(float radius = 740f)
+        public static Vector3 RandomPoint(float radius = 940f)
         {
             var p = Random.insideUnitCircle * radius;
             return new Vector3(p.x, 0f, p.y);
