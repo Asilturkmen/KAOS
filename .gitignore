@@ -1,0 +1,94 @@
+# Unity local caches, generated builds and diagnostics
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.stackdump
+sysinfo.txt
+crashlytics-build.properties
+
+# IDE-generated files
+/.vs/
+/.vscode/
+/.idea/
+/.gradle/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+*.tmp
+*~
+.DS_Store
+Thumbs.db
+
+# Unity tooling and build outputs
+/Assets/AssetStoreTools*
+/Assets/StreamingAssets/aa*
+/Assets/AddressableAssetsData/*/*.bin*
+*.unitypackage
+*.app
+*.apk
+*.aab
+
+# BEGIN unity vcs doctor
+# Unity ignore rules kept current by `unity vcs doctor --fix`. Managed block: edits here are overwritten. To opt out of a rule, negate it below this block (for example `!*.log`).
+*.log
+*.obb
+*.unitypackage.meta
+*.unityproj
+.consulo/
+.dirstamp
+.utmp/
+.vsconfig
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/*_BurstDebugInformation_DoNotShip/
+/ServerData/
+/UIElementsSchema/
+/[Aa]ssets/**/*.blend1
+/[Aa]ssets/**/*.blend1.meta
+/[Aa]ssets/**/TDImportCache.meta
+/[Aa]ssets/**/TDImportCache/
+/[Aa]ssets/AddressableAssetsData/link.xml
+/[Aa]ssets/AddressableAssetsData/link.xml.meta
+/[Aa]ssets/Addressables_Temp.meta
+/[Aa]ssets/Addressables_Temp/
+/[Aa]ssets/GeneratedLocalRepo.meta
+/[Aa]ssets/GeneratedLocalRepo/
+/[Aa]ssets/InitTestScene*.unity
+/[Aa]ssets/InitTestScene*.unity.meta
+/[Aa]ssets/Plugins/Android/**/*.gradle.backup*
+/[Aa]ssets/Plugins/Android/**/local.properties
+/[Aa]ssets/Plugins/Editor/JetBrains*
+/[Aa]ssets/Resources/PerformanceTestRunInfo.json
+/[Aa]ssets/Resources/PerformanceTestRunInfo.json.meta
+/[Aa]ssets/Resources/PerformanceTestRunSettings.json
+/[Aa]ssets/Resources/PerformanceTestRunSettings.json.meta
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers/
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db.meta
+/[Aa]ssets/[Ss]ceneDependencyCache*
+/[Aa]ssets/_Recovery.meta
+/[Aa]ssets/_Recovery/
+ExportedObj/
+mono_crash.*
+tmpinst-dir.stamp
+# END unity vcs doctor
+
