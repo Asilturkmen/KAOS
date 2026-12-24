@@ -19,7 +19,8 @@ namespace Kaos.Araclar
 
             [NonSerialized] public bool yerde;
             [NonSerialized] public Vector3 temas, normal;
-            [NonSerialized] public float sikisma, yuk, aci, donme, devir, kayma, durus;
+            [NonSerialized] public float sikisma, yuk, aci, donme, devir, kayma, durus, yamuk;
+            [NonSerialized] public bool kopuk;
         }
 
         const float G = 9.81f;
@@ -75,6 +76,24 @@ namespace Kaos.Araclar
         public int Vites => Gaz < 0f || Hiz < -0.5f ? 0 : vites + 1;
         public float AzamiHiz => azamiHiz;
         public int VitesSayisi => vitesSayisi;
+
+        /// <summary>Motorun gücü: 1 sağlam, 0 çalışmıyor. Hasar sistemi yazar.</summary>
+        public float MotorSagligi { get; set; } = 1f;
+
+        /// <summary>Yamulan teker aracı yana çeker ve az tutunur. miktar 0-1. Sıra: ön sol, ön sağ, arka sol, arka sağ.</summary>
+        public void TekerYamult(int teker, float miktar) => tekerler[teker].yamuk = Mathf.Clamp01(miktar);
+
+        /// <summary>Teker koptu: o köşe yere sürtünür. Görünen tekeri gizlemek ve enkazı atmak çağırana kalır.</summary>
+        public void TekerKopar(int teker) => tekerler[teker].kopuk = true;
+
+        public bool TekerKopuk(int teker) => tekerler[teker].kopuk;
+
+        /// <summary>Bütün hasar etkilerini siler.</summary>
+        public void Onar()
+        {
+            MotorSagligi = 1f;
+            foreach (var t in tekerler) { t.yamuk = 0f; t.kopuk = false; }
+        }
 
         void Awake() => Hazirla();
 
