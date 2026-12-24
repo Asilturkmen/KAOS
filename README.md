@@ -19,6 +19,7 @@ Tek ortak harita, herkes kafasındakini ekliyor: araba, uzaylı, silah, ne olurs
 | Space | Zıpla |
 | Sol tık / Sağ tık | Ateş / Nişan |
 | R, 1-9, tekerlek | Şarjör, silah değiştir |
+| H | Silahını sırtına as, geri çek |
 | E | Kullan |
 | Esc | Menü: fare hassasiyeti ve görüş açısı (kendi bilgisayarında saklanır) |
 
@@ -57,4 +58,8 @@ Harita sahnesine dokunmana gerek yok. Oyun başlayınca `Resources/KaosFeatures`
 
 ## Harita
 
-1500 x 1500 m dümdüz çim zemin, başka hiçbir şey yok. Merkez `(0, 0, 0)`, zemin `y = 0`. Kenardan düşen oyuncu merkezde yeniden doğar.
+2000 x 2000 m düz çim zemin, dört yanı sınır dağlarıyla çevrili. Merkez `(0, 0, 0)`, zemin `y = 0`.
+
+Tam ortada **KAOS Kahve** var: espresso makinesi, değirmen, buhar çubuğu, kumda Türk kahvesi, latte art, pasta vitrini, radyo ve sipariş veren müşteriler. Tarifler tezgâhın arkasındaki tahtada yazıyor. Kahve içmek canını doldurur.
+
+Agent'lar için teknik ipuçları: [docs/AGENT_NOTLARI.md](docs/AGENT_NOTLARI.md)

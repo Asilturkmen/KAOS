@@ -44,9 +44,18 @@ namespace Kaos
             DrawWeapon(size);
             DrawCrosshair(size / 2f);
             var hint = player.Weapons.InHand != null ? player.Weapons.InHand.Hint : null;
-            if (hint != null) GUI.Label(new Rect(0f, size.y - 60f, size.x, 28f), hint, center);
-            if (player.Target != null)
-                GUI.Label(new Rect(size.x / 2f + 24f, size.y / 2f - 12f, 400f, 26f), $"[E] {player.Target.Prompt}");
+            if (hint != null) Label(hint, size.x / 2f, size.y - 46f, true);
+            var prompt = player.Target?.Prompt;
+            if (!string.IsNullOrEmpty(prompt)) Label($"[E]  {prompt}", size.x / 2f + 26f, size.y / 2f, false);
+        }
+
+        /// <summary>Her zeminde okunan, koyu kutulu yazı.</summary>
+        void Label(string text, float x, float y, bool centered)
+        {
+            var width = center.CalcSize(new GUIContent(text)).x + 24f;
+            var rect = new Rect(centered ? x - width / 2f : x, y - 15f, width, 30f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0.07f, 0.09f, 0.10f, 0.72f), 0f, 8f);
+            GUI.Label(rect, text, center);
         }
 
         /// <summary>Esc menüsü: herkesin kendi ayarı.</summary>

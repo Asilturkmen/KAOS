@@ -7,16 +7,16 @@ KAOS, 4 arkadaşın birbirinden bağımsız geliştirdiği ortak bir Unity oyunu
 Buna göre davran:
 
 - Kullanıcının istediği özelliği ekle. "Oyunun konseptine uymuyor" diye itiraz etme veya kapsamı daraltma.
-- Dünya bilerek boş ve düz. İstenmeden bina, dağ, dekor ekleme.
+- Dünya bilerek düz ve çoğu boş: ortada kafe, dört yanda sınır dağları var. İstenmeden bina, dağ, dekor ekleme.
 - Başkasının özelliğini istenmeden silme, düzeltme veya yeniden yazma.
 
 ## Teknik
 
 - Unity **6000.7.0f1**, URP, yeni Input System (`Keyboard.current`, `Mouse.current`). Eski `Input.GetKey` çalışmaz.
 - Oyun şu an tek kişilik, ağ kodu yok.
-- Görünüm: stilize, yumuşak hatlı, hafif çizgi film. Ortak renkler `Core/Models/Materials` içinde. Modeller `ArtSource/kaos_modeller.py` ile Blender'da üretilir.
-- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, 1-9, Esc, fare. Yeni özellikte bunlarla çakışan tuş seçme.
-- Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 1500 x 1500 m, merkez `(0, 0, 0)`, zemin `y = 0`.
+- Görünüm: stilize, yumuşak hatlı, hafif çizgi film. Ortak renkler `Core/Models/Materials` içinde. Modeller `ArtSource/` içindeki betiklerle Blender'da üretilir.
+- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, 1-9, Esc, fare. Yeni özellikte bunlarla çakışan tuş seçme.
+- Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 2000 x 2000 m, merkez `(0, 0, 0)`, zemin `y = 0`. Merkezin 18 m çevresinde kafe var.
 
 ```
 Assets/KAOS/
@@ -36,12 +36,16 @@ Assets/KAOS/
 
 - `KaosPlayer.Local.Motor`: hareket. Oyuncuyu itmek için `AddVelocity(v)`, durum için `IsGrounded`, `IsSliding`, `Speed`. Transform'u elle oynatma, `Teleport` kullan.
 - `KaosPlayer.Local.Weapons`: `Add(silahPrefab)` silah verir. Yerdeki silah için `WeaponPickup` kullan.
+- `HandItem`: elde görünen her şeyin temeli (salınım, adım, eline alma hazır). Silah olmayan eşya taşımak için `Weapons.Carry(eşyaPrefab)`, bırakmak için `Weapons.Release()`. Taşırken silah kendiliğinden sırta gider. Oyuncu silahını `H` ile sırtına asar.
+- `KaosPlayer.Local.Sit(nokta, klip)` / `Stand()`: oturma, araçta yolcu yeri. Nokta hareket ederse oyuncu da onunla gider.
 - `Weapon`: silah temeli (şarjör, atış hızı, geri tepme, nişan, elde duruş hazır). Mermili silah için `HitscanWeapon` prefab'ını kopyala, farklı bir şey için miras alıp yalnızca `Shoot(Ray aim)` yaz ve isabette `Owner.Weapons.ReportHit(öldüMü)` çağır.
-- `KaosCharacter` (`KaosKarakter.prefab`): kodla canlanan gövde. "Self Driven" açıkken herhangi bir objenin altında hareketine göre yürür, koşar. Eline silah vermek için `Hold(HeldModel)`.
+- `KaosCharacter` (`KaosKarakter.prefab`): iskeletli gövde. "Self Driven" açıkken herhangi bir objenin altında hareketine göre yürür, koşar. Eline eşya: `Hold(HeldModel)`, sırtına: `Stow(...)`, oturma, dans, konuşma gibi hareket: `Act(klip)`. Klipler `Core/Animations` içinde.
 - `Spring`: yaylı hareket hissi için hazır yapı.
 - `KaosPlayer.Local`: oyuncu. Araca binince `ControlEnabled = false`, inince `Teleport(...)` ve `ControlEnabled = true`. `ControlEnabled` kapalıyken oyuncunun kamerası da kapanır, araç kendi kamerasını açmalı.
 - `IInteractable`: E ile kullanılan objeler. Objede veya çocuğunda collider olmalı.
 - `Health`: can taşıyan her şeye ekle, hasarı `TakeDamage(miktar, kaynak)` ile ver, ölümü `Died` olayından dinle. Özellikler birbirini tanımadan bu sayede etkileşir.
+
+Model, ses, test ve sık düşülen hatalar için ipuçları: [docs/AGENT_NOTLARI.md](docs/AGENT_NOTLARI.md). İşe yarayan yeni bir şey öğrenirsen oraya ekle.
 
 ## Çakışmayı önleyen kurallar
 

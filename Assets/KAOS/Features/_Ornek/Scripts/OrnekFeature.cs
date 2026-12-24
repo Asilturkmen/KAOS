@@ -12,7 +12,7 @@ namespace Kaos.Ornek
         void Start()
         {
             body = GetComponent<Rigidbody>();
-            transform.position = KaosGame.RandomPoint(15f) + Vector3.up * 2f;
+            transform.position = KaosGame.RandomPoint(30f) + Vector3.up * 2f;
         }
 
         public void Interact(KaosPlayer player) => body.AddForce(Vector3.up * 8f, ForceMode.VelocityChange);

@@ -9,6 +9,7 @@ namespace Kaos
     public class KaosGame : MonoBehaviour
     {
         const string FeaturePath = "KaosFeatures";
+        const float CafeRadius = 18f;
 
         /// <summary>Dünya 2000x2000 m, merkezi (0,0,0), zemin y = 0. Kenarlar dağlarla çevrili.</summary>
         public const float WorldSize = 2000f;
@@ -32,10 +33,10 @@ namespace Kaos
             }
         }
 
-        /// <summary>Merkezden en fazla radius uzakta, zemin üstünde rastgele nokta.</summary>
+        /// <summary>Merkezden en fazla radius uzakta, zemin üstünde rastgele nokta. Ortadaki kafenin üstüne düşmez.</summary>
         public static Vector3 RandomPoint(float radius = 940f)
         {
-            var p = Random.insideUnitCircle * radius;
+            var p = Random.insideUnitCircle.normalized * Mathf.Lerp(CafeRadius, Mathf.Max(radius, CafeRadius), Mathf.Sqrt(Random.value));
             return new Vector3(p.x, 0f, p.y);
         }
 
