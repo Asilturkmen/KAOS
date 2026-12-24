@@ -6,8 +6,8 @@ import numpy as np
 from mathutils import Vector, Matrix
 D = os.path.dirname(os.path.abspath(__file__)); T = os.path.join(D, "../../Assets/KAOS/Features/Kampus/Textures"); A = sys.argv[sys.argv.index("--") + 1:]; al = lambda k: A[A.index(k) + 1] if k in A else None
 bpy.ops.wm.read_factory_settings(use_empty=True); rr = random.Random(1); V = Vector
-KUTU = dict(ficus=0, zeytin=1, biber=2, biber2=3, cam=4, servi=5, palmiye=6, etek=7, cali=8, begonvil=9, cicek=10, ot=11, hurma=12)
-def uvk(ad, u, v): i = KUTU[ad]; return ((i % 4 + .008 + u * .984) / 4, 1 - (i // 4 + 1 - .008 - v * .984) / 4)
+KUTU = dict(ficus=0, zeytin=1, biber=2, biber2=3, cam=4, servi=5, palmiye=6, etek=7, cali=8, begonvil=9, cicek=10, ot=11, hurma=12, okal=13, kazu=14, cayir=15)
+def uvk(ad, u, v): i = KUTU[ad]; u = .13 + .87 * u if ad == "kazu" else u; return ((i % 4 + .008 + u * .984) / 4, 1 - (i // 4 + 1 - .008 - v * .984) / 4)
 class M:
     def __init__(s): s.v, s.n, s.uv, s.c, s.f, s.m = [], [], [], [], [], []
     def yuz(s, P, N, U, C, m):
@@ -58,31 +58,69 @@ def yaprakli(r, m, L, kutu, H, gov, tac, R, bas, say, boy, dal=5, egik=.12, renk
             d = yon(r); d.z = d.z * .8 + .1; p = q + d * rad * r.uniform(.55, 1.0); dd = (p - c).normalized(); s, u = yatik(r, (dd * .7 + yon(r) * .75).normalized(), 3.1); ic = min(1, (p - c).length / R[0]); m.kart(kutu if not isinstance(kutu, tuple) else r.choice(kutu), p, s, u, boy * r.uniform(.8, 1.2), boy * r.uniform(.8, 1.2), c - V((0, 0, R[1] * .35)), .5 + .32 * ic + .24 * (p.z - lo) / (2 * R[1]), .35 + .3 * ic, .5)
 def biber(r, m, L):
     """Yalancı karabiber: kısa kalın gövde, çatallanan dallar, öbek öbek tepe, uçları aşağı dökülen ince teller."""
-    H = r.uniform(6.4, 7.6); bas = r.uniform(1.5, 2.0); eg = r.uniform(-.45, .45); tepe = V((eg, 0, bas)); m.tup([V((0, 0, -.1)), V((0, 0, .25)), V((eg * .35, .08, bas * .55)), tepe], [.40, .30, .26, .25], (8, 6, 3)[L], .8); c = V((eg * 1.1, 0, H * .62)); ana = 4; obek = []
+    H = r.uniform(7.3, 8.8); bas = r.uniform(1.9, 2.5); eg = r.uniform(-.45, .45); tepe = V((eg, 0, bas)); m.tup([V((0, 0, -.1)), V((0, 0, .25)), V((eg * .35, .08, bas * .55)), tepe], [.34, .25, .21, .20], (8, 6, 3)[L], .95); c = V((eg * 1.1, 0, H * .62)); ana = 4; obek = []
     for i in range(ana):
         a = (i + r.uniform(-.25, .25)) / ana * math.tau; d = V((math.cos(a), math.sin(a), 0)); orta_ = tepe + d * r.uniform(.8, 1.15) + V((0, 0, (H - bas) * r.uniform(.34, .46)))
         if L < 2: m.tup([tepe - V((0, 0, .12)), tepe.lerp(orta_, .5) + d * .12, orta_], [.17, .13, .10], (6, 4)[L], .75, .05)
         for j in range(3):
-            b = a + (j - 1) * .62 + r.uniform(-.2, .2); rad = r.uniform(1.7, 2.35) if j != 1 else r.uniform(.7, 1.3); u = V((c.x + math.cos(b) * rad, c.y + math.sin(b) * rad, H * (.93 - .045 * rad * rad) - r.uniform(0, .45) + (.25 if j == 1 else -.35)))
+            b = a + (j - 1) * .62 + r.uniform(-.2, .2); rad = r.uniform(1.35, 2.7) if j != 1 else r.uniform(.5, 1.4); u = V((c.x + math.cos(b) * rad, c.y + math.sin(b) * rad, H * (.97 - .050 * rad * rad) - r.uniform(0, 1.1) + (.35 if j == 1 else -.25)))
             if L < 2: m.tup(egri(orta_, u, .16, 3 if L == 0 else 2), [.085, .06, .04, .015] if L == 0 else [.08, .05, .02], (4, 3)[L], .7, .2)
-            obek.append((u, r.uniform(.85, 1.15)))
-    obek.append((c + V((0, 0, H * .25)), 1.15)); n = (15, 6, 0)[L]
+            obek.append((u, r.uniform(.62, 1.15)))
+    obek.append((c + V((0, 0, H * .25)), 1.15)); n = (13, 6, 0)[L]
     for q, rad in obek:
         for i in range(n):
-            d = yon(r); d.z = abs(d.z) ** .8 * (1 if r.random() < .8 else -.4); d.normalize(); p = q + V((d.x * rad * 1.15, d.y * rad * 1.15, d.z * rad * .75)); dis = min(1, math.hypot(p.x - c.x, p.y - c.y) / 3); t = V((d.x, d.y, 0)); t = t.normalized() if t.length > .05 else V((1, 0, 0)); e = d.z * .9; as_ = (t * e + V((0, 0, -1)) * (1.15 - e * .8)).normalized(); b = r.uniform(-1.1, 1.1); s = V((-t.y, t.x, 0)); s = (s * math.cos(b) + t * math.sin(b) * (1 - e * .6)).normalized(); s = (s - as_ * s.dot(as_)).normalized(); h = r.uniform(1.15, 1.75) * (1.15 if L else 1) + .35 * dis; w = r.uniform(1.0, 1.45) * (1.55 if L else 1)
+            d = yon(r); d.z = abs(d.z) ** .8 * (1 if r.random() < .8 else -.4); d.normalize(); p = q + V((d.x * rad * 1.15, d.y * rad * 1.15, d.z * rad * .75)); dis = min(1, math.hypot(p.x - c.x, p.y - c.y) / 3); t = V((d.x, d.y, 0)); t = t.normalized() if t.length > .05 else V((1, 0, 0)); e = d.z * .9; as_ = (t * e + V((0, 0, -1)) * (1.15 - e * .8)).normalized(); b = r.uniform(-1.1, 1.1); s = V((-t.y, t.x, 0)); s = (s * math.cos(b) + t * math.sin(b) * (1 - e * .6)).normalized(); s = (s - as_ * s.dot(as_)).normalized(); h = r.uniform(.95, 1.55) * (1.15 if L else 1) + .30 * dis; w = r.uniform(1.0, 1.45) * (1.55 if L else 1)
             # doku üstü (v=1) p'de; kart aşağı doğru as_ yönünde iner
             k0 = len(m.v); on = p; P = [(p - s * w / 2, p + s * w / 2)]; B_ = 3 if L == 0 else 1
             for k in range(B_): y_ = (as_ + V((0, 0, -1)) * .55 * k).normalized(); on = on + y_ * h / B_; P.append((on - s * w * .5, on + s * w * .5))
             ic = V((c.x, c.y, c.z - 1.6)); g0 = .60 + .32 * dis + .16 * (p.z - bas) / (H - bas) + r.uniform(-.08, .08)
             for k in range(B_):
                 a_, b_ = P[k + 1], P[k]; pts = [a_[0], a_[1], b_[1], b_[0]]; N = [((x - ic).normalized() + V((0, 0, .25))).normalized() for x in pts]; v0, v1 = 1 - (k + 1) / B_, 1 - k / B_; ku = "biber" if i % 2 else "biber2"; m.yuz(pts, N, [uvk(ku, 0, v0), uvk(ku, 1, v0), uvk(ku, 1, v1), uvk(ku, 0, v1)], [(.25 + .6 * (1 - v0), g0 * .92, 0, 1)] * 2 + [(.25 + .6 * (1 - v1), g0, 0, 1)] * 2, 0)
+def acik_govde(m, pts, rs, n, beyaz=False, golge=.9):
+    """Okaliptüsün soluk kabuğu ya da kireçlenmiş gövde: yaprak dokusundaki kabuk şeridini kullanır."""
+    k0 = len(m.f); m.tup(pts, rs, n, golge); g = KUTU["kazu"]
+    for q in range(k0, len(m.f)):
+        j = (q - k0) % n; a, b = .012 + .09 * j / n, .012 + .09 * (j + 1) / n; v0, v1 = ((.03, .46) if beyaz else (.54, .97))[::1 if (q - k0) // n % 2 else -1]; m.m[q] = 0; m.uv[4 * q:4 * q + 4] = [((g % 4 + u) / 4, 1 - (g // 4 + 1 - v) / 4) for u, v in ((a, v0), (b, v0), (b, v1), (a, v1))]
+_V = 0
 def cam(r, m, L):
-    """Kızılçam: düz gövde, kat kat, şemsiyeye dönen dağınık tepe."""
-    H = r.uniform(8.5, 11); eg = V((r.uniform(-.5, .5), r.uniform(-.5, .5), 0)); G = [V((0, 0, -.1)), eg * .3 + V((0, 0, H * .35)), eg * .8 + V((0, 0, H * .7)), eg + V((0, 0, H * .97))]; m.tup(G, [.27, .2, .12, .03], (7, 5, 3)[L], .85); say = (20, 13, 0)[L]; kart = (8, 4, 0)[L]
+    """Kızılçam: ince, hafif eğri gövde; yukarı kalkık dalların ucunda seyrek iğne öbekleri, aralarından gökyüzü görünür. 2. varyant fıstık çamı: tepesi yayvan şemsiye."""
+    sem = _V == 2; H = r.uniform(8.4, 9.4) if sem else (9.2, 11.4)[_V] * r.uniform(.96, 1.04); eg = V((r.uniform(-.6, .6), r.uniform(-.6, .6), 0)); bk = V((r.uniform(-.28, .28), r.uniform(-.28, .28), 0)); G = [V((0, 0, -.1)), V((0, 0, .2)), eg * .25 + bk * .7 + V((0, 0, H * .28)), eg * .55 + bk + V((0, 0, H * .52)), eg * .85 + bk * .4 + V((0, 0, H * .76)), eg + V((0, 0, H * .97))]; m.tup(G, [.25, .19, .16, .125, .08, .03], (8, 5, 3)[L], .95)
+    def govde(z): t = min(.999, max(0, z / (H * .97))) * 4 + 1; t = max(1, t * 1.0); i = min(4, int(t)); f = t - i; return V(G[i]).lerp(V(G[min(i + 1, 5)]), f)
+    dal = (26, 15, 0)[L] if not sem else (22, 13, 0)[L]; q0 = 1.0 if L == 0 else 1.55
+    for i in range(dal):
+        t = i / (dal - 1); a = i * 2.39996 + r.uniform(-.45, .45); d = V((math.cos(a), math.sin(a), 0))
+        if sem: b = govde(H * r.uniform(.55, .80)); R = 3.4 * math.sqrt((i + .6) / dal) * r.uniform(.88, 1.08); u = V((eg.x + d.x * R, eg.y + d.y * R, H * .96 - .11 * R * R + r.uniform(-.2, .2)))
+        else: z = H * (.30 + .64 * t ** .92); b = govde(z); R = (2.75 * (1 - t) ** .70 * min(1, .62 + t * 2.2) + .35) * r.uniform(.68, 1.12); u = b + d * R + V((0, 0, R * r.uniform(.22, .62) + .15))
+        o = b.lerp(u, .5) + d * R * .06 - V((0, 0, .10 * R)); m.tup([b, o, u], [.030 + .016 * R, .022 + .008 * R, .010], (5, 3)[L], .85, .06)
+        for k in range((8, 3, 0)[L] if R > .9 else (5, 1, 0)[L]):
+            s_ = r.uniform(.45, 1.05) if k else 1.0; p = (o.lerp(u, (s_ - .5) * 2) if s_ > .5 else b.lerp(o, s_ * 2)) + V((r.gauss(0, .22), r.gauss(0, .22), r.uniform(-.05, .30))) * (1 + .25 * R * (k > 0)); n = (V((d.x * .55, d.y * .55, .75)) + yon(r) * .85).normalized(); sg, yk = yatik(r, n, 3.1); w = q0 * r.uniform(.92, 1.32); dis = min(1, math.hypot(p.x - b.x, p.y - b.y) / 2.4); m.kart("cam", p, sg, yk, w, w, u - V((d.x * R * .7, d.y * R * .7, .9)), min(1, .62 + .22 * dis + .20 * t + r.uniform(-.06, .06)), .30, .5)
+    for k in range((5, 2, 0)[L]): sg, yk = yatik(r, (V((0, 0, .6)) + yon(r)).normalized(), 3.1); w = q0 * r.uniform(.8, 1.05); m.kart("cam", G[-1] + V((r.gauss(0, .18), r.gauss(0, .18), r.uniform(-.35, .12))), sg, yk, w, w, G[-1] - V((0, 0, 1)), 1.0, .3, .5)
+def okaliptus(r, m, L, kutu="okal"):
+    """Okaliptüs: soluk, yüksek gövde; yukarıda açılan dallardan sarkan gri-yeşil yapraklar."""
+    H = r.uniform(12.5, 15.5); eg = V((r.uniform(-.9, .9), r.uniform(-.9, .9), 0)); cat = eg * .5 + V((0, 0, H * .42)); acik_govde(m, [V((0, 0, -.1)), eg * .15 + V((0, 0, H * .14)), eg * .3 + V((0, 0, H * .28)), cat], [.46, .34, .29, .26], (9, 6, 4)[L]); ana = 4
+    for i in range(ana + 1):
+        a = (i + r.uniform(-.3, .3)) / ana * math.tau; R = r.uniform(1.3, 2.3) if i < ana else .3; u = V((eg.x + math.cos(a) * R, eg.y + math.sin(a) * R, H * (r.uniform(.70, .88) if i < ana else .97)))
+        if L < 2: acik_govde(m, [cat - V((0, 0, .15)), cat.lerp(u, .5) + V((math.cos(a), math.sin(a), 0)) * .25, u], [.2, .13, .06], (6, 4)[L])
+        for j in range(4):
+            t = (.55, .75, .92, 1.08)[j]; b = a + r.uniform(-1, 1) * 1.2; q = cat.lerp(u, t) + V((math.cos(b), math.sin(b), 0)) * r.uniform(.5, 1.35) + V((0, 0, r.uniform(.2, .9)))
+            if L < 2: m.tup([cat.lerp(u, min(t, 1) - .1), q], [.05, .015], 3, .75, .1)
+            for k in range((9, 4, 0)[L]):
+                d = yon(r); d.z = abs(d.z); p = q + V((d.x * 1.0, d.y * 1.0, d.z * .7)); yan = V((d.x, d.y, 0)); yan = yan.normalized() if yan.length > .05 else V((1, 0, 0)); w, h = r.uniform(1.15, 1.6) * (1.5 if L else 1), r.uniform(1.5, 2.3) * (1.15 if L else 1); s_ = V((-yan.y, yan.x, 0)) + yan * r.uniform(-.6, .6); m.kart(kutu, p, s_, V((-yan.x * .22, -yan.y * .22, 1)), w, h, q - V((0, 0, 1.6)), .6 + .3 * d.z + .12 * r.random(), .5, 1.0)
+def kazuarina(r, m, L):
+    """Kazuarina: dik, tüylü, gri-yeşil; uzaktan çama benzer."""
+    H = r.uniform(10.5, 12); m.tup([V((0, 0, -.1)), V((0, 0, H * .4)), V((.1, 0, H * .95))], [.24, .17, .04], (7, 5, 3)[L], .75); say = (54, 24, 0)[L]
     for i in range(say):
-        t = i / (say - 1); z = H * (.34 + .6 * t); a = i * 2.4 + r.uniform(-.4, .4); R = (2.5 * (1 - t) ** .7 + .55) * r.uniform(.75, 1.1); b = V((eg.x * z / H, eg.y * z / H, z)); u = b + V((math.cos(a) * R, math.sin(a) * R, R * r.uniform(.12, .42))); m.tup([b, b.lerp(u, .5) - V((0, 0, .08)), u], [.07, .045, .015], (4, 3)[L], .8, .2)
-        for j in range(kart):
-            p = b.lerp(u, r.uniform(.4, 1.08)) + V((r.gauss(0, .34), r.gauss(0, .34), r.uniform(-.05, .34))); d = (p - b).normalized(); s, w = yatik(r, (d * .5 + V((0, 0, .55)) + yon(r) * .7).normalized(), 3.1); q = r.uniform(1.25, 1.75) * (1.45 if L else 1); m.kart("cam", p, s, w, q, q, b - V((0, 0, .7)), .62 + .3 * t + .12 * min(1, (p - b).length / R), .35, .5)
+        t = (i + .5) / say; z = H * (.26 + .76 * t); a = i * 2.39996; R = (2.0 * (1 - t) ** .75 + .3) * r.uniform(.6, 1.05); d = V((math.cos(a), math.sin(a), 0)); u = V((0, 0, z)) + d * R
+        if L == 0 and i % 2 == 0: m.tup([V((0, 0, z - R * .5)), u], [.04, .012], 3, .7, .1)
+        for k in range(2): s_ = V((-d.y, d.x, 0)) * math.cos(k * 1.3) + d * math.sin(k * 1.3); m.kart("kazu", u + V((0, 0, .5)), s_, V((-d.x * .35, -d.y * .35, 1)), 1.35 * (1.4 if L else 1), r.uniform(1.6, 2.2), V((0, 0, z - 1)), .58 + .36 * t + .1 * r.random(), .45, 1.0)
+def topficus(r, m, L):
+    """Kaldırımdaki budanmış ficus: ince gövde, sık yuvarlak top."""
+    m.tup([V((0, 0, -.1)), V((.03, .02, 1.0)), V((0, 0, 2.2))], [.11, .085, .08], (7, 5, 3)[L], .8); c, R = V((0, 0, 3.15)), V((1.45, 1.45, 1.22)); say = (150, 52, 0)[L]
+    for i in range(say):
+        z = 1 - 2 * (i + .5) / say; a = i * 2.39996; q = math.sqrt(max(0, 1 - z * z)); d = V((math.cos(a) * q, math.sin(a) * q, z)); p = c + V((d.x * R.x, d.y * R.y, d.z * R.z)) * r.uniform(.84, .97); s_, u = yatik(r, (d + yon(r) * .32).normalized(), 3.1); b = r.uniform(.72, .95) * (1.55 if L else 1); m.kart("ficus", p, s_, u, b, b, c, .52 + .42 * (z + 1) / 2 + .06 * r.random(), .12, .5)
+def dut(r, m, L):
+    """Yaprağını döken geniş taçlı dut; gövdesinin altı kireçli."""
+    yaprakli(r, m, L, "cali", 4.8, .15, 3.5, (2.25, 1.25), 1.9, (130, 50, 0)[L], 1.15 * (1.5 if L else 1), 6, .03, .95); acik_govde(m, [V((0, 0, -.05)), V((0, 0, .6)), V((0, 0, 1.25))], [.225, .18, .172], (8, 6, 4)[L], True, 1.0)
 def servi(r, m, L):
     """Sütun servi."""
     H = r.uniform(7.5, 10); R = r.uniform(.72, .95); m.tup([V((0, 0, -.1)), V((0, 0, H * .5))], [.17, .08], (6, 4, 3)[L], .7); say = (120, 46, 0)[L]
@@ -90,7 +128,7 @@ def servi(r, m, L):
         t = (i + r.random()) / say; z = .45 + (H - .9) * t; q = R * math.sin(min(1, .22 + t * 1.6) * math.pi / 2) * (1 - t ** 3.2 * .92); a = i * 2.4 + r.uniform(-.3, .3); d = V((math.cos(a), math.sin(a), 0)); p = d * q * r.uniform(.6, .9) + V((0, 0, z)); w = (1.15 - .35 * t) * (1.5 if L else 1); s = V((-d.y, d.x, 0)); b = r.uniform(-.5, .5); m.kart("servi", p, s * math.cos(b) + d * math.sin(b), V((0, 0, 1)) + d * r.uniform(-.05, .28), w, w * 1.25, (0, 0, z - .6), .66 + .34 * t + r.uniform(-.07, .05), .18, .5)
 def palmiye(r, m, L, H=None):
     """Washingtonia: ince uzun gövde, kuru yaprak eteği, yelpaze yapraklar."""
-    H = H or r.uniform(4.6, 7.2); eg = V((r.uniform(-.25, .25), r.uniform(-.25, .25), 0)); G = [V((0, 0, -.1)), V((0, 0, .35)), eg * .35 + V((0, 0, H * .5)), eg + V((0, 0, H))]; kalin = r.uniform(.24, .3); m.tup(G, [kalin * 1.7, kalin * 1.15, kalin, kalin * 1.05], (10, 7, 4)[L], 1, 0, 1.2, True); t = eg + V((0, 0, H))
+    H = H or (4.4, 6.8, 9.4)[_V] * r.uniform(.95, 1.05); eg = V((r.uniform(-.25, .25), r.uniform(-.25, .25), 0)); G = [V((0, 0, -.1)), V((0, 0, .35)), eg * .35 + V((0, 0, H * .5)), eg + V((0, 0, H))]; kalin = r.uniform(.17, .20); m.tup(G, [kalin * 1.8, kalin * 1.25, kalin, kalin * .95], (10, 7, 4)[L], 1, 0, 1.2, True); t = eg + V((0, 0, H))
     for i in range((12, 7, 0)[L]):
         a = i / (12, 7, 1)[L] * math.tau + r.uniform(-.15, .15); d = V((math.cos(a), math.sin(a), 0)); h = r.uniform(1.0, 1.6); m.kart("etek", t + d * kalin * 1.2 - V((0, 0, h)), V((-d.y, d.x, 0)), V((0, 0, 1)) - d * .34, .75 * (1.5 if L else 1), h + .15, (t.x, t.y, H - 1), .72, .12, 0)
     say = (30, 17, 0)[L]
@@ -118,16 +156,19 @@ def cit(r, m, L):
 def ottop(r, m, L, kutu="ot", b=.75):
     for i in range((5, 3, 0)[L]): a = i / 5 * math.pi + r.uniform(-.2, .2); m.kart(kutu, (r.uniform(-.22, .22), r.uniform(-.22, .22), -.03), (math.cos(a), math.sin(a), 0), (r.uniform(-.15, .15), r.uniform(-.15, .15), 1), b * r.uniform(.8, 1.2), b * r.uniform(.6, 1), None or (0, 0, -.6), .95, .8, 0)
 def cicek(r, m, L): ottop(r, m, L, "cicek", .7)
-TUR = dict(biber=(biber, 3), cam=(cam, 3), ficus=(ficus, 2), zeytin=(zeytin, 2), servi=(servi, 2), palmiye=(palmiye, 3), hurma=(hurma, 1), topiari=(topiari, 1), cali=(cali, 2), begonvil=(begonvil, 1), cit=(cit, 1), ot=(ottop, 2), cicek=(cicek, 1)); HEP = {}; RUZGAR = {}
+def cayir(r, m, L):
+    """Bakımlı çim kümesi: çiçeklik ve sulanan yeşil alan için."""
+    for i in range((5, 3, 0)[L]): a = i / 5 * math.pi + r.uniform(-.2, .2); m.kart("cayir", (r.uniform(-.25, .25), r.uniform(-.25, .25), -.03), (math.cos(a), math.sin(a), 0), (r.uniform(-.2, .2), r.uniform(-.2, .2), 1), .95 * r.uniform(.85, 1.2), .52 * r.uniform(.7, 1.1), (0, 0, -.6), .95, .5, 0)
+TUR = dict(biber=(biber, 3), cam=(cam, 3), ficus=(ficus, 2), zeytin=(zeytin, 2), servi=(servi, 2), palmiye=(palmiye, 3), hurma=(hurma, 1), topiari=(topiari, 1), cali=(cali, 2), begonvil=(begonvil, 1), cit=(cit, 1), ot=(ottop, 2), cicek=(cicek, 1), okaliptus=(okaliptus, 2), kazuarina=(kazuarina, 1), topficus=(topficus, 1), dut=(dut, 1), cayir=(cayir, 1)); HEP = {}; RUZGAR = {}
 for ad, (f, say) in TUR.items():
     for i in range(say):
-        for L in (0, 1): m = M(); f(random.Random(100 * i + sum(map(ord, ad))), m, L); HEP[f"{ad}_{i}_L{L}"] = m.nesne(f"{ad}_{i}_L{L}")
+        for L in (0, 1): m = M(); _V = i; f(random.Random(100 * i + sum(map(ord, ad))), m, L); HEP[f"{ad}_{i}_L{L}"] = m.nesne(f"{ad}_{i}_L{L}")
 print("UCGEN", {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in HEP.items()})
 sc = bpy.context.scene; sc.render.engine = "BLENDER_EEVEE"; sc.eevee.taa_render_samples = 24; sc.view_settings.view_transform = "Standard"; w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (.55, .72, .95, 1); bg.inputs[1].default_value = .85
 g = bpy.data.lights.new("g", "SUN"); g.energy = 3.2; g.angle = .03; go = bpy.data.objects.new("g", g); go.rotation_euler = (math.radians(48), 0, math.radians(35)); sc.collection.objects.link(go); c = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", c); sc.collection.objects.link(co); sc.camera = co
 if al("--kart"):
     # uzak kart atlası: her varyantın yandan ortografik görüntüsü; ışıksız renk (Unity'de ışık alır)
-    adlar = [f"{ad}_{i}" for ad, (f, say) in TUR.items() for i in range(say) if ad not in ("ot", "cicek", "cit")]; N_ = 5; B = 400; atl = np.zeros((N_ * B, N_ * B, 4), np.float32); bilgi = {}; sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = B; c.type = "ORTHO"; go.hide_render = True; bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1.0
+    adlar = [f"{ad}_{i}" for ad, (f, say) in TUR.items() for i in range(say) if ad not in ("ot", "cicek", "cit", "cayir")]; N_ = 5; B = 400; atl = np.zeros((N_ * B, N_ * B, 4), np.float32); bilgi = {}; sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = B; c.type = "ORTHO"; go.hide_render = True; bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1.0
     for q in MAT:
         nt = q.node_tree; b = nt.nodes["Principled BSDF"]; e = nt.nodes.new("ShaderNodeEmission"); tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mxs = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(b.inputs["Base Color"].links[0].from_socket, e.inputs[0]); al_ = b.inputs["Alpha"].links; mxs.inputs[0].default_value = 1
         if al_: nt.links.new(al_[0].from_socket, mxs.inputs[0])
@@ -156,7 +197,7 @@ if al("--bak"):
         x += 3.6 if buyuk else 1.7
     sc.render.resolution_x, sc.render.resolution_y = 1900, 620; c.angle = math.radians(52)
     for i, (a, b) in enumerate(((0, .5), (.5, 1))): co.location = (x * (a + b) / 2, -x * .50, 7.5); co.rotation_euler = (V((x * (a + b) / 2, 0, 4.2)) - co.location).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = al("--bak") + f"_{i}.png"; bpy.ops.render.render(write_still=True)
-if al("--yakin"):  # --yakin yol.png,biber_0,cam_0 : göz hizasından yakın bakış
+if al("--yakin"):  # --yakin yol.png,biber_0,cam_0 [--mesafe 25] : göz hizasından yakın bakış
     q = al("--yakin").split(","); [setattr(o, "hide_render", True) for o in HEP.values()]
     for i, ad in enumerate(q[1:]): o = HEP[ad + "_L0"]; o.hide_render = False; o.location = (i * 6.2 - (len(q) - 2) * 3.1, 0, 0)
-    sc.render.resolution_x, sc.render.resolution_y = 1500, 760; c.angle = math.radians(72); co.location = (0, -10.5, 1.7); co.rotation_euler = (V((0, 0, 3.9)) - co.location).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = q[0]; bpy.ops.render.render(write_still=True)
+    sc.render.resolution_x, sc.render.resolution_y = 1500, 760; c.angle = math.radians(72); uz = float(al("--mesafe") or 10.5); co.location = (0, -uz, 1.7); co.rotation_euler = (V((0, 0, 3.9 if uz < 15 else 6)) - co.location).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = q[0]; bpy.ops.render.render(write_still=True)

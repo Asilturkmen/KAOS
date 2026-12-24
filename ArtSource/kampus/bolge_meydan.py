@@ -375,10 +375,10 @@ def library():
                 f = d + 2.0  # kulenin ön yüzü
                 kutle([(-5, -d + 7), (-5, -d), (-3.3, -f), (3.3, -f), (5, -d), (5, -d + 7), (3.8, -d + 8.2), (-3.8, -d + 8.2)], kat=1, kat_h=TH, cephe=None, parapet=.12, esya=False)
                 pencere(0, -d + 8.2, Z2 + .35, 4.6, .75, "koyu", 90, None)
-                for s in (-1, 1):  # pencere grupları: altta küçük sıra, ortada kahverengi pano, üstte iki katlık cam, önünde dikey kanatlar
+                for s in (-1, 1):  # pencere grupları: altta küçük sıra, ortada gri pano, üstte iki katlık cam, önünde dikey kanatlar
                     a, b = sorted((s * 5.45, s * (w - 3.3))); y = -d - .03
                     for z0, z1, h in ((6.0, 7.45, 1.45), (9.55, 14.5, 2.5)): camcephe([(a, y), (b, y)], z0, z1, "koyu", 1.16, h)
-                    kutu(((a + b) / 2, -d - .06, 8.5), (b - a, .2, 1.95), "Ahsap"); kutu(((a + b) / 2, -d - .1, 5.93), (b - a + .2, .26, .14), "Beyaz"); kutu(((a + b) / 2, -d - .1, 14.57), (b - a + .2, .26, .14), "Beyaz")
+                    kutu(((a + b) / 2, -d - .06, 8.5), (b - a, .2, 1.95), "LeylakGri"); kutu(((a + b) / 2, -d - .1, 5.93), (b - a + .2, .26, .14), "Beyaz"); kutu(((a + b) / 2, -d - .1, 14.57), (b - a + .2, .26, .14), "Beyaz")
                     lamel(a, -d, b, -d, 6.0, 14.5, 11, .42, "Metal", True, .09)
                 for z in ((9.15, 12.35) if ust else (5.95, 9.15, 12.35)): camcephe([(-2.85, -f - .03), (2.85, -f - .03)], z, z + 1.4, "koyu", 1.14, 1.4); lamel(-2.85, -f, 2.85, -f, z - .05, z + 1.45, 6, .3, "BeyazKirli", True, .1)
                 z = KZ if ust else .12; pencere(0, -f, z, 1.9, 2.5, "camkapi", 270, "Antrasit"); [pencere(x, -f, z + .45, .6, 1.95, "koyu", 270) for x in (-2.2, 2.2)]
@@ -414,10 +414,10 @@ def fbe():
         govde([(14.5, 0), (18.6, 0), (18.6, 1.6, ZP), (40, 1.6), (40, 0), (43.5, 0), (43.5, 15.3, ZP), (20.6, 15.2, cephe("camkapi", ara=3, en=2, boy=2.6, den=.05, say=1, denizlik=False)), (12.4, 23.3, ZP), (12.4, 40), (0, 40.2), (0, 37), (1.4, 37, ZP), (1.4, 18.5), (0, 18.5), (0, 14.5), (8, 14.5), (14.5, 8)], kat=1, kat_h=Z0, cati=None, parapet=0)
         pencere(16.5, 0, 4.9, 1.6, 4.6, "izgara", 270); pencere(16.5, 0, 1.0, 1.6, 2, "izgara", 270)
         yazi("FACULTY OF", 23.2, 0, 7.75, .42, "Lacivert", 270); yazi("BUSINESS AND ECONOMICS", 23.2, 0, 7.12, .42, "Lacivert", 270)
-        # yuvarlak cam burun: iki kat boyunca beyaz ızgaralı cam, altında kavisli beyaz teras
+        # yuvarlak cam burun: iki kat boyunca mavi yansımalı cam, altında kavisli beyaz teras
         yy = yay(8, 8, 6.5, 90, 360, 28); T = 1.15; tr = yay(8, 8, 8.35, 111, 339, 22)
         plaka(tr + [(15.8, 4.99), (14.6, 7.9), (7.9, 14.6), (4.99, 15.8)][1:3], 0, T, "Beyaz", "Bej", kati=True); korkuluk(tr[1:-1], T, 1.0, "GriAcik", 2, 3)
-        plaka(yay(8, 8, 6.46, 0, 360, 24)[:-1], T, T + .75, "Beyaz"); camcephe(yy[::2], T + .75, Z2 - .55, "izgara", 9, 2.6); plaka(yay(8, 8, 6.56, 0, 360, 24)[:-1], Z2 - .56, Z2 + .02, "Beyaz")
+        plaka(yay(8, 8, 6.46, 0, 360, 24)[:-1], T, T + .75, "Beyaz"); camcephe(yy[::2], T + .75, Z2 - .55, "petrol", 1.2, 1.55); plaka(yay(8, 8, 6.56, 0, 360, 24)[:-1], Z2 - .56, Z2 + .02, "Beyaz")
         for a in (171, 225, 279): x, y = yay(8, 8, 6.55, a, a, 1)[0]; silindir(x, y, T, Z2, .24, "Beyaz", n=10)
         merdiven(2.6, 15.0, 2.2, 7, 180, T / 7, .32, "Beton"); plaka(dik(2.6, 13.9, 5.2, 16.1), 0, T, "Beyaz", "Bej", kati=True); merdiven(15.3, 3.1, 2.2, 7, 270, T / 7, .32, "Beton"); plaka(dik(14.2, 3.1, 16.4, 5.4), 0, T, "Beyaz", "Bej", kati=True)
         # kuzeybatı ucu kulesi: uçta üç katlı ızgara camlar ve camlı kapı

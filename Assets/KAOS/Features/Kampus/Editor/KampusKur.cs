@@ -66,12 +66,12 @@ namespace Kaos.Kampus.Editor
             foreach (var (ad, guc) in new[] { ("Duvar", 1f), ("DuvarEsya", .3f) }) { var m = Yap(ad, "Kaos/KampusDuvar"); m.SetTexture("_BaseMap", Doku("Duvar")); m.SetTextureScale("_BaseMap", Vector2.one); m.SetTexture("_Siva", Doku("Siva")); m.SetFloat("_Ayrinti", guc); m.SetFloat("_Ortam", 1.5f); EditorUtility.SetDirty(m); E(m); }
             { var m = Yap("Pencere", "Kaos/KampusCam"); m.SetTexture("_BaseMap", Doku("Pencere")); m.SetFloat("_Ic", 1); m.SetFloat("_Yansima", 1); EditorUtility.SetDirty(m); E(m); }
             E(Lit("DuvarParlak", "Duvar", 1, .72f)); E(Lit("Kiremit_Cati", "KiremitCati", .5f, .1f)); E(Lit("KoyuKiremit_Cati", "KoyuKiremitCati", .5f, .1f)); E(Lit("DuzCati", "DuzCati", .125f, .05f)); E(Lit("TasKaplama", "TasKaplama", .3f, .1f)); E(Lit("Tugla", "Tugla", .5f, .1f)); E(Lit("Trapez", "Trapez", .5f, .45f)); E(Lit("Su", "Su", .25f, .93f)); E(Lit("Harita", "Harita", 1, .3f));
-            E(Lit("Asfalt", "Asfalt", .25f, .12f, null, "Asfalt_N", 0, .5f)); E(Lit("Parke", "Parke", .5f, .14f, null, "Parke_N", 0, .8f)); E(Lit("ParkeKirmizi", "ParkeNotr", .5f, .14f, R(196, 104, 84), "Parke_N", 0, .8f)); E(Lit("ParkeSari", "ParkeNotr", .5f, .14f, R(236, 196, 84), "Parke_N", 0, .8f)); E(Lit("ParkeBordo", "ParkeNotr", .5f, .14f, R(166, 92, 84), "Parke_N", 0, .8f)); E(Lit("TasDoseme", "TasDoseme", .4166f, .2f));
+            E(Lit("Asfalt", "Asfalt", .25f, .12f, null, "Asfalt_N", 0, .5f)); E(Lit("Parke", "Parke", .5f, .14f, null, "Parke_N", 0, .8f)); E(Lit("ParkeKirmizi", "ParkeNotr", .5f, .14f, R(172, 112, 98), "Parke_N", 0, .8f)); E(Lit("ParkeSari", "ParkeNotr", .5f, .14f, R(208, 182, 118), "Parke_N", 0, .8f)); E(Lit("ParkeBordo", "ParkeNotr", .5f, .14f, R(152, 96, 86), "Parke_N", 0, .8f)); E(Lit("TasDoseme", "TasDoseme", .4166f, .2f));
             E(Lit("Kum", "Kum", .25f, 0)); E(Lit("SahaCim", "SahaCim", .1f, 0)); E(Lit("SentetikCim", "SahaNotr", .25f, 0, R(58, 128, 66))); E(Lit("KortYesil", "SahaNotr", .25f, .1f, R(70, 170, 152))); E(Lit("KortToprak", "SahaNotr", .25f, 0, R(214, 118, 72))); E(Lit("Pist", "SahaNotr", .25f, .05f, R(196, 88, 74))); E(Lit("KortKirmizi", "SahaNotr", .25f, .1f, R(196, 98, 86))); E(Lit("KortMavi", "SahaNotr", .25f, .1f, R(74, 128, 188))); E(Lit("KortGri", "SahaNotr", .25f, .1f, R(158, 162, 166)));
             E(Lit("Cizgi", null, 1, .1f, R(240, 240, 234))); E(Lit("CizgiSari", null, 1, .1f, R(238, 190, 48))); E(Lit("Bordur", "Bordur", 1, .15f)); E(Lit("BordurBeton", "BordurBeton", 1, .08f));
             var z = Yap("Zemin", "Kaos/KampusZemin"); z.SetTexture("_Kontrol", Doku("Zemin_Kontrol")); z.SetVector("_Alan", KontrolAlani); foreach (var (p, t) in new[] { ("_A", "Cim"), ("_B", "KuruOt"), ("_C", "KirmiziToprak"), ("_D", "AcikToprak") }) z.SetTexture(p, Doku(t)); z.SetFloat("_Olcek", .25f); EditorUtility.SetDirty(z); E(z);
-            foreach (var (ad, doku, ruzgar, isik, cesit, yuz) in new[] { ("Yaprak", "Yaprak", 1f, .45f, .6f, 0), ("Kabuk", "Kabuk", 1f, 0f, .3f, 2), ("PalmiyeGovde", "PalmiyeGovde", 1f, 0f, .3f, 2), ("AgacUzak", "AgacUzak", 0f, .3f, .6f, 0) })
-            { var m = Yap(ad, "Kaos/KampusYaprak"); m.SetTexture("_BaseMap", Doku(doku)); m.SetFloat("_Ruzgar", ruzgar); m.SetFloat("_Isik", isik); m.SetFloat("_Cesit", cesit); m.SetFloat("_Cull", yuz); m.SetFloat("_Cutoff", yuz == 2 ? 0 : .4f); EditorUtility.SetDirty(m); E(m); }
+            foreach (var (ad, doku, ruzgar, isik, cesit, yuz) in new[] { ("Yaprak", "Yaprak", 1f, .6f, .6f, 0), ("Kabuk", "Kabuk", 1f, 0f, .3f, 2), ("PalmiyeGovde", "PalmiyeGovde", 1f, 0f, .3f, 2), ("AgacUzak", "AgacUzak", 0f, .3f, .6f, 0) })
+            { var m = Yap(ad, "Kaos/KampusYaprak"); m.SetTexture("_BaseMap", Doku(doku)); m.SetFloat("_Ruzgar", ruzgar); m.SetFloat("_Isik", isik); m.SetFloat("_Cesit", cesit); m.SetFloat("_Yan", yuz == 0 ? 1 : 0); m.SetFloat("_Cull", yuz); m.SetFloat("_Cutoff", yuz == 2 ? 0 : .4f); EditorUtility.SetDirty(m); E(m); }
             return d;
         }
 
@@ -82,7 +82,7 @@ namespace Kaos.Kampus.Editor
             Material[] Mal(MeshRenderer r) => r.sharedMaterials.Select(m => { var ad = m ? m.name.Split('.')[0] : "Duvar"; if (mal.TryGetValue(ad, out var x)) return x; eksik.Add(ad); return mal["Duvar"]; }).ToArray();
             Transform Alt(string ad) { var t = new GameObject(ad).transform; t.SetParent(kok.transform, false); return t; }
             var zem = Alt("Zemin");
-            foreach (var r in Model("Zemin"))
+            foreach (var r in Model("Zemin").Concat(Model("Zemin_Ek")))
             {
                 var mf = r.GetComponent<MeshFilter>(); var ad = r.name.Replace("Zemin_", ""); var g = new GameObject(ad); g.transform.SetParent(zem, false);
                 if (ad == "CARPISMA") { g.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh; continue; }
@@ -90,7 +90,7 @@ namespace Kaos.Kampus.Editor
                 // bordür ve yol çizgisi 280 m'den sonra bir pikselden ince, çizilmez
                 if (ad.StartsWith("Bordur") || ad.StartsWith("Cizgi")) { var l = g.AddComponent<LODGroup>(); var bs = mf.sharedMesh.bounds.size; float boy = Mathf.Max(bs.x, bs.z); l.SetLODs(new[] { new LOD(Mathf.Clamp(boy / (1.535f * (280f + bs.magnitude * .5f)) * 2f, .0005f, .98f), new Renderer[] { q }) }); l.RecalculateBounds(); }
             }
-            foreach (var y in Directory.GetFiles(K + "Models", "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(a => a is not ("Zemin" or "Esya" or "Agaclar")).OrderBy(a => a))
+            foreach (var y in Directory.GetFiles(K + "Models", "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(a => a is not ("Zemin" or "Zemin_Ek" or "Esya" or "Agaclar")).OrderBy(a => a))
             {
                 var bol = Alt(y.Replace("Bina_", "")); var hep = Model(y).ToDictionary(r => r.name);
                 foreach (var (ad, r) in hep)
@@ -114,11 +114,11 @@ namespace Kaos.Kampus.Editor
         // tür: (yakın, orta, uzak görüş uzaklığı), gölge uzaklığı 0 ise gölge düşürmez
         static (float, float, float, float) Uzaklik(string ad) => ad.Split('_')[0] switch
         {
-            "biber" or "cam" or "ficus" or "palmiye" or "hurma" or "servi" or "zeytin" => (32, 85, 1500, 54), "cali" or "begonvil" or "topiari" => (20, 48, 170, 40), "cit" => (16, 90, 0, 40), "ot" or "cicek" => (12, 34, 0, 0),
+            "biber" or "cam" or "ficus" or "palmiye" or "hurma" or "servi" or "zeytin" or "okaliptus" or "kazuarina" or "topficus" or "dut" => (32, 85, 1500, 54), "cali" or "begonvil" or "topiari" => (20, 48, 170, 40), "cit" => (16, 90, 0, 40), "ot" or "cicek" or "cayir" => (12, 34, 0, 0),
             "bayrak" => (45, 420, 0, 54), "projektor" => (45, 700, 0, 54), "lamba" => (22, 230, 0, 54), "direk" => (20, 130, 0, 45), "bank" or "bankmavi" or "cop" or "piknik" => (14, 75, 0, 40), "durak" => (22, 220, 0, 54), "bisiklet" => (18, 110, 0, 45), "konteyner" => (20, 120, 0, 45),
             "otobus0" or "otobus1" => (34, 280, 0, 54), "parmaklik3" => (16, 130, 0, 40), "cit3" => (18, 170, 0, 40), "kale" or "kalekucuk" or "pota" or "tenis" or "voleybol" => (22, 130, 0, 45), _ => (26, 190, 0, 54)
         };
-        static Vector3 Govde(string ad) => ad.Split('_')[0] switch { "biber" => new(.34f, 2.4f, 0), "cam" => new(.26f, 5f, 0), "ficus" => new(.22f, 2.6f, 0), "zeytin" => new(.17f, 1.4f, 0), "servi" => new(.55f, 5f, 0), "palmiye" => new(.31f, 5f, 0), "hurma" => new(.4f, 4f, 0), "topiari" => new(.1f, 1.4f, 0), _ => default };
+        static Vector3 Govde(string ad) => ad.Split('_')[0] switch { "biber" => new(.34f, 2.4f, 0), "cam" => new(.26f, 5f, 0), "ficus" => new(.22f, 2.6f, 0), "zeytin" => new(.17f, 1.4f, 0), "servi" => new(.55f, 5f, 0), "palmiye" => new(.31f, 5f, 0), "hurma" => new(.4f, 4f, 0), "topiari" => new(.1f, 1.4f, 0), "okaliptus" => new(.4f, 6f, 0), "kazuarina" => new(.24f, 5f, 0), "topficus" => new(.12f, 2f, 0), "dut" => new(.2f, 2f, 0), _ => default };
         static void CizerKur(GameObject g, Dictionary<string, Material> mal, System.Func<MeshRenderer, Material[]> Mal)
         {
             var model = Model("Agaclar").Concat(Model("Esya")).ToDictionary(r => r.name); var c = g.AddComponent<KampusCizer>(); var so = new SerializedObject(c); var ad = File.ReadAllLines(K + "Data/Yerlesim_turler.txt").Where(a => a.Length > 0).ToArray(); so.FindProperty("yerlesim").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(K + "Data/Yerlesim.bytes"); var p = so.FindProperty("turler"); p.arraySize = ad.Length;
@@ -131,6 +131,7 @@ namespace Kaos.Kampus.Editor
                 Yaz(t.FindPropertyRelative("golge"), L[Mathf.Min(1, L.Count - 1)].Item1, go); t.FindPropertyRelative("carpisma").objectReferenceValue = model.TryGetValue(ad[i] + "_C", out var cc) ? cc.GetComponent<MeshFilter>().sharedMesh : null; t.FindPropertyRelative("govde").vector3Value = Govde(ad[i]);
             }
             so.ApplyModifiedPropertiesWithoutUndo();
+            var ot = new SerializedObject(g.AddComponent<CimCizer>()); ot.FindProperty("harita").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(K + "Data/Ot.bytes"); ot.FindProperty("malzeme").objectReferenceValue = mal["Yaprak"]; ot.FindProperty("alan").vector4Value = KontrolAlani; ot.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

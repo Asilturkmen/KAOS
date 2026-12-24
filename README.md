@@ -78,7 +78,13 @@ Tam ortada **KAOS Kahve** var: espresso makinesi, değirmen, buhar çubuğu, kum
 
 Kafenin çevresinde **Doğu Akdeniz Üniversitesi'nin kuzey kampüsü** var, gerçek ölçülerinde: mühendislik binaları, CL meydanı, kütüphane, rektörlük, fakülteler, yurtlar, stadyum, spor sahaları, yollar, otoparklar ve ağaçlar. Otoparklardaki araçlar, DAÜ otobüsleri dahil, sürülebilir.
 
-Oyun **Bilgisayar / Yazılım Mühendisliği**'nin önünde başlıyor. Bu binanın içine giriliyor: üç kat, laboratuvarlar, amfi, kantin, kütüphane, ofisler. Bilgisayarların başına oturup kod yazılabiliyor, öğrencilerle konuşuluyor. Dışı fotoğraflardan modellendi; oda adları bölümün kataloğundan, oda yerleri ise yorum. Öteki binalara girilmiyor. Birkaç yer:
+Oyun **Bilgisayar / Yazılım Mühendisliği**'nin önünde başlıyor. İçine girilen yerler:
+
+- **Bilgisayar Mühendisliği:** üç kat, 91 oda: ofisler, derslikler, laboratuvarlar, amfi, kantin. Oda numaraları bölümün kendi sayfalarından, odaların binadaki yeri ise tahmin.
+- **Prime Living yurdu:** lobi, asansörler, koridorlar, odalar, cam köprüler.
+- **Salamis Yolu'ndaki dükkânlar:** Q Bar, Barcode ve komşuları. Cadde kampüsün doğusunda, Crown Hotel'den çembere, oradan Okka'ya uzanıyor.
+
+Kapılar **E** ile açılır, sandalyelere **E** ile oturulur. Öteki binaların yalnızca dışı var. Birkaç yer:
 
 | Yer | Konum (x, z) |
 |---|---|
@@ -87,6 +93,9 @@ Oyun **Bilgisayar / Yazılım Mühendisliği**'nin önünde başlıyor. Bu binan
 | CL meydanı | 540, -191 |
 | Kütüphane | 552, -296 |
 | Rektörlük | 293, -187 |
+| Crown Hotel (Salamis Yolu) | 654, 23 |
+| Çember | 776, -200 |
+| Prime Living | -114, 762 |
 
 ### F1 arabası
 
