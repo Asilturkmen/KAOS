@@ -69,6 +69,7 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 ## Unity tuzakları
 
 - Basamak çıkan karakterin kapsülü 0,4 m yükselir: kapı üstü çarpışması zeminden 2,6 m'nin altındaysa eşikte takılır.
+- Kodla parlayan malzeme yaparken `_EMISSION` yetmez, `globalIlluminationFlags = RealtimeDirectEmission` de ver. Yoksa Unity projeyi açarken parlamayı siler.
 - `Physics.Raycast` trigger collider'a da çarpar: `IInteractable` kutusunu trigger yapınca oyuncu takılmaz ama E ile kullanılır.
 - `ControlEnabled = false` oyuncunun kamerasını ve ses dinleyicisini kapatır. Kendi kamerana `AudioListener` koy.
 - `KaosFeatures` prefab'ı kendi dönüşü ve konumuyla doğar. `Start` içinde `KaosPlayer.Local` hazırdır.

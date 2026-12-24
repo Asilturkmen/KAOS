@@ -123,10 +123,13 @@ namespace Kaos.Araclar.Editor
         {
             m.SetFloat("_Surface", 1f);
             m.SetFloat("_Blend", eklemeli ? 2f : 0f);
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            // Unity'nin açılışta kendi yazacağı değerler: başka değer yazılırsa malzeme her açılışta değişmiş görünür
+            var parlama = !eklemeli && m.HasProperty("_BlendModePreserveSpecular") && m.GetFloat("_BlendModePreserveSpecular") > 0f;
+            if (parlama) m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            m.SetFloat("_SrcBlend", (float)(parlama ? BlendMode.One : BlendMode.SrcAlpha));
             m.SetFloat("_DstBlend", (float)(eklemeli ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
             m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_DstBlendAlpha", (float)(eklemeli ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
             m.SetFloat("_ZWrite", 0f);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.SetOverrideTag("RenderType", "Transparent");
@@ -163,7 +166,7 @@ namespace Kaos.Araclar.Editor
                 var m = Yap(ad);
                 m.SetColor("_BaseColor", renk);
                 m.EnableKeyword("_EMISSION");
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission;   // yoksa Unity proje açılırken _EMISSION anahtarını siler
                 m.SetColor("_EmissionColor", renk * guc);
                 d[ad] = m;
             }
