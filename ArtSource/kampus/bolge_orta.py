@@ -292,7 +292,7 @@ def comm():
             for i in range(4): pencere(27.4, -6.3 + i * 1.72, f * h + 1.0, 1.7, 1.7, "dortlu", 0, "Beyaz" if i in (0, 3) else None)
         blok(27.0, 1.6, 28.5, 10.0, 1, U + .5, parapet=1.3, cati="BeyazKirli", esya=False); lamel(28.5, 2.4, 28.5, 9.2, .4, 2.9, 22, .22, "Beyaz", True, .09)
         sacak(dik(27.5, -8.6, 35.4, 1.4), 3.55, .55, "Beyaz"); kolonlar([(x, y) for x in (30, 34.7) for y in (-7.9, -3.6, .7)], .45, 3.55, .42, "TasKaplama"); plaka(dik(27.4, -8.4, 35.0, 1.3), 0, .45, "Beton", "TasKaplama", kati=True); merdiven(35.0, -3.5, 9.6, 3, 0, .15, .35, "Beton")
-        camcephe([(27.45, -6.9), (27.45, .9)], .45, 3.4, "camkapi", 1.95, 3); yazi("İletişim Fakültesi", 35.4, -4.6, 3.84, .5, "Siyah", 0)
+        camcephe([(27.45, -6.9), (27.45, .9)], .45, 3.4, "camkapi", 1.95, 3)   # fakülte 2024'te eski DAÜ 1'e taşındı, tabela kalktı
         # kuzeybatı yüzü: mavi düz kule, mavi dar merdiven kulesi, tek katlı ek
         blok(11.0, 3, 13.95, 7.35, 1, U + 1.3, N=None, duvar=mv, parapet=.35, esya=False)
         for f in range(3): pencere(12.5, 7.35, f * h + 1.7, .9, 1.1, "kucuk", 90); pencere(11.0, 5.4, f * h + 1.7, .9, 1.1, "kucuk", 180)

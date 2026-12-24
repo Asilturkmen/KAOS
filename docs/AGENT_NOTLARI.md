@@ -10,7 +10,7 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 | Bina, istasyon, eşya taşıma, oturma, NPC, kendi kamerası | `Features/Kafe` |
 | Çok sayıda ağaç/eşya, uzak model, büyük alan | `Features/Kampus` |
 | Sürülen araç, yay ve lastik fiziği, araç kamerası | `Features/Araclar` |
-| Gezilen bina içi, kapı, oda oda çizim, önceden hesaplanmış ışık | `Features/Fakulte` |
+| Gezilen bina içi, kapı, asansör, oda oda çizim, önceden hesaplanmış ışık | `Features/BinaIci` |
 | Mermili silah | `Core/Weapons/Tufek.prefab` |
 | Kodla model | `ArtSource/parca.py` (kit) + `ArtSource/kaos_kafe.py` (kullanımı) |
 
@@ -29,7 +29,7 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 
 - Dünyanın büyük kısmı artık kampüs. Oyundaki yer: `Unity X = x + 303`, `Unity Z = y + 120` (x doğu, y kuzey, kampüs metresi). CL Meydanı (540, 0, -191), Bilgisayar Mühendisliği (248, 0, 226), kütüphane (552, 0, -296), stadyum (-73, 0, 113), kafe (0, 0, 0).
 - Boş, düz yer arıyorsan: kuzeydoğu (X > 450, Z > 300), batı (X < -430) ve güneybatı (X < 100, Z < -450) tamamen boş çim.
-- Bilgisayar Mühendisliği dışında binaların içi yok, dışları çarpışmalı. Üstlerine, çatılarına obje koyabilirsin; `Physics.Raycast` ile yüksekliği bul.
+- İçi gezilen binalar: Bilgisayar Mühendisliği ve Prime Living (`Features/BinaIci`). Ötekilerin yalnızca dışı var, çarpışmalı. Üstlerine, çatılarına obje koyabilirsin; `Physics.Raycast` ile yüksekliği bul.
 - Yollar asfalt, kenarlarında 11-14 cm kaldırım var. Araba yapan: tekerlek yarıçapını buna göre seç.
 - Prefab'ı elle düzenleme. Üretim adımları: `ArtSource/kampus/BENIOKU.md`, sonra Unity'de **KAOS > Kampüsü Kur**.
 - Ağaç ve eşyalar GameObject değil, `KampusCizer` toplu çiziyor. Çarpışmaları `Kampus/Bitki ve Esya/Carpismalar` altında oyun başlayınca kurulur.
@@ -37,7 +37,30 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 - Camların arkasındaki odalar geometri değil: `KampusCam.shader` duvarı, lambayı, perdeyi bakış açısından hesaplar. Pencereyi `kampus_kit._pencere` ile koyarsan çerçevesi ve odası kendiliğinden gelir.
 - `saksi()` ve `tas_saksi()` ile yapılan çiçekliklere bitkiyi `kampus_zemin.py` diker: önce `--iz` ile `kampus_iz.json`'u yenile.
 
-## Fakülte (Bilgisayar / Yazılım Mühendisliği'nin içi)
+## Salamis Yolu
+
+- Kampüsün doğusundaki cadde: Crown Hotel (654, 0, 23), çember (776, 0, -200), Okka (893, 0, -409). Üretim: `ArtSource/salamis/BENIOKU.md`, sonra **KAOS > Salamis Yolu'nu Kur**.
+- Kampüs zemini veya harita dokusu yeniden üretilirse ardından `salamis_yama.py` çalıştırılır, yoksa binaların içinden ağaç çıkar.
+- Dükkânların içi gerçek geometridir, ışığı köşe rengine pişmiştir (`Kaos/SalamisIc`): sahneye ışık eklemeden aydınlık görünür. Oda eklemek için `salamis_odalar.py`.
+
+## Kampüs peyzajı
+
+- Çim, toprak, ağaç türü ve yeri `ArtSource/kampus/kampus_peyzaj.py`'den çıkar; sahnede ya da `Yerlesim.bytes`'ta elle değiştirilen bitki bir sonraki üretimde silinir. Sıra `ArtSource/kampus/BENIOKU.md`'de.
+- Yakındaki çim telleri `CimCizer` ile yalnızca kameranın çevresinde çizilir. Yeni bir kamera eklersen `Camera.main` olmalı, yoksa ot ve ağaç o kamerada görünmez.
+- Tek satıra yazılmış shader bloğunda `//` satırın geri kalanını da susturur, `/* */` kullan.
+- Oyun açıkken betik derlenirse karakter kodu sürekli `NullReferenceException` yazar. Hata değil, oyunu durdurup yeniden başlat.
+
+## Bina içleri (Prime Living, Bilgisayar Mühendisliği)
+
+- Üretim: `ArtSource/icler/BENIOKU.md`, sonra Unity'de **KAOS > Bina İçlerini Kur**. Prefab'ı elle düzenleme, bir sonraki kurulumda silinir.
+- `Kaos.BinaIci.Bina` neyin çizileceğine karar verir: koridor yalnızca binadayken, oda yalnızca kapısı aralıkken veya içindeyken. Uzaktayken maliyeti sıfıra yakındır.
+- Prime Living'de tek kat vardır, oyuncunun katına taşınır. Bir kata kalıcı obje koyacaksan `Bina.Kat`'a bakıp kendin aç kapa. Fakültede üç kat da yerinde durur.
+- Fakültede kapı levhalarındaki numaralar bölümün kendi sayfalarından, odaların binadaki yeri tahmindir (`cmpe_plan.py` başındaki not).
+
+## Fakülte (Asil'in ilk iç mekânı, şu an yüklenmiyor)
+
+- Başlangıç prefab'ı `Features/Fakulte/Prefabs/Fakulte.prefab` içinde bekliyor: `Resources/KaosFeatures/` altına geri taşınırsa yüklenir ama yeni iç mekânla üst üste biner. Oturan öğrenciler ve kullanılabilir bilgisayar kodu burada.
+- `Kaos/IcCam` ve `Kaos/IcYazi` gölgelendiricilerini `SalamisYolu` ile `BinaIci` de kullanıyor, klasörü silmeden önce taşı.
 
 - Betikler `ArtSource/fakulte`. Sıra: `koridor.py`, `doku.py`, `mobilya.py`, kampüsün `bolge_muhendislik.py`'si (`pencere.json`'u yazar), `ic.py`; sonra Unity'de **KAOS > Fakülteyi Kur**. Oda eklemek için `plan.py`.
 - İç mekân yalnızca bina 38 m içindeyken, oda yalnızca kapısı aralıkken veya içindeyken çizilir. Odanın eşyaları ilk girişte tek mesh'te birleşir.

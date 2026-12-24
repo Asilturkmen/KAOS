@@ -1,0 +1,8 @@
+Salamis Yolu (İsmet İnönü Bulvarı), Crown Hotel - çember - Okka arası
+
+Bina tabanları ve sokaklar: © OpenStreetMap contributors
+Lisans: Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright
+Kullanılan veri: ArtSource/salamis/salamis_osm.json (aynı lisansla).
+
+Modeller ArtSource/salamis içindeki betiklerle bu proje için üretildi; dokular ve ağaçlar kampüs özelliğinden gelir.
+Fotoğraf, uydu görüntüsü, logo ya da hazır model kullanılmadı. İşletme adları düz yazıdır, işletmelerle bir bağı yoktur.

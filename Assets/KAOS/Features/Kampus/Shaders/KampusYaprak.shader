@@ -4,7 +4,7 @@ Shader "Kaos/KampusYaprak"
     Properties
     {
         _BaseMap("Doku", 2D) = "white" {} _BaseColor("Renk", Color) = (1,1,1,1) _Cutoff("Kesme", Range(0,1)) = 0.4
-        _Ruzgar("Ruzgar", Float) = 1 _Isik("Icinden gecen isik", Range(0,1)) = 0.35 _Cesit("Renk cesitliligi", Range(0,1)) = 0.5
+        _Ruzgar("Ruzgar", Float) = 1 _Isik("Icinden gecen isik", Range(0,1)) = 0.35 _Cesit("Renk cesitliligi", Range(0,1)) = 0.5 _Yan("Yandan gorunen karti gizle", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Yuz", Float) = 0
     }
     SubShader
@@ -17,7 +17,7 @@ Shader "Kaos/KampusYaprak"
         #pragma instancing_options assumeuniformscaling
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _BaseColor; half _Cutoff, _Ruzgar, _Isik, _Cesit, _Cull;
+        float4 _BaseMap_ST; half4 _BaseColor; half _Cutoff, _Ruzgar, _Isik, _Cesit, _Yan, _Cull;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         struct G { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -45,9 +45,11 @@ Shader "Kaos/KampusYaprak"
             }
             half4 f(Y i) : SV_Target
             {
-                half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor; clip(t.a - _Cutoff); half3 a = t.rgb * i.k.rgb; half3 n = normalize(i.n), V = GetWorldSpaceNormalizeViewDir(i.ws.xyz);
+                half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor; half3 V = GetWorldSpaceNormalizeViewDir(i.ws.xyz);
+                half yan = abs(dot(normalize(cross(ddy(i.ws.xyz), ddx(i.ws.xyz))), V)); clip(t.a * lerp(1, smoothstep(.04, .24, yan), _Yan) - _Cutoff);   // tam yandan görünen yaprak kartı bıçak gibi durmasın
+                half3 a = t.rgb * i.k.rgb; half3 n = normalize(i.n);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.ws.xyz)); half nl = saturate((dot(n, l.direction) + .3) / 1.3), g = i.k.w;
-                half ic = pow(saturate(dot(-V, normalize(l.direction + n * .35))), 3) * _Isik; half3 r = a * (l.color * l.shadowAttenuation * (nl * lerp(.7, 1, g) + ic) + SampleSH(n) * g);
+                half ic = pow(saturate(dot(-V, normalize(l.direction + n * .35))), 3) * _Isik; half3 r = a * (l.color * l.shadowAttenuation * (nl * lerp(.7, 1, g) + ic) + SampleSH(n) * g * 1.25);
                 return half4(MixFog(r, i.ws.w), 1);
             }
             ENDHLSL

@@ -43,7 +43,7 @@ Shader "Kaos/KampusZemin"
                 #if defined(_SCREEN_SPACE_OCCLUSION)
                     AmbientOcclusionFactor q = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.cs)); ao = q.indirectAmbientOcclusion;
                 #endif
-                half3 n = half3(0, 1, 0); r *= l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation + SampleSH(n) * ao; return half4(MixFog(r, i.fog), 1);
+                half3 n = half3(0, 1, 0); r *= l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation + SampleSH(n) * ao * 1.3; return half4(MixFog(r, i.fog), 1);
             }
             ENDHLSL
         }

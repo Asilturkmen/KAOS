@@ -1,5 +1,5 @@
 // Pencere: dokunun alfası 1 ise çerçeve, 0 ise cam. Camın arkasında geometri yok; bakış açısına göre odanın duvarı, tavanı, lambası, perdesi hesaplanır.
-// Köşe rengi (kampus_kit._pencere): R en / 16 m, G boy / 16 m, B oda numarası, A 0 düz / 0.5 perdesiz camekan / 1 aynalı.
+// Köşe rengi (kampus_kit._pencere): R en / 16 m, G boy / 16 m, B oda numarası, A 0 düz / 0.25 renkli cam giydirme (içi görünmez) / 0.5 perdesiz camekan / 1 aynalı.
 Shader "Kaos/KampusCam"
 {
     Properties
@@ -64,15 +64,16 @@ Shader "Kaos/KampusCam"
                 half3 isik = l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation + SampleSH(n) * ao * 1.25h, r = a.rgb * isik;
                 if (a.a < .996h)
                 {
-                    float2 b = i.k.rg * 16, u = (frac(i.uv * 4) - .016) / .968; bool camekan = abs(i.k.a - .5h) < .25h; if (i.k.a > .75h) u.x = 1 - u.x; half s = i.k.b; float2 p = u * b;
+                    float2 b = i.k.rg * 16, u = (frac(i.uv * 4) - .016) / .968; bool camekan = abs(i.k.a - .5h) < .12h, giydirme = abs(i.k.a - .25h) < .12h; if (i.k.a > .75h) u.x = 1 - u.x; half s = i.k.b; float2 p = u * b;
                     float3 V = -GetWorldSpaceNormalizeViewDir(i.ws), T = normalize(cross(float3(0, 1, 0), -(float3)n)); float3 d = float3(dot(V, T), V.y, dot(V, -(float3)n));
                     half3 ic; half orte = Zar(s, 8), boy = Zar(s, 9); float2 pp = p + d.xy * (.09 / max(d.z, .05)); half3 bez = isik * .55h + .10h;
                     float yakin = saturate(1.6 - fwidth(p.y) * 30);
-                    if (!camekan && b.y < 2.25 && orte < .34h && pp.y > b.y * (.28h + .6h * boy)) ic = half3(.80h, .77h, .68h) * bez * (1 - .32h * yakin * smoothstep(.55, .95, frac(pp.y * 19)));   // jaluzi
+                    if (giydirme) ic = half3(.028h, .085h, .105h) * (.7h + .6h * s) * (l.color * .5h + .3h);
+                    else if (!camekan && b.y < 2.25 && orte < .34h && pp.y > b.y * (.28h + .6h * boy)) ic = half3(.80h, .77h, .68h) * bez * (1 - .32h * yakin * smoothstep(.55, .95, frac(pp.y * 19)));   // jaluzi
                     else if (!camekan && b.y < 2.25 && orte > .72h && abs(pp.x - b.x * .5) > b.x * (.24h + .16h * boy)) ic = lerp(half3(.70h, .62h, .50h), half3(.42h, .52h, .62h), step(.86h, orte)) * bez * (.80h + .2h * yakin * sin(pp.x * 46));   // kumaş perde
                     else ic = Oda(p, d, b, s, camekan) * _Ic * (l.color * .30h + .12h);
                     half3 yn = normalize(n + half3(Zar(s, 10) - .5h, Zar(s, 11) - .5h, Zar(s, 12) - .5h) * .035h + .012h * sin(i.ws.yzx * 1.7)), R = reflect(V, yn);
-                    half fr = .09h + .91h * pow(1 - saturate(dot(-V, yn)), 5); half3 gok = GlossyEnvironmentReflection(R, .04h, 1);
+                    half f0 = giydirme ? .24h : .09h, fr = f0 + (1 - f0) * pow(1 - saturate(dot(-V, yn)), 5); half3 gok = GlossyEnvironmentReflection(R, .04h, 1);
                     half ag = R.y - .045h - .05h * sin(R.x * 23 + R.z * 17) - .03h * sin(R.x * 61 - R.z * 47); gok = lerp(half3(.07h, .10h, .055h) * (l.color * .5h + .3h), gok, smoothstep(-.02h, .05h, ag));   // karşıdaki ağaçlar
                     half3 c = ic * (1 - fr) + gok * fr * _Yansima * 1.6h + l.color * l.shadowAttenuation * pow(saturate(dot(R, l.direction)), 700) * 6; r = lerp(c * half3(.90h, .97h, 1), r, a.a);
                 }
