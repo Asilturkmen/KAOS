@@ -64,11 +64,13 @@ namespace Kaos
             var scale = Screen.height / 720f;
             var old = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            GUILayout.BeginArea(new Rect(Screen.width / scale / 2f - 170f, 230f, 340f, 270f), "KAOS", GUI.skin.window);
+            GUILayout.BeginArea(new Rect(Screen.width / scale / 2f - 170f, 210f, 340f, 312f), "KAOS", GUI.skin.window);
             GUILayout.Label($"Fare hassasiyeti: {KaosSettings.Sensitivity:F2}");
             KaosSettings.Sensitivity = GUILayout.HorizontalSlider(KaosSettings.Sensitivity, 0.1f, 4f);
             GUILayout.Label($"Görüş açısı: {KaosSettings.Fov:F0}");
             KaosSettings.Fov = Mathf.Round(GUILayout.HorizontalSlider(KaosSettings.Fov, 60f, 110f));
+            GUILayout.Label(KaosSettings.Volume > 0f ? $"Ses: %{KaosSettings.Volume * 100f:F0}" : "Ses: kapalı");
+            KaosSettings.Volume = Mathf.Round(GUILayout.HorizontalSlider(KaosSettings.Volume, 0f, 1f) * 20f) / 20f;
             GUILayout.Space(8f);
             if (GUILayout.Button(KaosSettings.LightGraphics ? "Görüntü: Hafif (hızlı)" : "Görüntü: Yüksek")) KaosSettings.LightGraphics = !KaosSettings.LightGraphics;
             GUILayout.Space(12f);
