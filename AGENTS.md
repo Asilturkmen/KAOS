@@ -16,7 +16,7 @@ Buna göre davran:
 - Unity **6000.7.0f1**, URP, yeni Input System (`Keyboard.current`, `Mouse.current`). Eski `Input.GetKey` çalışmaz.
 - Oyun şu an tek kişilik, ağ kodu yok.
 - Görünüm: stilize, yumuşak hatlı, hafif çizgi film. Ortak renkler `Core/Models/Materials` içinde. Modeller `ArtSource/` içindeki betiklerle Blender'da üretilir.
-- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, M (büyük harita), 1-9, Esc, fare. Araçta ayrıca L (far), F (otobüs kapısı); H korna, C kamera, R düzelt olur. Yeni özellikte bunlarla çakışan tuş seçme.
+- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, M (büyük harita), T (F1 arabasını çağırır), 1-9, Esc, fare. Araçta ayrıca L (far), F (otobüs kapısı); H korna, C kamera, R düzelt olur. Yeni özellikte bunlarla çakışan tuş seçme.
 - Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 2000 x 2000 m, merkez `(0, 0, 0)`, zemin `y = 0`. Merkezin 18 m çevresinde kafe var. Rastgele yer seçerken `KaosGame.RandomPoint` kullan, bina ve kafenin içine düşmez.
 
 ```
