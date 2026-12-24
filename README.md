@@ -22,6 +22,7 @@ Tek ortak harita, herkes kafasındakini ekliyor: araba, uzaylı, silah, ne olurs
 | H | Silahını sırtına as, geri çek |
 | E | Kullan |
 | M | Büyük harita |
+| T | F1 arabasını yanına çağır (yayayken) |
 | Esc | Menü: fare hassasiyeti, görüş açısı, görüntü kalitesi (kendi bilgisayarında saklanır). Oyun kasarsa görüntüyü **Hafif** yap |
 
 Araçta (yanına gidip **E** ile çal, yine **E** ile in):
@@ -87,8 +88,21 @@ Oyun **Bilgisayar / Yazılım Mühendisliği**'nin önünde başlıyor. Bu binan
 | Kütüphane | 552, -296 |
 | Rektörlük | 293, -187 |
 
+### F1 arabası
+
+Oyuna başlayınca tam önünde, DA VINCI'nin yanında duruyor; haritada yıldızla görünür.
+
+- Araba alçak: "E" yazısının çıkması için yanına gidip biraz aşağı bak.
+- **T** ile yanına çağırırsın. Patladıysa yenisi gelir, sığacak yer yoksa uyarı çıkar.
+- Çağırmazsan patlayan araba kendiliğinden ilk yerine döner: uzaktaysan 15, yanındaysan 60 saniye sonra.
+- Unity 6000.7.1f1 ile denendi, 6000.7.0f1 ile henüz denenmedi. Sorun görürsen Mert'e yaz.
+
+### Boş alanlar
+
 Geniş boş çimler kuzeydoğuda (x > 450, z > 300), batıda (x < -430) ve güneybatıda (x < 100, z < -450).
 
 Yol ve bina yerleri: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL. Kampüsü yeniden üretmek için: [ArtSource/kampus/BENIOKU.md](ArtSource/kampus/BENIOKU.md).
+
+F1 arabasının üstündeki logolar (Red Bull, Oracle, Ford, Mobil 1 ve diğerleri) sahiplerinin markasıdır, serbest lisanslı değildir: [KAYNAK.txt](Assets/KAOS/Features/F1/KAYNAK.txt).
 
 Agent'lar için teknik ipuçları: [docs/AGENT_NOTLARI.md](docs/AGENT_NOTLARI.md)
