@@ -73,8 +73,10 @@ namespace Kaos.Araclar
         /// <summary>Park listesindeki sırası, AracDunya kullanır.</summary>
         public int ParkYeri { get; set; } = -1;
         public int Tip { get; set; }
+        /// <summary>Online oyunda başkası sürüyor: binilemez.</summary>
+        public bool Mesgul { get; set; }
 
-        public string Prompt => Yandi || Surulen != null ? null : Calindi ? $"Bin: {ad}" : $"Çal: {ad}";
+        public string Prompt => Yandi || Mesgul || Surulen != null ? null : Calindi ? $"Bin: {ad}" : $"Çal: {ad}";
 
         void Awake() => Hazirla();
 
@@ -116,7 +118,7 @@ namespace Kaos.Araclar
         // ------------------------------------------------------------ binme ve inme
         public void Interact(KaosPlayer player)
         {
-            if (Yandi || Surulen != null || Time.time < yenidenBin) return;
+            if (Yandi || Mesgul || Surulen != null || Time.time < yenidenBin) return;
             Surulen = this;
             binisSaati = Time.time;
             player.Health.Died += OyuncuOldu;

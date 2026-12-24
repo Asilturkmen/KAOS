@@ -73,6 +73,8 @@ namespace Kaos.Araclar
         public Material YanikMalzeme => yanikMalzeme;
         /// <summary>Şu an gerçek araç olarak duranların listesi.</summary>
         public IReadOnlyList<Arac> Gercekler => gercekler;
+        /// <summary>Online oyunda başka bir oyuncunun yönettiği araçlar. Bunlar kendiliğinden toplanmaz.</summary>
+        public HashSet<Arac> Uzaktan { get; } = new();
 
         void Awake()
         {
@@ -126,22 +128,43 @@ namespace Kaos.Araclar
                     en = p;
                 }
                 if (en == null) return;
-                var a = havuz[en.tip].Count > 0 ? havuz[en.tip].Pop() : null;
-                if (a == null)
-                {
-                    a = Instantiate(tipler[en.tip].prefab, en.yer, en.yon, transform);
-                    a.name = tipler[en.tip].ad;
-                    hak = 0;   // yeni araç yaratmak pahalı, karede bir tane
-                }
-                a.Tip = en.tip;
-                a.ParkYeri = parklar.IndexOf(en);
-                a.gameObject.SetActive(true);
-                var y = Physics.Raycast(en.yer + Vector3.up * 1.5f, Vector3.down, out var h, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.rigidbody == null ? h.point.y : 0f;
-                a.Kur(boyalar[en.renk], new Vector3(en.yer.x, y, en.yer.z), en.yon);
-                en.gercek = a;
-                gercekler.Add(a);
-                degisti = true;
+                if (Gerceklestir(en)) hak = 0;   // yeni araç yaratmak pahalı, karede bir tane
             }
+        }
+
+        /// <summary>Park yerindeki aracı gerçek araca çevirir. Yeni obje yaratıldıysa true döner.</summary>
+        bool Gerceklestir(Park en)
+        {
+            var a = havuz[en.tip].Count > 0 ? havuz[en.tip].Pop() : null;
+            var yeni = a == null;
+            if (yeni)
+            {
+                a = Instantiate(tipler[en.tip].prefab, en.yer, en.yon, transform);
+                a.name = tipler[en.tip].ad;
+            }
+            a.Tip = en.tip;
+            a.ParkYeri = parklar.IndexOf(en);
+            a.gameObject.SetActive(true);
+            var y = Physics.Raycast(en.yer + Vector3.up * 1.5f, Vector3.down, out var h, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.rigidbody == null ? h.point.y : 0f;
+            a.Kur(boyalar[en.renk], new Vector3(en.yer.x, y, en.yer.z), en.yon);
+            en.gercek = a;
+            gercekler.Add(a);
+            degisti = true;
+            return yeni;
+        }
+
+        /// <summary>Park numarasındaki aracı oyuncu uzakta olsa da gerçek yapar. Numara geçersizse null.</summary>
+        public Arac GercekYap(int parkYeri)
+        {
+            if (parkYeri < 0 || parkYeri >= parklar.Count) return null;
+            if (parklar[parkYeri].gercek == null) Gerceklestir(parklar[parkYeri]);
+            return parklar[parkYeri].gercek;
+        }
+
+        /// <summary>Gerçek aracı hemen park yerine döndürür.</summary>
+        public void ParkaDondur(Arac a)
+        {
+            if (gercekler.Contains(a)) Kaldir(a);
         }
 
         /// <summary>Park yerinde başka bir araç ya da oyuncu duruyor mu?</summary>
@@ -161,7 +184,7 @@ namespace Kaos.Araclar
             for (var i = gercekler.Count - 1; i >= 0; i--)
             {
                 var a = gercekler[i];
-                if (a == Arac.Surulen) continue;
+                if (a == Arac.Surulen || Uzaktan.Contains(a)) continue;
                 var p = parklar[a.ParkYeri];
                 var u = (a.transform.position - yer).sqrMagnitude;
                 if (a.Yandi)
