@@ -782,6 +782,7 @@ Transform:
   - {fileID: 2240823747055925160}
   - {fileID: 6156147577782685330}
   - {fileID: 5739883918719850426}
+  - {fileID: 113191532861597196}
   - {fileID: 4464310895521321176}
   - {fileID: 417262471801997552}
   - {fileID: 7430633082698659568}
@@ -932,6 +933,9 @@ MonoBehaviour:
     nokta: {x: 0.7864, y: 0.325, z: -1.33}
     on: 0
   yaricap: 0.325
+  ortakSurus: 1
+  motorCarpani: 1
+  tutunmaCarpani: 1
   guc: 120.75
   azamiIvme: 5.4
   azamiHiz: 53
@@ -939,7 +943,7 @@ MonoBehaviour:
   arkaPay: 0
   vitesSayisi: 5
   tutunma: 1.1
-  elFreniTutunma: 0.42
+  elFreniTutunma: 0.4
   frenIvmesi: 9.5
   direksiyonAcisi: 36
   yaylanma: 0.095
@@ -968,6 +972,7 @@ MonoBehaviour:
   - {fileID: 7430633082698659568}
   direksiyon: {fileID: 1507679184277678714}
   direksiyonEgimi: 62
+  gosterge: {fileID: 113191532861597196}
   kapilar:
   - mentese: {fileID: 4525660579423898561}
     aciklik: -62
@@ -1172,6 +1177,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5739546562609791799
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 113191532861597196}
+  m_Layer: 0
+  m_Name: Gosterge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &113191532861597196
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5739546562609791799}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0.36, y: 0.8904377, z: 0.5019999}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5647932371134563149}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6390589464886582350
 GameObject:
   m_ObjectHideFlags: 0

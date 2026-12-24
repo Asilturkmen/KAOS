@@ -476,8 +476,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2365520273819108099}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.66, y: 2.06, z: 4.12}
+  m_LocalRotation: {x: 0.11320321, y: 0, z: 0, w: 0.9935719}
+  m_LocalPosition: {x: 0.66, y: 1.8599999, z: 3.9599998}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -534,6 +534,7 @@ Transform:
   - {fileID: 1381939232552220128}
   - {fileID: 3879948804833555992}
   - {fileID: 1878371640053389985}
+  - {fileID: 9097148104694103372}
   - {fileID: 5491104140177359082}
   - {fileID: 4564242795969581107}
   - {fileID: 6224359029104519672}
@@ -663,6 +664,9 @@ MonoBehaviour:
     nokta: {x: 1.115, y: 0.478, z: -2.95}
     on: 0
   yaricap: 0.478
+  ortakSurus: 0
+  motorCarpani: 1
+  tutunmaCarpani: 1
   guc: 230
   azamiIvme: 2.7
   azamiHiz: 27
@@ -699,6 +703,7 @@ MonoBehaviour:
   - {fileID: 6224359029104519672}
   direksiyon: {fileID: 5195095372261662739}
   direksiyonEgimi: 38
+  gosterge: {fileID: 9097148104694103372}
   kapilar:
   - mentese: {fileID: 6737663935934616336}
     aciklik: 86
@@ -821,6 +826,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5404519785547299363
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9097148104694103372}
+  m_Layer: 0
+  m_Name: Gosterge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9097148104694103372
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5404519785547299363}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0.66, y: 1.2342801, z: 4.820814}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4991113533613963300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5579952165457103837
 GameObject:
   m_ObjectHideFlags: 0

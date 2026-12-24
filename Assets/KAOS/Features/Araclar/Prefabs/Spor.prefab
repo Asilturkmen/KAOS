@@ -49,6 +49,7 @@ Transform:
   - {fileID: 574018176368683858}
   - {fileID: 482937453329282516}
   - {fileID: 6231910073846152447}
+  - {fileID: 8972271742627235295}
   - {fileID: 5064131809767425535}
   - {fileID: 4026429862098134494}
   - {fileID: 65272028773694919}
@@ -196,6 +197,9 @@ MonoBehaviour:
     nokta: {x: 0.8084, y: 0.335, z: -1.29}
     on: 0
   yaricap: 0.335
+  ortakSurus: 1
+  motorCarpani: 1.08
+  tutunmaCarpani: 1.04
   guc: 340
   azamiIvme: 8.8
   azamiHiz: 79
@@ -232,6 +236,7 @@ MonoBehaviour:
   - {fileID: 65272028773694919}
   direksiyon: {fileID: 4982475218060043556}
   direksiyonEgimi: 62
+  gosterge: {fileID: 8972271742627235295}
   kapilar:
   - mentese: {fileID: 3353331219217371758}
     aciklik: -62
@@ -866,6 +871,37 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &6038273227084948034
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8972271742627235295}
+  m_Layer: 0
+  m_Name: Gosterge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8972271742627235295
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6038273227084948034}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0.36, y: 0.7221456, z: 0.412}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1388592613198224974}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6477152954511338420
 GameObject:
   m_ObjectHideFlags: 0

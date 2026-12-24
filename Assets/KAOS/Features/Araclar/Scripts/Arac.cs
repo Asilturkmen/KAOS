@@ -26,6 +26,7 @@ namespace Kaos.Araclar
         [SerializeField, Tooltip("İnilecek yerler, sırayla denenir.")] Transform[] inis;
         [SerializeField] Transform direksiyon;
         [SerializeField] float direksiyonEgimi = 62f;
+        [SerializeField] Transform gosterge;
         [SerializeField] Kapi[] kapilar;
         [SerializeField, Tooltip("Otobüs gibi, sürücü inse de F ile açılan kapılar.")] bool yolcuKapisi;
         [SerializeField] GameObject farIsigi;
@@ -57,6 +58,11 @@ namespace Kaos.Araclar
         public string Ad => ad;
         public Transform Goz => goz;
         public Transform Surucu => surucu;
+        /// <summary>Torpidodaki göstergenin yeri. F1 gibi kendi ekranı olan araçta boş.</summary>
+        public Transform Gosterge => gosterge;
+        public Transform Direksiyon => direksiyon;
+        public float DireksiyonEgimi => direksiyonEgimi;
+        public float DireksiyonYaricapi => yolcuKapisi ? 0.24f : 0.185f;
         public float KameraUzakligi => kameraUzakligi;
         public float KameraYuksekligi => kameraYuksekligi;
         public AudioClip MotorSesi => motorSesi;

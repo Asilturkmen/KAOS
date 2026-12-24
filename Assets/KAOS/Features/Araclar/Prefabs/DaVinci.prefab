@@ -551,6 +551,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5730660533466456881
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4133928082816934970}
+  m_Layer: 0
+  m_Name: Gosterge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4133928082816934970
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5730660533466456881}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0, y: 0.81251556, z: 0.45531332}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4751407588049395497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5796182333403075980
 GameObject:
   m_ObjectHideFlags: 0
@@ -993,6 +1024,7 @@ Transform:
   - {fileID: 3708324506295068057}
   - {fileID: 5470017149562953643}
   - {fileID: 65007640617099370}
+  - {fileID: 4133928082816934970}
   - {fileID: 447119560522052611}
   - {fileID: 6452935928043959191}
   - {fileID: 7531486400000366262}
@@ -1139,6 +1171,9 @@ MonoBehaviour:
     nokta: {x: 0.53, y: 0.275, z: -0.86}
     on: 0
   yaricap: 0.275
+  ortakSurus: 0
+  motorCarpani: 1
+  tutunmaCarpani: 1
   guc: 24
   azamiIvme: 4.8
   azamiHiz: 25
@@ -1175,6 +1210,7 @@ MonoBehaviour:
   - {fileID: 7531486400000366262}
   direksiyon: {fileID: 2412136491788823425}
   direksiyonEgimi: 60
+  gosterge: {fileID: 4133928082816934970}
   kapilar: []
   yolcuKapisi: 0
   farIsigi: {fileID: 5136014396717491125}
