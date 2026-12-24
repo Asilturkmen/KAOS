@@ -8,6 +8,7 @@ namespace Kaos
         KaosPlayer player;
         GUIStyle big;
         GUIStyle small;
+        GUIStyle center;
         float hitUntil;
         float hurtUntil;
         bool lastHitKilled;
@@ -30,6 +31,8 @@ namespace Kaos
             big ??= new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerRight };
             small ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.LowerRight };
 
+            center ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter };
+
             // 720p'ye göre ölçekle, her ekranda aynı boyda dursun
             var scale = Screen.height / 720f;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -40,6 +43,8 @@ namespace Kaos
             if (!player.ControlEnabled || player.MenuOpen) return;
             DrawWeapon(size);
             DrawCrosshair(size / 2f);
+            var hint = player.Weapons.InHand != null ? player.Weapons.InHand.Hint : null;
+            if (hint != null) GUI.Label(new Rect(0f, size.y - 60f, size.x, 28f), hint, center);
             if (player.Target != null)
                 GUI.Label(new Rect(size.x / 2f + 24f, size.y / 2f - 12f, 400f, 26f), $"[E] {player.Target.Prompt}");
         }
@@ -56,7 +61,7 @@ namespace Kaos
             GUILayout.Label($"Görüş açısı: {KaosSettings.Fov:F0}");
             KaosSettings.Fov = Mathf.Round(GUILayout.HorizontalSlider(KaosSettings.Fov, 60f, 110f));
             GUILayout.Space(12f);
-            GUILayout.Label("WASD koş  ·  Ctrl yürü  ·  Shift kay  ·  C eğil\nSpace zıpla  ·  R şarjör  ·  1-9 silah  ·  E kullan");
+            GUILayout.Label("WASD koş  ·  Ctrl yürü  ·  Shift kay  ·  C eğil\nSpace zıpla  ·  R şarjör  ·  1-9 silah  ·  H sırta as  ·  E kullan");
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Devam et", GUILayout.Height(34f))) player.SetMenu(false);
             GUILayout.EndArea();
@@ -82,7 +87,11 @@ namespace Kaos
         void DrawCrosshair(Vector2 c)
         {
             var weapon = player.Weapons.Current;
-            if (weapon == null || !weapon.IsAiming)
+            if (weapon == null)
+            {
+                Fill(new Rect(c.x - 2f, c.y - 2f, 4f, 4f), new Color(1f, 1f, 1f, 0.85f));
+            }
+            else if (!weapon.IsAiming)
             {
                 var gap = 5f + player.Motor.Speed * 0.8f + (player.Motor.IsGrounded ? 0f : 6f);
                 Fill(new Rect(c.x - gap - 8f, c.y - 1f, 8f, 2f), Color.white);

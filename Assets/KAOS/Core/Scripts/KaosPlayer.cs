@@ -5,7 +5,7 @@ namespace Kaos
 {
     /// <summary>
     /// Ortak birinci şahıs oyuncu: tuşları okur, hareket/kamera/silah parçalarını sırayla çalıştırır.
-    /// WASD koş, Ctrl yürü, Shift kay, C eğil, Space zıpla, sol tık ateş, sağ tık nişan, R şarjör, E kullan.
+    /// WASD koş, Ctrl yürü, Shift kay, C eğil, Space zıpla, sol tık ateş, sağ tık nişan, R şarjör, H silahı sırta as, E kullan.
     /// </summary>
     [RequireComponent(typeof(CharacterController), typeof(Health))]
     [RequireComponent(typeof(PlayerMotor), typeof(PlayerView), typeof(PlayerWeapons))]
@@ -19,6 +19,7 @@ namespace Kaos
         [SerializeField] Key jumpKey = Key.Space;
         [SerializeField] Key reloadKey = Key.R;
         [SerializeField] Key interactKey = Key.E;
+        [SerializeField] Key holsterKey = Key.H;
 
         [Header("Ayarlar")]
         [SerializeField] float interactRange = 3.5f;
@@ -98,8 +99,8 @@ namespace Kaos
             if (locked) CameraRig.Look(mouse.delta.ReadValue());
             Motor.Tick(MenuOpen ? new MoveInput { SpeedMultiplier = 1f } : ReadMove(keyboard));
             if (transform.position.y < -40f) Respawn();
-            CameraRig.Tick(Weapons.Current != null ? Weapons.Current.AimFov : 0f);
-            Weapons.Tick(keyboard, mouse, locked && !MenuOpen, keyboard[reloadKey].wasPressedThisFrame);
+            CameraRig.Tick(Weapons.InHand != null ? Weapons.InHand.AimFov : 0f);
+            Weapons.Tick(keyboard, mouse, locked && !MenuOpen, keyboard[reloadKey].wasPressedThisFrame, keyboard[holsterKey].wasPressedThisFrame);
             character.Pose(new CharacterPose
             {
                 Velocity = Motor.Velocity,

@@ -41,7 +41,7 @@ Transform:
   m_Children:
   - {fileID: 1864472002273927254}
   - {fileID: 7733844740735359081}
-  - {fileID: 5261415592142043974}
+  - {fileID: 8893521687708773243}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &3280577795044838699
@@ -100,9 +100,10 @@ MonoBehaviour:
   jumpKey: 1
   reloadKey: 32
   interactKey: 19
+  holsterKey: 22
   interactRange: 3.5
   aimSpeedMultiplier: 0.55
-  character: {fileID: 5307870911486479167}
+  character: {fileID: 8917469455115164418}
 --- !u!114 &4260151542086210161
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -171,6 +172,7 @@ MonoBehaviour:
   startingWeapons:
   - {fileID: 3681185927125306128, guid: 5278f36915fa2d444804baf4590ee8f8, type: 3}
   - {fileID: 1145353883674385444, guid: 632a0ebc517df39498ee446e590868ff, type: 3}
+  holsterSound: {fileID: 0}
 --- !u!82 &368131344189757523
 AudioSource:
   m_ObjectHideFlags: 0
@@ -2961,7 +2963,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1864472002273927254}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &2221052415408087049
+--- !u!1001 &3223077768059351092
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -2983,7 +2985,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6329403546525489999, guid: af1b4ebe9eed8204989983bf8c04320c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.03
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6329403546525489999, guid: af1b4ebe9eed8204989983bf8c04320c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -3022,15 +3024,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: af1b4ebe9eed8204989983bf8c04320c, type: 3}
---- !u!4 &5261415592142043974 stripped
+--- !u!4 &8893521687708773243 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6329403546525489999, guid: af1b4ebe9eed8204989983bf8c04320c, type: 3}
-  m_PrefabInstance: {fileID: 2221052415408087049}
+  m_PrefabInstance: {fileID: 3223077768059351092}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &5307870911486479167 stripped
+--- !u!114 &8917469455115164418 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6303802663954541366, guid: af1b4ebe9eed8204989983bf8c04320c, type: 3}
-  m_PrefabInstance: {fileID: 2221052415408087049}
+  m_PrefabInstance: {fileID: 3223077768059351092}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
