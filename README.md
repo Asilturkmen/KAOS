@@ -21,7 +21,20 @@ Tek ortak harita, herkes kafasındakini ekliyor: araba, uzaylı, silah, ne olurs
 | R, 1-9, tekerlek | Şarjör, silah değiştir |
 | H | Silahını sırtına as, geri çek |
 | E | Kullan |
+| M | Büyük harita |
 | Esc | Menü: fare hassasiyeti, görüş açısı, görüntü kalitesi (kendi bilgisayarında saklanır). Oyun kasarsa görüntüyü **Hafif** yap |
+
+Araçta (yanına gidip **E** ile çal, yine **E** ile in):
+
+| Tuş | Ne yapar |
+|---|---|
+| W / S, A / D | Gaz, fren ve geri, direksiyon |
+| Space | El freni |
+| C | Kamera |
+| H | Korna |
+| L | Farlar |
+| F | Otobüsün kapıları |
+| R | Aracı düzelt |
 
 ## Kendi özelliğini ekle
 
@@ -62,7 +75,9 @@ Harita sahnesine dokunmana gerek yok. Oyun başlayınca `Resources/KaosFeatures`
 
 Tam ortada **KAOS Kahve** var: espresso makinesi, değirmen, buhar çubuğu, kumda Türk kahvesi, latte art, pasta vitrini, radyo ve sipariş veren müşteriler. Tarifler tezgâhın arkasındaki tahtada yazıyor. Kahve içmek canını doldurur.
 
-Kafenin çevresinde **Doğu Akdeniz Üniversitesi'nin kuzey kampüsü** var, gerçek ölçülerinde: mühendislik binaları, CL meydanı, kütüphane, rektörlük, fakülteler, yurtlar, stadyum, spor sahaları, yollar, otoparklar ve ağaçlar. Binaların içine girilmiyor. Birkaç yer:
+Kafenin çevresinde **Doğu Akdeniz Üniversitesi'nin kuzey kampüsü** var, gerçek ölçülerinde: mühendislik binaları, CL meydanı, kütüphane, rektörlük, fakülteler, yurtlar, stadyum, spor sahaları, yollar, otoparklar ve ağaçlar. Otoparklardaki araçlar, DAÜ otobüsleri dahil, sürülebilir.
+
+Oyun **Bilgisayar / Yazılım Mühendisliği**'nin önünde başlıyor. Bu binanın içine giriliyor: üç kat, laboratuvarlar, amfi, kantin, kütüphane, ofisler. Bilgisayarların başına oturup kod yazılabiliyor, öğrencilerle konuşuluyor. Dışı fotoğraflardan modellendi; oda adları bölümün kataloğundan, oda yerleri ise yorum. Öteki binalara girilmiyor. Birkaç yer:
 
 | Yer | Konum (x, z) |
 |---|---|

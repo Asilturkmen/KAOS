@@ -3,7 +3,7 @@ import sys, os, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kampus_renk import RENK, SUTUN, PENCERE
+from kampus_renk import RENK, SUTUN, PENCERE, CERCEVE
 C = sys.argv[1]; os.makedirs(C, exist_ok=True); R = np.random.default_rng(7)
 
 
@@ -43,7 +43,7 @@ def bolmeler(d, im, xs, ys, kal, renk, perde=None, ton=None, dis=None):
     d.rectangle([0, 0, S, S], fill=renk)
     for i in range(len(q) - 1):
         for j in range(len(r) - 1):
-            a = (q[i] + (dis if i == 0 else kal / 2), r[j] + (dis if j == 0 else kal / 2), q[i + 1] - (dis if i == len(q) - 2 else kal / 2), r[j + 1] - (dis if j == len(r) - 2 else kal / 2)); cam(d, *a, **(dict(ton=ton) if ton else {}))
+            a = (q[i] + (dis if i == 0 else kal / 2), r[j] + (dis if j == 0 else kal / 2), q[i + 1] - (dis if i == len(q) - 2 else kal / 2), r[j + 1] - (dis if j == len(r) - 2 else kal / 2)); cam(d, *a, **(dict(ton=ton) if ton else {})); MASKE.rectangle(a, fill=0)
             if perde and (i, j) in perde:
                 ren, oran = perde[i, j]; y = a[1] + (a[3] - a[1]) * oran; d.rectangle([a[0], a[1], a[2], y], fill=ren)
                 if len(ren) and oran < .99:
@@ -51,9 +51,9 @@ def bolmeler(d, im, xs, ys, kal, renk, perde=None, ton=None, dis=None):
                 else:
                     for xx in range(int(a[0]), int(a[2]), 44): d.line([(xx, a[1]), (xx, a[3])], fill=tuple(int(c * .88) for c in ren), width=9)
             yansima(im, *[int(v) for v in a]); d.line([(a[0], a[1]), (a[2], a[1])], fill=(20, 26, 34), width=10); d.line([(a[0], a[1]), (a[0], a[3])], fill=(26, 32, 40), width=6)
-A = Image.new("RGB", (H * N, H * N))
+A = Image.new("RGBA", (H * N, H * N))
 for i, ad in enumerate(PENCERE):
-    im = Image.new("RGB", (S + 1, S + 1)); d = ImageDraw.Draw(im); K = (214, 208, 190)
+    im = Image.new("RGB", (S + 1, S + 1)); d = ImageDraw.Draw(im); K = (214, 208, 190); mk = Image.new("L", im.size, 255); MASKE = ImageDraw.Draw(mk)
     if ad == "ikili": bolmeler(d, im, [0, .5, 1], [0, 1], 44, BY)
     elif ad == "ikili_perde": bolmeler(d, im, [0, .5, 1], [0, 1], 44, BY, {(0, 0): (K, .46), (1, 0): (K, .3)})
     elif ad == "dortlu": bolmeler(d, im, [0, .5, 1], [0, .34, 1], 46, BY)
@@ -63,15 +63,15 @@ for i, ad in enumerate(PENCERE):
     elif ad == "serit": bolmeler(d, im, [0, .25, .5, .75, 1], [0, 1], 26, GK)
     elif ad == "camduvar": bolmeler(d, im, [0, .5, 1], [0, .28, 1], 22, KY, ton=(78, 118, 146))
     elif ad == "camkapi":
-        bolmeler(d, im, [0, .5, 1], [0, .24, 1], 40, (196, 199, 202), ton=(92, 112, 124)); [d.rounded_rectangle([x, 560, x + 22, 780], 10, fill=(226, 228, 230)) for x in (446, 556)]
+        bolmeler(d, im, [0, .5, 1], [0, .24, 1], 40, (196, 199, 202), ton=(92, 112, 124)); [q.rounded_rectangle([x, 560, x + 22, 780], 10, fill=f) for x in (446, 556) for q, f in ((d, (226, 228, 230)), (MASKE, 255))]
     elif ad == "kapi": d.rectangle([0, 0, S, S], fill=(112, 82, 60)); [d.rectangle([x, y, x + 370, y + h], outline=(84, 60, 44), width=14, fill=(122, 90, 66)) for x in (80, 574) for y, h in ((70, 380), (520, 420))]; d.line([(512, 0), (512, S)], fill=(60, 44, 34), width=12); d.ellipse([440, 480, 484, 524], fill=(214, 200, 150)); d.ellipse([540, 480, 584, 524], fill=(214, 200, 150))
     elif ad == "parmaklik": bolmeler(d, im, [0, .5, 1], [0, 1], 44, BY); [d.line([(x, 0), (x, S)], fill=(222, 222, 218), width=13) for x in range(60, S, 92)]; [d.line([(0, y), (S, y)], fill=(222, 222, 218), width=13) for y in (120, 512, 900)]
     elif ad == "vitrin": bolmeler(d, im, [0, 1], [0, .2, 1], 26, KY, ton=(120, 128, 122))
-    elif ad == "balkon": bolmeler(d, im, [0, .5, 1], [0, 1], 52, BY, {(1, 0): (K, 1)})
+    elif ad == "balkon": bolmeler(d, im, [0, .5, 1], [0, 1], 52, BY, {(1, 0): (K, 1)}); MASKE.rectangle([540, 52, 972, 972], fill=255)
     elif ad == "dar_uzun": bolmeler(d, im, [0, 1], [0, .33, .66, 1], 80, BY)
     elif ad == "koyu": bolmeler(d, im, [0, .5, 1], [0, .5, 1], 26, (70, 66, 64), ton=(52, 62, 72))
     elif ad == "kucuk": bolmeler(d, im, [0, 1], [0, 1], 110, BY)
-    A.paste(im.crop((0, 0, S, S)).resize((H, H), Image.LANCZOS), (i % N * H, i // N * H))
+    im.putalpha(mk); A.paste(im.crop((0, 0, S, S)).resize((H, H), Image.LANCZOS), (i % N * H, i // N * H))
 A.save(os.path.join(C, "Pencere.png")); print("Pencere.png", A.size)
 
 # ---- döşemeler
@@ -97,3 +97,7 @@ for y in range(16):
     for x in range(-1, 5): f = r.uniform(.86, 1.1); X = x * w + (y % 2) * w // 2; d.rectangle([X + 5, y * h + 5, X + w - 5, y * h + h - 5], fill=tuple(int(c * f) for c in (176, 84, 66)))
 kaydet(np.asarray(im, float) * (.93 + .14 * gurultu(n, 12))[..., None], "Tugla.png", (512, 512))
 x = np.arange(512); k = .82 + .2 * np.clip(np.sin(x / 512 * 2 * np.pi * 4) * 3, -1, 1); a = np.zeros((512, 512, 3)) + (226, 228, 228); a *= k[None, :, None]; kaydet(a * (.96 + .08 * gurultu(512, 3))[..., None], "Trapez.png")
+
+# ---- sıva ayrıntısı (KampusDuvar.shader): RG eğim, B ince ton, A yağmur izi / leke
+n = 1024; a = gurultu(n, 90, 3) * .7 + gurultu(n, 26, 3) * .5; dx, dy = np.roll(a, -1, 1) - np.roll(a, 1, 1), np.roll(a, -1, 0) - np.roll(a, 1, 0); k = 127 / (np.abs(dx).std() * 5); lk = gurultu(n, 4, 4) * .6 + gurultu(n, 14, 3) * .4
+Image.fromarray(np.clip(np.dstack([127.5 + dx * k, 127.5 - dy * k, 127.5 + (a - a.mean()) / a.std() * 34, lk * 255]), 0, 255).astype(np.uint8), "RGBA").save(os.path.join(C, "Siva.png")); print("Siva.png")

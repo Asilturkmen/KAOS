@@ -1,0 +1,330 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Random = UnityEngine.Random;
+
+namespace Kaos.Araclar
+{
+    /// <summary>
+    /// Çalınıp sürülebilen araç. E ile binilir ve inilir. W/S gaz ve fren, A/D direksiyon, Space el freni,
+    /// H korna, L far, C kamera, R ters dönen aracı düzeltir, F otobüsün kapıları.
+    /// </summary>
+    [RequireComponent(typeof(AracFizik), typeof(Health))]
+    public class Arac : MonoBehaviour, IInteractable
+    {
+        [Serializable]
+        public class Kapi
+        {
+            public Transform mentese;
+            public float aciklik;
+        }
+
+        [SerializeField] string ad = "Araba";
+        [SerializeField] Transform surucu;
+        [SerializeField] Transform goz;
+        [SerializeField, Tooltip("İnilecek yerler, sırayla denenir.")] Transform[] inis;
+        [SerializeField] Transform direksiyon;
+        [SerializeField] float direksiyonEgimi = 62f;
+        [SerializeField] Kapi[] kapilar;
+        [SerializeField, Tooltip("Otobüs gibi, sürücü inse de F ile açılan kapılar.")] bool yolcuKapisi;
+        [SerializeField] GameObject farIsigi;
+        [SerializeField] GameObject stopIsigi;
+        [SerializeField] Renderer[] boyali;
+        [Header("Kamera")]
+        [SerializeField] float kameraUzakligi = 6f;
+        [SerializeField] float kameraYuksekligi = 1.6f;
+        [Header("Ses")]
+        [SerializeField] AudioClip motorSesi;
+        [SerializeField] Vector2 motorPerdesi = new(0.55f, 2.6f);
+        [SerializeField] AudioClip korna;
+        [SerializeField] AudioClip kapiAcSesi;
+        [SerializeField] AudioClip kapiSesi;
+
+        float[] kapiAcisi;
+        bool kapiAcik;
+        float yenidenBin;
+        float binisSaati;
+        float carpmaSaati;
+        Coroutine binis;
+        Material[][] asilMalzeme;
+
+        /// <summary>Oyuncunun şu an sürdüğü araç, yoksa null.</summary>
+        public static Arac Surulen { get; private set; }
+
+        public AracFizik Fizik { get; private set; }
+        public Health Can { get; private set; }
+        public string Ad => ad;
+        public Transform Goz => goz;
+        public Transform Surucu => surucu;
+        public float KameraUzakligi => kameraUzakligi;
+        public float KameraYuksekligi => kameraYuksekligi;
+        public AudioClip MotorSesi => motorSesi;
+        public Vector2 MotorPerdesi => motorPerdesi;
+        public AudioClip Korna => korna;
+        public bool YolcuKapisi => yolcuKapisi;
+        public bool MotorAcik { get; private set; }
+        public bool Farlar { get; private set; }
+        public bool KornaCaliyor { get; private set; }
+        /// <summary>Daha önce çalındıysa marşı hemen alır.</summary>
+        public bool Calindi { get; private set; }
+        public bool Yandi { get; private set; }
+        public float AlarmBitis { get; private set; }
+        /// <summary>Park listesindeki sırası, AracDunya kullanır.</summary>
+        public int ParkYeri { get; set; } = -1;
+        public int Tip { get; set; }
+
+        public string Prompt => Yandi || Surulen != null ? null : Calindi ? $"Bin: {ad}" : $"Çal: {ad}";
+
+        void Awake() => Hazirla();
+
+        void Hazirla()
+        {
+            if (Fizik != null) return;
+            Fizik = GetComponent<AracFizik>();
+            Can = GetComponent<Health>();
+            kapiAcisi = new float[kapilar.Length];
+            Can.Died += Patla;
+            farIsigi.SetActive(false);
+            stopIsigi.SetActive(false);
+        }
+
+        /// <summary>Havuzdan çıkan aracı boyar, onarır ve park yerine koyar.</summary>
+        public void Kur(Material boya, Vector3 yer, Quaternion yon)
+        {
+            Hazirla();
+            if (asilMalzeme != null) for (var i = 0; i < boyali.Length; i++) boyali[i].sharedMaterials = asilMalzeme[i];
+            asilMalzeme = null;
+            foreach (var r in boyali)
+            {
+                var m = r.sharedMaterials;
+                for (var i = 0; i < m.Length; i++) if (m[i].name.StartsWith("Boya")) m[i] = boya;
+                r.sharedMaterials = m;
+            }
+            Calindi = Yandi = Farlar = KornaCaliyor = MotorAcik = kapiAcik = false;
+            AlarmBitis = 0f;
+            farIsigi.SetActive(false);
+            stopIsigi.SetActive(false);
+            for (var i = 0; i < kapilar.Length; i++) { kapiAcisi[i] = 0f; kapilar[i].mentese.localRotation = Quaternion.identity; }
+            if (Can.Current < Can.Max) Can.ResetHealth();
+            Fizik.Suruluyor = false;
+            Fizik.Govde.interpolation = RigidbodyInterpolation.None;
+            Fizik.Govde.collisionDetectionMode = CollisionDetectionMode.Discrete;
+            Fizik.Yerlestir(yer, yon);
+        }
+
+        // ------------------------------------------------------------ binme ve inme
+        public void Interact(KaosPlayer player)
+        {
+            if (Yandi || Surulen != null || Time.time < yenidenBin) return;
+            Surulen = this;
+            binisSaati = Time.time;
+            player.Health.Died += OyuncuOldu;
+            var bakis = player.View.transform;
+            AracDunya.Instance.Kamera.Basla(this, bakis.position, bakis.rotation, player.View);
+            player.ControlEnabled = false;
+            Fizik.Suruluyor = true;
+            Fizik.Govde.interpolation = RigidbodyInterpolation.Interpolate;
+            Fizik.Govde.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            Fizik.Govde.WakeUp();
+            binis = StartCoroutine(Binis());
+        }
+
+        IEnumerator Binis()
+        {
+            var ses = AracDunya.Instance.Ses;
+            kapiAcik = true;
+            ses.Cal(kapiAcSesi, transform.position);
+            yield return new WaitForSeconds(0.45f);
+            AracDunya.Instance.SurucuKoy(this);
+            yield return new WaitForSeconds(0.2f);
+            kapiAcik = false;
+            yield return new WaitForSeconds(0.22f);
+            ses.Cal(kapiSesi, transform.position);
+            if (!Calindi)
+            {
+                if (Random.value < 0.3f && !yolcuKapisi) AlarmBitis = Time.time + 7f;
+                ses.Mars(this);
+                yield return new WaitForSeconds(0.85f);
+            }
+            Calindi = true;
+            MotorAcik = true;
+            binis = null;
+        }
+
+        /// <summary>Oyuncuyu boş bir yana indirir. Araç hızlıysa oyuncu savrularak iner.</summary>
+        public void In()
+        {
+            var player = Birak();
+            var hiz = Fizik.Govde.linearVelocity;
+            var yer = InisYeri();
+            player.Teleport(yer, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
+            player.ControlEnabled = true;
+            if (hiz.sqrMagnitude > 9f) player.Motor.AddVelocity(hiz * 0.7f + Vector3.up * 2f);
+            AracDunya.Instance.Ses.Cal(kapiSesi, transform.position);
+        }
+
+        KaosPlayer Birak()
+        {
+            var player = KaosPlayer.Local;
+            if (binis != null) StopCoroutine(binis);
+            binis = null;
+            player.Health.Died -= OyuncuOldu;
+            Surulen = null;
+            yenidenBin = Time.time + 0.5f;
+            MotorAcik = KornaCaliyor = kapiAcik = false;
+            Fizik.Gaz = Fizik.Direksiyon = Fizik.Fren = 0f;
+            Fizik.ElFreni = Fizik.Suruluyor = false;
+            stopIsigi.SetActive(false);
+            Fizik.Govde.interpolation = RigidbodyInterpolation.None;
+            AracDunya.Instance.SurucuKaldir();
+            AracDunya.Instance.Kamera.Bitir();
+            return player;
+        }
+
+        // KaosPlayer öleni zaten başlangıca götürür, burada yalnızca kontrol geri verilir
+        void OyuncuOldu() => Birak().ControlEnabled = true;
+
+        Vector3 InisYeri()
+        {
+            foreach (var n in inis)
+            {
+                var p = n.position;
+                if (Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var h, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) p = h.point;
+                var bas = p + Vector3.up * 0.45f;
+                if (!Physics.CheckCapsule(bas, p + Vector3.up * 1.5f, 0.32f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    && !Physics.Linecast(transform.position + Vector3.up * 1.2f + (p - transform.position) * 0.55f, p + Vector3.up * 1.2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return p + Vector3.up * 0.05f;
+            }
+            return transform.position + Vector3.up * (goz.localPosition.y + 1.6f);   // iki yan da kapalıysa üstüne çıkar
+        }
+
+        // ------------------------------------------------------------ sürüş
+        void Update()
+        {
+            KapilariOynat();
+            if (Surulen != this) { if (Farlar || AlarmBitis > 0f) IsikYak(); return; }
+            var player = KaosPlayer.Local;
+            var k = Keyboard.current;
+            if (k == null) return;
+            var acik = !player.MenuOpen;
+            Sur(acik && MotorAcik ? Eksen(k.wKey, k.sKey) : 0f, acik ? Eksen(k.dKey, k.aKey) : 0f, acik && k.spaceKey.isPressed);
+            KornaCaliyor = acik && k.hKey.isPressed;
+            if (!acik) return;
+            if (k.lKey.wasPressedThisFrame) Farlar = !Farlar;
+            if (k.cKey.wasPressedThisFrame) AracDunya.Instance.Kamera.Degistir();
+            if (k.rKey.wasPressedThisFrame) Duzelt();
+            if (yolcuKapisi && k.fKey.wasPressedThisFrame && binis == null) { kapiAcik = !kapiAcik; AracDunya.Instance.Ses.Cal(kapiAcSesi, transform.position); }
+            if (k.eKey.wasPressedThisFrame && Time.time > binisSaati + 0.7f) In();
+        }
+
+        static float Eksen(UnityEngine.InputSystem.Controls.KeyControl arti, UnityEngine.InputSystem.Controls.KeyControl eksi) => (arti.isPressed ? 1f : 0f) - (eksi.isPressed ? 1f : 0f);
+
+        /// <summary>Aracı sürer. gaz -1..1: ters yöne giderken önce fren yapar. Yapay zekâ da bunu çağırabilir.</summary>
+        public void Sur(float gaz, float yon, bool elFreni)
+        {
+            var v = Fizik.Hiz;
+            var frenle = gaz > 0f && v < -1f || gaz < 0f && v > 1f;
+            Fizik.Gaz = frenle ? 0f : gaz;
+            Fizik.Fren = frenle ? 1f : 0f;
+            if (!MotorAcik) Fizik.Fren = 0.4f;
+            Fizik.Direksiyon = yon;
+            Fizik.ElFreni = elFreni;
+            direksiyon.localRotation = Quaternion.Euler(-direksiyonEgimi, 0f, 0f) * Quaternion.Euler(0f, Fizik.DireksiyonAcisi * 5f, 0f);
+            IsikYak();
+        }
+
+        void IsikYak()
+        {
+            var alarm = Time.time < AlarmBitis;
+            if (!alarm) AlarmBitis = 0f;
+            var yanSon = alarm && Mathf.Repeat(Time.time * 2f, 1f) < 0.5f;
+            Ac(farIsigi, Farlar || yanSon);
+            Ac(stopIsigi, Farlar || yanSon || Surulen == this && (Fizik.Fren > 0.5f || Fizik.ElFreni));
+        }
+
+        static void Ac(GameObject o, bool acik) { if (o.activeSelf != acik) o.SetActive(acik); }
+
+        void KapilariOynat()
+        {
+            for (var i = 0; i < kapilar.Length; i++)
+            {
+                var hedef = kapiAcik ? kapilar[i].aciklik : 0f;
+                if (kapiAcisi[i] == hedef) continue;
+                kapiAcisi[i] = Mathf.MoveTowards(kapiAcisi[i], hedef, (yolcuKapisi ? 130f : 230f) * Time.deltaTime);
+                kapilar[i].mentese.localRotation = Quaternion.Euler(0f, kapiAcisi[i], 0f);
+            }
+        }
+
+        /// <summary>Ters dönen ya da sıkışan aracı olduğu yerde tekerlekleri üstüne koyar.</summary>
+        void Duzelt()
+        {
+            if (Fizik.Govde.linearVelocity.magnitude > 5f && transform.up.y > 0.5f) return;
+            var ileri = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            if (ileri.sqrMagnitude < 0.01f) ileri = Vector3.ProjectOnPlane(transform.up, Vector3.up);
+            var g = Fizik.Govde;
+            g.position += Vector3.up * 0.9f;
+            g.rotation = Quaternion.LookRotation(ileri);
+            g.linearVelocity = g.angularVelocity = Vector3.zero;
+        }
+
+        // ------------------------------------------------------------ hasar
+        void OnCollisionEnter(Collision c)
+        {
+            if (Yandi) return;
+            var darbe = c.impulse.magnitude / Fizik.Govde.mass;   // hızdaki ani değişim, m/s
+            var nokta = c.GetContact(0);
+            var kaynak = Surulen == this ? KaosPlayer.Local.gameObject : gameObject;
+            var can = c.collider.GetComponentInParent<Health>();
+            if (can != null && can.GetComponent<Arac>() == null && c.relativeVelocity.magnitude > 3f)
+            {
+                can.TakeDamage(c.relativeVelocity.magnitude * 7f, kaynak);
+                AracDunya.Instance.Ses.Carpma(nokta.point, 0.4f);
+                return;
+            }
+            if (darbe < 1.2f || Time.time < carpmaSaati) return;
+            carpmaSaati = Time.time + 0.12f;
+            AracDunya.Instance.Ses.Carpma(nokta.point, Mathf.Clamp01(darbe / 9f));
+            if (Surulen == this) AracDunya.Instance.Kamera.Sars(darbe);
+            if (darbe > 2.5f && KaosPlayer.Local != null) KaosPlayer.Local.Fx.Impact(nokta.point, nokta.normal, Mathf.Min(24, Mathf.RoundToInt(darbe * 3f)));
+            if (darbe > 4f) Can.TakeDamage((darbe - 3f) * 9f, kaynak);
+            if (darbe > 9f && Surulen == this) KaosPlayer.Local.Health.TakeDamage((darbe - 8f) * 5f, gameObject);
+        }
+
+        void Patla()
+        {
+            if (Yandi) return;
+            Yandi = true;
+            var icinde = Surulen == this;
+            if (icinde)
+            {
+                // Sürücü patlamadan savrularak kurtulur ama yaralanır
+                In();
+                var p = KaosPlayer.Local;
+                p.Motor.AddVelocity((p.transform.position - transform.position).normalized * 7f + Vector3.up * 8f);
+                p.Health.TakeDamage(45f, gameObject);
+            }
+            Farlar = false;
+            AlarmBitis = 0f;
+            farIsigi.SetActive(false);
+            stopIsigi.SetActive(false);
+            asilMalzeme = new Material[boyali.Length][];
+            for (var i = 0; i < boyali.Length; i++)
+            {
+                asilMalzeme[i] = boyali[i].sharedMaterials;
+                var m = new Material[asilMalzeme[i].Length];
+                Array.Fill(m, AracDunya.Instance.YanikMalzeme);
+                boyali[i].sharedMaterials = m;
+            }
+            var g = Fizik.Govde;
+            g.WakeUp();
+            g.AddForce(Vector3.up * 5.5f, ForceMode.VelocityChange);
+            g.AddTorque(Random.insideUnitSphere * 2.2f, ForceMode.VelocityChange);
+            AracDunya.Instance.Patlat(this, icinde ? KaosPlayer.Local.Health : null);
+        }
+
+        void OnDestroy()
+        {
+            if (Surulen == this) Surulen = null;
+        }
+    }
+}

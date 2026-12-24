@@ -9,6 +9,8 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 | En basit özellik | `Features/_Ornek` |
 | Bina, istasyon, eşya taşıma, oturma, NPC, kendi kamerası | `Features/Kafe` |
 | Çok sayıda ağaç/eşya, uzak model, büyük alan | `Features/Kampus` |
+| Sürülen araç, yay ve lastik fiziği, araç kamerası | `Features/Araclar` |
+| Gezilen bina içi, kapı, oda oda çizim, önceden hesaplanmış ışık | `Features/Fakulte` |
 | Mermili silah | `Core/Weapons/Tufek.prefab` |
 | Kodla model | `ArtSource/parca.py` (kit) + `ArtSource/kaos_kafe.py` (kullanımı) |
 
@@ -27,10 +29,24 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 
 - Dünyanın büyük kısmı artık kampüs. Oyundaki yer: `Unity X = x + 303`, `Unity Z = y + 120` (x doğu, y kuzey, kampüs metresi). CL Meydanı (540, 0, -191), Bilgisayar Mühendisliği (248, 0, 226), kütüphane (552, 0, -296), stadyum (-73, 0, 113), kafe (0, 0, 0).
 - Boş, düz yer arıyorsan: kuzeydoğu (X > 450, Z > 300), batı (X < -430) ve güneybatı (X < 100, Z < -450) tamamen boş çim.
-- Binaların içi yok, dışları çarpışmalı. Üstlerine, çatılarına obje koyabilirsin; `Physics.Raycast` ile yüksekliği bul.
+- Bilgisayar Mühendisliği dışında binaların içi yok, dışları çarpışmalı. Üstlerine, çatılarına obje koyabilirsin; `Physics.Raycast` ile yüksekliği bul.
 - Yollar asfalt, kenarlarında 11-14 cm kaldırım var. Araba yapan: tekerlek yarıçapını buna göre seç.
 - Prefab'ı elle düzenleme. Üretim adımları: `ArtSource/kampus/BENIOKU.md`, sonra Unity'de **KAOS > Kampüsü Kur**.
 - Ağaç ve eşyalar GameObject değil, `KampusCizer` toplu çiziyor. Çarpışmaları `Kampus/Bitki ve Esya/Carpismalar` altında oyun başlayınca kurulur.
+
+- Camların arkasındaki odalar geometri değil: `KampusCam.shader` duvarı, lambayı, perdeyi bakış açısından hesaplar. Pencereyi `kampus_kit._pencere` ile koyarsan çerçevesi ve odası kendiliğinden gelir.
+- `saksi()` ve `tas_saksi()` ile yapılan çiçekliklere bitkiyi `kampus_zemin.py` diker: önce `--iz` ile `kampus_iz.json`'u yenile.
+
+## Fakülte (Bilgisayar / Yazılım Mühendisliği'nin içi)
+
+- Betikler `ArtSource/fakulte`. Sıra: `koridor.py`, `doku.py`, `mobilya.py`, kampüsün `bolge_muhendislik.py`'si (`pencere.json`'u yazar), `ic.py`; sonra Unity'de **KAOS > Fakülteyi Kur**. Oda eklemek için `plan.py`.
+- İç mekân yalnızca bina 38 m içindeyken, oda yalnızca kapısı aralıkken veya içindeyken çizilir. Odanın eşyaları ilk girişte tek mesh'te birleşir.
+- Çok parçalı düz yüzey "graybox" görünür. İşe yarayan çözümler: 3B pencere çerçevesi, subasman ve harpuşta, derz çizgisi, kalıplanmış sandalye (`mobilya.kabuk`), rafta kutu yerine gerçek kitap ve koli.
+
+## Araçlar
+
+- Modeller `ArtSource/arac` içinde. `aktar.py` ile FBX'i yenilersen malzeme sırası değişebilir: ardından mutlaka **KAOS > Araçları Kur** çalıştır, yoksa cam ile gövde rengi karışır.
+- Park yerleri `ArtSource/arac/park.py`'den gelir, `KampusCizer` araç çizmez.
 
 ## Hız (önemli)
 
@@ -52,6 +68,7 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 
 ## Unity tuzakları
 
+- Basamak çıkan karakterin kapsülü 0,4 m yükselir: kapı üstü çarpışması zeminden 2,6 m'nin altındaysa eşikte takılır.
 - `Physics.Raycast` trigger collider'a da çarpar: `IInteractable` kutusunu trigger yapınca oyuncu takılmaz ama E ile kullanılır.
 - `ControlEnabled = false` oyuncunun kamerasını ve ses dinleyicisini kapatır. Kendi kamerana `AudioListener` koy.
 - `KaosFeatures` prefab'ı kendi dönüşü ve konumuyla doğar. `Start` içinde `KaosPlayer.Local` hazırdır.

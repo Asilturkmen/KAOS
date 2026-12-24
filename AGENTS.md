@@ -16,7 +16,7 @@ Buna göre davran:
 - Unity **6000.7.0f1**, URP, yeni Input System (`Keyboard.current`, `Mouse.current`). Eski `Input.GetKey` çalışmaz.
 - Oyun şu an tek kişilik, ağ kodu yok.
 - Görünüm: stilize, yumuşak hatlı, hafif çizgi film. Ortak renkler `Core/Models/Materials` içinde. Modeller `ArtSource/` içindeki betiklerle Blender'da üretilir.
-- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, 1-9, Esc, fare. Yeni özellikte bunlarla çakışan tuş seçme.
+- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, M (büyük harita), 1-9, Esc, fare. Araçta ayrıca L (far), F (otobüs kapısı); H korna, C kamera, R düzelt olur. Yeni özellikte bunlarla çakışan tuş seçme.
 - Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 2000 x 2000 m, merkez `(0, 0, 0)`, zemin `y = 0`. Merkezin 18 m çevresinde kafe var. Rastgele yer seçerken `KaosGame.RandomPoint` kullan, bina ve kafenin içine düşmez.
 
 ```
@@ -41,6 +41,8 @@ Assets/KAOS/
 - `KaosPlayer.Local.Sit(nokta, klip)` / `Stand()`: oturma, araçta yolcu yeri. Nokta hareket ederse oyuncu da onunla gider.
 - `Weapon`: silah temeli (şarjör, atış hızı, geri tepme, nişan, elde duruş hazır). Mermili silah için `HitscanWeapon` prefab'ını kopyala, farklı bir şey için miras alıp yalnızca `Shoot(Ray aim)` yaz ve isabette `Owner.Weapons.ReportHit(öldüMü)` çağır.
 - `KaosCharacter` (`KaosKarakter.prefab`): iskeletli gövde. "Self Driven" açıkken herhangi bir objenin altında hareketine göre yürür, koşar. Eline eşya: `Hold(HeldModel)`, sırtına: `Stow(...)`, oturma, dans, konuşma gibi hareket: `Act(klip)`. Klipler `Core/Animations` içinde.
+- `Kaos.Araclar`: haritadaki araçlar çalınıp sürülür. `Arac.Surulen` oyuncunun sürdüğü araçtır (yayaysa null). Aracı kodla sürmek için `arac.Sur(gaz, yön, elFreni)`, hasar için üstündeki `Health`. Yeni araç yapacaksan bu sistemi kullan.
+- `Kaos.Minimap`: haritada görünmesini istediğin şey için `Minimap.Ekle(...)`, kaldırmak için `Minimap.Sil(...)`.
 - `Spring`: yaylı hareket hissi için hazır yapı.
 - `KaosPlayer.Local`: oyuncu. Araca binince `ControlEnabled = false`, inince `Teleport(...)` ve `ControlEnabled = true`. `ControlEnabled` kapalıyken oyuncunun kamerası da kapanır, araç kendi kamerasını açmalı.
 - `IInteractable`: E ile kullanılan objeler. Objede veya çocuğunda collider olmalı.

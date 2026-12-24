@@ -1,16 +1,9 @@
-araba0
-araba1
-araba2
-araba3
-araba4
-araba5
-araba6
-araba7
 bank
 bankmavi
 bayrak_dau
 bayrak_kktc
 bayrak_tc
+begonvil_0
 biber_0
 biber_1
 biber_2
@@ -34,8 +27,6 @@ konteyner
 lamba
 ot_0
 ot_1
-otobus0
-otobus1
 palmiye_0
 palmiye_1
 palmiye_2

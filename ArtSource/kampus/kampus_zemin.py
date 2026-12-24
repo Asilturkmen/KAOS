@@ -323,6 +323,38 @@ for i in sec: BITKI.append(["cicek" if cimli[yy_[i], xx_[i]] and rnd.random() < 
 for L_, kr_ in ((AG, lambda a: 1.0), (ESYA, lambda a: 1.25 if a[0].startswith("araba") else .15 if a[0].startswith(("parmaklik", "cit", "direk")) else .75), (BITKI, lambda a: .35)):
     ad_ = [IZ.boundary, prep(IZ)]; n0 = len(L_); L_[:] = [a for a in L_ if not (ad_[1].contains(Point(a[1], a[2])) or (len(a) < 6 or a[0] not in ("begonvil", "cali", "topiari")) and ad_[1].intersects(Point(a[1], a[2]).buffer(kr_(a), 4)))]; print("binaya giren atıldı", n0 - len(L_))
 ESYA[:] = [e for e in ESYA if math.dist(e[1:3], (-303, -138)) > 15]  # oyuncular burada doğar
+# çiçeklikler: binaların saksi() kayıtları kampus_iz.json'da durur; ortası çalı, kenarı çiçek
+br = random.Random(69)
+for q in IZ_.values():
+    for pl, z in q.get("saksi", []):
+        P_ = Polygon(pl); x0, y0, x1, y1 = P_.bounds; ici = P_.buffer(-.28); kenar = P_.buffer(-.1); ad = 0.5
+        for i in range(int((x1 - x0) / ad) + 1):
+            for j in range(int((y1 - y0) / ad) + 1):
+                p = Point(x0 + (i + .5 + br.uniform(-.3, .3)) * ad, y0 + (j + .5 + br.uniform(-.3, .3)) * ad)
+                if ici.contains(p) and br.random() < .8: BITKI.append(["cali" if br.random() < .8 else "begonvil", round(p.x, 2), round(p.y, 2), round(br.uniform(.42, .62), 2), br.randrange(360), z - .04])
+                elif kenar.contains(p): BITKI.append(["cicek", round(p.x, 2), round(p.y, 2), round(br.uniform(.6, .85), 2), br.randrange(360), z - .03])
+# Bilgisayar / Yazılım Mühendisliği'nin önü ve avlusu (CMPE_01, CMPE_02 fotoğrafları): kemerle bağlı budanmış toplar, alçak çitler
+_c, _s = math.cos(math.radians(21.4)), math.sin(math.radians(21.4)); cm = lambda x, y: (round(-69.1 + x * _c - y * _s, 2), round(61.5 + x * _s + y * _c, 2))
+def dik_(t, x, y, o=1, a=0, z=0): BITKI.append([t, *cm(x, y), round(o, 2), round(a + 21.4, 1), round(z, 2)])
+CM_BOS = [Polygon([cm(*p) for p in P_]) for P_ in ([(50.6, 44), (65, 44), (65, 52), (50.6, 52)], [(13, 12.5), (30, 12.5), (30, 19.5), (25.6, 21.8), (23.6, 25.6), (23.6, 30.4), (13, 30.4)])]; BITKI = [b for b in BITKI if len(b) > 5 or not any(p.contains(Point(b[1], b[2])) for p in CM_BOS)]
+AG = [a for a in AG if not CM_BOS[1].contains(Point(a[1], a[2])) and Point(a[1], a[2]).distance(Point(cm(58, 47.4))) > 4.6 and Point(a[1], a[2]).distance(Point(cm(45.2, 52.2))) > 2.6]
+CM_ = unary_union([Polygon(b["dis"], b["ic"]).buffer(.8) for b in B if b["kod"] == "CMPE"]); TAC_ = dict(palmiye=2.7, biber=3.6, ficus=2.9, cam=2.6, servi=.9, zeytin=1.8, hurma=3.2)   # içi gezilen bina: yaprak camdan içeri girmesin
+AG = [a for a in AG if Point(a[1], a[2]).distance(CM_) > TAC_.get(a[0], 2) * a[3] or Point(a[1], a[2]).within(CM_)]
+top_ = [(54.6, 46.9), (58.0, 48.0), (61.3, 46.9)]
+for x, y in top_: dik_("topiari", x, y, 1.45, br.randrange(360), .1); [dik_("cicek", x + .5 * math.cos(t), y + .5 * math.sin(t), .7, br.randrange(360), .2) for t in (.4, 1.5, 2.5, 3.6, 4.7, 5.7)]
+for (x0, y0), (x1, y1) in zip(top_, top_[1:]):   # iki topu bağlayan yeşil kemer
+    for i in range(13): t = i / 12; h = 2.5 + 1.25 * math.sin(math.pi * t); dik_("cali", x0 + (x1 - x0) * (.5 - .5 * math.cos(math.pi * t)), y0 + (y1 - y0) * (.5 - .5 * math.cos(math.pi * t)), .5, br.randrange(360), h - .22)
+def cit_(*p):
+    for a, b in zip(p, p[1:]):
+        L_ = math.dist(a, b); n_ = max(1, round(L_ / .92)); y_ = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])); [dik_("cit", a[0] + (b[0] - a[0]) * (i + .5) / n_, a[1] + (b[1] - a[1]) * (i + .5) / n_, .82, y_) for i in range(n_)]
+cit_((51.4, 41.9), (55.6, 37.2), (59.6, 31.4)); cit_((47.6, 28.7), (59.0, 28.7)); cit_((28.0, 49.4), (28.0, 60.0)); cit_((40.2, 47.0), (43.6, 50.6))
+for x, y in ((48.8, 40.6), (49.6, 39.6), (52.6, 34.4), (30.0, 50.2), (31.2, 51.6), (41.2, 49.4)): dik_("begonvil" if x > 45 else "cali", x, y, .75, br.randrange(360))
+# avlu: ortada zeytin, duvar dipleri çit ve çalı
+AG.append(["zeytin", *cm(18.8, 20.6), .85, 40, .35]); AG.append(["ficus", *cm(16.0, 27.4), .62, 10]); AG.append(["zeytin", *cm(27.4, 15.4), .9, 200])
+cit_((13.9, 19.4), (13.9, 23.0)); cit_((18.4, 13.4), (28.6, 13.4)); cit_((14.4, 29.6), (22.4, 29.6))
+for x, y in ((28.9, 18.2), (24.8, 19.9), (14.4, 25.0), (16.4, 14.2), (22.6, 27.8)): dik_("begonvil" if x > 24 else "cali", x, y, .8, br.randrange(360))
+for x, y, a in ((21.8, 15.6, 90), (25.4, 17.4, 60)): koy("bank", *cm(x, y), a + 21.4)
+koy("cop", *cm(22.6, 19.2)); koy("cop", *cm(48.4, 44.2))
 BITKI = [b for b in BITKI if not kafeB.buffer(.4).contains(Point(b[1], b[2]))]  # kafenin döşemesinden çim çıkmasın
 json.dump(dict(agac=AG, esya=ESYA, bitki=BITKI, tabela=TABELA, kafe=KAFE), open(CIK + "/yerlesim.json", "w"), separators=(",", ":")); import collections; print("esya", collections.Counter(e[0] for e in ESYA))
 
@@ -331,6 +363,7 @@ sure("esyalar")
 VAR = dict(biber=3, cam=3, ficus=2, zeytin=2, servi=2, palmiye=3, hurma=1, topiari=1, cali=2, begonvil=1, ot=2, cicek=1, cit=1); grup = {}
 for k, a in enumerate(AG + BITKI): grup.setdefault(f"{a[0]}_{(k * 7 + int(a[1])) % VAR[a[0]]}", []).append((a[1], a[5] if len(a) > 5 else 0, a[2], -a[4], a[3], 1))
 for e in ESYA: grup.setdefault(e[0], []).append((e[1], .11 if e[0] in ("lamba", "cop", "durak") and KALD.contains(Point(e[1], e[2])) else 0, e[2], -e[4], e[3], e[5] if len(e) > 5 else 1))
+grup = {a: v for a, v in grup.items() if not a.startswith(("araba", "otobus"))}  # araçlar sürülebilir, Features/Araclar yerleştirir (ArtSource/arac/park.py)
 V_ = os.path.join(DOK, "../Data"); os.makedirs(V_, exist_ok=True)
 with open(V_ + "/Yerlesim.bytes", "wb") as o:
     o.write(np.int32(len(grup)).tobytes())

@@ -1,7 +1,8 @@
 """Mühendislik bölgesi: CMPE, IENG, EENG, CIVIL (aynı mimari aile) ve LAW. Kaynak: OSM planı, uydu, Street View, eski web fotoğrafları."""
 from kampus_kit import *
 import kampus_kit as K
-import math, random
+import math, os, random, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../fakulte"))
 
 
 # ================================================================ yardımcılar
@@ -17,8 +18,7 @@ class Hat:
 
 def cam(P, tip, ku=(0, 1), kv=(0, 1), uzak=False):
     """Pencere dokusunun bir parçasını yüze basar (P: sol alt, sağ alt, sağ üst, sol üst)."""
-    i = K.PENCERE.index(tip); c, r = i % 4, i // 4; k = .004; u = lambda t: c / 4 + k + (.25 - 2 * k) * t; v = lambda t: 1 - (r + 1) / 4 + k + (.25 - 2 * k) * t
-    K._S["L1" if uzak else "L0"].yuz(P, "Pencere", [(u(ku[0]), v(kv[0])), (u(ku[1]), v(kv[0])), (u(ku[1]), v(kv[1])), (u(ku[0]), v(kv[1]))])
+    K._pencere(K._S["L1" if uzak else "L0"], tip, P, ku=ku, kv=kv)
 
 
 def yuzey(hat, s0, s1, z0, z1, acik=(), o=0.0, cik=.18, renk="Beyaz", gir=.13, kapak=(1, 1, 1, 1), uzak=True):
@@ -56,6 +56,12 @@ def yuzey(hat, s0, s1, z0, z1, acik=(), o=0.0, cik=.18, renk="Beyaz", gir=.13, k
             cam([q(x0, za, g), q(x1, za, g), q(x1, zb, g), q(x0, zb, g)], tip, ku, kv)
             if uzak: cam([q(x0, za, -.05), q(x1, za, -.05), q(x1, zb, -.05), q(x0, zb, -.05)], tip, ku, kv, True)
             if za - z0 > .3: p, r = on + d * (x0 - .06), on + d * (x1 + .06); K._prizma(L0, p, r, Z(za - .08), Z(za), .08, "BeyazKirli", n)
+    if Z(z0) < .06 and z1 - z0 > 2:
+        s = 0.0
+        for x in sorted([x for x in D if x[2] < .45], key=lambda x: x[0]) + [(L, L)]:
+            if x[0] - s > .1: K._prizma(L0, on + d * s, on + d * x[0], Z(0) - .05, Z(.34), .04, "BetonKoyu", n)
+            s = x[1]
+    if z1 > 9: K._prizma(L0, on, on + d * L, Z(z1 - .07), Z(z1 + .07), .06, "BeyazKirli", n)
     for M in ((L0, L1) if uzak else (L0,)):
         if kapak[0 if hat.duz else 1]: K._dortgen(M, renk, [q(0, z0, cik), q(0, z0), q(0, z1), q(0, z1, cik)], yan, m4)
         if kapak[1 if hat.duz else 0]: K._dortgen(M, renk, [q(L, z0), q(L, z0, cik), q(L, z1, cik), q(L, z1)], yan, m4)
@@ -133,7 +139,7 @@ def kutulu(A, B, dis, kose=6.8, kutu_say=5, kutu_en=3.3, genis=3.0, der=1.0, sut
         yuzey(H, s, s + w, 2.95, UST, D, cik=.16, kapak=(0, 0, 1, 1))
     ara(genis, False); s += genis
     for i in range(k):
-        plaka(H.kut(s, s + kutu_en, -.25, der), 3.62, UST + .03, "Beyaz", kati=True); yuzey(H, s, s + kutu_en, 2.95, 3.62, cik=.16, kapak=(0, 0, 0, 1)); orta.append(s + kutu_en / 2); s += kutu_en
+        plaka(H.kut(s, s + kutu_en, -.25, der), 3.62, UST + .03, "Beyaz", kati=True); plaka(H.kut(s - .06, s + kutu_en + .06, -.25, der + .06), UST - .04, UST + .09, "BeyazKirli", uzak=False); [plaka(H.kut(s - .012, s + kutu_en + .012, -.02, der + .012), z, z + .03, "Gri", uzak=False) for z in (6.15, 8.65)]; yuzey(H, s, s + kutu_en, 2.95, 3.62, cik=.16, kapak=(0, 0, 0, 1)); orta.append(s + kutu_en / 2); s += kutu_en
         if i < k - 1: ara(cf, True); s += cf
     plaka(H.kut(kose - .4, L, -.5, 0), 2.95, 3.25, "Beyaz")
     if sutunlar:
@@ -175,7 +181,7 @@ def giris(P4, P3, P2, P1, ic, alt, ust, katlar, boy=2.05, en=1.2, kolon=(.75, 1.
     for (a, b), (n, ar) in (((P4, P3), yan[0]), ((P2, P1), yan[1])):
         H = hat(a, b); yuzey(H, 0, H.L, alt, ust + .02, [(H.L / 2 + (i - (n - 1) / 2) * ar - en / 2, H.L / 2 + (i - (n - 1) / 2) * ar + en / 2, z, z + boy, "izgara", *goz) for i in range(n) for z in katlar], o=-.18, gir=.15)
         for a, b in ((0, .7), (H.L - .7, H.L)): plaka(H.kut(a, b, -.9, 0), 0, alt + .02, "Beyaz", kati=True)
-    H = hat(P3, P2); L = H.L; yuzey(H, 0, L, alt, ust + .02, o=-.18); kk, ka, ac = kolon; o = (L - ac) / 2
+    H = hat(P3, P2); L = H.L; yuzey(H, 0, L, alt, ust + .02, o=-.18); [K._prizma(K._S["L0"], *(np.array(K._g(p)) for p in H.uc(0, L, .0)), K._z(z), K._z(z + .025), .006, "Gri", np.array(K._yon(H.yon))) for z in (alt + 1.7, alt + 4.4, ust - 1.3)]; [K._prizma(K._S["L0"], *(np.array(K._g(p)) for p in H.uc(L * t - .012, L * t + .012, .0)), K._z(alt + 1.7), K._z(ust - .1), .006, "Gri", np.array(K._yon(H.yon))) for t in (.25, .5, .75)]; kk, ka, ac = kolon; o = (L - ac) / 2
     for a, b in ((0, kk), (o - ka, o), (L - o, L - o + ka), (L - kk, L)): plaka(H.kut(a, b, -.9, 0), 0, alt + .02, "Beyaz", kati=True)
     return H
 
@@ -204,18 +210,25 @@ def klimalar(noktalar, z, don=0):
     for i, (x, y) in enumerate(noktalar): kutu((x, y, z + .55), (1.1, .5, .9), "BeyazKirli", don=don + (i % 3) * 3, uzak=False); kutu((x, y, z + .06), (1.3, .8, .12), "GriAcik", don=don, uzak=False)
 
 
-def saksi(plan, h=.75, kal=.22, renk="Beyaz", toprak="Kahve"):
-    """Alçak duvarlı çiçeklik (bitkisiz)."""
-    P = K._ccw(plan); plaka(P, 0, h, renk, kati=True, ic=[genislet(P, -kal)]); plaka(genislet(P, -kal), 0, h - .12, toprak, uzak=False)
-
-
 # ================================================================ CMPE ve EENG'in ortak gövdesi (EENG 180 derece dönük eşi)
 AVLU = [(13, 18.5), (16.6, 12.5), (30, 12.5), (30, 19.5), (25.6, 21.8), (23.6, 25.6), (23.6, 30.4), (13, 30.4)]
 P1, P2, P3, P4 = (26.8, 44.7), (35.5, 44.65), (44.35, 35.9), (44.35, 27.9)
 GOL = dict(den=.95, bos=.8)
 
 
-def govde(taraca, zemin_tip="dortlu", avlu_tip="dortlu"):
+def ruzgarlik(H, L, z, h=2.75):
+    """CMPE girişi: ahsap_kapi ile aynı görünüm, ama ortadaki iki kanat oyunda açılır (Fakulte özelliği koyar)."""
+    m = L / 2; n = lambda s, oo: H.p(s, oo); pts = [n(m - 3.1, .03), n(m - 2.1, 1.1), n(m + 2.1, 1.1), n(m + 3.1, .03)]; pts = pts if H.duz else pts[::-1]; camcephe(pts[:2], z, z + h, "koyu", modul=1.5, kat_h=h); camcephe(pts[2:], z, z + h, "koyu", modul=1.5, kat_h=h)
+    plaka([n(m - 3.2, 0), n(m - 2.15, 1.2), n(m + 2.15, 1.2), n(m + 3.2, 0)], z + h, z + h + .16, "Kahve"); D = Hat(n(m - 2.1, 1.1), n(m + 2.1, 1.1), H.n)
+    for i in (0, 3): a, b = D.uc(.06 + i * 1.05, .99 + i * 1.05, .02); camcephe([a, b], z, z + h, "koyu", modul=1.05, kat_h=h); K._prizma(K._S["L0"], K._g(a), K._g(b), K._z(z + .05), K._z(z + 1.05), .05, "Ahsap", np.array(K._yon(H.yon)))
+    a, b = D.uc(1.05, 3.15, .02); camcephe([a, b], z + 2.36, z + h, "koyu", modul=2.1, kat_h=h - 2.36); p = D.p(2.1, .02); kutu((*p, z + 2.33), (2.1, .08, .07), "Kahve", don=H.don, uzak=False)
+    a, b = D.uc(0, 4.2, .02); K._pencere(K._S["L1"], "koyu", [(*K._g(a), K._z(z)), (*K._g(b), K._z(z)), (*K._g(b), K._z(z + h)), (*K._g(a), K._z(z + h))])
+    for s in (0, 1.05, 3.15, 4.2): p = D.p(s, .05); kutu((*p, z + h / 2), (.1, .1, h), "Kahve", don=H.don, uzak=False)
+    for a, b in ((.4, m - 3.4), (m + 3.4, L - .4)):
+        if b - a > .8: q0, q1 = H.uc(a, b, .04); camcephe([q0, q1], z, z + h, "koyu", modul=1.1, kat_h=h)
+
+
+def govde(taraca, zemin_tip="dortlu", avlu_tip="dortlu", kapi=ahsap_kapi):
     kutle([(.9, .9), (44.3, .9), (44.3, 27.8), (44.0, 28.2), (44.0, 35.6), (35.2, 44.3), (.9, 44.3)], taban=3.2, kat=2, kat_h=3.7, zemin_h=4.1, parapet=UST - 11.0, tavan=True, ic=[AVLU], cephe=None,
           kenar={7 + i: [cephe("dortlu", ara=a, en=1.5, boy=1.65, den=1.35, bos=.5), cephe("dortlu", ara=a, en=1.5, boy=1.65, den=.95, bos=.5)] for i, a in ((1, 3.0), (2, 3.0), (6, 3.0), (7, 3.0))} | {7 + i: [cephe("izgara", say=1, en=2.3, boy=2.1, den=d, bos=.3) for d in (1.2, .8)] for i in (0, 3, 4, 5)})
     zem = [(19.5, 4.5), (44.3, 4.5), (44.3, 28), (43.1, 28), (43.1, 33.3), (41.3, 33.3), (32.9, 41.7), (32.9, 43.4), (26.8, 43.4), (26.8, 44.3), (4.5, 44.3), (4.5, 24), (13, 24), (13, 30.4), (23.6, 30.4), (23.6, 25.6), (25.6, 21.8), (30, 19.5), (30, 12.5), (19.5, 12.5)]
@@ -227,14 +240,14 @@ def govde(taraca, zemin_tip="dortlu", avlu_tip="dortlu"):
     kutulu((.9, .9), (37.0, .9), (0, -1)); kutulu((.9, .9), (.9, 37.2), (-1, 0)); kose_blok(.9, .9)
     # giriş taraçası ve arka duvardaki ahşap kapı
     plaka([(26.8, 43.5), (32.8, 43.5), (32.8, 41.8), (41.4, 33.2), (43.2, 33.2), (43.2, 27.9), (44.6, 27.9), (44.6, 36.05), (35.6, 44.95), (26.8, 44.95)], 0, taraca, "BejTas", kati=True)
-    ahsap_kapi(Hat((41.3, 33.3), (32.9, 41.7), (1, 1)), 11.88, taraca)
-    for a, b, y in (((26.8, 43.4), (32.9, 43.4), 1), ((43.1, 28), (43.1, 33.3), 0)): H = Hat(a, b, (1 - y, y)); q = H.uc(.15, H.L - .12, .05); camcephe(q, taraca + .03, 3.15, "koyu", modul=1.45, kat_h=1.4)
+    kapi(Hat((41.3, 33.3), (32.9, 41.7), (1, 1)), 11.88, taraca)
+    for a, b, y in (((26.8, 43.4), (32.9, 43.4), 1), ((43.1, 28), (43.1, 33.3), 0)): H = Hat(a, b, (1 - y, y)); q = H.uc(.15, H.L - .12, .05); camcephe(q, taraca + .03, 3.15, "koyu", modul=1.45, kat_h=1.4); [K._prizma(M, *(np.array(K._g(p)) for p in q), K._z(3.1), K._z(3.74), .1, "Beyaz", np.array(K._yon(H.yon))) for M in (K._S["L0"], K._S["L1"])]
 
 
 @bina("CMPE")
 def cmpe():
     with yerel(-69.1, 61.5, 21.4):
-        govde(.32)
+        govde(.32, kapi=ruzgarlik); plaka([(24.0, 24.75), (23.1, 24.3), (24.05, 22.25), (25.1, 22.75)], 0, .16, "BejTas", kati=True)   # avlu kapısının basamağı
         blok(0, 44.3, 26.8, 61.4, {3: (.3, .3), 1: (.3, .3)})
         blok(44.3, 0, 60.8, 27.9, {0: (.3, .3), 2: (.3, .3)})
         kule(dik(-1.7, 38.2, 5, 44.3), 3, (-1, 0)); kule(dik(37.0, -1.7, 44.3, 5), 0, (0, -1))
@@ -259,6 +272,24 @@ def cmpe():
         kutle(dik(2.6, 37.0, 6.4, 38.1), taban=10.9, kat=1, kat_h=1.4, cephe=None, parapet=.1, cati="Beyaz", esya=False); kutle(dik(10.6, 30.4, 12.4, 38), taban=10.9, kat=1, kat_h=1.1, cephe=None, parapet=.1, cati="Beyaz", esya=False)
         plaka(dik(30.5, 12.6, 37.0, 13.2), 11.0, 12.2, "Beyaz")
         klima(26.8 + .02, 50.2, 7.7, 0); klima(52, 27.95, 7.7, 90)
+        # ön bahçe (CMPE_01 ve CMPE_02 fotoğrafları): latalı kavisli taş oturaklar, yuvarlak taş çiçeklikler
+        tas_oturak(57.8, 44.4, 6.4, 58, 122); tas_oturak(58.4, 45.2, 3.2, 200, 300); [tas_saksi(x, y, .85, .3) for x, y in ((54.6, 46.9), (58.0, 48.0), (61.3, 46.9))]
+        # bölüm tabelası: taş kaide üstünde lacivert levha
+        with yerel(45.2, 52.2, 45):
+            kutu((0, 0, .22), (.5, 3.0, .44), "TasKaplama", kati=True); kutu((0, 0, .47), (.58, 3.08, .06), "Beton", uzak=False); kutu((0, 0, 1.1), (.12, 2.7, 1.2), "Lacivert", kati=True); kutu((0, 0, 1.73), (.16, 2.76, .06), "Altin", uzak=False)
+            for s, yn in ((1, 0), (-1, 180)): yazi("DAÜ", .063 * s, 0, 1.47, .26, "Altin", yn, kalin=.004); yazi("BİLGİSAYAR MÜHENDİSLİĞİ", .063 * s, 0, 1.12, .135, "Beyaz", yn, kalin=.004); yazi("YAZILIM MÜHENDİSLİĞİ", .063 * s, 0, .88, .135, "Beyaz", yn, kalin=.004); yazi("DEPARTMENT OF COMPUTER ENGINEERING", .063 * s, 0, .67, .07, "GriAcik", yn, kalin=.004)
+        # girişin iki yanında duvar lambası
+        for s in (.375, H.L - .375): p = H.p(s, .12); silindir(*p, 2.3, 2.62, .1, "SariAcik", n=10, uzak=False); silindir(*p, 2.62, 2.68, .13, "Antrasit", n=10, uzak=False); silindir(*p, 2.25, 2.3, .13, "Antrasit", n=10, uzak=False)
+        # avlu: taş göbek, ortada yuvarlak çiçeklik, kapıya giden taş yol
+        plaka(cokgen(18.8, 20.6, 3.4, 24), -.05, .05, "TasDoseme"); plaka([(21.6, 22.2), (22.2, 21.0), (24.2, 22.0), (23.4, 23.6)], -.05, .049, "TasDoseme"); tas_saksi(18.8, 20.6, 1.15, .45)
+        tas_oturak(18.8, 20.6, 3.4, 150, 215); tas_oturak(18.8, 20.6, 3.4, 250, 315)
+
+
+def _cmpe_ac():
+    import dis_kabuk; dis_kabuk.ayikla(K)
+    with yerel(-69.1, 61.5, 21.4):   # kesimden sonra: camların üstüyle saçak arasını kapatan bant
+        for a, b, y in (((26.8, 43.4), (32.9, 43.4), (0, 1)), ((43.1, 28), (43.1, 33.3), (1, 0)), ((41.3, 33.3), (32.9, 41.7), (1, 1))): H = Hat(a, b, y); K._prizma(K._S["L0"], *(np.array(K._g(p)) for p in H.uc(0, H.L, .02)), K._z(3.12), K._z(3.74), .1, "Beyaz", np.array(K._yon(H.yon)))
+K.SONRA["CMPE"] = _cmpe_ac
 
 
 @bina("EENG")

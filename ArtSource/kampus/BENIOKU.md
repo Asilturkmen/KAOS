@@ -14,6 +14,8 @@ Koordinat: metre, x doğu, y kuzey. Oyundaki yer: `Unity X = x + 303`, `Unity Z 
 | `kampus_agac.py`, `kampus_dokular.py`, `kampus_zemin_doku.py`, `kampus_harita_resmi.py` | Ağaçlar ve dokular |
 | `kampus_osm.json`, `kampus_binalar.json` | Harita verisi, © OpenStreetMap contributors, ODbL 1.0 |
 
+Pencere çerçevelerinin çizgileri `kampus_renk.CERCEVE` tablosundadır; doku (`Pencere.png`, alfa 0 = cam) ve 3B çıtalar aynı tablodan çıkar. `kampus_kit.SONRA[KOD]` bina bittikten sonra çağrılır; CMPE'nin içi böyle açılır.
+
 Her yapı üç mesh olarak çıkar: `KOD` (yakın), `KOD_L1` (uzak, sade), `KOD_C` (çarpışma).
 
     blender -b --factory-startup -P kampus_uret.py -- bolge_meydan.py --fbx <mutlak yol>/Assets/KAOS/Features/Kampus/Models/Bina_Meydan.fbx
