@@ -145,6 +145,8 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 
 ## Unity tuzakları
 
+- Build'i `-screen-fullscreen 0` ya da `-screen-width` ile açarsan Unity bunu oyuncunun kayıtlı ayarı yapar (`HKCU\Software\DefaultCompany\KAOS`); oyun sonra hep pencereli açılır. Denemeden sonra `Screenmanager` değerlerini sil.
+
 - Basamak çıkan karakterin kapsülü 0,4 m yükselir: kapı üstü çarpışması zeminden 2,6 m'nin altındaysa eşikte takılır.
 - Kodla parlayan malzeme yaparken `_EMISSION` yetmez, `globalIlluminationFlags = RealtimeDirectEmission` de ver. Yoksa Unity projeyi açarken parlamayı siler.
 - `Physics.Raycast` trigger collider'a da çarpar: `IInteractable` kutusunu trigger yapınca oyuncu takılmaz ama E ile kullanılır.
