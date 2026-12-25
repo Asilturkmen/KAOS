@@ -1,16 +1,16 @@
 using System;
 using Kaos.Araclar;
+using Kaos.Garaj;
 using Kaos.Online;
 using UnityEngine;
 
 namespace Kaos.F16
 {
-    /// <summary>Haritadaki tek F-16'yı park yerine koyar, haritada gösterir, yanarsa yenisini getirir ve silah atışlarını odadakilere bildirir.</summary>
+    /// <summary>F-16'ları (odadaki her oyuncuya bir tane) park yerlerine koyar ve silah atışlarını odadakilere bildirir.</summary>
     public class F16Dunya : MonoBehaviour
     {
         public enum Tur : byte { Top, Fuze, Bomba }
 
-        const short Numara = -3;
         const byte Paket = 152;
 
         [SerializeField] Arac prefab;
@@ -19,11 +19,14 @@ namespace Kaos.F16
         [SerializeField] Material parasut, izMermisi;
         [SerializeField] Vector3 parkYeri;
         [SerializeField, Tooltip("Burnun baktığı yön, derece.")] float parkYonu;
+        [SerializeField, Tooltip("Öteki oyuncularınkilerin park yerleri: konum ve yön (w).")]
+        Vector4[] yedekler = { new(50f, 0f, 38f, 0f), new(26f, 0f, 21.5f, 180f), new(62f, 0f, 66f, 0f) };
 
-        float yanma = -1f;
+        static KisiselAraclar araclar;
         OnlineSistemi ag;
 
-        public static Arac Araba { get; private set; }
+        /// <summary>Garajdan çağrılınca gelecek uçak.</summary>
+        public static Arac Sec() => araclar?.Sec();
         public static F16IzMermisi Izler { get; private set; }
 
         void Start()
@@ -31,27 +34,15 @@ namespace Kaos.F16
             Parasut.MalzemeVer(parasut);
             Izler = gameObject.AddComponent<F16IzMermisi>();
             Izler.Kur(izMermisi);
-            Araba = Instantiate(prefab, transform);
-            Araba.name = prefab.name;
-            Araba.ParkYeri = Numara;
-            Koy();
-            OzelAraclar.Sabit[Numara] = Araba;
-            Minimap.Minimap.Ekle(Araba.transform, Minimap.Simge.Yildiz, Araba.Ad, new Color(0.55f, 0.75f, 1f));
+            araclar = new KisiselAraclar(prefab, transform, -3, parkYeri, parkYonu, yedekler, Minimap.Simge.Yildiz, new Color(0.55f, 0.75f, 1f));
         }
 
         void OnDestroy()
         {
             if (ag != null) ag.OzelGeldi -= Geldi;
-            OzelAraclar.Sabit.Remove(Numara);
-            Araba = null;
+            araclar?.Birak();
+            araclar = null;
             Izler = null;
-        }
-
-        void Koy()
-        {
-            var yer = parkYeri;
-            if (Physics.Raycast(yer + Vector3.up * 3f, Vector3.down, out var h, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.rigidbody == null) yer.y = h.point.y;
-            Araba.Kur(null, yer, Quaternion.Euler(0f, parkYonu, 0f));
         }
 
         void Update()
@@ -61,11 +52,7 @@ namespace Kaos.F16
                 ag = OnlineSistemi.Ornek;
                 ag.OzelGeldi += Geldi;
             }
-            if (!Araba.Yandi) { yanma = -1f; return; }
-            if (yanma < 0f) yanma = Time.time;
-            if (KaosPlayer.Local == null) return;
-            var uzak = (KaosPlayer.Local.transform.position - Araba.transform.position).sqrMagnitude > 900f;
-            if (Time.time > yanma + (uzak ? 15f : 60f)) Koy();
+            araclar.Guncelle();
         }
 
         // ------------------------------------------------------------ online: yalnızca görüntü
@@ -106,7 +93,9 @@ namespace Kaos.F16
             }
             if (b[1] > (byte)Tur.Bomba) return;
             var f = Instantiate(b[1] == (byte)Tur.Fuze ? fuze : bomba, yer, yon.sqrMagnitude > 0.01f ? Quaternion.LookRotation(yon) : Quaternion.identity);
-            f.Firlat(null, Araba.Fizik.Govde, Vector3.ClampMagnitude(yon, 300f), nereye, null);
+            // atanın kendi uçağı: füze çıkarken ona çarpıp patlamasın
+            var ucak = ag.Digerleri.TryGetValue(kimden, out var u) && u != null ? u.GetComponentInParent<Arac>(true) : null;
+            f.Firlat(null, ucak != null ? ucak.Fizik.Govde : null, Vector3.ClampMagnitude(yon, 300f), nereye, null);
             if (b[1] == (byte)Tur.Fuze) Cal(fuzeSesi, yer, fuzeSesi.length);
         }
 
