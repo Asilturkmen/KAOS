@@ -20,6 +20,13 @@ for ad in adlar:
     alan = ot if ad.split("_")[0] in ("ot", "cayir", "cicek", "cali", "cit", "begonvil", "topiari", "bank", "direk", "parmaklik3") else yapi
     alan = eskicit if ad == "parmaklik3" else agac if ad.split("_")[0] in AGAC else alan; kal = np.array([not alan.contains(Point(p[0], p[2])) for p in q], bool); k and not kal.all() and silinen.setdefault(ad, int((~kal).sum())); q = q[kal]; cikti += [np.int32(len(q)).tobytes(), q.tobytes()]
 open(V + "Yerlesim.bytes", "wb").write(b"".join(cikti)); print("kampüsten silinen", silinen)
+# kameranın yakınına çizilen ot haritası (CimCizer): kaldırım, asfalt ve binanın olduğu piksellerde ot bitmez
+from PIL import Image as _I, ImageDraw as _D
+_n = 2048; _px = lambda c: [((x + 720) / 1360 * _n, (820 - y) / 1680 * _n) for x, y in c]; _m = _I.new("1", (_n, _n))
+def _par(g): return [] if g.is_empty else [g] if g.geom_type == "Polygon" else [q for w in getattr(g, "geoms", []) for q in _par(w)]
+for q in _par(unary_union([d[k] for k in ("asfalt", "kald", "bkald", "bina")]).buffer(.3)):
+    t = _I.new("1", (_n, _n)); r = _D.Draw(t); r.polygon(_px(q.exterior.coords), fill=1); [r.polygon(_px(h.coords), fill=0) for h in q.interiors]; _m.paste(1, (0, 0), t)
+_o = np.frombuffer(open(V + "Ot.bytes", "rb").read(), np.uint8); _h = np.stack([_o >> k & 3 for k in (0, 2, 4, 6)], 1).ravel(); _h = np.where(np.asarray(_m).ravel(), 0, _h).reshape(-1, 4).astype(np.uint8); open(V + "Ot.bytes", "wb").write((_h[:, 0] | _h[:, 1] << 2 | _h[:, 2] << 4 | _h[:, 3] << 6).astype(np.uint8).tobytes()); print("ot haritasından silinen piksel", int((_o != (_h[:, 0] | _h[:, 1] << 2 | _h[:, 2] << 4 | _h[:, 3] << 6)).sum()) * 1)
 # park listesine caddenin kenarındaki arabalar: işaret satırından sonrası her seferinde yeniden yazılır (5 alandan kısa satırı oyun atlar)
 Y = F + "/Araclar/Data/Park.txt"; m = "#SalamisYolu"; eski = open(Y, newline="").read().split(m)[0]; eski = eski if eski.endswith("\n") else eski + "\r\n"
 open(Y, "w", newline="").write(eski + m + "\r\n" + "\r\n".join(f"{t} {r} {x + 303:.2f} {y + 120:.2f} {a % 360:.1f}" for t, r, x, y, a in d["park"])); print("park etmiş araba", len(d["park"]))

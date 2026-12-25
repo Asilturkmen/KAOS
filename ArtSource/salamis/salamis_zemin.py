@@ -10,6 +10,7 @@ from shapely.ops import unary_union, substring
 from shapely.prepared import prep
 from PIL import Image, ImageDraw
 from salamis_plan import O, PLAN, ON, ARKA, CRASH, NOVEL
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../kampus")); from cevre_yol import asfalt as _dis_yol; DISYOL = _dis_yol()   # kampüsün dışına süren yollar (kampus_cevre.py çizer): burada boş bırakılır
 CIK, VERI = sys.argv[1:3]; rnd = random.Random(11)
 CEVRE, SINIR, ESKI = (wkt.loads(O[k]) for k in ("cevre", "sinir", "asfalt")); parca = lambda g: [] if g.is_empty else [g] if g.geom_type == "Polygon" else [q for x in getattr(g, "geoms", []) for q in parca(x)]
 temiz = lambda g, r=.12: unary_union(parca(g)).buffer(-r, join_style=2).buffer(r, join_style=2)
@@ -17,6 +18,7 @@ GEN = dict(primary=9, trunk=8.5, tertiary=8, residential=7, service=5.8); ALIN =
 yol = [(s["ad"], s["tur"], LineString(s["cizgi"])) for s in O["sokak"]]; KUZEY, GUNEY = -62, -594
 ana = [g for a, t, g in yol if t == "primary"]; yan = [(a, g) for a, t, g in yol if a in ALIN]
 ANA = unary_union([g.buffer(4.5, cap_style=2) for g in ana] + [Point(p).buffer(4.5) for g in ana for p in (g.coords[0], g.coords[-1])]); YAN = unary_union([g.buffer(3.5, cap_style=2) for _, g in yan] + [Point(p).buffer(3.5) for _, g in yan for p in (g.coords[0], g.coords[-1])])
+YAN = unary_union([YAN, Point(566, -216).buffer(8.5)])   # Abajur Sokak'ın sonunda dönüş cebi
 ALAN = box(200, GUNEY - 18, 704, 40)   # x = 704: dağların eteği
 tum = unary_union([ANA, YAN]).buffer(2.2).buffer(-2.2)   # kavşak köşeleri yuvarlansın
 BINA = unary_union([Polygon(PLAN[n]).buffer(0) for n in ON + ARKA])
@@ -47,7 +49,7 @@ for a, g in yan + [(None, g) for g in ana]:
 beyaz = unary_union(beyaz)
 
 # ------------------------------------------------ batı yakası: okulun çiti, kaldırımı ve çiçeklikleri
-BU = os.path.dirname(os.path.abspath(__file__)); KAMPUS = unary_union([wkt.loads(q) for q in json.load(open(BU + "/salamis_kampus.json")).values()]).buffer(.02)   # kampüsün hazır kaldırımları
+BU = os.path.dirname(os.path.abspath(__file__)); KAMPUS = unary_union([wkt.loads(q).buffer(0) for q in json.load(open(BU + "/salamis_kampus.json")).values()]).buffer(.02)   # kampüsün hazır kaldırımları
 _duz = lambda v: v[0] if isinstance(v[0][0], list) else v
 _osm = {b["id"]: _duz(next(v for v in b.values() if isinstance(v, list))) for b in json.load(open(BU + "/../kampus/kampus_osm.json", encoding="utf8"))["katman"]["bariyer"] if b["id"][0] == "w"}
 KBINA = unary_union([Polygon(b["dis"]).buffer(0) for b in json.load(open(BU + "/../kampus/kampus_binalar.json", encoding="utf8")) if Polygon(b["dis"]).centroid.x > 230]); ASFT = unary_union([ESKI, yeni]).buffer(.02)
@@ -90,7 +92,7 @@ DIS = temiz(ALAN.intersection(DOGU).intersection(box(430, GUNEY - 10, 697, 38)).
 _ust = lambda x: 430 + 22 * math.sin(x / 83 + .6) + 13 * math.sin(x / 31) + 7 * math.sin(x / 11.3 + 1) + 4 * math.sin(x / 4.7)
 _m = np.load(BU + "/../kampus/kampus_peyzaj_ilk.npz"); _hat = lambda *ad: unary_union([Polygon([(-720 + (x - 3.5) / 2048 * 1360, 820 - (y - 3.5) / 2048 * 1680) for x, y in c]).buffer(0) for c in contourpy.contour_generator(z=ndimage.binary_closing(np.pad(np.any([np.unpackbits(_m[a]).reshape(2048, 2048) for a in ad], 0), 4), iterations=3).astype(float)).lines(.5) if len(c) > 80]).simplify(.3)
 KZEMIN = _hat("zemin", "asfalt", "parke", "bina").buffer(-.8).union(_hat("asfalt").buffer(.4))   # kampüs zemininin gerçek sınırı (CEVRE yalnızca güneydoğuyu taşır); kenarda biraz üst üste biner, arada boşluk kalmaz
-KIR = Polygon([(-60, 300), (0, 215), (240, -85), (431, -85), (431, 37.9), (697, 37.9), *[(x, _ust(x)) for x in range(697, -61, -6)]]).difference(unary_union([CEVRE.buffer(.02), KZEMIN, ESKI.buffer(.3), ARSA, KALD, ASFT, BINA, ORTA])); KIR = unary_union([q for q in parca(KIR) if q.area > 300])
+KIR = Polygon([(-60, 300), (0, 215), (240, -85), (431, -85), (431, 37.9), (697, 37.9), *[(x, _ust(x)) for x in range(697, -61, -6)]]).difference(unary_union([CEVRE.buffer(.02), KZEMIN, ESKI.buffer(.3), ARSA, KALD, ASFT, BINA, ORTA])); KIR = KIR.difference(DISYOL); KIR = unary_union([q for q in parca(KIR) if q.area > 300])
 IZ = [[(262, 236), (286, 140), (325, 119), (352, 108), (384, 161), (398, 166), (447, 112), (567, 34), (690, -30)], [(398, 166), (428, 200), (476, 224), (560, 300)], [(352, 108), (360, 60), (423, 100), (447, 112)], [(447, 112), (567, 185), (690, 250)]]   # toprak yollar (uydu)
 DIS = unary_union([DIS, KIR])
 def kir_dokusu(yol):
@@ -239,7 +241,7 @@ _ic = temiz(ARSA.difference(BETON.buffer(.3)).buffer(-.8)); ek_(_ic, int(_ic.are
 ek_(_ic, int(_ic.area / 26), [("cali", .6, 1.1), ("cali", .5, .9), ("begonvil", .6, .9)], .9, 1.1); ek_(_ic, int(_ic.area / 9), [("ot", .5, 1)], .3, 0)
 _du = unary_union([w.buffer(1.1) for w in DUVAR]).intersection(ARSA).difference(BETON); ek_(_du, int(_du.area / 7), [("cali", .7, 1.2), ("begonvil", .8, 1.2), ("cali", .6, 1)], .6, .8)
 # şehrin dışı: kuru ot, makilik, yer yer ağaç kümesi; kampüsün çitine yaklaştıkça sıklaşır
-_ces, *_ = kir_dokusu(VERI + "/../Textures/Dis_Kontrol.png"); dz = prep(DIS.buffer(-1.5).difference(unary_union([LineString(q) for q in IZ]).buffer(4.2))); dr = random.Random(23); x0, y0, x1, y1 = DIS.bounds; kume = [(dr.uniform(x0, x1), dr.uniform(y0, y1), dr.uniform(8, 22)) for _ in range(90)]; agac_ = {}
+_ces, *_ = kir_dokusu(VERI + "/../Textures/Dis_Kontrol.png"); dz = prep(DIS.buffer(-1.5).difference(unary_union([LineString(q) for q in IZ]).buffer(4.2)).difference(DISYOL.buffer(4.5))); dr = random.Random(23); x0, y0, x1, y1 = DIS.bounds; kume = [(dr.uniform(x0, x1), dr.uniform(y0, y1), dr.uniform(8, 22)) for _ in range(90)]; agac_ = {}
 def yesil_(x, y): return _ces[min(1023, max(0, int((DALAN[1] + DALAN[3] - y) / DALAN[3] * 1024))), min(511, max(0, int((x - DALAN[0]) / DALAN[2] * 512)))]
 for _ in range(17000):
     p = Point(dr.uniform(x0, x1), dr.uniform(y0, y1))
@@ -258,6 +260,7 @@ for h in kenar:
         s += 6.4
 _ag, _es = prep(TERAS.buffer(1.5)), prep(TERAS.buffer(.35))
 ESYA = [q for q in ESYA if q[0].split("_")[0] in ("cali", "ot", "cit") or q[0] == "palmiye" and q[5] < .4 or not (_ag if q[0].split("_")[0] in ("topficus", "ficus", "okaliptus", "kazuarina", "palmiye", "zeytin", "servi", "cam", "biber") else _es).contains(Point(q[1], q[2]))]   # terasların içinde ağaç, bank, direk kalmaz
+_kp = prep(unary_union([KALD, BKALD]).buffer(-.12)); ESYA = [q for q in ESYA if not (q[0].split("_")[0] in ("ot", "cayir") and q[3] < .05 and _kp.contains(Point(q[1], q[2])))]   # kaldırım taşının üstünde ot bitmez
 VAR = dict(okaliptus=2, kazuarina=1, topficus=1, dut=1, cayir=1, cicek=1, biber=3, cam=3, ficus=2, zeytin=2, servi=2, palmiye=3, cali=2, begonvil=1, ot=2); grup = {}
 for k, (t, x, y, h, a, o) in enumerate(ESYA): grup.setdefault(f"{t}_{(k * 7 + int(x)) % VAR[t]}" if t in VAR else t, []).append((x, h, y, -a, o, 1))
 os.makedirs(VERI, exist_ok=True)

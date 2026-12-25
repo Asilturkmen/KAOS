@@ -17,7 +17,7 @@ namespace Kaos.Kampus.Editor
         const string K = "Assets/KAOS/Features/Kampus/", Prefab = K + "Resources/KaosFeatures/Kampus.prefab";
         // kampüs koordinatı (-303, -120) oyunun merkezine gelir: gerçekte boş olan arsada kafe duruyor
         static readonly Vector3 Kaydir = new(303f, 0f, 120f);
-        static readonly Vector4 KontrolAlani = new(-720 + 303, -860 + 120, 1360, 1680);
+        static readonly Vector4 KontrolAlani = new(-720 + 303, -860 + 120, 1360, 1680), Dunya = new(-1000, -1000, 2000, 2000);   // kampüs / dağlara kadar bütün dünya (kampus_cevre.py)
 
         [MenuItem("KAOS/Kampüsü Kur")] public static void Menu() => Debug.Log(Kur());
 
@@ -31,7 +31,7 @@ namespace Kaos.Kampus.Editor
         {
             foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { K + "Textures" }))
             {
-                var y = AssetDatabase.GUIDToAssetPath(g); var i = (TextureImporter)AssetImporter.GetAtPath(y); var ad = Path.GetFileNameWithoutExtension(y); bool yaprak = ad is "Yaprak" or "AgacUzak", n = ad.EndsWith("_N"), veri = ad is "Zemin_Kontrol" or "Siva";
+                var y = AssetDatabase.GUIDToAssetPath(g); var i = (TextureImporter)AssetImporter.GetAtPath(y); var ad = Path.GetFileNameWithoutExtension(y); bool yaprak = ad is "Yaprak" or "AgacUzak", n = ad.EndsWith("_N"), veri = ad is "Zemin_Kontrol" or "Cevre_Kontrol" or "Siva";
                 var once = EditorJsonUtility.ToJson(i); i.textureType = n ? TextureImporterType.NormalMap : TextureImporterType.Default; i.sRGBTexture = !n && !veri; i.mipmapEnabled = true; i.streamingMipmaps = false; i.maxTextureSize = 2048; i.anisoLevel = yaprak || ad == "Zemin_Kontrol" ? 1 : 6; i.wrapMode = yaprak || ad is "Zemin_Kontrol" or "Duvar" or "Pencere" or "Harita" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; i.filterMode = FilterMode.Trilinear;
                 i.alphaSource = yaprak || veri || ad == "Pencere" ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; i.alphaIsTransparency = yaprak; i.mipMapsPreserveCoverage = yaprak; i.alphaTestReferenceValue = .4f; i.textureCompression = veri ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed;
                 if (once != EditorJsonUtility.ToJson(i)) i.SaveAndReimport();
@@ -69,7 +69,7 @@ namespace Kaos.Kampus.Editor
             E(Lit("Asfalt", "Asfalt", .25f, .12f, null, "Asfalt_N", 0, .5f)); E(Lit("Parke", "Parke", .5f, .14f, null, "Parke_N", 0, .8f)); E(Lit("ParkeKirmizi", "ParkeNotr", .5f, .14f, R(172, 112, 98), "Parke_N", 0, .8f)); E(Lit("ParkeSari", "ParkeNotr", .5f, .14f, R(208, 182, 118), "Parke_N", 0, .8f)); E(Lit("ParkeBordo", "ParkeNotr", .5f, .14f, R(152, 96, 86), "Parke_N", 0, .8f)); E(Lit("TasDoseme", "TasDoseme", .4166f, .2f));
             E(Lit("Kum", "Kum", .25f, 0)); E(Lit("SahaCim", "SahaCim", .1f, 0)); E(Lit("SentetikCim", "SahaNotr", .25f, 0, R(58, 128, 66))); E(Lit("KortYesil", "SahaNotr", .25f, .1f, R(70, 170, 152))); E(Lit("KortToprak", "SahaNotr", .25f, 0, R(214, 118, 72))); E(Lit("Pist", "SahaNotr", .25f, .05f, R(196, 88, 74))); E(Lit("KortKirmizi", "SahaNotr", .25f, .1f, R(196, 98, 86))); E(Lit("KortMavi", "SahaNotr", .25f, .1f, R(74, 128, 188))); E(Lit("KortGri", "SahaNotr", .25f, .1f, R(158, 162, 166)));
             E(Lit("Cizgi", null, 1, .1f, R(240, 240, 234))); E(Lit("CizgiSari", null, 1, .1f, R(238, 190, 48))); E(Lit("Bordur", "Bordur", 1, .15f)); E(Lit("BordurBeton", "BordurBeton", 1, .08f));
-            var z = Yap("Zemin", "Kaos/KampusZemin"); z.SetTexture("_Kontrol", Doku("Zemin_Kontrol")); z.SetVector("_Alan", KontrolAlani); foreach (var (p, t) in new[] { ("_A", "Cim"), ("_B", "KuruOt"), ("_C", "KirmiziToprak"), ("_D", "AcikToprak") }) z.SetTexture(p, Doku(t)); z.SetFloat("_Olcek", .25f); EditorUtility.SetDirty(z); E(z);
+            foreach (var (ad, kontrol, alan) in new[] { ("Zemin", "Zemin_Kontrol", KontrolAlani), ("ZeminDis", "Cevre_Kontrol", Dunya) }) { var z = Yap(ad, "Kaos/KampusZemin"); z.SetTexture("_Kontrol", Doku(kontrol)); z.SetVector("_Alan", alan); foreach (var (p, t) in new[] { ("_A", "Cim"), ("_B", "KuruOt"), ("_C", "KirmiziToprak"), ("_D", "AcikToprak") }) z.SetTexture(p, Doku(t)); z.SetFloat("_Olcek", .25f); EditorUtility.SetDirty(z); E(z); }
             foreach (var (ad, doku, ruzgar, isik, cesit, yuz) in new[] { ("Yaprak", "Yaprak", 1f, .6f, .6f, 0), ("Kabuk", "Kabuk", 1f, 0f, .3f, 2), ("PalmiyeGovde", "PalmiyeGovde", 1f, 0f, .3f, 2), ("AgacUzak", "AgacUzak", 0f, .3f, .6f, 0) })
             { var m = Yap(ad, "Kaos/KampusYaprak"); m.SetTexture("_BaseMap", Doku(doku)); m.SetFloat("_Ruzgar", ruzgar); m.SetFloat("_Isik", isik); m.SetFloat("_Cesit", cesit); m.SetFloat("_Yan", yuz == 0 ? 1 : 0); m.SetFloat("_Cull", yuz); m.SetFloat("_Cutoff", yuz == 2 ? 0 : .4f); EditorUtility.SetDirty(m); E(m); }
             return d;
@@ -82,7 +82,7 @@ namespace Kaos.Kampus.Editor
             Material[] Mal(MeshRenderer r) => r.sharedMaterials.Select(m => { var ad = m ? m.name.Split('.')[0] : "Duvar"; if (mal.TryGetValue(ad, out var x)) return x; eksik.Add(ad); return mal["Duvar"]; }).ToArray();
             Transform Alt(string ad) { var t = new GameObject(ad).transform; t.SetParent(kok.transform, false); return t; }
             var zem = Alt("Zemin");
-            foreach (var r in Model("Zemin").Concat(Model("Zemin_Ek")))
+            foreach (var r in Model("Zemin").Concat(Model("Zemin_Ek")).Concat(Model("Zemin_Cevre")))
             {
                 var mf = r.GetComponent<MeshFilter>(); var ad = r.name.Replace("Zemin_", ""); var g = new GameObject(ad); g.transform.SetParent(zem, false);
                 if (ad == "CARPISMA") { g.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh; continue; }
@@ -90,7 +90,7 @@ namespace Kaos.Kampus.Editor
                 // bordür ve yol çizgisi 280 m'den sonra bir pikselden ince, çizilmez
                 if (ad.StartsWith("Bordur") || ad.StartsWith("Cizgi")) { var l = g.AddComponent<LODGroup>(); var bs = mf.sharedMesh.bounds.size; float boy = Mathf.Max(bs.x, bs.z); l.SetLODs(new[] { new LOD(Mathf.Clamp(boy / (1.535f * (280f + bs.magnitude * .5f)) * 2f, .0005f, .98f), new Renderer[] { q }) }); l.RecalculateBounds(); }
             }
-            foreach (var y in Directory.GetFiles(K + "Models", "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(a => a is not ("Zemin" or "Zemin_Ek" or "Esya" or "Agaclar")).OrderBy(a => a))
+            foreach (var y in Directory.GetFiles(K + "Models", "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(a => a is not ("Zemin" or "Zemin_Ek" or "Zemin_Cevre" or "Esya" or "Agaclar")).OrderBy(a => a))
             {
                 var bol = Alt(y.Replace("Bina_", "")); var hep = Model(y).ToDictionary(r => r.name);
                 foreach (var (ad, r) in hep)
@@ -131,7 +131,11 @@ namespace Kaos.Kampus.Editor
                 Yaz(t.FindPropertyRelative("golge"), L[Mathf.Min(1, L.Count - 1)].Item1, go); t.FindPropertyRelative("carpisma").objectReferenceValue = model.TryGetValue(ad[i] + "_C", out var cc) ? cc.GetComponent<MeshFilter>().sharedMesh : null; t.FindPropertyRelative("govde").vector3Value = Govde(ad[i]);
             }
             so.ApplyModifiedPropertiesWithoutUndo();
-            var ot = new SerializedObject(g.AddComponent<CimCizer>()); ot.FindProperty("harita").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(K + "Data/Ot.bytes"); ot.FindProperty("malzeme").objectReferenceValue = mal["Yaprak"]; ot.FindProperty("alan").vector4Value = KontrolAlani; ot.ApplyModifiedPropertiesWithoutUndo();
+            foreach (var (harita, alan) in new[] { ("Ot", KontrolAlani), ("OtCevre", Dunya) })
+            {
+                var ot = new SerializedObject(g.AddComponent<CimCizer>()); ot.FindProperty("harita").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(K + "Data/" + harita + ".bytes");
+                ot.FindProperty("malzeme").objectReferenceValue = mal["Yaprak"]; ot.FindProperty("alan").vector4Value = alan; ot.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
     }
 }

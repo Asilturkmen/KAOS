@@ -59,7 +59,8 @@ namespace Kaos.SalamisYolu.Editor
             i.importAnimation = i.importCameras = i.importLights = i.importBlendShapes = i.importVisibility = false;
             i.importNormals = ModelImporterNormals.Import;
             i.importTangents = teget ? ModelImporterTangents.CalculateMikk : ModelImporterTangents.None;
-            i.isReadable = i.generateSecondaryUV = i.addCollider = false;
+            i.generateSecondaryUV = i.addCollider = false;
+            i.isReadable = ad == "Esyalar";   // direk ve babaların çarpışması oyun açılınca ölçeklenerek kurulur; okunamazsa build'de içinden geçilir
             i.weldVertices = true;
             i.meshCompression = ModelImporterMeshCompression.Off;
             if (once != EditorJsonUtility.ToJson(i)) i.SaveAndReimport();

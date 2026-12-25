@@ -1,11 +1,12 @@
-"""Minimap dokusunu ve bina adlarını üretir (tüm dünya, 2000 x 2000 m).
-Çalıştır: python ArtSource/minimap/harita.py sekil.pkl cikti_klasoru
+"""Minimap dokusunu ve bina adlarını üretir (tüm dünya, 2000 x 2000 m). Sonra salamis_yama.py --harita çalıştırılır.
+Çalıştır: python ArtSource/minimap/harita.py sekil.pkl cikti_klasoru cevre.pkl
+cevre.pkl: kampus_cevre.py'nin çizdiği dış yollar.
 sekil.pkl: kampus_zemin.py'nin kaydettiği yol, kaldırım, bina çokgenleri (kampüs koordinatı, oyunda +303 / +120)."""
 import sys, json, os, pickle
 from PIL import Image, ImageDraw
 from shapely.geometry import Polygon, box
 from shapely import affinity
-D = os.path.dirname(os.path.abspath(__file__)); sek, cik = sys.argv[1:3]; d = pickle.load(open(sek, "rb")); N, KAT = 4096, 2; W = N * KAT; O = W / 2000
+D = os.path.dirname(os.path.abspath(__file__)); sek, cik = sys.argv[1:3]; dis = pickle.load(open(sys.argv[3], "rb"))["asfalt"]; d = pickle.load(open(sek, "rb")); N, KAT = 4096, 2; W = N * KAT; O = W / 2000
 CIM, KUR, YOL, YOLK, KALD, BINA, BINAK, DAG, DAG2 = (118, 156, 98), (130, 164, 106), (74, 80, 92), (54, 59, 70), (190, 184, 170), (240, 231, 212), (120, 104, 86), (112, 104, 88), (134, 126, 108)
 im = Image.new("RGB", (W, W), CIM); dr = ImageDraw.Draw(im); pk = lambda p: ((p[0] + 303 + 1000) * O, (1000 - p[1] - 120) * O)
 def parca(g): return [] if g.is_empty else [g] if g.geom_type == "Polygon" else [q for x in getattr(g, "geoms", []) for q in parca(x)]
@@ -21,10 +22,10 @@ def delikli(g, renk):
         q.polygon([pk(c) for c in p.exterior.coords], fill=1)
         for h in p.interiors: q.polygon([pk(c) for c in h.coords], fill=0)
     im.paste(renk, (0, 0), m)
-kut = d["sinir"]; delikli(kut, KUR); delikli(d["parke"], KALD); delikli(d["kald"], KALD); delikli(d["bordo"], (176, 112, 100)); delikli(d["tas"], (206, 198, 180)); delikli(d["asfalt"].buffer(.7), YOLK); delikli(d["asfalt"], YOL)
+kut = d["sinir"]; delikli(kut, KUR); delikli(d["parke"], KALD); delikli(d["kald"], KALD); delikli(d["bordo"], (176, 112, 100)); delikli(d["tas"], (206, 198, 180)); d["asfalt"] = d["asfalt"].union(dis); delikli(d["asfalt"].buffer(.7), YOLK); delikli(d["asfalt"], YOL)
 renk = {"kort": (96, 150, 176)}
 def saha(v, ad=""):
-    if hasattr(v, "geom_type"): ciz(v, (92, 172, 108) if "cim" in ad.lower() or "futbol" in ad.lower() or "saha" in ad.lower() else (206, 122, 92) if "toprak" in ad.lower() or "pist" in ad.lower() else (96, 150, 176), (236, 236, 230), 3)
+    if hasattr(v, "geom_type"): delikli(v, (92, 172, 108) if "cim" in ad.lower() or "futbol" in ad.lower() or "saha" in ad.lower() else (206, 122, 92) if "toprak" in ad.lower() or "pist" in ad.lower() else (96, 150, 176))
     elif isinstance(v, dict): [saha(x, f"{ad} {k}") for k, x in v.items()]
     elif isinstance(v, (list, tuple)): [saha(x, ad) for x in v]
 saha(d["saha"]); ciz(d["bina"].buffer(.9), BINAK); delikli(d["bina"], BINA)

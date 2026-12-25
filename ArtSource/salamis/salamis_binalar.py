@@ -72,6 +72,7 @@ def apt(no, kat, duvar, dukkan=(), zh=3.9, h=3.05, balk="tam", tur="dolu", renk=
             elif balk == "tek": [balkon(-L / 2 + s * (i + .5), s - .9, z, der, tur, renk) for i in range(n)]
             elif balk == "cift": [balkon(-L / 2 + s * (i + 1), 2 * s - .8, z, der, tur, renk) for i in range(0, n - 1, 2)] or balkon(0, s - .9, z, der, tur, renk); n % 2 and n > 1 and balkon(L / 2 - s / 2, s - .9, z, der, tur, renk)
         if dukkan: dukkanlar(L, zh, dukkan)
+        if esya: tepe(no or 1, P, zh + (kat - 1) * h, duvar, parapet)
     return zh + (kat - 1) * h
 
 
@@ -640,12 +641,56 @@ def led_pano():
 
 
 # ================================================================ arka sıra: görünüşü bilinmeyen evler, sade ve çeşitli
+def _merkez(P): a = K._alan(P); q = list(zip(P, P[1:] + P[:1])); return tuple(sum((u[i] + v[i]) * (u[0] * v[1] - v[0] * u[1]) for u, v in q) / 6 / a for i in (0, 1))
+def tepe(no, P, H, renk="Beyaz", parapet=.9):
+    """Düz çatının üstü: merdiven kulesi, güneş enerjili su ısıtıcıları, depolar, anten, çamaşır ipi; duvarın üstünde harpuşta ve saçak."""
+    r = random.Random(no * 7 + 3); ic = genislet(P, -1.3); cx, cy = _merkez(P); dolu = []; kuzey = -K._eks[-1][2]
+    plaka(genislet(P, .14), H + parapet, H + parapet + .1, "BeyazKirli", ic=[genislet(P, -.34)]); plaka(genislet(P, .32), H - .12, H + .1, "Beyaz", ic=[genislet(P, -.05)])
+    if abs(K._alan(P)) > 95 and all(K._icinde(cx + a, cy + b, ic) for a in (-1.7, 1.7) for b in (-1.4, 1.4)):
+        kutu((cx, cy, H + 1.3), (3.4, 2.8, 2.6), renk); kutu((cx, cy, H + 2.66), (3.8, 3.2, .14), "BeyazKirli"); pencere(cx + 1.7, cy, H + .06, .9, 2.0, "kapi", 0); dolu.append((cx, cy, 2.9))
+    xs, ys = zip(*P); say = max(2, min(7, int(abs(K._alan(P)) / 55)))
+    def yer_(pay):
+        for _ in range(40):
+            x, y = r.uniform(min(xs), max(xs)), r.uniform(min(ys), max(ys))
+            if K._icinde(x, y, ic) and all(math.hypot(x - a, y - b) > c + pay for a, b, c in dolu): dolu.append((x, y, pay)); return x, y
+    for i in range(say):
+        q = yer_(1.25)
+        if not q: break
+        with yerel(*q, kuzey):   # panel güneye bakar
+            if i % 3 < 2:
+                kutu((0, -.35, .62 + H), (1.9, 1.75, .07), "Lacivert", egim=38, uzak=False); [kutu((a, -.35, .6 + H), (.05, 1.8, .1), "Metal", egim=38, uzak=False) for a in (-.96, 0, .96)]
+                kutu((0, .5, H + 1.42), (1.7, .5, .5), "GriAcik", uzak=False); [kutu((a, b, H + .58), (.05, .05, 1.16), "Metal", uzak=False) for a in (-.8, .8) for b in (.35, .65)]
+            else: [kutu((a, b, H + .45), (.07, .07, .9), "GriKoyu", uzak=False) for a in (-.4, .4) for b in (-.4, .4)]; silindir(0, 0, H + .9, H + 2.15, .58, "Beyaz", n=14); silindir(0, 0, H + 2.15, H + 2.3, .58, "GriAcik", n=14, r2=.2, uzak=False)
+    if q := yer_(.6):
+        kutu((*q, H + 1.5), (.05, .05, 3.0), "Metal", uzak=False); [kutu((q[0], q[1], H + 2.2 + .2 * i), (.03, 1.1 - .2 * i, .03), "Metal", uzak=False) for i in range(4)]
+    if r.random() < .6 and (q := yer_(1.7)):
+        [kutu((q[0], q[1] + a, H + .95), (.05, .05, 1.9), "Metal", uzak=False) for a in (-1.6, 1.6)]; kutu((*q, H + 1.85), (.015, 3.2, .015), "Beyaz", uzak=False)
+        [kutu((q[0], q[1] - 1.1 + .75 * i, H + 1.45), (.03, r.uniform(.45, .65), r.uniform(.6, .8)), r.choice(("Beyaz", "MaviAcik", "Pembe", "SariAcik", "Kirmizi")), uzak=False) for i in range(4)]
+APT_AD = ("GÜNEŞ", "YILDIZ", "SAHİL", "ÇAMLIK", "AKASYA", "DENİZ", "LALE", "PALMİYE", "ZEYTİN", "MANOLYA", "MERT", "UĞUR", "BAHAR", "SELVİ", "NERGİS", "KUMSAL")
+def giris(no, y, vurgu, ad=True):
+    """Apartman kapısı: taşan çerçeve, camlı kapı, saçak, basamak, zil paneli ve bina adı."""
+    kutu((.2, y, 1.35), (.4, 2.5, 2.7), vurgu, kati=True); pencere(.42, y, .16, 1.55, 2.05, "camkapi", 0, "Antrasit"); kutu((.95, y, 2.76), (1.9, 3.0, .14), "Beyaz"); kutu((1.88, y, 2.76), (.06, 3.0, .2), vurgu)
+    kutu((.95, y, .08), (1.5, 2.4, .16), "Beton", kati=True); kutu((.42, y + 1.03, 1.4), (.05, .2, .32), "Metal", uzak=False); [silindir(1.75, y + a, .0, 2.69, .05, "Metal", n=8, uzak=False) for a in (-1.35, 1.35)]
+    if ad: yazi(APT_AD[no % len(APT_AD)] + " APT.", .41, y, 2.45, .17, "Beyaz" if vurgu not in ("Beyaz", "BeyazKirli", "Krem") else "Antrasit", yon=0)
+DUKKAN = (("MARKET", "Kirmizi", "Beyaz", "Kirmizi"), ("KUAFÖR", "Siyah", "Altin", None), ("FIRIN", "Kahve", "SariAcik", "Bordo"), ("KIRTASİYE", "Mavi", "Beyaz", "Mavi"), ("EMLAK", "Lacivert", "Beyaz", None), ("TERZİ", "Yesil", "Beyaz", "Yesil"), ("ECZANE", "Beyaz", "Kirmizi", None), ("ÇİÇEKÇİ", "Mor", "Beyaz", "Pembe"), ("BÜFE", "Sari", "Siyah", "Sari"), ("BERBER", "Antrasit", "Beyaz", "Kirmizi"))
 def arka(no):
     def f():
         r = random.Random(no * 13 + 5); P = PLAN[no]; al = abs(K._alan(P)); renk = r.choice(("Beyaz", "BeyazKirli", "Krem", "Bej", "Krem", "SariAcik", "Pembe", "GriAcik"))
+        d = random.Random(no * 31 + 9); vurgu = d.choice({"Beyaz": ("MaviGri", "Turuncu", "GriKoyu", "Bordo"), "BeyazKirli": ("Bordo", "ZeytinYesil", "GriKoyu"), "Krem": ("Kahve", "Kiremit", "ZeytinYesil"), "Bej": ("KahveKoyu", "Beyaz", "TuruncuKoyu"), "SariAcik": ("Beyaz", "TuruncuKoyu", "Kahve"), "Pembe": ("Beyaz", "Bordo"), "GriAcik": ("Antrasit", "MaviKoyu", "TuruncuKoyu")}[renk]); taban = d.choice(("GriOrta", "BejTas", "BetonKoyu", "TasKaplama"))
         if al < 135 and len(P) == 4:   # küçük parsel: kiremit çatılı ev
-            with onde(no) as (Q, L): H = kutle(Q, r.choice((1, 2)), 3.1, duvar=renk, cephe=cephe("ikili", ara=3.4, en=1.4, boy=1.35, den=.95, bos=.9), cati=None, parapet=0); kirma(Q, H, 1.9)
-        else: apt(no, 2 if al > 400 or al < 110 else r.choice((3, 4, 4, 5)), renk, balk=r.choice(("tam", "tek", "cift")), tur=r.choice(("dolu", "demir")), renk=r.choice(("Beyaz", renk)), zh=3.1, ara=r.choice((3.6, 4.2)))
+            with onde(no) as (Q, L):
+                H = kutle(Q, r.choice((1, 2)), 3.1, duvar=renk, cephe=cephe("ikili", ara=3.4, en=1.4, boy=1.35, den=.95, bos=.9), cati=None, parapet=0); kirma(Q, H, 1.9); plaka(genislet(Q, .07), 0, .6, taban); giris(no, L * d.choice((-.18, .18)), vurgu, False)
+                x, y = _merkez(Q); kutu((x - 1.6, y + 1.5, H + 1.3), (.7, .7, 2.2), renk); kutu((x - 1.6, y + 1.5, H + 2.45), (.95, .95, .12), "BeyazKirli")
+        else:
+            kat = 2 if al > 400 or al < 110 else r.choice((3, 4, 4, 5)); balk, tur, br, ara = r.choice(("tam", "tek", "cift")), r.choice(("dolu", "demir")), r.choice(("Beyaz", renk)), r.choice((3.6, 4.2)); L = math.dist(*P[:2]); duk = len(P) == 4 and L > 11 and d.random() < .34
+            zh = 3.9 if duk else 3.1; bas = d.randrange(len(DUKKAN)); H = apt(no, kat, renk, [(*DUKKAN[(bas + i) % len(DUKKAN)], 1) for i in range(1 if L < 14 else 2)] if duk else (), balk=balk, tur=tur, renk=br, zh=zh, ara=ara, silme=("Beyaz" if renk != "Beyaz" else "GriAcik", .2, .07) if d.random() < .7 else None)
+            with onde(no) as (Q, L):
+                if not duk: plaka(genislet(Q, .07), 0, .6, taban); giris(no, d.choice((-1, 1)) * max(0, L / 2 - 2.4) if L > 9 else 0, vurgu)
+                [kutu((.07, s * (L / 2 - .3), H / 2 + (zh if duk else 0) / 2), (.14, .6, H - (zh if duk else 0)), vurgu) for s in (-1, 1)]; n = max(1, round(L / ara)); s = L / n
+                if balk != "cift":   # kimi balkonda güneşlik
+                    for k in range(1, kat):
+                        for i in range(n):
+                            if d.random() < .16: tente(-L / 2 + s * (i + .5), s - 1.0, zh + (k - 1) * 3.05 + 2.62, 1.25, d.choice(("Yesil", "Bordo", "Turuncu", "MaviOkul", "Krem")))
     return f
 for _n in ARKA: bina(f"A{_n:02d}")(arka(_n))
 

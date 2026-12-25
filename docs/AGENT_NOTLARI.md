@@ -28,7 +28,7 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 ## Kampüs (DAÜ kuzey kampüsü)
 
 - Dünyanın büyük kısmı artık kampüs. Oyundaki yer: `Unity X = x + 303`, `Unity Z = y + 120` (x doğu, y kuzey, kampüs metresi). CL Meydanı (540, 0, -191), Bilgisayar Mühendisliği (248, 0, 226), kütüphane (552, 0, -296), stadyum (-73, 0, 113), kafe (0, 0, 0).
-- Boş, düz yer arıyorsan: kuzeydoğu (X > 450, Z > 300), batı (X < -430) ve güneybatı (X < 100, Z < -450) tamamen boş çim.
+- Boş, düz yer arıyorsan: kuzeydoğu (X > 450, Z > 300), batı (X < -430) ve güneybatı (X < 100, Z < -450) ağaçsız sayılacak kadar seyrek: tarla, çalı, tek tük ağaç ve küçük zeytinlikler var, bina yok. Dünyanın kenarına giden yolların ucunda tünel ağzı durur (`ArtSource/kampus/cevre_yol.py`).
 - İçi gezilen binalar: Bilgisayar Mühendisliği ve Prime Living (`Features/BinaIci`). Ötekilerin yalnızca dışı var, çarpışmalı. Üstlerine, çatılarına obje koyabilirsin; `Physics.Raycast` ile yüksekliği bul.
 - Yollar asfalt, kenarlarında 11-14 cm kaldırım var. Araba yapan: tekerlek yarıçapını buna göre seç.
 - Prefab'ı elle düzenleme. Üretim adımları: `ArtSource/kampus/BENIOKU.md`, sonra Unity'de **KAOS > Kampüsü Kur**.

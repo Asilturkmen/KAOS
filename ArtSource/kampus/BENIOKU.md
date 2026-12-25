@@ -24,6 +24,25 @@ Her yapı üç mesh olarak çıkar: `KOD` (yakın), `KOD_L1` (uzak, sade), `KOD_
 
     blender -b --factory-startup -P kampus_uret.py -- bolge_meydan.py --fbx <mutlak yol>/Assets/KAOS/Features/Kampus/Models/Bina_Meydan.fbx
 
+| `cevre_yol.py`, `kampus_cevre.py`, `bolge_cevre.py` | Kampüsün dışı: dağlara kadar toprak ve tarla, dışarı süren yollar, tünel ağızları (`Zemin_Cevre.fbx`, `Bina_Cevre.fbx`, `Cevre_Kontrol.png`, `OtCevre.bytes`) |
+| `kampus_aktar.py` | Yol ya da kaldırım değişince yeni alanları peyzaja ve Salamis Yolu'na işler |
+
+Yol ya da kaldırımı değiştirmek için sıra (`Z` geçici klasör, `örtü.npz` repoda yok, Asil'de):
+
+    python kampus_zemin.py örtü.npz Z Z/Textures --zemin
+    python kampus_aktar.py Z/sekil.pkl
+    blender -b --factory-startup -P kampus_zemin_fbx.py -- Z/zemin.npz F/Kampus/Models/Zemin.fbx     # ardından kampus_zemin_kes.py
+    python kampus_peyzaj.py F
+    python ../salamis/salamis_zemin.py G F/SalamisYolu/Data     # ve FBX'i (salamis/BENIOKU.md)
+    python ../salamis/salamis_yama.py G F
+    python kampus_cevre.py Z/sekil.pkl G/sekil.pkl Z/cevre.npz F --bitki
+    blender -b --factory-startup -P kampus_zemin_fbx.py -- Z/cevre.npz F/Kampus/Models/Zemin_Cevre.fbx
+    python ../minimap/harita.py Z/sekil.pkl Z/harita Z/cevre.pkl     # Harita.png'yi Minimap/Textures'a kopyala, sonra salamis_yama.py --harita
+
+`kampus_peyzaj.py` her çalıştığında dışarıdaki bitkiler silinir: ardından `salamis_yama.py` ve `kampus_cevre.py ... --bitki` de bir kez çalışmalı.
+
+`--bitki` yola denk gelen ağaç, lamba, parmaklık gibi şeyleri de söker ve listesini yazar. "KAOS/Kampüsü Kur"u Play kapalıyken çalıştır: Play açıkken Unity yeni dosyayı içeri almaz, eski yerleşim kalır.
+
 Peyzajı değiştirmek için sıra (`F` = `Assets/KAOS/Features`, `G` geçici klasör, yollar mutlak):
 
     python kampus_zemin_ek.py G/zemin_ek.npz                                   # yalnızca yatak ya da patika değiştiyse

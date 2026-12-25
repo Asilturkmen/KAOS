@@ -48,7 +48,7 @@ bpy.ops.export_scene.fbx(filepath=out, use_selection=True, axis_forward="-Z", ax
 W, H = 4096, 512; ts, tt = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H, indexing="ij"); q, h, P = height(ts, tt)
 per = 8 * (HALF - CORNER) + 2 * math.pi * CORNER; gs = np.gradient(h, axis=0) / (per / W); gt = np.gradient(h, axis=1) / (DEPTH / H); slope = np.sqrt(gs ** 2 + gt ** 2); n1 = fbm(P * 9, 80); n2 = fbm(P * 30, 90)
 mix = lambda a, b, k: a * (1 - k[..., None]) + np.array(b) * k[..., None]
-C = np.zeros((W, H, 3)) + np.array([.150, .335, .040]); C = mix(C, (.105, .255, .035), smooth(.45, .62, n1)); rock = smooth(.52, .95, slope + (n1 - .5) * .8) * smooth(18, 60, h); C = mix(C, (.36, .33, .32), rock); C = mix(C, (.27, .25, .27), rock * smooth(.45, .6, n2))
+C = np.zeros((W, H, 3)) + np.array([.130, .180, .050]); C = mix(C, (.098, .135, .038), smooth(.45, .62, n1)); rock = smooth(.52, .95, slope + (n1 - .5) * .8) * smooth(18, 60, h); C = mix(C, (.36, .33, .32), rock); C = mix(C, (.27, .25, .27), rock * smooth(.45, .6, n2))
 band = .5 + .5 * np.sin(h * .16 + n1 * 14); C = mix(C, (.45, .41, .38), rock * band * .5); snow = smooth(215, 285, h + (n1 - .5) * 130) * (1 - .75 * smooth(1.5, 2.6, slope)); C = mix(C, (.93, .95, .98), snow)
 C *= (.90 + .2 * n2)[..., None]; img = bpy.data.images.new("d", W, H); px = np.ones((H, W, 4), np.float32); px[..., :3] = np.clip(C, 0, 1).transpose(1, 0, 2); lin = px[..., :3]; img.colorspace_settings.name = "sRGB"
 img.pixels.foreach_set(np.concatenate([np.where(lin <= .0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - .055), px[..., 3:]], -1).astype(np.float32).ravel()); img.filepath_raw = tex; img.file_format = "PNG"; img.save()
