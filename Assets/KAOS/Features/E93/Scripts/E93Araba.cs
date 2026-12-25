@@ -147,12 +147,14 @@ namespace Kaos.E93
 
         public void Bildir()
         {
-            if (dinlenen != null && dinlenen.Bagli) dinlenen.OzelGonder(OnlineSistemi.Hepsi, new[] { Paket, (byte)(kaput.Acik ? 1 : 0), (byte)(bagaj.Acik ? 1 : 0), (byte)(tavan.Acik ? 1 : 0) });
+            if (dinlenen == null || !dinlenen.Bagli) return;
+            var no = (short)arac.ParkYeri;
+            dinlenen.OzelGonder(OnlineSistemi.Hepsi, new[] { Paket, (byte)(kaput.Acik ? 1 : 0), (byte)(bagaj.Acik ? 1 : 0), (byte)(tavan.Acik ? 1 : 0), (byte)no, (byte)(no >> 8) });
         }
 
         void Geldi(ulong kimden, byte[] veri)
         {
-            if (veri.Length != 4 || veri[0] != Paket || hasar.Hasarli) return;
+            if (veri.Length != 6 || veri[0] != Paket || (short)(veri[4] | veri[5] << 8) != arac.ParkYeri || hasar.Hasarli) return;
             tavan.Ayarla(veri[3] == 1);
             if (!KapakOynar) return;
             kaput.Ayarla(veri[1] == 1);

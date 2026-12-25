@@ -142,7 +142,7 @@ namespace Kaos.Soygun
 
         // ------------------------------------------------------------ bagaj
         /// <summary>F1 ve uçak gibi özel sürüşlülerin bagajı yoktur; -1 numarasız araçtır.</summary>
-        static bool BagajVar(Arac a) => a != null && !a.OzelSurus && a.ParkYeri != -1;
+        static bool BagajVar(Arac a) => a != null && !a.OzelSurus && a.ParkYeri != -1 && !a.TryGetComponent<F1.F1Pilot>(out _);
 
         /// <summary>Park araçları, dükkândan alınan araba, trafik ve haritada tek olanlar.</summary>
         static List<Arac> BagajliAraclar()

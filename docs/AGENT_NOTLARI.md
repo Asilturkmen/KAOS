@@ -82,7 +82,7 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 ### BMW 335i (E93) ve garaj
 
 - Model `ArtSource/e93/` içinde: `doku.py` (sistem Python'u, yazı ve renk atlası) sonra `blender -b --factory-startup -P ArtSource/e93/e93.py` (FBX), en son Unity menüsünden "KAOS/E93 Kur". Üçünü oyun kapalıyken ve bu sırayla çalıştır: malzeme sırası her aktarımda değişebilir, prefab yenilenmezse kapı yanlış renkte çıkar.
-- Kendi malzemesi olan araç için `AracKur.Ozellik.malzeme` ve `TekKur(ad, klasor)`. Haritada tek olan araç `OzelAraclar.Sabit` sözlüğüne numarasıyla girer (E93 -2), böylece online eşitlenir.
+- Kendi malzemesi olan araç için `AracKur.Ozellik.malzeme` ve `TekKur(ad, klasor)`. Özel araçtan (F1, E93, F-16) her oyuncuya bir tane düşer: `Garaj/KisiselAraclar.cs` kopyaları park yerine koyar, `OzelAraclar.Sabit` sözlüğüne numarasıyla yazar (ilk araç -1, -2, -3; yedekler -2011'den aşağı) ve garaj hangisinin geleceğini `Sec()` ile bulur.
 - Tavanın yolu `E93Tavan.Yol` içindeki pozlardır; parça merkezleri `e93.py` içindeki `piv` ile aynı olmalı. Tavan açıkken uzak model yerine yakın model çizilir.
 - Sürücü görüşündeki eller `Kollar/SurusKollari.cs`: tutuş E93'ün çemberine göre hesaplanır, bütün araçlarda kullanılır (otobüs ve F1 hariç).
 - Garajdan çağrılan sıradan araç yeni bir obje değil, haritadaki uzak bir park yerinin aracıdır (`AracDunya.Cagir`). Bu yüzden online'da kendi numarasıyla eşitlenir. Sahiplik için özel mesaj 151, E93 kapak ve tavanı için 150 kullanılır.

@@ -12,7 +12,7 @@ namespace Kaos.Garaj
 {
     /// <summary>
     /// F1 tuşu: araçların resimli listesi. Seçilen araç oyuncunun önündeki ilk boş yere gelir.
-    /// Sıradan araçlar haritadaki uzak park yerlerinden alınır; F1 ve BMW 335i haritada tektir, oldukları yerden gelirler.
+    /// Sıradan araçlar haritadaki uzak park yerlerinden alınır; F1, BMW 335i ve F-16'dan her oyuncuya bir tane vardır (KisiselAraclar).
     /// </summary>
     [DefaultExecutionOrder(-50)]   // tıklamayı KaosPlayer fareyi kilitlemeden önce okur
     public class Garaj : MonoBehaviour
@@ -121,7 +121,7 @@ namespace Kaos.Garaj
         // ------------------------------------------------------------ çağırma
         void Cagir(Secenek s)
         {
-            var ozel = s.tip == "F1" ? F1Dunya.Araba : s.tip == "E93" ? E93Dunya.Araba : s.tip == "F16" ? F16Dunya.Araba : null;
+            var ozel = s.tip == "F1" ? F1Dunya.Sec() : s.tip == "E93" ? E93Dunya.Sec() : s.tip == "F16" ? F16Dunya.Sec() : null;
             if (ozel != null && ozel == Arac.Surulen) { Uyar("Zaten içindesin"); return; }
             if (ozel != null && ozel.Mesgul) { Uyar($"{s.ad} şu an başkasında"); return; }
             if (!YerBul(s.boyut, ozel != null ? ozel.Fizik.Govde : null, out var yer, out var yon)) { Uyar("Burada yer yok, açığa çık"); return; }
