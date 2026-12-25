@@ -13,10 +13,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
     - target: {fileID: 4239851161289584317, guid: f1987be16b03c0c4ebe991500e018906, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
-    - target: {fileID: 4239851161289584317, guid: f1987be16b03c0c4ebe991500e018906, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
       objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
@@ -68,10 +64,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: AltinTufek_Dis
       objectReference: {fileID: 0}
-    - target: {fileID: 8069147568354845878, guid: f1987be16b03c0c4ebe991500e018906, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
     - target: {fileID: 8069147568354845878, guid: f1987be16b03c0c4ebe991500e018906, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 

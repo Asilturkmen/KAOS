@@ -166,12 +166,12 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 772229b07ab82d845bbcb863f67acf88, type: 2}
-  - {fileID: 2100000, guid: 5e5e2286b74f4f547bcebc40c6fc92ab, type: 2}
-  - {fileID: 2100000, guid: bdeda25af6770f24d9164c8ece57d3f0, type: 2}
-  - {fileID: 2100000, guid: 9bb7b4085cf324348841ef856e4fbfd0, type: 2}
+  - {fileID: 2100000, guid: 92c0922c1e83e9e479e2dd0042aa2db0, type: 2}
+  - {fileID: 2100000, guid: 19e1b5d1acf113947877abaedc8b8ad4, type: 2}
+  - {fileID: 2100000, guid: c623f92469575ea40abb1f3814f49ebf, type: 2}
+  - {fileID: 2100000, guid: 8662ea18c59fea4419987c9c990f265b, type: 2}
   - {fileID: 2100000, guid: cbd4da21af1ddd745b34503a6a5167da, type: 2}
-  - {fileID: 2100000, guid: 9f069b6e1acfea749b9306972dfd7677, type: 2}
+  - {fileID: 2100000, guid: ca8a32ff458a7444dabd386d2e2d5f9e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -351,8 +351,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bdeda25af6770f24d9164c8ece57d3f0, type: 2}
-  - {fileID: 2100000, guid: 5e5e2286b74f4f547bcebc40c6fc92ab, type: 2}
+  - {fileID: 2100000, guid: 19e1b5d1acf113947877abaedc8b8ad4, type: 2}
+  - {fileID: 2100000, guid: 8662ea18c59fea4419987c9c990f265b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -708,7 +708,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.HitscanWeapon
   displayName: "T\xFCfek"
   bodyModel: {fileID: 8215783921590178564, guid: f1987be16b03c0c4ebe991500e018906, type: 3}
-  hipPosition: {x: 0.19, y: -0.21, z: 0.36}
+  hipPosition: {x: 0.145, y: -0.185, z: 0.3}
   automatic: 1
   shotsPerSecond: 10
   magazineSize: 30
@@ -718,8 +718,8 @@ MonoBehaviour:
   recoilSide: 0.35
   kickBack: 1.5
   kickUp: 100
-  aimPosition: {x: 0, y: -0.138, z: 0.24}
-  aimFov: 48
+  aimPosition: {x: 0, y: -0.101, z: 0.215}
+  aimFov: 52
   muzzle: {fileID: 3012988684511690476}
   muzzleFlash: {fileID: 21332816571891360}
   magazine: {fileID: 2727796225913406702}
@@ -850,7 +850,7 @@ Transform:
   m_GameObject: {fileID: 7420598926012226921}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.027, z: 0.72}
+  m_LocalPosition: {x: 0, y: 0.03, z: 0.552}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -884,7 +884,7 @@ Transform:
   m_GameObject: {fileID: 8177030283800567087}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.138, z: 0.06}
+  m_LocalPosition: {x: 0, y: 0.101, z: 0.0295}
   m_LocalScale: {x: 0.0022, y: 0.0022, z: 0.0022}
   m_ConstrainProportionsScale: 0
   m_Children: []

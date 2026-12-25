@@ -102,9 +102,10 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 5e5e2286b74f4f547bcebc40c6fc92ab, type: 2}
-  - {fileID: 2100000, guid: 9bb7b4085cf324348841ef856e4fbfd0, type: 2}
-  - {fileID: 2100000, guid: bdeda25af6770f24d9164c8ece57d3f0, type: 2}
+  - {fileID: 2100000, guid: 19e1b5d1acf113947877abaedc8b8ad4, type: 2}
+  - {fileID: 2100000, guid: 8662ea18c59fea4419987c9c990f265b, type: 2}
+  - {fileID: 2100000, guid: c623f92469575ea40abb1f3814f49ebf, type: 2}
+  - {fileID: 2100000, guid: 92c0922c1e83e9e479e2dd0042aa2db0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -153,7 +154,7 @@ Transform:
   m_GameObject: {fileID: 149454064691687171}
   serializedVersion: 2
   m_LocalRotation: {x: -0.023689803, y: -0.27619675, z: 0.72459924, w: 0.63095975}
-  m_LocalPosition: {x: -0.03359, y: -0.06741, z: -0.07274}
+  m_LocalPosition: {x: -0.02359, y: -0.05741, z: -0.06674}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -184,7 +185,7 @@ Transform:
   m_GameObject: {fileID: 1125599906241155996}
   serializedVersion: 2
   m_LocalRotation: {x: -0.10643602, y: 0.25511006, z: -0.7167783, w: 0.6401712}
-  m_LocalPosition: {x: 0.0113, y: -0.06407, z: -0.11149}
+  m_LocalPosition: {x: 0.0073, y: -0.05207, z: -0.11349}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -256,11 +257,12 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 772229b07ab82d845bbcb863f67acf88, type: 2}
-  - {fileID: 2100000, guid: 5e5e2286b74f4f547bcebc40c6fc92ab, type: 2}
-  - {fileID: 2100000, guid: 9f069b6e1acfea749b9306972dfd7677, type: 2}
+  - {fileID: 2100000, guid: 92c0922c1e83e9e479e2dd0042aa2db0, type: 2}
+  - {fileID: 2100000, guid: 19e1b5d1acf113947877abaedc8b8ad4, type: 2}
+  - {fileID: 2100000, guid: c623f92469575ea40abb1f3814f49ebf, type: 2}
   - {fileID: 2100000, guid: cbd4da21af1ddd745b34503a6a5167da, type: 2}
-  - {fileID: 2100000, guid: bdeda25af6770f24d9164c8ece57d3f0, type: 2}
+  - {fileID: 2100000, guid: 9f069b6e1acfea749b9306972dfd7677, type: 2}
+  - {fileID: 2100000, guid: 786d5bbba8655d64ab76183f48c49e97, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -350,7 +352,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bdeda25af6770f24d9164c8ece57d3f0, type: 2}
+  - {fileID: 2100000, guid: 92c0922c1e83e9e479e2dd0042aa2db0, type: 2}
+  - {fileID: 2100000, guid: 19e1b5d1acf113947877abaedc8b8ad4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -421,44 +424,44 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.HeldModel
   rightHand:
     wrist: {fileID: 3816770179099901958}
-    elbow: {x: 0.24323, y: -0.42566, z: -0.87158}
+    elbow: {x: 0.22075, y: -0.58198, z: -0.78267}
     fingers:
-    - {x: -0.00999, y: -0.05137, z: -0.19055, w: 0.98028}
-    - {x: -0, y: -0, z: -0.40674, w: 0.91355}
-    - {x: -0, y: -0, z: -0.25882, w: 0.96593}
+    - {x: -0.010550029, y: -0.042320114, z: -0.24169065, w: 0.9693727}
+    - {x: -0, y: -0, z: -0.49999803, w: 0.8660266}
+    - {x: -0, y: -0, z: -0.29237148, w: 0.95630485}
     - {x: -0, y: -0, z: -0.54464, w: 0.83867}
-    - {x: -0, y: -0, z: -0.64279, w: 0.76604}
-    - {x: -0, y: -0, z: -0.42262, w: 0.90631}
-    - {x: -0, y: -0, z: -0.55919, w: 0.82904}
-    - {x: -0, y: -0, z: -0.64279, w: 0.76604}
-    - {x: -0, y: -0, z: -0.42262, w: 0.90631}
-    - {x: -0, y: -0, z: -0.57358, w: 0.81915}
-    - {x: -0, y: -0, z: -0.64279, w: 0.76604}
-    - {x: -0, y: -0, z: -0.40674, w: 0.91355}
-    - {x: -0, y: 0.1534, z: 0.03068, w: 0.98769}
-    - {x: 0.05483, y: 0.18276, z: -0, w: 0.98163}
-    - {x: -0, y: 0.25882, z: -0, w: 0.96593}
+    - {x: -0, y: -0, z: -0.6427912, w: 0.76604146}
+    - {x: -0, y: -0, z: -0.42261884, w: 0.9063075}
+    - {x: -0, y: -0, z: -0.5591898, w: 0.8290397}
+    - {x: -0, y: -0, z: -0.6427912, w: 0.76604146}
+    - {x: -0, y: -0, z: -0.42261884, w: 0.9063075}
+    - {x: -0, y: -0, z: -0.57357985, w: 0.8191497}
+    - {x: -0, y: -0, z: -0.6427912, w: 0.76604146}
+    - {x: -0, y: -0, z: -0.40673777, w: 0.913545}
+    - {x: -0, y: 0.15339968, z: 0.030679936, w: 0.9876878}
+    - {x: 0.054829862, y: 0.18275954, z: -0, w: 0.9816276}
+    - {x: -0, y: 0.2588189, z: -0, w: 0.9659258}
   leftHand:
     wrist: {fileID: 2265755002295876147}
-    elbow: {x: -0.52199, y: -0.38145, z: -0.7629}
+    elbow: {x: -0.44062, y: -0.56079, z: -0.70098}
     fingers:
-    - {x: -0, y: 0, z: 0.40674, w: 0.91355}
-    - {x: -0, y: 0, z: 0.5, w: 0.86603}
-    - {x: -0, y: 0, z: 0.29237, w: 0.9563}
-    - {x: -0, y: 0, z: 0.42262, w: 0.90631}
-    - {x: -0, y: 0, z: 0.5, w: 0.86603}
-    - {x: -0, y: 0, z: 0.29237, w: 0.9563}
-    - {x: -0, y: 0, z: 0.43837, w: 0.89879}
-    - {x: -0, y: 0, z: 0.5, w: 0.86603}
-    - {x: -0, y: 0, z: 0.29237, w: 0.9563}
-    - {x: -0, y: 0, z: 0.45399, w: 0.89101}
-    - {x: -0, y: 0, z: 0.5, w: 0.86603}
-    - {x: -0, y: 0, z: 0.29237, w: 0.9563}
-    - {x: -0, y: -0.08546, z: -0.01709, w: 0.99619}
-    - {x: 0.04495, y: -0.14984, z: 0, w: 0.98769}
-    - {x: -0, y: -0.17365, z: 0, w: 0.98481}
-  holdPosition: {x: 0.03, y: 0.13, z: 0.38}
-  stance: 8
+    - {x: -0, y: 0, z: 0.42261884, w: 0.9063075}
+    - {x: -0, y: 0, z: 0.5150383, w: 0.85716724}
+    - {x: -0, y: 0, z: 0.30901873, w: 0.951056}
+    - {x: -0, y: 0, z: 0.4383718, w: 0.89879376}
+    - {x: -0, y: 0, z: 0.5150383, w: 0.85716724}
+    - {x: -0, y: 0, z: 0.30901873, w: 0.951056}
+    - {x: -0, y: 0, z: 0.4539887, w: 0.8910074}
+    - {x: -0, y: 0, z: 0.5150383, w: 0.85716724}
+    - {x: -0, y: 0, z: 0.30901873, w: 0.951056}
+    - {x: -0, y: 0, z: 0.46946937, w: 0.8829489}
+    - {x: -0, y: 0, z: 0.5150383, w: 0.85716724}
+    - {x: -0, y: 0, z: 0.30901873, w: 0.951056}
+    - {x: -0, y: -0.085460424, z: -0.017090086, w: 0.996195}
+    - {x: 0.04494991, y: -0.1498397, z: 0, w: 0.98768795}
+    - {x: -0, y: -0.17364956, z: 0, w: 0.98480755}
+  holdPosition: {x: 0.02, y: 0.21, z: 0.44}
+  stance: 10
   stowOnBack: 0
-  stowPosition: {x: 0.128, y: -0.1, z: 0.01}
+  stowPosition: {x: 0.148, y: -0.1, z: 0.055}
   stowRotation: {x: 90, y: 0, z: 0}

@@ -107,7 +107,7 @@ namespace Kaos.UcuncuSahis
             var yer = omuz - bakis * uzak;
 
             // Nişangâh gözün baktığı noktanın üstünde kalsın: mermi oradan çıkar
-            var mesafe = Physics.Raycast(goz, bakis, out var h, 300f, ~0, QueryTriggerInteraction.Ignore) ? h.distance : 300f;
+            var mesafe = oyuncu.RaycastPastSelf(goz, bakis, out var h, 300f) ? h.distance : 300f;
             tersMesafe = PlayerView.Damp(tersMesafe, 1f / Mathf.Max(mesafe, 2.5f), 16f, dt);
             kam.SetPositionAndRotation(yer, Quaternion.LookRotation(goz + bakis / tersMesafe - yer, yon * Vector3.up));
 

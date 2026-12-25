@@ -360,7 +360,7 @@ for name, g in GRIPS.items():
             keep = co[:, 0] > .215; faces = [f for f in faces if keep[f].all()]; used = np.unique(np.concatenate(faces)); back = np.zeros(len(co), int); back[used] = np.arange(len(used)); W0 = [(o.vertex_groups[x.group].name, x.weight, v.index) for v in o.data.vertices if keep[v.index] for x in v.groups]
             faces = [[int(back[i]) for i in f] for f in faces]; ids = used
         else: W0 = [(o.vertex_groups[x.group].name, x.weight, v.index) for v in o.data.vertices for x in v.groups]; ids = np.arange(len(co))
-        if part in ("Mont", "KolBant"): co = co.copy(); co[:, 1:] = (co[:, 1:] - [-.008, 1.330]) * .84 + [-.008, 1.330]; co[:, 0] = np.where(co[:, 0] < .36, .36 + (co[:, 0] - .36) * 1.7, co[:, 0])  # Kameraya yakın: ince ve ucu ekran dışında kalacak kadar uzun
+        if part in ("Mont", "KolBant", "Manset"): co = co.copy(); k = np.interp(co[:, 0], [.36, .50, .58, .63], [.60, .66, .74, .84])[:, None]; co[:, 1:] = (co[:, 1:] - [-.008, 1.330]) * k + [-.008, 1.330]; co[:, 0] = np.where(co[:, 0] < .36, .36 + (co[:, 0] - .36) * 1.7, co[:, 0])  # Kameraya yakın: ince ve ucu ekran dışında kalacak kadar uzun
         out = np.zeros((len(co), 3)); tot = np.zeros(len(co)); by = {}
         for n, w, i in W0: by.setdefault(n[:-2], []).append((i, w))
         for n, l in by.items():

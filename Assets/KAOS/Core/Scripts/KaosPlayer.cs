@@ -127,6 +127,32 @@ namespace Kaos
             if (Target != null && !MenuOpen && keyboard[interactKey].wasPressedThisFrame) Target.Interact(this);
         }
 
+        /// <summary>
+        /// Oyuncunun kendi gövdesini atlayan ışın. Zıplarken fizik kapsülü kameradan bir adım geride kalır, düz Raycast o yüzden
+        /// oyuncunun kendisine çarpabilir. Silah, bakış ve benzeri her şey bunu kullansın.
+        /// </summary>
+        public bool RaycastPastSelf(Vector3 origin, Vector3 direction, out RaycastHit hit, float range, QueryTriggerInteraction triggers = QueryTriggerInteraction.Ignore)
+        {
+            hit = default;
+            // Bir ışın kendi gövdemize en çok bir kez çarpar: çoğu atışta tek, en kötü durumda iki ışın atılır
+            var from = origin;
+            for (var i = 0; i < 4; i++)
+            {
+                if (!Physics.Raycast(from, direction, out hit, range, ~0, triggers)) return false;
+                if (!hit.collider.transform.IsChildOf(transform))
+                {
+                    hit.distance += Vector3.Distance(origin, from);
+                    return true;
+                }
+                var step = hit.distance + 0.02f;
+                from += direction.normalized * step;
+                range -= step;
+                if (range <= 0f) break;
+            }
+            hit = default;
+            return false;
+        }
+
         /// <summary>Oyuncuyu oturtur: koltuk, araçta yolcu yeri... Bakabilir ve elindekini kullanabilir, hareket edince kalkar.</summary>
         /// <param name="at">Karakterin kök noktası (ayak hizası) ve baktığı yön. Hareket ederse oyuncu da onunla gider.</param>
         public void Sit(Transform at, AnimationClip clip)
@@ -194,7 +220,7 @@ namespace Kaos
         void FindTarget()
         {
             var view = View.transform;
-            Target = Physics.Raycast(view.position, view.forward, out var hit, interactRange)
+            Target = RaycastPastSelf(view.position, view.forward, out var hit, interactRange, QueryTriggerInteraction.UseGlobal)
                 ? hit.collider.GetComponentInParent<IInteractable>()
                 : null;
         }

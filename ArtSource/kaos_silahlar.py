@@ -9,8 +9,8 @@ args = sys.argv[sys.argv.index("--") + 1:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 PALETTE = {
-    "Krem": (0.90, 0.84, 0.72), "Koyu": (0.045, 0.045, 0.06), "Metal": (0.2, 0.21, 0.25),
-    "Turuncu": (1.0, 0.28, 0.04), "Kirmizi": (0.72, 0.07, 0.05), "Isik": (0.05, 0.9, 0.75), "Vizor": (0.01, 0.012, 0.02),
+    "SilahMetal": (.075, .080, .090), "SilahPolimer": (.028, .029, .033), "SilahKum": (.36, .27, .17), "SilahAcik": (.45, .46, .48),
+    "SilahAksan": (1.0, .28, .04), "SilahCam": (.10, .30, .32), "Isik": (.05, .9, .75), "Vizor": (.01, .012, .02),
 }
 mats = {}
 for name, c in PALETTE.items():
@@ -107,62 +107,112 @@ def finish(name, pivot=(0, 0, 0)):
     return o
 
 
-# ------------------------------------------------------------------ Tüfek
+def oct_(z0, z1, r, y, mat, bevel=.002, n=8):
+    """z boyunca uzanan, yüzleri yatay ve dikey duran çokgen gövde."""
+    k = [(r * math.cos(math.tau * (i + .5) / n), y + r * math.sin(math.tau * (i + .5) / n)) for i in range(n)]
+    verts = [B((x, b, z0)) for x, b in k] + [B((x, b, z1)) for x, b in k]
+    me = bpy.data.meshes.new("o"); me.from_pydata(verts, [], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]); me.update()
+    o = bpy.data.objects.new("o", me); bpy.context.collection.objects.link(o); bpy.context.view_layer.objects.active = o; o.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT")
+    return add(o, mat, bevel, 2)
+
+
+def yazi(metin, x, y, z, boy, mat):
+    """Silahın sol yanına kazınmış gibi duran küçük yazı (soldan okunur)."""
+    cu = bpy.data.curves.new("y", "FONT"); cu.body = metin; cu.size = boy; cu.extrude = .0004; cu.resolution_u = 2; cu.align_x = "CENTER"; cu.align_y = "CENTER"
+    o = bpy.data.objects.new("y", cu); bpy.context.collection.objects.link(o)
+    # soldan bakınca namlu ekranın solundadır: yazının sağı geri (-z), yüzü sola (-x) bakar
+    from mathutils import Matrix
+    sag, ust, on = B((0, 0, -1)), B((0, 1, 0)), B((-1, 0, 0)); o.matrix_world = Matrix.Translation(B((x, y, z))) @ Matrix((sag, ust, on)).transposed().to_4x4()
+    return add(o, mat)
+
+
+def ray(z0, z1, y, en=.0212):
+    """Picatinny ray: 10 mm aralıklı dişler."""
+    box((0, y + .002, (z0 + z1) / 2), (en * .78, .005, z1 - z0), "SilahPolimer", .0008, 1); n = int((z1 - z0) / .010)
+    for i in range(n): box((0, y + .0068, z0 + .005 + i * .010), (en, .0050, .0054), "SilahPolimer", .0009, 1)
+
+
+# ------------------------------------------------------------------ Tüfek: kısa namlulu karabina, 82 cm
+# Namlu ekseni y = .030. Kabza ve tetik yeri eskisiyle aynı, sağ el değişmez.
 def rifle():
-    plate([(-.10, .02), (-.085, .066), (-.03, .08), (.20, .08), (.30, .068), (.335, .045), (.335, -.012), (.24, -.026), (.02, -.032), (-.08, -.026)], .056, "Krem", .01)
-    plate([(-.095, -.018), (.235, -.018), (.225, -.05), (.17, -.058), (.0, -.055), (-.075, -.046)], .046, "Koyu", .006)
-    plate([(-.05, -.045), (.012, -.045), (.0, -.1), (-.022, -.162), (-.072, -.155), (-.058, -.1)], .038, "Koyu", .011)
-    # Tetik korkuluğu ve tetik
-    tube([(.0, -.052, .012), (.0, -.092, .02), (.0, -.096, .058), (.0, -.055, .078)], .0045, "Koyu", 3)
-    plate([(.038, -.05), (.05, -.05), (.046, -.07), (.052, -.084), (.043, -.082), (.036, -.066)], .009, "Turuncu", .002)
-    # Dipçik
-    plate([(-.09, .052), (-.09, -.014), (-.17, -.02), (-.275, -.082), (-.318, -.082), (-.318, .05), (-.21, .058)], .042, "Krem", .011)
-    plate([(-.16, .026), (-.16, .004), (-.215, -.012), (-.27, -.045), (-.27, .026)], .047, "Koyu", .006)
-    plate([(-.312, -.088), (-.336, -.084), (-.340, -.02), (-.336, .05), (-.312, .056)], .046, "Koyu", .009)
-    # El kundağı, soğutma yarıkları ve namlu
-    plate([(.325, .058), (.325, -.012), (.49, -.004), (.525, .012), (.525, .042), (.505, .056)], .05, "Koyu", .009)
-    for i in range(4):
-        box((0, .03, .365 + i * .036), (.056, .012, .018), "Metal", .003, 2)
-    cyl((0, .027, .50), (0, .027, .66), .0125, "Metal")
-    cyl((0, .027, .625), (0, .027, .715), .023, "Koyu", bevel=.005)
-    cyl((0, .027, .640), (0, .027, .652), .0255, "Turuncu")
-    cyl((0, .027, .712), (0, .027, .718), .014, "Vizor")
-    # Işıklı şerit, vidalar, boş kovan kapağı
-    plate([(.07, .045), (.085, .053), (.29, .050), (.30, .043), (.285, .038), (.08, .038)], .0605, "Isik", .002)
-    for z, y in ((-.06, .012), (.05, .005), (.22, .004)):
-        cyl((-.031, y, z), (.031, y, z), .0085, "Metal", verts=16)
-    box((.027, .02, .135), (.008, .024, .07), "Koyu", .003)
-    # Üst ray ve halka nişangâh
-    box((0, .086, .13), (.026, .012, .34), "Koyu", .003)
-    for i in range(9): box((0, .094, -.02 + i * .037), (.024, .006, .014), "Koyu", .002, 2)
-    box((0, .101, .06), (.034, .014, .06), "Koyu", .004)
-    ring((0, .138, .06), .031, .0052, "Koyu", scale=(1, 1, 1))
-    ring((0, .138, .053), .029, .0018, "Turuncu")
+    # Alt gövde ve şarjör yuvası
+    plate([(-.092, .014), (-.092, -.010), (-.078, -.022), (.036, -.024), (.044, -.060), (.112, -.066), (.120, -.024), (.128, -.012), (.128, .014)], .0300, "SilahMetal", .0030)
+    plate([(.041, -.052), (.040, -.067), (.114, -.073), (.115, -.058)], .0335, "SilahMetal", .0025)
+    # Üst gövde: düz tepe, kovan yatağı, boş kovan kapağı
+    plate([(-.092, .013), (-.092, .046), (-.080, .056), (.134, .056), (.134, .013)], .0345, "SilahMetal", .0035)
+    box((.0172, .031, .066), (.0020, .021, .066), "SilahPolimer", .0008, 1); box((.0182, .0195, .066), (.0035, .0050, .070), "SilahMetal", .0012, 1)
+    plate([(.020, .022), (.030, .022), (.026, .042), (.020, .042)], .012, "SilahMetal", .002, x=.0190); cyl((.0165, .038, -.040), (.0270, .038, -.052), .0068, "SilahMetal", bevel=.0015, verts=14)
+    # Kurma kolu
+    box((0, .0505, -.099), (.015, .009, .022), "SilahPolimer", .0015, 2); plate([(-.106, .046), (-.096, .046), (-.094, .055), (-.104, .055)], .046, "SilahPolimer", .002)
+    # Sol yan: emniyet, sürgü tutucu, pimler, yazı
+    cyl((-.0145, -.004, -.050), (-.0185, -.004, -.050), .0056, "SilahPolimer", bevel=.001, verts=14); box((-.0190, -.0015, -.042), (.0030, .0052, .021), "SilahPolimer", .001, 1)
+    plate([(.028, -.012), (.040, -.012), (.043, .010), (.026, .010)], .0040, "SilahPolimer", .0012, x=-.0165); box((-.0165, -.032, .036), (.0040, .010, .008), "SilahPolimer", .001, 1)
+    for z, y in ((-.078, -.004), (.004, -.012), (.022, -.012), (.117, -.004)): cyl((-.0160, y, z), (.0160, y, z), .0034, "SilahAcik", verts=12, bevel=.0006)
+    yazi("KAOS-4", -.01560, -.0445, .078, .0125, "SilahAcik"); yazi("5.56  DAÜ", -.01760, .0245, .060, .0070, "SilahAcik")
+    # Tetik ve korkuluk
+    plate([(-.004, -.022), (-.004, -.026), (.004, -.050), (.032, -.052), (.040, -.046), (.040, -.052), (.034, -.0565), (.001, -.0545), (-.009, -.026)], .0110, "SilahPolimer", .0015)
+    plate([(.0110, -.022), (.0190, -.022), (.0165, -.034), (.0205, -.0445), (.0160, -.0435), (.0100, -.032)], .0070, "SilahAcik", .0012)
+    # Kabza
+    plate([(-.066, -.018), (-.004, -.020), (-.0095, -.040), (-.0135, -.062), (-.0190, -.086), (-.0270, -.128), (-.0700, -.120), (-.0660, -.090), (-.0575, -.058), (-.0560, -.036)], .0310, "SilahKum", .0085)
+    for i in range(5): box((0, -.062 - i * .0105, -.0375 - i * .0028), (.0325, .0040, .030), "SilahKum", .0015, 1)
+    # Dipçik: tampon borusu ve kayar dipçik
+    cyl((0, .030, -.090), (0, .030, -.232), .0142, "SilahMetal", bevel=.001); cyl((0, .030, -.090), (0, .030, -.099), .0185, "SilahMetal", bevel=.0015, verts=20)
+    plate([(-.142, .0480), (-.142, .0080), (-.166, .0030), (-.206, -.0340), (-.240, -.0660), (-.266, -.0680), (-.268, .0520), (-.180, .0535)], .0360, "SilahKum", .0075)
+    plate([(-.176, -.0030), (-.206, -.0270), (-.236, -.0540), (-.250, -.0540), (-.250, -.0030)], .0368, "SilahPolimer", .003); plate([(-.186, .0010), (-.250, .0010), (-.250, .0060), (-.186, .0060)], .0375, "SilahKum", .002)
+    plate([(-.264, -.0730), (-.278, -.0700), (-.282, -.0200), (-.280, .0530), (-.264, .0560)], .0370, "SilahPolimer", .0045)
+    # El kundağı: ince sekizgen, yarıklar
+    oct_(.128, .142, .0275, .0315, "SilahMetal", .0015, 8); oct_(.141, .402, .0258, .0315, "SilahKum", .0022, 8)
+    for i in range(5):
+        z = .176 + i * .044
+        for s in (-1, 1):
+            box((s * .0236, .0315, z), (.0012, .0072, .030), "SilahPolimer", .0005, 1)
+        box((0, .0079, z), (.0072, .0012, .030), "SilahPolimer", .0005, 1)
+    ray(-.088, .400, .0560)
+    # Namlu, gaz bloğu, alev gizleyen
+    cyl((0, .030, .395), (0, .030, .505), .0088, "SilahMetal", bevel=.0008); cyl((0, .030, .492), (0, .030, .548), .0115, "SilahPolimer", bevel=.0015, verts=18)
+    for i in range(6): a = math.tau * i / 6 + .26; box((math.cos(a) * .0112, .030 + math.sin(a) * .0112, .526), (.0026, .0026, .030), "SilahMetal", .0006, 1)
+    cyl((0, .030, .5465), (0, .030, .5490), .0070, "Vizor", bevel=0, verts=16)
+    # Katlanmış gez ve arpacık
+    box((0, .0705, -.071), (.0200, .0080, .026), "SilahPolimer", .0015, 1); box((0, .0705, .380), (.0180, .0080, .026), "SilahPolimer", .0015, 1)
+    # Kırmızı nokta dürbün: kaide, çerçeve, cam. Camın ortası y = .1010
+    plate([(-.004, .0640), (.056, .0640), (.056, .0740), (.050, .0800), (.004, .0800), (-.004, .0740)], .0330, "SilahPolimer", .0025); cyl((-.0170, .0705, .012), (-.0215, .0705, .012), .0065, "SilahMetal", bevel=.001, verts=14)
+    for s in (-1, 1): plate([(.006, .0760), (.050, .0760), (.047, .1190), (.013, .1190)], .0042, "SilahPolimer", .0016, x=s * .0212)
+    plate([(.010, .1165), (.050, .1165), (.048, .1215), (.013, .1215)], .0460, "SilahPolimer", .0022); box((0, .1010, .0290), (.0385, .0325, .0008), "SilahCam", 0)
+    box((-.0236, .0890, .030), (.0020, .0080, .016), "SilahKum", .0008, 1)
     finish("Tufek_Govde")
     # Şarjör ayrı: şarjör değiştirirken hareket eder
-    plate([(.095, -.035), (.165, -.035), (.175, -.10), (.20, -.175), (.193, -.185), (.135, -.200), (.126, -.195), (.103, -.11)], .032, "Turuncu", .007)
-    plate([(.126, -.182), (.203, -.162), (.208, -.178), (.132, -.202)], .038, "Koyu", .004)
-    for y in (-.085, -.115, -.145): box((0, y, .143 + (-.085 - y) * .32), (.0345, .007, .045), "Koyu", .002, 2)
+    plate([(.0490, -.030), (.1060, -.034), (.1075, -.075), (.1150, -.115), (.1290, -.158), (.1370, -.177), (.0800, -.196), (.0690, -.165), (.0560, -.118), (.0500, -.075)], .0225, "SilahPolimer", .0040)
+    for i in range(5):
+        t = i / 4; y = -.088 - t * .070; box((0, y, .0800 + t * t * .0215 + t * .004), (.0245, .0040, .0440), "SilahPolimer", .0012, 1)
+    plate([(.0755, -.187), (.1370, -.166), (.1410, -.175), (.0790, -.200)], .0285, "SilahKum", .0025)
     finish("Tufek_Sarjor")
 
 
-# ------------------------------------------------------------------ Tabanca
+# ------------------------------------------------------------------ Tabanca: 9 mm, 19 cm
 def pistol():
-    plate([(-.045, -.004), (.18, -.004), (.18, -.028), (.10, -.034), (.03, -.036), (-.05, -.03)], .034, "Koyu", .006)
-    plate([(-.052, -.015), (.018, -.022), (.004, -.09), (-.008, -.142), (-.068, -.135), (-.058, -.08)], .036, "Koyu", .011)
-    for y in (-.06, -.08, -.10): box((0, y, -.03 + (y + .06) * .22), (.039, .008, .034), "Metal", .003, 2)
-    tube([(0, -.032, .022), (0, -.07, .026), (0, -.073, .06), (0, -.034, .078)], .004, "Koyu", 3)
-    plate([(.038, -.032), (.048, -.032), (.044, -.05), (.05, -.063), (.041, -.06), (.035, -.046)], .008, "Turuncu", .002)
+    # Gövde: kundak altı ray, tetik korkuluğu, kabza
+    plate([(-.050, .003), (.128, .003), (.128, -.013), (.074, -.017), (.030, -.020), (-.040, -.020), (-.062, -.010), (-.058, -.002)], .0255, "SilahPolimer", .0030)
+    for i in range(3): box((0, -.0165, .086 + i * .013), (.0225, .0050, .0055), "SilahPolimer", .0008, 1)
+    plate([(-.050, -.012), (.013, -.016), (.0060, -.040), (-.0020, -.078), (-.0075, -.112), (-.0600, -.110), (-.0560, -.078), (-.0470, -.044)], .0300, "SilahKum", .0080)
+    for i in range(6): box((0, -.044 - i * .0100, -.0225 - i * .0022), (.0315, .0040, .0340), "SilahKum", .0014, 1)
+    plate([(.010, -.016), (.018, -.040), (.052, -.0425), (.066, -.030), (.067, -.014), (.072, -.014), (.0715, -.032), (.055, -.0475), (.014, -.0450), (.004, -.018)], .0110, "SilahPolimer", .0016)
+    plate([(.0300, -.016), (.0385, -.016), (.0350, -.027), (.0375, -.0370), (.0330, -.0365), (.0280, -.026)], .0070, "SilahAcik", .0012)
+    box((-.0140, -.006, .016), (.0030, .0045, .024), "SilahMetal", .001, 1); cyl((-.0132, -.007, .050), (.0132, -.007, .050), .0028, "SilahAcik", verts=12, bevel=.0005); cyl((-.0158, -.032, .006), (-.0125, -.032, .006), .0042, "SilahMetal", verts=14, bevel=.0008)
     finish("Tabanca_Govde")
-    plate([(-.06, .002), (-.054, .034), (-.03, .042), (.17, .042), (.195, .03), (.195, .0), (-.055, -.004)], .040, "Krem", .008)
-    for i in range(4): box((0, .02, -.038 + i * .011), (.0425, .026, .005), "Koyu", .0015, 2)
-    plate([(.05, .024), (.06, .029), (.165, .029), (.165, .021), (.055, .021)], .0425, "Isik", .0015)
-    cyl((0, .018, .185), (0, .018, .225), .0135, "Koyu"); cyl((0, .018, .222), (0, .018, .228), .008, "Vizor")
-    for x in (-.0115, .0115):
-        box((x, .048, -.038), (.0085, .016, .012), "Koyu", .002, 2); ball((x, .050, -.0445), .0026, "Isik", 12)
-    box((0, .048, .172), (.006, .014, .012), "Koyu", .0015, 2); ball((0, .051, .1655), .003, "Turuncu", 12)
+    # Sürgü: pahlı üst, arka ve ön tırtıklar, kovan yatağı, gez, arpacık
+    k = [(-.0132, .0025), (-.0132, .0245), (-.0098, .0318), (.0098, .0318), (.0132, .0245), (.0132, .0025)]; n = len(k); verts = [B((x, y, -.058)) for x, y in k] + [B((x, y, .132)) for x, y in k]
+    me = bpy.data.meshes.new("s"); me.from_pydata(verts, [], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]); me.update(); o = bpy.data.objects.new("s", me); bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT"); add(o, "SilahMetal", .0022, 2)
+    for z0, c in ((-.050, 6), (.094, 5)):
+        for i in range(c):
+            for s in (-1, 1): box((s * .0132, .0135, z0 + i * .0058), (.0012, .0190, .0028), "SilahPolimer", .0004, 1)
+    box((.0068, .0272, .040), (.0125, .0094, .034), "SilahAcik", .0012, 1); yazi("KAOS 9", -.01345, .0135, .052, .0095, "SilahAcik")
+    cyl((0, .0165, .126), (0, .0165, .1365), .0070, "SilahAcik", bevel=.0008, verts=18); cyl((0, .0165, .1360), (0, .0165, .1372), .0046, "Vizor", bevel=0, verts=14)
+    for s in (-1, 1): box((s * .0058, .0356, -.047), (.0062, .0088, .0085), "SilahPolimer", .0008, 1); ball((s * .0058, .0368, -.0516), .0014, "Isik", 10)
+    box((0, .0310, -.047), (.0180, .0040, .0100), "SilahPolimer", .0008, 1); box((0, .0355, .122), (.0036, .0092, .0070), "SilahPolimer", .0007, 1); ball((0, .0374, .1182), .0015, "SilahAksan", 10)
     finish("Tabanca_Surgu")
-    plate([(-.060, -.125), (-.012, -.132), (-.004, -.150), (-.072, -.144)], .033, "Turuncu", .005)
+    plate([(-.0400, -.030), (-.0080, -.030), (-.0150, -.111), (-.0530, -.109)], .0200, "SilahMetal", .002); plate([(-.0610, -.1090), (-.0070, -.1110), (-.0050, -.1180), (-.0625, -.1165)], .0290, "SilahPolimer", .0022)
     finish("Tabanca_Sarjor")
 
 
@@ -182,4 +232,5 @@ if len(args) > 1:  # Önizleme
         for o in bpy.data.objects: o.hide_render = o.type == "MESH" and not o.name.startswith(prefix)
         e, t = B(eye), B(target); cam.location = e; cam.rotation_mode = "QUATERNION"; cam.rotation_quaternion = (t - e).to_track_quat("-Z", "Y"); cam.data.ortho_scale = size
         sc.render.filepath = f"{args[1]}/{file}.png"; bpy.ops.render.render(write_still=True)
-    shot("m_tufek", "Tufek", (-2, .6, 1), (0, -.06, .15), 1.25); shot("m_tabanca", "Tabanca", (-2, .7, 1), (0, -.07, -.03), .75)
+    shot("m_tufek", "Tufek", (-2, .5, .7), (0, -.04, .13), .92); shot("m_tufek_sag", "Tufek", (2, .7, 1.2), (0, -.04, .13), .92)
+    shot("m_tabanca", "Tabanca", (-2, .7, .8), (0, -.04, .035), .30); shot("m_tabanca_sag", "Tabanca", (2, .9, 1.4), (0, -.04, .035), .30)

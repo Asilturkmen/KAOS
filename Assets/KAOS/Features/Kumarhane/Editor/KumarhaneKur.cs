@@ -418,7 +418,7 @@ namespace Kaos.Kumarhane.Editor
             void Kapla(GameObject g)
             {
                 foreach (var r in g.GetComponentsInChildren<Renderer>(true))
-                    r.sharedMaterials = r.sharedMaterials.Select(m => m && m.name is "Metal" or "Koyu" or "Krem" or "Turuncu" ? altin : m).ToArray();
+                    r.sharedMaterials = r.sharedMaterials.Select(m => m && m.name is "SilahMetal" or "SilahKum" or "SilahAcik" or "SilahAksan" ? altin : m).ToArray();
             }
             var dis = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Cekirdek + $"Weapons/{asil}_Dis.prefab"));
             Kapla(dis);

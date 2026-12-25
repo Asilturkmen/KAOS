@@ -156,9 +156,10 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 5e5e2286b74f4f547bcebc40c6fc92ab, type: 2}
-  - {fileID: 2100000, guid: 9bb7b4085cf324348841ef856e4fbfd0, type: 2}
-  - {fileID: 2100000, guid: bdeda25af6770f24d9164c8ece57d3f0, type: 2}
+  - {fileID: 2100000, guid: 19e1b5d1acf113947877abaedc8b8ad4, type: 2}
+  - {fileID: 2100000, guid: 8662ea18c59fea4419987c9c990f265b, type: 2}
+  - {fileID: 2100000, guid: c623f92469575ea40abb1f3814f49ebf, type: 2}
+  - {fileID: 2100000, guid: 92c0922c1e83e9e479e2dd0042aa2db0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -234,7 +235,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.HitscanWeapon
   displayName: Tabanca
   bodyModel: {fileID: 6410686184206506670, guid: 7162ab5e063eaa94b9979d70ca62b091, type: 3}
-  hipPosition: {x: 0.16, y: -0.17, z: 0.46}
+  hipPosition: {x: 0.125, y: -0.15, z: 0.44}
   automatic: 0
   shotsPerSecond: 7
   magazineSize: 12
@@ -244,8 +245,8 @@ MonoBehaviour:
   recoilSide: 0.5
   kickBack: 1.9
   kickUp: 230
-  aimPosition: {x: 0, y: -0.0525, z: 0.42}
-  aimFov: 60
+  aimPosition: {x: 0, y: -0.0378, z: 0.42}
+  aimFov: 58
   muzzle: {fileID: 7227254186058101933}
   muzzleFlash: {fileID: 5906595632652833900}
   magazine: {fileID: 3206954919651623834}
@@ -327,11 +328,12 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 772229b07ab82d845bbcb863f67acf88, type: 2}
-  - {fileID: 2100000, guid: 5e5e2286b74f4f547bcebc40c6fc92ab, type: 2}
-  - {fileID: 2100000, guid: 9f069b6e1acfea749b9306972dfd7677, type: 2}
+  - {fileID: 2100000, guid: 92c0922c1e83e9e479e2dd0042aa2db0, type: 2}
+  - {fileID: 2100000, guid: 19e1b5d1acf113947877abaedc8b8ad4, type: 2}
+  - {fileID: 2100000, guid: c623f92469575ea40abb1f3814f49ebf, type: 2}
   - {fileID: 2100000, guid: cbd4da21af1ddd745b34503a6a5167da, type: 2}
-  - {fileID: 2100000, guid: bdeda25af6770f24d9164c8ece57d3f0, type: 2}
+  - {fileID: 2100000, guid: 9f069b6e1acfea749b9306972dfd7677, type: 2}
+  - {fileID: 2100000, guid: 786d5bbba8655d64ab76183f48c49e97, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -380,7 +382,7 @@ Transform:
   m_GameObject: {fileID: 1947512243227138042}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.018, z: 0.23}
+  m_LocalPosition: {x: 0, y: 0.0165, z: 0.14}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -453,7 +455,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bdeda25af6770f24d9164c8ece57d3f0, type: 2}
+  - {fileID: 2100000, guid: 92c0922c1e83e9e479e2dd0042aa2db0, type: 2}
+  - {fileID: 2100000, guid: 19e1b5d1acf113947877abaedc8b8ad4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

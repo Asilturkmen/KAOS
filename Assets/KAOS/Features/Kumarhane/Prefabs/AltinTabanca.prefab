@@ -49,15 +49,15 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
     - target: {fileID: 4602405928961015069, guid: 632a0ebc517df39498ee446e590868ff, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
-    - target: {fileID: 4602405928961015069, guid: 632a0ebc517df39498ee446e590868ff, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
     - target: {fileID: 4602405928961015069, guid: 632a0ebc517df39498ee446e590868ff, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
+    - target: {fileID: 4602405928961015069, guid: 632a0ebc517df39498ee446e590868ff, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
       value: 
       objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
     - target: {fileID: 6875696402490192662, guid: 632a0ebc517df39498ee446e590868ff, type: 3}
@@ -69,11 +69,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
     - target: {fileID: 7943447159549827695, guid: 632a0ebc517df39498ee446e590868ff, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
+      propertyPath: 'm_Materials.Array.data[2]'
       value: 
       objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
     - target: {fileID: 7943447159549827695, guid: 632a0ebc517df39498ee446e590868ff, type: 3}
-      propertyPath: 'm_Materials.Array.data[4]'
+      propertyPath: 'm_Materials.Array.data[5]'
       value: 
       objectReference: {fileID: 2100000, guid: 5a6cc536bc8cc584d847158432caf2fd, type: 2}
     - target: {fileID: 8499600510537456027, guid: 632a0ebc517df39498ee446e590868ff, type: 3}

@@ -20,8 +20,7 @@ namespace Kaos
                 var spread = Random.insideUnitCircle * (IsAiming ? aimSpread : hipSpread);
                 var direction = Quaternion.LookRotation(aim.direction) * Quaternion.Euler(spread.y, spread.x, 0f) * Vector3.forward;
 
-                // Işın oyuncunun kendi collider'ının içinden başladığı için kendini vurmaz
-                if (!Physics.Raycast(aim.origin, direction, out var hit, range, ~0, QueryTriggerInteraction.Ignore))
+                if (!Owner.RaycastPastSelf(aim.origin, direction, out var hit, range))
                 {
                     Owner.Fx.Tracer(muzzle.position, aim.origin + direction * range);
                     continue;
@@ -32,7 +31,7 @@ namespace Kaos
                 if (hit.rigidbody != null) hit.rigidbody.AddForceAtPosition(direction * hitForce, hit.point, ForceMode.Impulse);
 
                 var health = hit.collider.GetComponentInParent<Health>();
-                if (health == null || health.IsDead) continue;
+                if (health == null || health.IsDead || health == Owner.Health) continue;
                 health.TakeDamage(damage, Owner.gameObject);
                 Owner.Weapons.ReportHit(health.IsDead);
             }
