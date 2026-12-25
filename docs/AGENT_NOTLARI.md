@@ -88,6 +88,15 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 - Garajdan çağrılan sıradan araç yeni bir obje değil, haritadaki uzak bir park yerinin aracıdır (`AracDunya.Cagir`). Bu yüzden online'da kendi numarasıyla eşitlenir. Sahiplik için özel mesaj 151, E93 kapak ve tavanı için 150 kullanılır.
 - `AracHasar.Vur` yeri ve yönü aracın kendi ekseninde, şiddeti 0-1 ister. Dünya koordinatı verirsen araç paramparça olur.
 
+### F-16
+- Model, doku ve ses: `ArtSource/f16/{f16,doku,sesler}.py`. Prefab: menüden "KAOS/F16 Kur", ardından "KAOS/Garaj Kur". İkisini de Play kapalıyken çalıştır; Play'de çalışırsa kod yeniden yüklenir ve oyun bozulur.
+- Yerde ortak araç fiziği sürer, havada `F16Ucus` hızı ve dönüşü kendisi verir. Kumanda War Thunder'daki fareyle nişan gibidir: `Nisan` dairenin yönü, `Bakis` onu gecikmeyle izleyen kamera, uçak burnunu `Nisan`'a kendisi getirir.
+- `Arac.OzelSurus`: kendi göstergesi ve kamerası olan araç. `Arac.CikisKapali`: E ile inilmez.
+- Atlayan oyuncu uçağın üstüne ışınlanır ve birkaç saniye uçakla çarpışmaz; yoksa arkadan gelen uçak oyuncuyu öldürür.
+- Uzaktaki park araçlarının çarpışması yoktur, yalnızca çizimdir. Uzaktan vuran silah önce `AracDunya.ParktakiniYap(yer, yarıçap)` çağırmalı.
+- `CombatFx.Tracer` izi yaya için incedir, uzak kameradan görünmez; uçakta `F16Dunya.Izler` kullanılır.
+- Ağ paketi ilk baytı 152 (yalnızca atış görüntüsü).
+
 ## Gece ve gündüz
 
 - Saat `Kaos.GeceGunduz.Zaman.Saat` (0-24), karanlık `Zaman.Gece` (0 gündüz, 1 gece). Testte `Zaman.Ayarla(22f)`.

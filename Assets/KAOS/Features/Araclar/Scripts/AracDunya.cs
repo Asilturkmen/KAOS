@@ -188,6 +188,44 @@ namespace Kaos.Araclar
             return a;
         }
 
+        /// <summary>Bakılan yöne en yakın, çizim hâlindeki park etmiş araç. enAzCos: yön ile araç arasındaki açının en küçük kosinüsü.</summary>
+        public bool ParkBul(Vector3 bas, Vector3 yon, float enAzCos, float menzil, out Vector3 yer)
+        {
+            yer = default;
+            var bulundu = false;
+            foreach (var p in parklar)
+            {
+                if (p.gercek != null) continue;
+                var fark = p.yer - bas;
+                var u = fark.magnitude;
+                if (u > menzil || u < 1f) continue;
+                var c = Vector3.Dot(yon, fark / u);
+                if (c <= enAzCos) continue;
+                enAzCos = c;
+                yer = p.yer;
+                bulundu = true;
+            }
+            return bulundu;
+        }
+
+        /// <summary>Verilen yerde duran çizim aracı gerçeğe çevirir (uzaktan vurulunca). Yoksa null.</summary>
+        public Arac ParktakiniYap(Vector3 yer, float yaricap)
+        {
+            foreach (var p in parklar)
+            {
+                if (p.gercek != null || (p.yer - yer).sqrMagnitude > yaricap * yaricap || Dolu(p)) continue;
+                Gerceklestir(p);
+                return p.gercek;
+            }
+            return null;
+        }
+
+        /// <summary>Uzakta patlayan bombanın çevresindeki araçlar da hasar alsın: en çok altısını gerçeğe çevirir.</summary>
+        public void ParktakileriYap(Vector3 yer, float yaricap)
+        {
+            for (var i = 0; i < 6; i++) if (ParktakiniYap(yer, yaricap) == null) return;
+        }
+
         /// <summary>Gerçek aracı hemen park yerine döndürür.</summary>
         public void ParkaDondur(Arac a)
         {

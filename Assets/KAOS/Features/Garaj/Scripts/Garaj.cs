@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Kaos.Araclar;
 using Kaos.E93;
 using Kaos.F1;
+using Kaos.F16;
 using Kaos.Online;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,7 +26,7 @@ namespace Kaos.Garaj
         }
 
         const byte Paket = 151;
-        const int Sutun = 4, EnCokCagrilan = 4;
+        const int Sutun = 5, EnCokCagrilan = 4;
         const float KartEn = 204f, KartBoy = 150f, Ara = 12f, Kenar = 24f, Ust = 72f;
 
         [SerializeField] Secenek[] secenekler;
@@ -120,15 +121,17 @@ namespace Kaos.Garaj
         // ------------------------------------------------------------ çağırma
         void Cagir(Secenek s)
         {
-            var ozel = s.tip == "F1" ? F1Dunya.Araba : s.tip == "E93" ? E93Dunya.Araba : null;
+            var ozel = s.tip == "F1" ? F1Dunya.Araba : s.tip == "E93" ? E93Dunya.Araba : s.tip == "F16" ? F16Dunya.Araba : null;
             if (ozel != null && ozel == Arac.Surulen) { Uyar("Zaten içindesin"); return; }
             if (ozel != null && ozel.Mesgul) { Uyar($"{s.ad} şu an başkasında"); return; }
-            if (!YerBul(s.boyut, ozel != null ? ozel.Fizik.Govde : null, out var yer, out var yon)) { Uyar("Burada araba için yer yok, açığa çık"); return; }
+            if (!YerBul(s.boyut, ozel != null ? ozel.Fizik.Govde : null, out var yer, out var yon)) { Uyar("Burada yer yok, açığa çık"); return; }
             if (ozel != null)
             {
                 Ustlen(ozel);
                 ozel.Kur(null, yer, yon);
                 ozel.Cagrildi();
+                var uzak = Vector3.Distance(yer, KaosPlayer.Local.transform.position);
+                if (s.boyut.x > 5f && uzak > 20f) Uyar($"{s.ad} {Mathf.RoundToInt(uzak)} m ötede, haritadaki yıldıza bak");
                 return;
             }
             var a = AracDunya.Instance.Cagir(s.tip, yer, yon, Ustlen);
@@ -176,12 +179,20 @@ namespace Kaos.Garaj
             yon = bakis * Quaternion.Euler(0f, 90f, 0f);
             foreach (var z in new[] { yan + 0.6f, yan + 2.6f, yan + 5f })
                 if (Uygun(bas, yer = bas + bakis * new Vector3(0f, 0f, z), yon, boyut, kendi, out yer.y)) return true;
+            if (boyut.x > 5f)   // uçak dar yere sığmaz: çevredeki en yakın açıklığa konur, burnu boşluğa bakar
+                for (var uzak = 12f; uzak <= 90f; uzak += 6f)
+                    for (var i = 0; i < 12; i++)
+                    {
+                        var d = Quaternion.Euler(0f, bakis.eulerAngles.y + (i % 2 == 0 ? 15f : -15f) * i, 0f);
+                        for (var j = 0; j < 4; j++)
+                            if (Uygun(bas, yer = bas + d * new Vector3(0f, 0f, uzak), yon = d * Quaternion.Euler(0f, 45f * j, 0f), boyut, kendi, out yer.y, false)) return true;
+                    }
             yer = default;
             return false;
         }
 
         /// <summary>Zemin düz mü, araç sığıyor mu, arada duvar var mı?</summary>
-        bool Uygun(Vector3 bas, Vector3 yer, Quaternion yon, Vector3 boyut, Rigidbody kendi, out float y)
+        bool Uygun(Vector3 bas, Vector3 yer, Quaternion yon, Vector3 boyut, Rigidbody kendi, out float y, bool gorunsun = true)
         {
             y = 0f;
             if (!Zemin(yer, kendi, out var orta) || Mathf.Abs(orta - bas.y) > 1.2f) return false;
@@ -195,7 +206,7 @@ namespace Kaos.Garaj
             var ust = Mathf.Max(boyut.y, 1.1f);
             var n = Physics.OverlapBoxNonAlloc(yer + Vector3.up * (ust * 0.5f + 0.17f), new Vector3(boyut.x * 0.5f + 0.05f, ust * 0.5f - 0.17f, boyut.z * 0.5f + 0.05f), temas, yon, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < n; i++) if (kendi == null || temas[i].attachedRigidbody != kendi) return false;
-            return !Physics.Linecast(bas + Vector3.up * 1.2f, yer + Vector3.up * 0.9f, out var h, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            return !gorunsun || !Physics.Linecast(bas + Vector3.up * 1.2f, yer + Vector3.up * 0.9f, out var h, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 || h.rigidbody != null && (h.rigidbody == kendi || Arac.Surulen != null && h.rigidbody == Arac.Surulen.Fizik.Govde);
         }
 

@@ -15,7 +15,7 @@ namespace Kaos.Garaj
         // tür, boya numarası
         static readonly (string tip, int boya)[] Sira =
         {
-            ("E93", 0), ("F1", 0), ("Spor", 3), ("Sedan", 1), ("Hatch", 4), ("Suv", 2), ("Pikap", 5), ("Panelvan", 0), ("Taksi", 0), ("Guvenlik", 0), ("DaVinci", 0), ("Otobus", 0),
+            ("F16", 0), ("E93", 0), ("F1", 0), ("Spor", 3), ("Sedan", 1), ("Hatch", 4), ("Suv", 2), ("Pikap", 5), ("Panelvan", 0), ("Taksi", 0), ("Guvenlik", 0), ("DaVinci", 0), ("Otobus", 0),
         };
 
         [MenuItem("KAOS/Garaj Kur")]
@@ -50,7 +50,7 @@ namespace Kaos.Garaj
                     {
                         prefab = AssetDatabase.FindAssets("t:Prefab", new[] { $"Assets/KAOS/Features/{tip}" }).Select(AssetDatabase.GUIDToAssetPath)
                             .Select(AssetDatabase.LoadAssetAtPath<GameObject>).Select(x => x.GetComponent<Arac>()).First(x => x != null);
-                        boyut = tip == "F1" ? new Vector3(2.04f, 1.1f, 5.5f) : new Vector3(1.8f, 1.4f, 4.6f);
+                        boyut = tip == "F16" ? new Vector3(10.2f, 5.1f, 15.2f) : tip == "F1" ? new Vector3(2.04f, 1.1f, 5.5f) : new Vector3(1.8f, 1.4f, 4.6f);
                     }
                     var s = liste.GetArrayElementAtIndex(i);
                     s.FindPropertyRelative("tip").stringValue = tip;

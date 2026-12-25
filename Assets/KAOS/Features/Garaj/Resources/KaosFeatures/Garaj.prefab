@@ -45,6 +45,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.Garaj.Garaj
   secenekler:
+  - tip: F16
+    ad: F-16
+    resim: {fileID: 2800000, guid: 9e17b5b7419bba04c8bdc43dc97c46a0, type: 3}
+    boyut: {x: 10.2, y: 5.1, z: 15.2}
   - tip: E93
     ad: BMW 335i Cabrio
     resim: {fileID: 2800000, guid: a34b3bdee2e1432428cc72f6e9473f4c, type: 3}

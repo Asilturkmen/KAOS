@@ -92,6 +92,10 @@ namespace Kaos.Araclar
         public bool Mesgul { get; set; }
         /// <summary>Bu araca özel tuşun ipucu satırındaki yazısı, örneğin "F tavan".</summary>
         public string EkTus { get; set; }
+        /// <summary>Uçak gibi kendi göstergesi ve sürüşü olan araç: ortak gösterge çizilmez, R ile düzeltilmez.</summary>
+        public bool OzelSurus { get; set; }
+        /// <summary>E ile inilemez (havadaki uçak: E dümendir, kendi atlama tuşu vardır).</summary>
+        public bool CikisKapali { get; set; }
 
         public string Prompt => Yandi || Mesgul || Surulen != null ? null : Calindi ? $"Bin: {ad}" : $"Çal: {ad}";
 
@@ -243,10 +247,10 @@ namespace Kaos.Araclar
             KornaCaliyor = acik && k.hKey.isPressed;
             if (!acik) return;
             if (k.lKey.wasPressedThisFrame) Farlar = !Farlar;
-            if (k.cKey.wasPressedThisFrame) AracDunya.Instance.Kamera.Degistir();
-            if (k.rKey.wasPressedThisFrame) Duzelt();
+            if (k.cKey.wasPressedThisFrame && !OzelSurus) AracDunya.Instance.Kamera.Degistir();
+            if (k.rKey.wasPressedThisFrame && (!OzelSurus || Fizik.YerdekiTeker > 0 || Fizik.Govde.linearVelocity.sqrMagnitude < 9f)) Duzelt();
             if (yolcuKapisi && k.fKey.wasPressedThisFrame && binis == null) { kapiAcik = !kapiAcik; AracDunya.Instance.Ses.Cal(kapiAcSesi, transform.position); }
-            if (k.eKey.wasPressedThisFrame && Time.time > binisSaati + 0.7f) In();
+            if (k.eKey.wasPressedThisFrame && !CikisKapali && Time.time > binisSaati + 0.7f) In();
         }
 
         static float Eksen(UnityEngine.InputSystem.Controls.KeyControl arti, UnityEngine.InputSystem.Controls.KeyControl eksi) => (arti.isPressed ? 1f : 0f) - (eksi.isPressed ? 1f : 0f);

@@ -13,7 +13,7 @@ namespace Kaos.Araclar
         {
             var a = Arac.Surulen;
             if (a != son) { son = a; binis = Time.time; }
-            if (a == null || KaosPlayer.Local == null || KaosPlayer.Local.MenuOpen || Event.current.type != EventType.Repaint) return;
+            if (a == null || a.OzelSurus || KaosPlayer.Local == null || KaosPlayer.Local.MenuOpen || Event.current.type != EventType.Repaint) return;
             hiz ??= new GUIStyle(GUI.skin.label) { fontSize = 54, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerRight };
             kucuk ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.LowerRight };
             orta ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter };

@@ -16,7 +16,7 @@ Buna göre davran:
 - Unity **6000.7.0f1**, URP, yeni Input System (`Keyboard.current`, `Mouse.current`). Eski `Input.GetKey` çalışmaz.
 - Oyun tek başına da online da oynanır (`Features/Online`, Netcode for GameObjects + Unity Relay). Başka oyuncuların görmesi gereken bir şey yaparsan `OnlineSistemi.Ornek.OzelGonder` / `OzelGeldi` kullan. Kod değişince oyun sürümü değişir; farklı sürümler aynı odada buluşamaz.
 - Görünüm: stilize, yumuşak hatlı, hafif çizgi film. Ortak renkler `Core/Models/Materials` içinde. Modeller `ArtSource/` içindeki betiklerle Blender'da üretilir.
-- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, M (büyük harita), B (üçüncü şahıs), V, Tab, F1 (garaj, araç çağırır), 1-9, Esc, fare. Araçta ayrıca L (far), F (otobüs kapısı, BMW 335i tavanı); H korna, C kamera, R düzelt olur. Yeni özellikte bunlarla çakışan tuş seçme.
+- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, M (büyük harita), B (üçüncü şahıs), V, Tab, F1 (garaj, araç çağırır), 1-9, Esc, fare. Araçta ayrıca L (far), F (otobüs kapısı, BMW 335i tavanı); H korna, C kamera, R düzelt olur. F-16'da: Q E dümen, J atlama, Shift art yakıcı, C basılı serbest bakış. Yeni özellikte bunlarla çakışan tuş seçme.
 - Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 2000 x 2000 m, merkez `(0, 0, 0)`, zemin `y = 0`. Merkezin 18 m çevresinde kafe var. Rastgele yer seçerken `KaosGame.RandomPoint` kullan, bina ve kafenin içine düşmez.
 
 ```
@@ -45,6 +45,7 @@ Assets/KAOS/
 - `Kaos.Silahlar`: yakın dövüş için `YakinSilah`, atılan patlayıcı için `ElBombasi` / `Bomba` örnek alınabilir.
 - `Kaos.Araclar`: haritadaki araçlar çalınıp sürülür. `Arac.Surulen` oyuncunun sürdüğü araçtır (yayaysa null). Aracı kodla sürmek için `arac.Sur(gaz, yön, elFreni)`, hasar için üstündeki `Health`. Çarpan araç ezilir ve parça döker (`AracHasar`). Yeni araç yapacaksan bu sistemi kullan.
 - `Kaos.Garaj`: F1 tuşuyla açılan araç listesi. Yeni araç türü eklersen `GarajKur.Sira` listesine yaz ve menüden "KAOS/Garaj Kur" çalıştır, resmi kendisi çeker.
+- `Kaos.F16`: uçan savaş jeti (garajda). Park etmiş, yalnızca çizilen araçları uzaktan vurmak için `AracDunya.ParktakiniYap` / `ParkBul` kullan.
 - `Kaos.BinaIci`: içi gezilen binalar (Prime Living yurdu, Bilgisayar Mühendisliği). Yeni bina içi `ArtSource/icler/BENIOKU.md`'deki yolla eklenir; kapı için `Kapi`, oturulacak yer için `Otur`, asansör için `Asansor` hazır.
 - `Kaos.Minimap`: haritada görünmesini istediğin şey için `Minimap.Ekle(...)`, kaldırmak için `Minimap.Sil(...)`.
 - `Kaos.GeceGunduz.Zaman`: oyunun saati (`Saat`, 0-24) ve karanlık (`Gece`, 0-1). Geceye göre davranacak şey bunu okur.
