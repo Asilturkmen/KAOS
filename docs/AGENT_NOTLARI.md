@@ -136,6 +136,13 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 
 - Birinci şahıs kolları `Features/Kollar`: eşya prefab'ındaki `_SagEl` / `_SolEl` mesh'leri artık yalnız "el burada" işaretidir, oyunda gizlenir ve yerine bükülen gerçek kollar gelir. Yeni eşya ekleyince menüden "KAOS/Kolları kur": avucu yüzeye oturtur, parmakları değene kadar kapatır. Yeni el adı `KolKur.Tablo`'ya eklenir. Eli oynarken başka yere götürmek için `Kollar.Kavra(...)`.
 
+### Silah sesleri
+
+- Atış, şarjör ve patlama sesleri CC0 gerçek kayıtlardır; `ArtSource/silahlar/gercek_sesler.py` keser, sıkıştırır ve animasyonun anlarına oturtur. Kaynaklar `Features/Silahlar/KAYNAK.txt` içinde.
+- Aynı silahın birden çok atış kaydı `Weapon` içindeki `shotVariations` listesine konur, sırayla çalınır.
+- Seri ateşli silahta kuyruğu kısık tut: 10 atış/sn üst üste binince ses 1'i aşıp cızırdar. Betikle 30 atışı toplayıp tepeyi ölç.
+- Editörde ses kapalıysa (Game penceresindeki Mute) `AudioListener.GetOutputData` hep 0 döner.
+
 ## Unity tuzakları
 
 - Basamak çıkan karakterin kapsülü 0,4 m yükselir: kapı üstü çarpışması zeminden 2,6 m'nin altındaysa eşikte takılır.

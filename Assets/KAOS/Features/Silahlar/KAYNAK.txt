@@ -1,4 +1,10 @@
 Poly Haven (https://polyhaven.com), CC0:
 - bolt_action_rifle_7_62, antique_katana_01, sledgehammer_01, stick_grenade (model ve dokular)
 - black_walnut_veneer_01 (ceviz dokusu, Textures/ceviz_*)
-Çifte modeli ve bütün sesler bu repodaki betiklerle üretildi: ArtSource/silahlar.
+Çifte modeli ile katana, balyoz ve bomba atma sesleri bu repodaki betiklerle üretildi: ArtSource/silahlar.
+
+Atış, şarjör, mekanizma ve bomba patlama sesleri (Core/Audio içindeki Tufek, Tabanca, Sarjor, Bos dahil) CC0 gerçek kayıtlardan ArtSource/silahlar/gercek_sesler.py ile hazırlandı:
+- The Free Firearm Sound Library, Ben Jaszczak ve ekibi: https://opengameart.org/content/the-free-firearm-sound-library
+- Gun reload sounds, SpringySpringo: https://opengameart.org/content/gun-reload-sounds
+- Shotgun Reload Sound effects: https://opengameart.org/content/shotgun-reload-sound-effects
+- Gun reload sound effects: https://opengameart.org/content/gun-reload-sound-effects

@@ -34,6 +34,8 @@ namespace Kaos
         [SerializeField] Transform slide;
         [SerializeField] float slideTravel = 0.045f;
         [SerializeField] AudioClip shotSound;
+        [Tooltip("Aynı silahın başka atış kayıtları; seri atış tekdüze duyulmasın diye sırayla çalınır")]
+        [SerializeField] AudioClip[] shotVariations;
         [SerializeField] AudioClip reloadSound;
         [SerializeField] AudioClip emptySound;
 
@@ -103,6 +105,19 @@ namespace Kaos
             Pose(Time.deltaTime);
         }
 
+        int shotIndex;
+
+        /// <summary>Sıradaki atış sesi. Online oyunda uzak oyuncunun silahı da buradan alır.</summary>
+        public AudioClip ShotSound
+        {
+            get
+            {
+                if (shotVariations == null || shotVariations.Length == 0) return shotSound;
+                shotIndex = (shotIndex + Random.Range(1, shotVariations.Length + 1)) % (shotVariations.Length + 1);
+                return shotIndex == 0 ? shotSound : shotVariations[shotIndex - 1];
+            }
+        }
+
         void TryFire(bool pressed)
         {
             if (IsReloading || Time.time < nextShot) return;
@@ -125,7 +140,7 @@ namespace Kaos
             slideBack = 1f;
             StayReady(0.7f);
             flashUntil = Time.time + 0.04f;
-            Owner.Sounds.Play(shotSound, 0.7f, 0.06f);
+            Owner.Sounds.Play(ShotSound, 0.7f, 0.035f);
         }
 
         protected void StartReload()

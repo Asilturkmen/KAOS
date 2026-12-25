@@ -727,7 +727,10 @@ MonoBehaviour:
   slide: {fileID: 0}
   slideTravel: 0.045
   shotSound: {fileID: 8300000, guid: 1afccb65ed714b24ab737f8cb2e2f7d5, type: 3}
-  reloadSound: {fileID: 8300000, guid: 47272df98abf5a5499bc1bb5b1bf410b, type: 3}
+  shotVariations:
+  - {fileID: 8300000, guid: 7b94aac560eb04c4b9882e6f78480509, type: 3}
+  - {fileID: 8300000, guid: 15e2db6a174b95d4095bab2c0e7b9d50, type: 3}
+  reloadSound: {fileID: 8300000, guid: 30f45740aa064b7419b7d3a7de800dfc, type: 3}
   emptySound: {fileID: 8300000, guid: 1f8dac933c595d7488b422e7ed8ca856, type: 3}
   damage: 20
   range: 500

@@ -128,7 +128,8 @@ namespace Kaos.Online
         void AtisGoster()
         {
             var klip = SilahSesiBul?.Invoke(silah);
-            if (klip != null) ses.PlayOneShot(klip, 0.7f);
+            foreach (var s in KaosPlayer.Local.Weapons.All) if (s.DisplayName == silah && s.ShotSound is { } atis) klip = atis;
+            if (klip != null) ses.PlayOneShot(klip, 0.8f);
             var yon = Quaternion.Euler(durum.Egim, durum.Yon, 0f) * Vector3.forward;
             var goz = transform.position + Vector3.up * (durum.Var(OyuncuDurumu.Bayrak.Egik) ? 1.05f : 1.65f);
             var bas = goz + yon * 0.6f;
