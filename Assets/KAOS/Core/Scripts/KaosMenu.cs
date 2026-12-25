@@ -166,7 +166,7 @@ namespace Kaos
         static readonly (string tus, string is_)[] Yaya =
         {
             ("W A S D", "Koş"), ("Ctrl", "Yürü"), ("Shift", "Kay"), ("C", "Eğil"), ("Space", "Zıpla"), ("Sol / sağ tık", "Ateş / nişan"), ("R", "Şarjör"), ("1-9", "Silah seç"),
-            ("H", "Silahı sırta as"), ("E", "Kullan, araca bin"), ("B", "Üçüncü şahıs kamera"), ("M", "Büyük harita"), ("T", "F1 arabasını çağır"), ("V", "Bas konuş (online)"), ("Tab", "Skor (online)"),
+            ("H", "Silahı sırta as"), ("E", "Kullan, araca bin"), ("B", "Üçüncü şahıs kamera"), ("M", "Büyük harita"), ("F1", "Garaj: araç çağır"), ("V", "Bas konuş (online)"), ("Tab", "Skor (online)"),
         };
         static readonly (string tus, string is_)[] Aracta =
         {

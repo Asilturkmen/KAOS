@@ -173,11 +173,11 @@ namespace Kaos.Kollar
                 if (y.Tutus == null) r.enabled = true;   // tanınmayan eşya eski eliyle görünür
                 else y.Kol.Buk(y.Tutus.parmak, 1f);
             }
-            Boya();
+            Boya(oyuncu, cizim, blok);
         }
 
         /// <summary>Kumaş, karakterin montuyla aynı renkte olur (kıyafet değişince de).</summary>
-        void Boya()
+        internal static void Boya(KaosPlayer oyuncu, Renderer cizim, MaterialPropertyBlock blok)
         {
             foreach (var r in oyuncu.Character.GetComponentsInChildren<Renderer>(true))
             {

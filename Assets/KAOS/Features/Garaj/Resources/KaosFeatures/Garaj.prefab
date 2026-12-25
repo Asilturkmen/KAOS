@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &9173946931282214925
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7706355879703333775}
+  - component: {fileID: 5627428646768282031}
+  m_Layer: 0
+  m_Name: Garaj
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7706355879703333775
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9173946931282214925}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5627428646768282031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9173946931282214925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8beb7f4c6d7e162449089b6e9f4dc676, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Garaj.Garaj
+  secenekler:
+  - tip: E93
+    ad: BMW 335i Cabrio
+    resim: {fileID: 2800000, guid: a34b3bdee2e1432428cc72f6e9473f4c, type: 3}
+    boyut: {x: 1.8, y: 1.4, z: 4.6}
+  - tip: F1
+    ad: "F1 Arabas\u0131"
+    resim: {fileID: 2800000, guid: d5bd191df610b7d4d8eef129f66fbba3, type: 3}
+    boyut: {x: 2.04, y: 1.1, z: 5.5}
+  - tip: Spor
+    ad: Spor Araba
+    resim: {fileID: 2800000, guid: a772ff3d98177e449b0971c600e1b4e5, type: 3}
+    boyut: {x: 1.8, y: 1.24, z: 4.34}
+  - tip: Sedan
+    ad: Sedan
+    resim: {fileID: 2800000, guid: f138c386bda818c429056cb4a1a18926, type: 3}
+    boyut: {x: 1.76, y: 1.42, z: 4.42}
+  - tip: Hatch
+    ad: Hatchback
+    resim: {fileID: 2800000, guid: 528b7050bdb02b54298951774ddb6696, type: 3}
+    boyut: {x: 1.7, y: 1.49, z: 3.75}
+  - tip: Suv
+    ad: SUV
+    resim: {fileID: 2800000, guid: c99d989466ab14540b34e5703b9abc3d, type: 3}
+    boyut: {x: 1.8, y: 1.67, z: 4.2799997}
+  - tip: Pikap
+    ad: Pikap
+    resim: {fileID: 2800000, guid: a334a23aab5bef3458bd0c9c8021abee, type: 3}
+    boyut: {x: 1.82, y: 1.72, z: 5.0600004}
+  - tip: Panelvan
+    ad: Panelvan
+    resim: {fileID: 2800000, guid: 55b62272d976092488071cdb2a53c4e3, type: 3}
+    boyut: {x: 1.76, y: 1.8, z: 4.16}
+  - tip: Taksi
+    ad: Taksi
+    resim: {fileID: 2800000, guid: 41543c1ed7c5d56468ddeb4cd0ccad68, type: 3}
+    boyut: {x: 1.76, y: 1.42, z: 4.42}
+  - tip: Guvenlik
+    ad: "DA\xDC G\xFCvenlik"
+    resim: {fileID: 2800000, guid: 7fccdf7f714e3764ba758907ada2ec3d, type: 3}
+    boyut: {x: 1.8, y: 1.67, z: 4.2799997}
+  - tip: DaVinci
+    ad: DA VINCI
+    resim: {fileID: 2800000, guid: c46b393cec2042949b57d562fea7083b, type: 3}
+    boyut: {x: 1.36, y: 1.31, z: 2.6599998}
+  - tip: Otobus
+    ad: "DA\xDC Otob\xFCs\xFC"
+    resim: {fileID: 2800000, guid: 6d9015c5f0c48574e9b13b333c909da8, type: 3}
+    boyut: {x: 2.52, y: 3.1, z: 11.96}

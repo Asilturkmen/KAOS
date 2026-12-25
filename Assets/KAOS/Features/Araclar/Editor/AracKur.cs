@@ -26,6 +26,7 @@ namespace Kaos.Araclar.Editor
             public Vector2 perde = new(0.5f, 2.5f);
             public Vector3 minder;           // koltuk minderinin üst ortası
             public Bounds[] kutular;
+            public string malzeme;   // kendi malzemeleri olan araç: klasör ve ad öneki
         }
 
         static Bounds Kutu(float en, float alt, float ust, float arka, float on) => new(new Vector3(0f, (alt + ust) / 2f, (arka + on) / 2f), new Vector3(en, ust - alt, on - arka));
@@ -52,12 +53,16 @@ namespace Kaos.Araclar.Editor
         }
 
         /// <summary>Yalnız verilen aracın prefab'ını kurar.</summary>
-        public static Arac TekKur(string ad)
+        /// <summary>Arkadaşın BMW E93 335i Cabrio'su (Features/E93). Park listesine girmez, haritada tektir; E93Kur kurar.</summary>
+        static Ozellik E93() => new() { motorC = 1.12f, tutunmaC = 1.05f, model = "E93", gorunenAd = "BMW 335i Cabrio", motor = "MotorSpor", malzeme = "Assets/KAOS/Features/E93/Materials/E93_", kutle = 1710, guc = 306, ivme = 8.6f, azamiHiz = 72, arkaPay = 1f, vites = 6, yay = 0.07f, agirlik = 0.42f, surucuBoyu = 0.82f, tutunma = 1.28f, fren = 12f, denge = 0.8f, kameraY = 1.3f, egim = 65f, perde = new(.45f, 2.4f), minder = new(-0.37f, 0.47f, -0.36f), kutular = new[] { Kutu(1.76f, 0.24f, 0.93f, -2.40f, 2.12f), Kutu(1.22f, 0.93f, 1.36f, -1.55f, 0.35f) } };
+
+        /// <summary>Tek araç kurar. klasor: prefab'ın yazılacağı yer, boşsa Araclar/Prefabs.</summary>
+        public static Arac TekKur(string ad, string klasor = null)
         {
             IceAktar();
             var mal = Malzemeler();
-            Directory.CreateDirectory(K + "Prefabs");
-            var a = PrefabKur(ad, Ozellikler()[ad], mal);
+            Directory.CreateDirectory(klasor ?? K + "Prefabs");
+            var a = PrefabKur(ad, ad == "E93" ? E93() : Ozellikler()[ad], mal, klasor);
             AssetDatabase.SaveAssets();
             return a;
         }
@@ -133,7 +138,7 @@ namespace Kaos.Araclar.Editor
             return m;
         }
 
-        static void Saydam(Material m, bool eklemeli = false)
+        internal static void Saydam(Material m, bool eklemeli = false)
         {
             m.SetFloat("_Surface", 1f);
             m.SetFloat("_Blend", eklemeli ? 2f : 0f);
@@ -241,7 +246,7 @@ namespace Kaos.Araclar.Editor
 
         static Material[] Mal(MeshRenderer r, Dictionary<string, Material> mal) => r.sharedMaterials.Select(m => mal[m.name.Split('.')[0] == "Boya" ? "Boya0" : m.name.Split('.')[0]]).ToArray();
 
-        static Arac PrefabKur(string ad, Ozellik o, Dictionary<string, Material> mal)
+        static Arac PrefabKur(string ad, Ozellik o, Dictionary<string, Material> mal, string klasor = null)
         {
             var model = Model(o.model);
             var nokta = File.ReadAllLines(K + "Models/" + o.model + ".txt").Select(s => s.Split(' ')).Where(s => s.Length >= 4).ToDictionary(s => s[0], s => new Vector3(F(s[1]), F(s[2]), F(s[3])));
@@ -253,10 +258,12 @@ namespace Kaos.Araclar.Editor
                 var r = model[kaynak];
                 t.gameObject.AddComponent<MeshFilter>().sharedMesh = r.GetComponent<MeshFilter>().sharedMesh;
                 var q = t.gameObject.AddComponent<MeshRenderer>();
-                q.sharedMaterials = Mal(r, mal);
+                q.sharedMaterials = o.malzeme == null ? Mal(r, mal) : r.sharedMaterials.Select(m => Ozel(m.name.Split('.')[0])).ToArray();
                 q.shadowCastingMode = golge ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 return q;
             }
+
+            Material Ozel(string isim) => AssetDatabase.LoadAssetAtPath<Material>(o.malzeme + isim.Replace("E93_", "") + ".mat") ?? mal[isim];
 
             var rb = kok.AddComponent<Rigidbody>();
             rb.mass = o.kutle;
@@ -279,8 +286,10 @@ namespace Kaos.Araclar.Editor
                 var t = Bos(n, yer);
                 yakin.Add(Parca(o.model + "_" + n, t));
                 ezilen.Add((yakin[^1], ParcaTuru.Kapi));
-                kapilar.Add((t, n == "Kapi" ? -62f : n.EndsWith("A") ? 86f : -86f));
+                kapilar.Add((t, n == "Kapi" ? yer.x < 0f ? 62f : -62f : n.EndsWith("A") ? 86f : -86f));
             }
+            // iç döşeme ve motor ayrı mesh olabilir
+            foreach (var n in new[] { "Ic", "Motor" }) if (model.ContainsKey(o.model + "_" + n)) { yakin.Add(Parca(o.model + "_" + n, Bos(n, Vector3.zero), false)); ezilen.Add((yakin[^1], ParcaTuru.Sabit)); }
             // kopabilen parçalar: modelde hangisi ayrılmışsa
             foreach (var n in KopanParcalar)
             {
@@ -288,7 +297,7 @@ namespace Kaos.Araclar.Editor
                 if (!nokta.TryGetValue("Parca_" + n, out var yer)) throw new System.Exception(o.model + ".txt içinde Parca_" + n + " satırı yok");
                 var cam = n.StartsWith("Cam");
                 yakin.Add(Parca(o.model + "_" + n, Bos(n, yer), !cam));
-                ezilen.Add((yakin[^1], cam ? ParcaTuru.Cam : System.Enum.GetValues(typeof(ParcaTuru)).Cast<ParcaTuru>().First(t => n.StartsWith(t.ToString()))));
+                ezilen.Add((yakin[^1], cam ? ParcaTuru.Cam : n.StartsWith("Tavan") ? ParcaTuru.Sabit : System.Enum.GetValues(typeof(ParcaTuru)).Cast<ParcaTuru>().First(t => n.StartsWith(t.ToString()))));
             }
             var tekerler = new List<Transform>();
             for (var i = 0; i < 4; i++) { var t = Bos("Teker" + i, nokta["Teker" + i]); yakin.Add(Parca(o.model + "_Teker", t)); tekerler.Add(t); if (i % 2 == 0) t.localRotation = Quaternion.Euler(0f, 180f, 0f); }
@@ -358,15 +367,15 @@ namespace Kaos.Araclar.Editor
             so = new SerializedObject(a);
             var kp = so.FindProperty("kapilar");
             kp.arraySize = kapilar.Count;
-            for (var i = 0; i < kapilar.Count; i++) { var t = kp.GetArrayElementAtIndex(i); t.FindPropertyRelative("mentese").objectReferenceValue = kapilar[i].Item1; t.FindPropertyRelative("aciklik").floatValue = kapilar[i].Item2; if (kapilar[i].Item1.name == "Kapi") t.FindPropertyRelative("ayna").objectReferenceValue = kok.transform.Find("AynaSag"); }
+            for (var i = 0; i < kapilar.Count; i++) { var t = kp.GetArrayElementAtIndex(i); t.FindPropertyRelative("mentese").objectReferenceValue = kapilar[i].Item1; t.FindPropertyRelative("aciklik").floatValue = kapilar[i].Item2; if (kapilar[i].Item1.name == "Kapi") t.FindPropertyRelative("ayna").objectReferenceValue = kok.transform.Find(kapilar[i].Item1.localPosition.x < 0f ? "AynaSol" : "AynaSag"); }
             so.ApplyModifiedPropertiesWithoutUndo();
             HasarKur(kok, ezilen, orta);
-            var p = PrefabUtility.SaveAsPrefabAsset(kok, K + "Prefabs/" + ad + ".prefab");
+            var p = PrefabUtility.SaveAsPrefabAsset(kok, (klasor ?? K + "Prefabs/") + ad + ".prefab");
             Object.DestroyImmediate(kok);
             return p.GetComponent<Arac>();
         }
 
-        static readonly string[] KopanParcalar = { "Kaput", "Bagaj", "TamponOn", "TamponArka", "KapiYolcu", "KapiArkaSag", "KapiArkaSol", "AynaSag", "AynaSol", "CamOn", "CamArka", "CamSag", "CamSol" };
+        static readonly string[] KopanParcalar = { "Kaput", "Bagaj", "TamponOn", "TamponArka", "KapiYolcu", "KapiArkaSag", "KapiArkaSol", "AynaSag", "AynaSol", "CamOn", "CamArka", "CamSag", "CamSol", "CamKapiSag", "CamKapiSol", "TavanOn", "TavanOrta", "TavanArka" };
 
         static void HasarKur(GameObject kok, List<(Renderer, ParcaTuru)> ezilen, Renderer orta)
         {
@@ -382,7 +391,7 @@ namespace Kaos.Araclar.Editor
                 var t = dz.GetArrayElementAtIndex(i);
                 t.FindPropertyRelative("gorsel").objectReferenceValue = r.GetComponent<MeshFilter>();
                 t.FindPropertyRelative("tur").enumValueIndex = (int)tur;
-                t.FindPropertyRelative("cam").intValue = System.Array.FindIndex(r.sharedMaterials, m => m.name == "Cam");
+                t.FindPropertyRelative("cam").intValue = System.Array.FindIndex(r.sharedMaterials, m => m.name == "Cam" || m.name.StartsWith("E93_Cam"));
             }
             so.ApplyModifiedPropertiesWithoutUndo();
         }

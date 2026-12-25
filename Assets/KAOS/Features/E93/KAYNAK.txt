@@ -1,0 +1,4 @@
+BMW 335i Cabrio (E93)
+Model, dokular ve sesler: KAOS için sıfırdan üretildi (ArtSource/e93), arabanın sahibinin fotoğraflarına ve BMW'nin yayımladığı ölçülere bakılarak. Dışarıdan alınmış model ya da doku yoktur.
+Kapı ve motor sesleri Features/Araclar'dan gelir, kaynakları orada yazar.
+BMW adı, amblemi ve M işareti BMW AG'nin markasıdır; açık lisanslı değildir, burada yalnızca arabayı benzetmek için kullanılır.

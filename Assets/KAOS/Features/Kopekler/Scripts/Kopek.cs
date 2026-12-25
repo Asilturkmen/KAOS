@@ -13,7 +13,7 @@ namespace Kaos.Kopekler
         public enum Hal : byte { Sakin, Kovaliyor, Olu, Yok, Asili }
 
         const float YurumeHizi = 1.5f, KosmaHizi = 8.9f, AracHizi = 13f;
-        const float KaraTutma = 0.8f, KaraDinlenme = 5f;
+        const float KaraTutma = 0.8f, KaraDinlenme = 60f;
         const float Gorus = 40f, YakinGorus = 15f, SuruUzakligi = 28f;
         const float IsirmaMenzili = 1.55f, IsirmaArasi = 1.15f;
         const float YanAlan = 9f, EnYuksekBasamak = 0.65f, EnYuksekZiplama = 1.35f, Yaricap = 0.3f;
@@ -45,6 +45,9 @@ namespace Kaos.Kopekler
         public Av Avi { get; private set; }
         public Health Can => can;
         public bool Kara => kara;
+        /// <summary>Kara köpek bir araç savurduktan sonra bir dakika kimseye dokunmaz.</summary>
+        bool Dinleniyor => Time.time < dinlenSonu;
+        float dinlenSonu;
         public float Olcek => transform.localScale.x;
         public Collider[] Carpisma => carpisma;
         public float Hiz { get; private set; }
@@ -190,7 +193,7 @@ namespace Kaos.Kopekler
 
         public void Saldir(Av a, bool haber = true)
         {
-            if (!Canli || a == null || Durum is Hal.Kovaliyor or Hal.Asili) return;
+            if (!Canli || a == null || Dinleniyor || Durum is Hal.Kovaliyor or Hal.Asili) return;
             Avi = a;
             a.Goruldu = true;
             izde = false;
@@ -325,17 +328,19 @@ namespace Kaos.Kopekler
             }
         }
 
-        /// <summary>Kara köpek: ağzındaki aracı havaya atar, sonra bir süre dinlenir.</summary>
+        /// <summary>Kara köpek: ağzındaki aracı havaya atar, sonra yuvasına döner ve bir dakika kimseye saldırmaz.</summary>
         void Firlat()
         {
             var arac = Tampon;
-            if (KopekTamponu.Tutunur(arac)) suru.Firlat(this, arac);
-            TamponuBirak();
-            isirSaati = Time.time + KaraDinlenme;
+            if (!KopekTamponu.Tutunur(arac)) { TamponuBirak(); return; }
+            suru.Firlat(this, arac);
+            Tampon = null;
+            Birak();
         }
 
         public void SavurGoster()
         {
+            dinlenSonu = Time.time + KaraDinlenme;   // herkeste: odayı kuran değişse de süre sürer
             govde.Savur();
             agiz.PlayOneShot(havlama[0], 1f);
         }

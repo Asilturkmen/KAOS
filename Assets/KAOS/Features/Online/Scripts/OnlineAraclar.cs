@@ -129,6 +129,8 @@ namespace Kaos.Online
         {
             foreach (var a in Dunya.Gercekler)
                 if (!kayitlar.ContainsKey((short)a.ParkYeri) && Degisti(a)) { Sahiplen(a); break; }   // liste değişebilir, kalanı sonraki taramada
+            foreach (var s in OzelAraclar.Sabit)
+                if (!kayitlar.ContainsKey(s.Key) && Degisti(s.Value)) { Sahiplen(s.Value); break; }
             if (f1 == null || kayitlar.ContainsKey(F1No)) return;
             if (Degisti(f1) || (f1.transform.position - f1Yeri).sqrMagnitude > 1f) Sahiplen(f1);
         }
@@ -136,6 +138,20 @@ namespace Kaos.Online
         static bool Degisti(Arac a) => a.Calindi || a.Yandi || a.Can.Current < a.Can.Max || a.Fizik.Govde.linearVelocity.sqrMagnitude > 1f;
 
         public void Al(Arac a) => Sahiplen(a);
+
+        /// <summary>Kimsenin sürmediği aracı başka bir oyuncu yanına çağırdı: artık onundur.</summary>
+        public void Devret(short no, ulong kime)
+        {
+            if (!kayitlar.TryGetValue(no, out var k) || k.arac == null || k.arac == Arac.Surulen) return;
+            if (k.benim)
+            {
+                k.benim = false;
+                k.son = new AracDurumu { No = no, Yer = k.arac.transform.position, Yon = k.arac.transform.rotation, Can = k.arac.Can.Current };
+                Kopyala(k, k.son);
+            }
+            k.sahip = kime;
+            k.paket = Time.unscaledTime;
+        }
 
         void Sahiplen(Arac a)
         {
@@ -189,7 +205,7 @@ namespace Kaos.Online
         {
             var sessiz = Time.unscaledTime - k.paket;
             Seslendir(k, sessiz < 1f);
-            // T ile çağrılan boş F1 yerinden zıplar: çağıran yeni sahibidir
+            // Garajdan çağrılan boş F1 yerinden zıplar: çağıran yeni sahibidir
             if (k.no == F1No && !k.son.Suruluyor && (k.arac.transform.position - k.uygulanan).sqrMagnitude > 4f)
             {
                 Sahiplen(k.arac);
@@ -207,7 +223,7 @@ namespace Kaos.Online
             F1Bul();
             if (!kayitlar.TryGetValue(d.No, out var k))
             {
-                var a = d.No == F1No ? f1 : d.No <= TrafikAraclari.Ilk ? TrafikAraclari.Bul?.Invoke(d.No) : d.No < F1No ? OzelAraclar.Bul?.Invoke(d.No) : Dunya.GercekYap(d.No);
+                var a = OzelAraclar.Sabit.TryGetValue(d.No, out var sabit) ? sabit : d.No == F1No ? f1 : d.No <= TrafikAraclari.Ilk ? TrafikAraclari.Bul?.Invoke(d.No) : d.No < F1No ? OzelAraclar.Bul?.Invoke(d.No) : Dunya.GercekYap(d.No);
                 if (a == null) return;
                 k = Ekle(d.No, a);
                 k.sahip = kimden;
@@ -258,7 +274,7 @@ namespace Kaos.Online
         /// <summary>Yanmış kopyanın yerine sağlamı geldi.</summary>
         void Yenile(Kayit k, AracDurumu d)
         {
-            if (k.no == F1No) k.arac.Kur(null, d.Yer, d.Yon);
+            if (k.no == F1No || OzelAraclar.Sabit.ContainsKey(k.no)) k.arac.Kur(null, d.Yer, d.Yon);
             else if (k.no <= TrafikAraclari.Ilk) TrafikAraclari.Kur?.Invoke(k.arac, d.Yer, d.Yon);
             else if (k.no < F1No) OzelAraclar.Kur?.Invoke(k.arac, d.Yer, d.Yon);
             else

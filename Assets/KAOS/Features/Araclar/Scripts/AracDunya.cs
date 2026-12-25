@@ -162,6 +162,32 @@ namespace Kaos.Araclar
             return parklar[parkYeri].gercek;
         }
 
+        /// <summary>
+        /// Verilen türden bir aracı istenen yere getirir. Uzaktaki, kimsenin dokunmadığı bir park yerinden alınır; numarası o yerin
+        /// numarası olduğu için online oyunda ayrıca bir şey göndermek gerekmez. Hepsi kullanılıyorsa null.
+        /// </summary>
+        public Arac Cagir(string tip, Vector3 yer, Quaternion yon, Action<Arac> once = null)
+        {
+            Park sec = null;
+            var enIyi = -1f;
+            foreach (var p in parklar)
+            {
+                if (tipler[p.tip].ad != tip) continue;
+                if (p.gercek != null && (p.gercek == Arac.Surulen || p.gercek.Mesgul)) continue;
+                // önce uzaktaki boştakiler (renk rastgele gelsin), sonra yakındakiler, en son zaten ortada duranlar
+                var puan = UnityEngine.Random.value + (p.gercek != null ? Uzaktan.Contains(p.gercek) ? 0f : 1f : (p.yer - yer).sqrMagnitude > 3600f ? 3f : 2f);
+                if (puan > enIyi) { enIyi = puan; sec = p; }
+            }
+            if (sec == null) return null;
+            if (sec.gercek == null) Gerceklestir(sec);
+            var a = sec.gercek;
+            once?.Invoke(a);
+            a.Kur(boyalar[sec.renk], yer, yon);
+            yananlar.Remove(a);
+            a.Cagrildi();
+            return a;
+        }
+
         /// <summary>Gerçek aracı hemen park yerine döndürür.</summary>
         public void ParkaDondur(Arac a)
         {

@@ -45,7 +45,7 @@ namespace Kaos.Araclar
             if (gecen < 9f)
             {
                 var alfa = Mathf.Clamp01(9f - gecen);
-                var metin = "W S gaz fren   ·   A D direksiyon   ·   Space el freni   ·   C kamera   ·   H korna   ·   L far" + (a.YolcuKapisi ? "   ·   F kapılar" : "") + "   ·   E in";
+                var metin = "W S gaz fren   ·   A D direksiyon   ·   Space el freni   ·   C kamera   ·   H korna   ·   L far" + (a.YolcuKapisi ? "   ·   F kapılar" : a.EkTus != null ? "   ·   " + a.EkTus : "") + "   ·   E in";
                 var g = orta.CalcSize(new GUIContent(metin)).x + 28f;
                 Kutu(new Rect(w / 2f - g / 2f, h - 62f, g, 30f), new Color(0.07f, 0.09f, 0.1f, 0.72f * alfa), 8f);
                 Yaz(new Rect(w / 2f - g / 2f, h - 62f, g, 30f), metin, orta, new Color(1f, 1f, 1f, alfa), false);

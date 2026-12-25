@@ -21,7 +21,7 @@ namespace Kaos.Kopekler
         const float DogmaSuresi = 30f * 60f, LesSuresi = 90f, DogmaUzakligi = 45f;
         const float IsirikHasari = 9f, KaraIsirik = 22f, AracHasari = 3f;
         string IKillerName.KillerName => "Köpekler";
-        const float FirlatmaHizi = 15.5f;   // m/s yukarı: yaklaşık dokuz metre
+        const float FirlatmaHizi = 21.9f;   // m/s yukarı: yaklaşık on sekiz metre
         const float Aralik = 0.1f, TamAralik = 1.5f;
         const int Boy = 14;
 
@@ -248,7 +248,7 @@ namespace Kaos.Kopekler
             // havada yaklaşık bir tam yan takla (ölçüldü)
             var ileri = Vector3.ProjectOnPlane(t.forward, Vector3.up).normalized;
             var sag = Vector3.Cross(Vector3.up, ileri);
-            arac.Firlat(Vector3.up * FirlatmaHizi + sag * (yan * 4.5f) + ileri * 2f, ileri * (-yan * 5.1f) + sag * 0.35f, 5f);
+            arac.Firlat(Vector3.up * FirlatmaHizi + sag * (yan * 4.5f) + ileri * 2f, ileri * (-yan * 3.6f) + sag * 0.25f, 7f);
         }
 
         void Isiril(byte tur)

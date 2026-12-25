@@ -405,6 +405,8 @@ namespace Kaos.Online
         public Arac AracBul(short no) => araclar?.Bul(no);
         /// <summary>Kimsenin sürmediği aracı bu bilgisayar üstlenir.</summary>
         public void AracAl(Arac a) => araclar?.Al(a);
+        /// <summary>Aracı başka bir oyuncu yanına çağırdı, artık onundur.</summary>
+        public void AracDevret(short no, ulong kime) => araclar?.Devret(no, kime);
         /// <summary>Başka bir oyuncu bu noktaya yakın mı?</summary>
         public bool OyuncuYakin(Vector3 yer, float uzaklik)
         {

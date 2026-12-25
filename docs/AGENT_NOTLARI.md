@@ -79,6 +79,15 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 - Sesi Play'de `AudioListener.GetOutputData` ile ölç. Editörün sesi kısıksa (Mute Audio) sonuç -170 dB çıkar.
 - Park yerleri `ArtSource/arac/park.py`'den gelir, `KampusCizer` araç çizmez.
 
+### BMW 335i (E93) ve garaj
+
+- Model `ArtSource/e93/` içinde: `doku.py` (sistem Python'u, yazı ve renk atlası) sonra `blender -b --factory-startup -P ArtSource/e93/e93.py` (FBX), en son Unity menüsünden "KAOS/E93 Kur". Üçünü oyun kapalıyken ve bu sırayla çalıştır: malzeme sırası her aktarımda değişebilir, prefab yenilenmezse kapı yanlış renkte çıkar.
+- Kendi malzemesi olan araç için `AracKur.Ozellik.malzeme` ve `TekKur(ad, klasor)`. Haritada tek olan araç `OzelAraclar.Sabit` sözlüğüne numarasıyla girer (E93 -2), böylece online eşitlenir.
+- Tavanın yolu `E93Tavan.Yol` içindeki pozlardır; parça merkezleri `e93.py` içindeki `piv` ile aynı olmalı. Tavan açıkken uzak model yerine yakın model çizilir.
+- Sürücü görüşündeki eller `Kollar/SurusKollari.cs`: tutuş E93'ün çemberine göre hesaplanır, bütün araçlarda kullanılır (otobüs ve F1 hariç).
+- Garajdan çağrılan sıradan araç yeni bir obje değil, haritadaki uzak bir park yerinin aracıdır (`AracDunya.Cagir`). Bu yüzden online'da kendi numarasıyla eşitlenir. Sahiplik için özel mesaj 151, E93 kapak ve tavanı için 150 kullanılır.
+- `AracHasar.Vur` yeri ve yönü aracın kendi ekseninde, şiddeti 0-1 ister. Dünya koordinatı verirsen araç paramparça olur.
+
 ## Gece ve gündüz
 
 - Saat `Kaos.GeceGunduz.Zaman.Saat` (0-24), karanlık `Zaman.Gece` (0 gündüz, 1 gece). Testte `Zaman.Ayarla(22f)`.

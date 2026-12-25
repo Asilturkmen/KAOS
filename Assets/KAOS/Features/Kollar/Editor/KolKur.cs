@@ -56,6 +56,13 @@ namespace Kaos.Kollar
             ("Fisek_SagEl", "Features/Silahlar/Prefabs/Cifte", "Cifte_Fisek", false, new() { Yuz = V(-.55f, -.83f, 0), Bas = V(-.2f, .1f, .97f), Dirsek = V(.50f, -.45f, -.75f), Kivrim = new[] { (48f, 62f, 40f), (52f, 66f, 42f), (70f, 85f, 55f), (74f, 88f, 55f) }, Sar = (20, 12, 35, 40) }),
         };
 
+        /// <summary>Direksiyon tutuşu (x sağ, +y sürücüye, +z çemberin üstü). Bütün araçların çemberi aynı ölçüdedir, E93'ünkü örnek alınır.</summary>
+        static readonly (string ad, bool sol, Tutus t)[] Direksiyon =
+        {
+            ("Direksiyon_SagEl", false, new() { Avuc = V(.184f, .008f, .062f), Yuz = V(-.88f, -.44f, -.16f), Bas = V(-.22f, .06f, .97f), Dirsek = V(.30f, .80f, -.52f), Sar = (14, 6, 40, 45) }),
+            ("Direksiyon_SolEl", true, new() { Avuc = V(-.184f, .008f, .062f), Yuz = V(.88f, -.44f, -.16f), Bas = V(.22f, .06f, .97f), Dirsek = V(-.30f, .80f, -.52f), Sar = (14, 6, 40, 45) }),
+        };
+
         [MenuItem("KAOS/Kolları kur")]
         public static string Kur()
         {
@@ -125,10 +132,13 @@ namespace Kaos.Kollar
         {
             var yol = K + "Resources/KaosFeatures/Kollar.prefab";
             var g = new GameObject("Kollar");
-            var so = new SerializedObject(g.AddComponent<Kollar>());
-            so.FindProperty("model").objectReferenceValue = model;
-            so.FindProperty("kavramalar").objectReferenceValue = liste;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            foreach (var b in new MonoBehaviour[] { g.AddComponent<Kollar>(), g.AddComponent<SurusKollari>() })
+            {
+                var so = new SerializedObject(b);
+                so.FindProperty("model").objectReferenceValue = model;
+                so.FindProperty("kavramalar").objectReferenceValue = liste;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             PrefabUtility.SaveAsPrefabAsset(g, yol);
             Object.DestroyImmediate(g);
         }
@@ -157,6 +167,12 @@ namespace Kaos.Kollar
                 }
                 finally { Object.DestroyImmediate(esya); }
             }
+            var cember = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/KAOS/Features/Araclar/Models/E93.fbx").GetComponentsInChildren<MeshFilter>(true).First(f => f.name == "E93_Direksiyon");
+            var gecici = new GameObject("Direksiyon");
+            gecici.AddComponent<MeshFilter>().sharedMesh = cember.sharedMesh;
+            var direksiyon = Sahne(gecici, out _);
+            try { foreach (var d in Direksiyon) bulunan.Add(Sigdir(model, direksiyon.transform, d.t, d.sol, null, rapor, d.ad)); }
+            finally { Object.DestroyImmediate(direksiyon); Object.DestroyImmediate(gecici); }
             var yol = K + "Models/Kavramalar.asset";
             var liste = AssetDatabase.LoadAssetAtPath<KavramaListesi>(yol);
             if (liste == null) AssetDatabase.CreateAsset(liste = ScriptableObject.CreateInstance<KavramaListesi>(), yol);

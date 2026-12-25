@@ -60,5 +60,7 @@ namespace Kaos.Online
         public static Func<short, Araclar.Arac> Bul;
         /// <summary>Yanmış aracı verilen yerde yeniler.</summary>
         public static Action<Araclar.Arac, UnityEngine.Vector3, UnityEngine.Quaternion> Kur;
+        /// <summary>Haritada tek olan, herkeste aynı yerde duran araçlar (E93). Numara F1 (-1) ile Ilk arasında olmalı.</summary>
+        public static readonly System.Collections.Generic.Dictionary<short, Araclar.Arac> Sabit = new();
     }
 }

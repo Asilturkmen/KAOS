@@ -90,6 +90,8 @@ namespace Kaos.Araclar
         public int Tip { get; set; }
         /// <summary>Online oyunda başkası sürüyor: binilemez.</summary>
         public bool Mesgul { get; set; }
+        /// <summary>Bu araca özel tuşun ipucu satırındaki yazısı, örneğin "F tavan".</summary>
+        public string EkTus { get; set; }
 
         public string Prompt => Yandi || Mesgul || Surulen != null ? null : Calindi ? $"Bin: {ad}" : $"Çal: {ad}";
 
@@ -132,6 +134,9 @@ namespace Kaos.Araclar
             Fizik.Govde.collisionDetectionMode = CollisionDetectionMode.Discrete;
             Fizik.Yerlestir(yer, yon);
         }
+
+        /// <summary>Garajdan çağrılan araç: anahtarı üstündedir, alarm çalmaz ve park yerinde sayılmaz.</summary>
+        public void Cagrildi() => Calindi = true;
 
         // ------------------------------------------------------------ binme ve inme
         public void Interact(KaosPlayer player)
