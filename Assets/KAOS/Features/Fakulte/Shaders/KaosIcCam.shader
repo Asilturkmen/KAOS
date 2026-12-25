@@ -16,12 +16,13 @@ Shader "Kaos/IcCam"
             CBUFFER_START(UnityPerMaterial)
             half4 _Renk, _Uzak; float4 _Aralik;
             CBUFFER_END
+            float _KaosGece;
             struct Y { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; half3 n : TEXCOORD1; half fog : TEXCOORD2; };
             Y v(float4 p : POSITION, float3 n : NORMAL) { Y o; o.ws = TransformObjectToWorld(p.xyz); o.cs = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(n); o.fog = ComputeFogFactor(o.cs.z); return o; }
             half4 f(Y i) : SV_Target
             {
-                float3 b = GetCameraPositionWS() - i.ws; half u = smoothstep(_Aralik.x, _Aralik.y, length(b)), fr = pow(1 - abs(dot(normalize(b), normalize(i.n))), 3), s = saturate(sin((i.ws.x + i.ws.z) * 3 + i.ws.y * 2.4) * 6 - 5) * .12h;
-                half4 r = lerp(_Renk, _Uzak, u); r.a = saturate(r.a + fr * .4h + s); r.rgb = MixFog(r.rgb + s, i.fog); return r;
+                float3 b = GetCameraPositionWS() - i.ws; half u = smoothstep(_Aralik.x, _Aralik.y, length(b)), fr = pow(1 - abs(dot(normalize(b), normalize(i.n))), 3), s = saturate(sin((i.ws.x + i.ws.z) * 3 + i.ws.y * 2.4) * 6 - 5) * .12h * (1 - .85h * _KaosGece);
+                half4 r = lerp(_Renk, _Uzak, u); r.a = saturate(r.a + fr * .4h + s); r.rgb = MixFog(r.rgb * (1 - .75h * _KaosGece) + s, i.fog); return r;
             }
             ENDHLSL
         }

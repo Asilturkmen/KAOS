@@ -32,6 +32,20 @@ namespace Kaos.Kampus
         public int Cizilen { get; private set; }
         public float UzaklikCarpani { get => uzaklikCarpani; set { uzaklikCarpani = value; sonFov = 0; } }
 
+        /// <summary>Bir türün dünyadaki yerlerini listeye ekler (sokak lambası gibi). Bu çizicide yoksa false döner. kutu: modelin yerel sınırı.</summary>
+        public bool Yerler(string ad, List<Matrix4x4> sonuc, out Bounds kutu)
+        {
+            kutu = default;
+            for (int t = 0; t < turler.Length && t < veri.Count; t++)
+            {
+                if (turler[t].ad != ad) continue;
+                kutu = turler[t].duzey[0].mesh.bounds;
+                foreach (var o in veri[t].ornek) sonuc.Add(o.m);
+                return true;
+            }
+            return false;
+        }
+
         void Awake()
         {
             using var o = new BinaryReader(new MemoryStream(yerlesim.bytes)); var kok = transform.localToWorldMatrix; var sinir = new Bounds(transform.position, Vector3.one * 6000f);

@@ -1,4 +1,4 @@
-// Kampüs toprağı: kontrol dokusuna göre çim / kuru ot / kırmızı toprak / açık toprak karışımı. Dünya koordinatıyla döşenir.
+// Kampüs toprağı: kontrol dokusuna göre çim / kuru ot / kırmızı toprak / açık toprak karışımı. Dünya koordinatıyla döşenir. Farlar ve sokak lambaları da aydınlatır.
 Shader "Kaos/KampusZemin"
 {
     Properties
@@ -12,6 +12,7 @@ Shader "Kaos/KampusZemin"
     {
         Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry-10" }
         HLSLINCLUDE
+        #pragma target 3.5
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
         float4 _Kontrol_ST, _Alan, _A_ST, _B_ST, _C_ST, _D_ST; float _Olcek;
@@ -25,6 +26,8 @@ Shader "Kaos/KampusZemin"
             #pragma fragment f
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -43,7 +46,14 @@ Shader "Kaos/KampusZemin"
                 #if defined(_SCREEN_SPACE_OCCLUSION)
                     AmbientOcclusionFactor q = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.cs)); ao = q.indirectAmbientOcclusion;
                 #endif
-                half3 n = half3(0, 1, 0); r *= l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation + SampleSH(n) * ao * 1.3; return half4(MixFog(r, i.fog), 1);
+                half3 n = half3(0, 1, 0), isik = l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation + SampleSH(n) * ao * 1.3;
+                #if defined(_ADDITIONAL_LIGHTS)
+                    InputData inputData = (InputData)0; inputData.positionWS = i.ws; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); uint say = GetAdditionalLightsCount();
+                    LIGHT_LOOP_BEGIN(say)
+                        Light e = GetAdditionalLight(lightIndex, i.ws, half4(1, 1, 1, 1)); isik += e.color * saturate(e.direction.y) * e.distanceAttenuation * e.shadowAttenuation;
+                    LIGHT_LOOP_END
+                #endif
+                return half4(MixFog(r * isik, i.fog), 1);
             }
             ENDHLSL
         }

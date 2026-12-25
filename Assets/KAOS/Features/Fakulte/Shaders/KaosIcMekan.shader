@@ -19,6 +19,7 @@ Shader "Kaos/IcMekan"
         CBUFFER_START(UnityPerMaterial)
         float4 _Doku_ST, _Isik_ST, _Yer, _Alan, _Kat; float _Guc;
         CBUFFER_END
+        float _KaosGece;   // gece pencereden vuran güneş lekesi söner
         ENDHLSL
         Pass
         {
@@ -65,7 +66,7 @@ Shader "Kaos/IcMekan"
                 half yon = n.y > .5h ? 1 : n.y < -.5h ? (d == 2 ? .97h : .62h) : .86h + .07h * n.x + .05h * n.z; half3 isik = L.r * 1.25h * yon * ao * _Guc * half3(1, .975h, .93h);
                 if (d == 0 || d == 5 || d == 8) isik *= lerp(.74h, 1, saturate(h * 1.25 + .1));
                 if (d == 3 || d == 7) isik *= lerp(.86h, 1, saturate(h * 3)) * lerp(.9h, 1, saturate((3.05 - h) * 2));
-                isik += L.g * saturate(n.y) * saturate(1.3 - h) * half3(1.25h, 1.1h, .82h) * ao;
+                isik += L.g * (1 - _KaosGece) * saturate(n.y) * saturate(1.3 - h) * half3(1.25h, 1.1h, .82h) * ao;
                 r = r * isik + parlak * (fr * .8h + .03h) * L.r * half3(1, .98h, .94h); return half4(MixFog(r, i.fog), 1);
             }
             ENDHLSL

@@ -1,4 +1,5 @@
 // Ağaç yaprağı, gövde ve uzak ağaç kartı. Köşe rengi: R rüzgar, G gölge. Toplu çizim (instancing) için.
+// Gece en yakın sokak lambaları köşe başına hesapla aydınlatır (_KaosLamba, Features/GeceGunduz).
 Shader "Kaos/KampusYaprak"
 {
     Properties
@@ -20,6 +21,7 @@ Shader "Kaos/KampusYaprak"
         float4 _BaseMap_ST; half4 _BaseColor; half _Cutoff, _Ruzgar, _Isik, _Cesit, _Yan, _Cull;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        float4 _KaosLamba[8], _KaosLambaRenk[8]; float _KaosGece;   // yer, 1 / menzil kare; renk, 1 ise ışık aşağı bakar
         struct G { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         float3 Yer(float3 p, half s, out float3 kok)
         {
@@ -37,11 +39,21 @@ Shader "Kaos/KampusYaprak"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            struct Y { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float4 ws : TEXCOORD1; half3 n : TEXCOORD2; half4 k : TEXCOORD3; };
+            struct Y { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float4 ws : TEXCOORD1; half3 n : TEXCOORD2; half4 k : TEXCOORD3; half3 lamba : TEXCOORD4; };
+            half3 Lambalar(float3 w, float3 n)
+            {
+                float3 r = 0;
+                if (_KaosGece > .01) for (int j = 0; j < 8; j++)
+                {
+                    float3 b = _KaosLamba[j].xyz - w; float q = max(dot(b, b), .25), k = saturate(1 - q * q * _KaosLamba[j].w * _KaosLamba[j].w); b *= rsqrt(q);
+                    r += _KaosLambaRenk[j].rgb * (k * k / q * (.35 + .65 * saturate(dot(n, b))) * lerp(1, saturate(b.y * 4 + .2), _KaosLambaRenk[j].a));
+                }
+                return min(r, 3);
+            }
             Y v(G i)
             {
                 UNITY_SETUP_INSTANCE_ID(i); Y o; float3 kok; o.ws.xyz = Yer(i.p.xyz, i.c.r, kok); o.cs = TransformWorldToHClip(o.ws.xyz); o.ws.w = ComputeFogFactor(o.cs.z); o.uv = i.uv; o.n = TransformObjectToWorldNormal(i.n);
-                half c = frac(sin(dot(floor(kok.xz * 4), float2(12.9898, 78.233))) * 43758.5453) - .5; o.k = half4(1 + half3(.22, .10, -.10) * c * _Cesit + frac(c * 7.3) * .12 * _Cesit - .06 * _Cesit, i.c.g); return o;
+                half c = frac(sin(dot(floor(kok.xz * 4), float2(12.9898, 78.233))) * 43758.5453) - .5; o.k = half4(1 + half3(.22, .10, -.10) * c * _Cesit + frac(c * 7.3) * .12 * _Cesit - .06 * _Cesit, i.c.g); o.lamba = Lambalar(o.ws.xyz, o.n) * lerp(.5, 1, i.c.g); return o;
             }
             half4 f(Y i) : SV_Target
             {
@@ -49,7 +61,7 @@ Shader "Kaos/KampusYaprak"
                 half yan = abs(dot(normalize(cross(ddy(i.ws.xyz), ddx(i.ws.xyz))), V)); clip(t.a * lerp(1, smoothstep(.04, .24, yan), _Yan) - _Cutoff);   // tam yandan görünen yaprak kartı bıçak gibi durmasın
                 half3 a = t.rgb * i.k.rgb; half3 n = normalize(i.n);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.ws.xyz)); half nl = saturate((dot(n, l.direction) + .3) / 1.3), g = i.k.w;
-                half ic = pow(saturate(dot(-V, normalize(l.direction + n * .35))), 3) * _Isik; half3 r = a * (l.color * l.shadowAttenuation * (nl * lerp(.7, 1, g) + ic) + SampleSH(n) * g * 1.25);
+                half ic = pow(saturate(dot(-V, normalize(l.direction + n * .35))), 3) * _Isik; half3 r = a * (l.color * l.shadowAttenuation * (nl * lerp(.7, 1, g) + ic) + SampleSH(n) * g * 1.25 + i.lamba);
                 return half4(MixFog(r, i.ws.w), 1);
             }
             ENDHLSL
