@@ -153,6 +153,22 @@ namespace Kaos.Kumarhane
             return c + p;
         }
 
+        // ------------------------------------------------------------ kumarhane dışındaki işler (soygun gibi)
+        public static void ParaEkle(int n)
+        {
+            Para += Mathf.Max(0, n);
+            Kaydet();
+        }
+
+        /// <summary>Nakit öder. Yetmiyorsa hiçbir şey yapmaz.</summary>
+        public static bool ParaHarca(int n)
+        {
+            if (n <= 0 || n > Para) return false;
+            Para -= n;
+            Kaydet();
+            return true;
+        }
+
         // ------------------------------------------------------------ dükkân
         public static bool Var(int urun) => (Alinanlar >> urun & 1) != 0;
 

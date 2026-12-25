@@ -115,6 +115,14 @@ namespace Kaos.Online
             bastir = false;
         }
 
+        /// <summary>Başka bir özellik elindekini geçici değiştirdiyse kendi silahını geri verir.</summary>
+        public void SilahiTazele()
+        {
+            var ad = silah;
+            silah = null;
+            SilahGoster(ad ?? "");
+        }
+
         void SilahGoster(string ad)
         {
             if (ad == silah) return;
