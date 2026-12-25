@@ -129,7 +129,7 @@ namespace Kaos.Kumarhane
         {
             foreach (var a in FindObjectsByType<Arac>(FindObjectsSortMode.None))
             {
-                if (a.ParkYeri > OzelAraclar.Ilk || a == araba) continue;
+                if (a.ParkYeri > OzelAraclar.Ilk || a.ParkYeri <= TrafikAraclari.Ilk || a == araba) continue;   // trafiktekiler kimsenin değil
                 if (a == Arac.Surulen) a.In();
                 Destroy(a.gameObject);
             }
