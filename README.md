@@ -23,6 +23,9 @@ Tek ortak harita, herkes kafasındakini ekliyor: araba, uzaylı, silah, ne olurs
 | E | Kullan |
 | M | Büyük harita |
 | T | F1 arabasını yanına çağır (yayayken) |
+| B | Üçüncü şahıs görünümü |
+| V (basılı) | Online'da konuş. Uzaklaştıkça ses kısılır |
+| Tab (basılı) | Online'da skor |
 | Esc | Menü: fare hassasiyeti, görüş açısı, görüntü kalitesi (kendi bilgisayarında saklanır). Oyun kasarsa görüntüyü **Hafif** yap |
 
 Araçta (yanına gidip **E** ile çal, yine **E** ile in):
@@ -105,6 +108,12 @@ Oyuna başlayınca tam önünde, DA VINCI'nin yanında duruyor; haritada yıldı
 - **T** ile yanına çağırırsın. Patladıysa yenisi gelir, sığacak yer yoksa uyarı çıkar.
 - Çağırmazsan patlayan araba kendiliğinden ilk yerine döner: uzaktaysan 15, yanındaysan 60 saniye sonra.
 - Unity 6000.7.1f1 ile denendi, 6000.7.0f1 ile henüz denenmedi. Sorun görürsen Mert'e yaz.
+
+### Ekor Vista ve kumarhane
+
+Ekor Vista'nın altındaki tünelden kumarhaneye inilir: yirmi bir, poker, rulet, çip dükkânı, VIP. Dışarıda dört Sivas kangalı kovalar.
+
+Sahnede sazcı söyler, dansöz oynar. Yedi şarkı sırayla çalar. Şarkılar hazır kayıt değildir; sözü, ezgisi ve sesi `ArtSource/sazci/sarkilar.py` ile üretilir.
 
 ### Boş alanlar
 
