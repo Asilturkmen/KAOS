@@ -38,10 +38,11 @@ namespace Kaos.Online
             {
                 Adlar(olcek);
                 Duyurular(en);
+                KonusmaGostergesi();
                 if (baslamaSaati > 0f) Golgeli(new Rect(0f, 240f, en, 120f), Mathf.CeilToInt(Mathf.Max(0.01f, baslamaSaati - Time.time)).ToString(), buyuk, Color.white);
                 if (!oyuncu.MenuOpen && Keyboard.current != null && Keyboard.current.tabKey.isPressed) Skorlar(en);
             }
-            if (oyuncu.MenuOpen) Panel(en);
+            if (oyuncu.MenuOpen) { Panel(en); SesPaneli(en); }
             GUI.matrix = eski;
         }
 
@@ -67,6 +68,7 @@ namespace Kaos.Online
                 var x = p.x / olcek;
                 var y = (Screen.height - p.y) / olcek;
                 Golgeli(new Rect(x - 100f, y - 28f, 200f, 22f), u.Ad, etiket, Color.white);
+                if (u.Konusma.Konusuyor) SesCubuklari(x - 7f, y - 38f);
                 Boya(new Rect(x - 25f, y - 5f, 50f, 5f), new Color(0f, 0f, 0f, 0.6f));
                 Boya(new Rect(x - 24f, y - 4f, 48f * u.CanOrani, 3f), Color.Lerp(new Color(0.9f, 0.15f, 0.1f), new Color(0.35f, 0.85f, 0.3f), u.CanOrani));
             }

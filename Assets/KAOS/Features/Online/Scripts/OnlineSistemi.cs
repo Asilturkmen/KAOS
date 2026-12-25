@@ -19,7 +19,7 @@ namespace Kaos.Online
     /// </summary>
     public partial class OnlineSistemi : MonoBehaviour
     {
-        enum Tur : byte { Durum, Arac, AracBitti, AracHasari, Hasar, Oldum, Basla }
+        enum Tur : byte { Durum, Arac, AracBitti, AracHasari, Hasar, Oldum, Basla, Ozel, Ses }
 
         [Serializable]
         class SilahSesi
@@ -32,7 +32,7 @@ namespace Kaos.Online
         const string AdAnahtari = "kaos.online.ad";
         const ulong Herkes = ulong.MaxValue;
         const int EnCokOyuncu = 4;
-        const int EnBuyukPaket = 512;
+        const int EnBuyukPaket = 1000;
         const float GondermeAraligi = 1f / 20f;
         const float KopmaSuresi = 4f;
         const float GeriSayim = 3f;
@@ -61,8 +61,10 @@ namespace Kaos.Online
 
         void Start()
         {
+            Ornek = this;
             ad = PlayerPrefs.GetString(AdAnahtari, "Oyuncu");
             araclar = new OnlineAraclar(this);
+            SesBasla();
             // Kapalı objede kurulur ki NetworkManager uyandığında ayarı hazır olsun
             var obje = new GameObject("Online Ag");
             obje.SetActive(false);
@@ -77,6 +79,7 @@ namespace Kaos.Online
             if (dinlenen != null) dinlenen.Health.Died -= Oldum;
             if (oda != null) _ = Sessizce(oda.LeaveAsync());
             if (ag != null) Destroy(ag.gameObject);
+            mikrofon.Kapat();
         }
 
         // ------------------------------------------------------------ oda
@@ -202,6 +205,7 @@ namespace Kaos.Online
         // ------------------------------------------------------------ her kare
         void Update()
         {
+            SesGuncelle();
             if (oda == null || mesgul) return;
             if (!ag.IsListening)
             {
@@ -287,7 +291,7 @@ namespace Kaos.Online
                 yazici.WriteValueSafe(kimden);
                 yazici.WriteValueSafe(hedef);
                 if (boy > 0) yazici.WriteBytesSafe(govde, boy);
-                Ilet(yazici, kimden, hedef, tur is Tur.Durum or Tur.Arac ? NetworkDelivery.UnreliableSequenced : NetworkDelivery.ReliableSequenced);
+                Ilet(yazici, kimden, hedef, tur is Tur.Durum or Tur.Arac or Tur.Ses ? NetworkDelivery.UnreliableSequenced : NetworkDelivery.ReliableSequenced);
             }
             if (kimden == Ben || hedef != Herkes && hedef != Ben || KaosPlayer.Local == null) return;
 
@@ -317,6 +321,12 @@ namespace Kaos.Online
                 case Tur.Basla:
                     if (kimden == NetworkManager.ServerClientId) GeriSay();
                     break;
+                case Tur.Ozel:
+                    OzelOku(kimden, okuyucu);
+                    break;
+                case Tur.Ses:
+                    SesOku(kimden, okuyucu);
+                    break;
             }
         }
 
@@ -345,7 +355,7 @@ namespace Kaos.Online
 
         AudioClip SesBul(string silahAdi)
         {
-            foreach (var s in silahSesleri) if (s.ad == silahAdi) return s.klip;
+            foreach (var s in silahSesleri) if (silahAdi.EndsWith(s.ad)) return s.klip;   // "Altın Tüfek" de tüfektir
             return silahSesleri.Length > 0 ? silahSesleri[0].klip : null;
         }
 

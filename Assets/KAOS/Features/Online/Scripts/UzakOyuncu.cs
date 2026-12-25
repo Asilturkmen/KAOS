@@ -28,11 +28,18 @@ namespace Kaos.Online
         float sonPaket, sonVurus = -99f;
         bool ilk = true, bastir, aracta;
 
+        /// <summary>Oyuncunun kendinde olmayan silahların görünüşü: ad, gövdenin elinde duran model.</summary>
+        public static readonly System.Collections.Generic.Dictionary<string, HeldModel> EkSilahlar = new();
+
         public ulong Kimlik { get; private set; }
+        public KaosCharacter Karakter => karakter;
         public string Ad => durum.Ad;
         public bool Hazir => durum.Var(OyuncuDurumu.Bayrak.Hazir);
         public float CanOrani => Mathf.Clamp01(can.Current / can.Max);
         public float Sessizlik => Time.unscaledTime - sonPaket;
+        /// <summary>Mikrofonundan gelen ses.</summary>
+        public SesOynatici Konusma { get; private set; }
+        public bool Susturuldu { get; set; }
         public Vector3 BasUstu => aracta ? transform.position + Vector3.up * 1.7f : karakter.Head.position + Vector3.up * 0.42f;
 
         /// <summary>Bu bilgisayardaki oyuncu onu vurdu: kimlik, hasar.</summary>
@@ -72,6 +79,7 @@ namespace Kaos.Online
             ses.minDistance = 4f;
             ses.maxDistance = 180f;
             ses.dopplerLevel = 0f;
+            Konusma = SesOynatici.Olustur(transform, true);
         }
 
         void HasarAldi(float miktar, GameObject kaynak)
@@ -110,6 +118,7 @@ namespace Kaos.Online
             silah = ad;
             HeldModel model = null;
             foreach (var s in KaosPlayer.Local.Weapons.All) if (s.DisplayName == ad) model = s.BodyModel;
+            if (model == null) EkSilahlar.TryGetValue(ad, out model);
             karakter.Hold(model);
         }
 

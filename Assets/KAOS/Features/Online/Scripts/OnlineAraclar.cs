@@ -92,6 +92,7 @@ namespace Kaos.Online
             if (Dunya == null) return;
             F1Bul();
             if (Arac.Surulen != null) Sahiplen(Arac.Surulen);
+            if (OzelAraclar.Benim != null && !kayitlar.ContainsKey((short)OzelAraclar.Benim.ParkYeri)) Sahiplen(OzelAraclar.Benim);
             if (Time.time >= taramaSaati)
             {
                 taramaSaati = Time.time + 0.2f;
@@ -154,7 +155,7 @@ namespace Kaos.Online
         {
             var a = k.arac;
             // Park yerine dönen (havuza giren) araç artık eşitlenmez
-            if (k.no != F1No && (!a.gameObject.activeSelf || a.ParkYeri != k.no))
+            if (k.no >= 0 && (!a.gameObject.activeSelf || a.ParkYeri != k.no))
             {
                 Cikar(k);
                 sistem.AracBittiGonder(k.no);
@@ -200,7 +201,7 @@ namespace Kaos.Online
             F1Bul();
             if (!kayitlar.TryGetValue(d.No, out var k))
             {
-                var a = d.No == F1No ? f1 : Dunya.GercekYap(d.No);
+                var a = d.No == F1No ? f1 : d.No < F1No ? OzelAraclar.Bul?.Invoke(d.No) : Dunya.GercekYap(d.No);
                 if (a == null) return;
                 k = Ekle(d.No, a);
                 k.sahip = kimden;
@@ -252,6 +253,7 @@ namespace Kaos.Online
         void Yenile(Kayit k, AracDurumu d)
         {
             if (k.no == F1No) k.arac.Kur(null, d.Yer, d.Yon);
+            else if (k.no < F1No) OzelAraclar.Kur?.Invoke(k.arac, d.Yer, d.Yon);
             else
             {
                 var no = k.no;
@@ -349,7 +351,7 @@ namespace Kaos.Online
         void Kaldir(Kayit k)
         {
             Cikar(k);
-            if (k.no != F1No && k.arac != null && k.arac != Arac.Surulen) Dunya.ParkaDondur(k.arac);
+            if (k.no >= 0 && k.arac != null && k.arac != Arac.Surulen) Dunya.ParkaDondur(k.arac);
         }
 
         public void Temizle()
