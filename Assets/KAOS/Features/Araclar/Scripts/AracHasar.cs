@@ -280,7 +280,7 @@ namespace Kaos.Araclar
                 if (d.tanim.cam >= 0 && siddet > 0.2f) CamlariYipra(d, siddet, Uzaklik);
             }
             TekerleriYipra(siddet, yer, kenar);
-            if (yer.z - govde.center.z > govde.extents.z * 0.5f) fizik.MotorSagligi = Mathf.Max(0.15f, fizik.MotorSagligi - Mathf.Max(0f, siddet - 0.3f) * 0.5f);
+            if (yer.z - govde.center.z > govde.extents.z * 0.5f) fizik.MotorSagligi = Mathf.Max(0.35f, fizik.MotorSagligi - Mathf.Max(0f, siddet - 0.3f) * 0.22f);
             if (siddet > 0.25f && Enkaz.Instance != null) Enkaz.Instance.SacSac(transform.TransformPoint(yer), transform.TransformDirection(yon), fizik.Govde.linearVelocity * 0.5f, Mathf.InverseLerp(0.25f, 1f, siddet));
             if (siddet > 0.35f) AracDunya.Instance.Efekt.Toz(transform.TransformPoint(yer), fizik.Govde.linearVelocity, siddet);
             enabled = true;
@@ -443,7 +443,7 @@ namespace Kaos.Araclar
                 if (yakin <= 0f) continue;
                 tekerAsinma[i] += yakin * guc * 1.3f * Random.Range(0.85f, 1.15f);
                 fizik.TekerYamult(i, tekerAsinma[i]);
-                var kopar = tekerAsinma[i] >= 1.15f || siddet > 0.9f && yakin > 0.4f;
+                var kopar = tekerAsinma[i] >= 1.15f;   // ilk sert kazada yamulur, ikincisinde kopar
                 if (kopar && (en < 0 || tekerAsinma[i] > tekerAsinma[en])) en = i;   // bir çarpmada en çok bir teker kopar
             }
             if (en >= 0) TekerKopar(en, fizik.Govde.linearVelocity * 0.8f + transform.right * (Mathf.Sign(fizik.Tekerler[en].nokta.x) * 3f) + Vector3.up * 2.5f);

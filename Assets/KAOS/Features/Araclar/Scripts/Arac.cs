@@ -44,11 +44,13 @@ namespace Kaos.Araclar
         [SerializeField] AudioClip kapiAcSesi;
         [SerializeField] AudioClip kapiSesi;
 
+        const float EnCokKazaPayi = 0.2f;
+
         float[] kapiAcisi;
         bool kapiAcik;
         float yenidenBin;
         float binisSaati;
-        float carpmaSaati;
+        float carpmaSaati, kazaBitis, kazaPayi;
         Coroutine binis;
         Material[][] asilMalzeme;
         AracHasar hasar;   // F1 gibi ezilmeyen araçta yok
@@ -306,7 +308,21 @@ namespace Kaos.Araclar
             AracDunya.Instance.Ses.Carpma(nokta.point, Mathf.Clamp01(darbe / 9f));
             if (Surulen == this) AracDunya.Instance.Kamera.Sars(darbe);
             if (darbe > 2.5f && KaosPlayer.Local != null) KaosPlayer.Local.Fx.Impact(nokta.point, nokta.normal, Mathf.Min(24, Mathf.RoundToInt(darbe * 3f)));
-            if (darbe > 4f) Can.TakeDamage((darbe - 3f) * 9f, kaynak);
+            if (darbe > 4f) KazaHasari(darbe, kaynak);
+        }
+
+        /// <summary>
+        /// Kaza hasarı hızla artar ama doyar: araç hiçbir hızda tek çarpmada bitmez. En sert kaza canın beşte birini götürür,
+        /// aynı kazada art arda gelen darbeler de bu payı aşamaz.
+        /// </summary>
+        void KazaHasari(float darbe, GameObject kaynak)
+        {
+            if (Time.time > kazaBitis) kazaPayi = 0f;
+            kazaBitis = Time.time + 1.2f;
+            var pay = Mathf.Min(EnCokKazaPayi * (1f - Mathf.Exp(-(darbe - 3f) / 14f)), EnCokKazaPayi - kazaPayi);
+            if (pay <= 0f) return;
+            kazaPayi += pay;
+            Can.TakeDamage(Can.Max * pay, kaynak);
         }
 
         void Patla()
