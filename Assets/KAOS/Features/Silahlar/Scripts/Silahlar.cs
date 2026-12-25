@@ -61,9 +61,16 @@ namespace Kaos.Silahlar
         // UzakOyuncu pozunu LateUpdate'te kurar; model ondan önce yerini alsın
         void LateUpdate()
         {
-            if (ag == null || hareketler.Count == 0) return;
-            foreach (var (kim, h) in hareketler)
-                if (ag.Digerleri.TryGetValue(kim, out var u) && u != null) Savurus.GovdeyeUygula(u.Karakter.Held, h.balyoz, h.savurus, Time.time - h.basladi);
+            if (ag == null) return;
+            foreach (var (kim, u) in ag.Digerleri)
+            {
+                if (u == null || u.Karakter.Held == null) continue;
+                var ad = u.Karakter.Held.name;
+                var balyoz = ad.StartsWith("Balyoz");
+                if (!balyoz && !ad.StartsWith("Katana")) continue;
+                if (hareketler.TryGetValue(kim, out var h) && h.balyoz == balyoz) Savurus.GovdeyeUygula(u.Karakter.Held, balyoz, h.savurus, Time.time - h.basladi);
+                else Savurus.GovdeyeUygula(u.Karakter.Held, balyoz, null, 0f);
+            }
         }
 
         // ------------------------------------------------------------ gönderme

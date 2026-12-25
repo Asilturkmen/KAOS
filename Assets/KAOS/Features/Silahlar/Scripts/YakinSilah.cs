@@ -22,6 +22,8 @@ namespace Kaos.Silahlar
         int sira;
         float gecen = 10f, dur, ozelSaati, sonSavurma;
         bool vurdu = true, ozel, istek;
+        Transform solEl;
+        float kos;
 
         public bool Balyoz => balyoz;
         public override bool FiresBullets => false;
@@ -56,8 +58,35 @@ namespace Kaos.Silahlar
             }
 
             var d = Savurus.Durus(balyoz, savurus, gecen);
+            if (!balyoz) Kos(ref d, dt);
             PoseInHand(d.yer, d.yon.eulerAngles, 1f, dt);
+            if (!balyoz) SolEliAyir();
             Savurus.GovdeyeUygula(Owner.Character.Held, balyoz, savurus, gecen);
+        }
+
+        /// <summary>Koşarken kılıç tek elle yanda taşınır; durunca ya da savurunca iki elle tutulur.</summary>
+        void Kos(ref (Vector3 yer, Quaternion yon) d, float dt)
+        {
+            StayReady(0.2f);   // ortak koşu duruşu tüfek içindir, kılıç kendininkini kullanır
+            var m = Owner.Motor;
+            var savuruyor = savurus != null && gecen < savurus.Sure;
+            var hedef = savuruyor || !m.IsGrounded || m.IsSliding ? 0f : Mathf.InverseLerp(5f, 7.5f, m.Speed);
+            kos = PlayerView.Damp(kos, hedef, savuruyor ? 28f : 8f, dt);
+            var k = Savurus.KosuDurusu(m.StridePhase);
+            d = (Vector3.Lerp(d.yer, k.yer, kos), Quaternion.Slerp(d.yon, k.yon, kos));
+        }
+
+        void SolEliAyir()
+        {
+            if (solEl == null) solEl = transform.Find("Kabza_SolEl");
+            if (solEl == null || solEl.childCount == 0) return;
+            solEl.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            if (kos < 0.002f) return;
+            var kam = Owner.View.transform;
+            var k = Savurus.KosuSolEl(Owner.Motor.StridePhase);
+            var yon = Quaternion.Slerp(solEl.rotation, kam.rotation * k.yon, kos);
+            var tutus = Vector3.Lerp(solEl.GetChild(0).position, kam.TransformPoint(k.yer), kos);
+            solEl.SetPositionAndRotation(tutus - yon * solEl.GetChild(0).localPosition, yon);
         }
 
         void Basla(bool ozelMi)

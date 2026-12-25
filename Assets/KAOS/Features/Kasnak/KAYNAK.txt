@@ -1,0 +1,3 @@
+Kasnak Takımı: tasarım, model, doku ve sesler bu proje için üretildi.
+Model ve dokular: ArtSource/kasnak/kasnak.py (Blender). Sesler: ArtSource/kasnak/sesler.py.
+Dışarıdan alınmış dosya yoktur.

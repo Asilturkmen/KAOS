@@ -102,6 +102,7 @@ namespace Kaos
         Arm rightArm, leftArm;
         HeldModel held;
         readonly List<HeldModel> stowed = new();
+        readonly List<Transform> attached = new();
         Spring landing;
         Vector3 lastPosition;
         Vector3 lastVelocity;
@@ -139,6 +140,10 @@ namespace Kaos
         /// <summary>Şu an eldeki model, yoksa null.</summary>
         public HeldModel Held => held;
         public Transform Head => head;
+        /// <summary>Adım sayacı: elde sallanan eşya koşu adımına bununla uyar.</summary>
+        public float StridePhase => phase;
+        /// <summary>Yataydaki hızı (m/sn).</summary>
+        public float MoveSpeed => lastVelocity.magnitude;
 
         void Awake()
         {
@@ -247,6 +252,8 @@ namespace Kaos
             foreach (var part in upperBody) part.shadowCastingMode = BodyShadow;
             if (held != null) SetShadow(held);
             foreach (var item in stowed) SetShadow(item);
+            foreach (var item in attached)
+                if (item != null) foreach (var part in item.GetComponentsInChildren<Renderer>()) part.shadowCastingMode = BodyShadow;
         }
 
         /// <summary>Karakterin eline eşya modeli verir. null verince eli boşalır.</summary>
@@ -272,6 +279,17 @@ namespace Kaos
                 SetShadow(item);
                 stowed.Add(item);
             }
+        }
+
+        /// <summary>Sırta takılan şey (sırt takımı, çanta). Yer ve yön, ayakta dik duran karakterin üst göğsüne göredir.</summary>
+        public void Attach(Transform item, Vector3 position, Quaternion rotation)
+        {
+            var rest = Quaternion.Inverse(chestRest);
+            item.SetParent(upperChest, false);
+            item.SetLocalPositionAndRotation(rest * position, rest * rotation);
+            foreach (var part in item.GetComponentsInChildren<Renderer>()) part.shadowCastingMode = BodyShadow;
+            attached.RemoveAll(a => a == null);
+            attached.Add(item);
         }
 
         void SetShadow(HeldModel item)

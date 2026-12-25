@@ -11,8 +11,8 @@ namespace Kaos.Silahlar
         public const int Ozel = 3;
 
         public float Sure, VurusAni;
-        Vector3 basYer, basUc, sonYer, sonUc;
-        bool sapla;
+        public Vector3 basYer, basUc, sonYer, sonUc;
+        public bool sapla;
 
         static readonly Vector3 KatanaYer = new(0.15f, -0.27f, 0.50f), BalyozYer = new(0.20f, -0.30f, 0.50f);
         static readonly Quaternion KatanaYon = Bak(new Vector3(-0.30f, 0.80f, 0.52f), new Vector3(-0.75f, -0.2f, 0.6f)), BalyozYon = Bak(new Vector3(-0.32f, 0.84f, 0.42f), Vector3.forward);
@@ -35,13 +35,20 @@ namespace Kaos.Silahlar
         public static Savurus Al(bool balyoz, int no) => (balyoz ? Balyoz : Katana)[Mathf.Clamp(no, 0, Ozel)];
 
         /// <summary>Uç +Z, keskin taraf -Y.</summary>
-        static Quaternion Bak(Vector3 uc, Vector3 keskin) => Quaternion.LookRotation(uc, -keskin);
+        public static Quaternion Bak(Vector3 uc, Vector3 keskin) => Quaternion.LookRotation(uc, -keskin);
 
         /// <summary>Kameraya göre yer ve yön. s null ise bekleme duruşu.</summary>
         public static (Vector3 yer, Quaternion yon) Durus(bool balyoz, Savurus s, float t)
         {
             var (yer, yon) = balyoz ? (BalyozYer, BalyozYon) : (KatanaYer, KatanaYon);
-            if (s == null || t >= s.Sure) return (yer, yon);
+            return s == null ? (yer, yon) : s.Hareket(yer, yon, t);
+        }
+
+        /// <summary>Savurmanın t anı: verilen duruştan çıkar, ona geri döner.</summary>
+        public (Vector3 yer, Quaternion yon) Hareket(Vector3 yer, Quaternion yon, float t)
+        {
+            var s = this;
+            if (t >= s.Sure) return (yer, yon);
 
             Vector3 a = s.basUc.normalized, b = s.sonUc.normalized;
             var eksen = Vector3.Cross(a, b).normalized;
@@ -70,12 +77,25 @@ namespace Kaos.Silahlar
         public static void GovdeyeUygula(HeldModel eldeki, bool balyoz, Savurus s, float t)
         {
             if (eldeki == null) return;
-            var model = eldeki.transform.Find("Model");
-            if (model == null) return;
+            if (!eldeki.TryGetComponent<KilicGovde>(out var g)) g = eldeki.gameObject.AddComponent<KilicGovde>();
             var bos = Durus(balyoz, null, 0f);
             var d = Durus(balyoz, s, t);
-            model.localPosition = (d.yer - bos.yer) * 0.8f;
-            model.localRotation = d.yon;
+            g.Uygula((d.yer - bos.yer) * 0.8f, d.yon, !balyoz && (s == null || t >= s.Sure));
+        }
+
+        // ------------------------------------------------------------ koşu
+        /// <summary>Koşarken katana, birinci şahıs: sağ el yanda kılıcı taşır, adımla ileri geri gider.</summary>
+        public static (Vector3 yer, Quaternion yon) KosuDurusu(float adim)
+        {
+            var s = Mathf.Sin(adim * Mathf.PI);
+            return (new Vector3(0.29f, -0.31f + 0.018f * Mathf.Abs(s), 0.42f + 0.075f * s), Bak(new Vector3(-0.10f + 0.05f * s, 0.86f, 0.42f - 0.16f * s), new Vector3(-0.25f, -0.3f, 0.9f)));
+        }
+
+        /// <summary>Koşarken boşta kalan sol yumruk, kameraya göre.</summary>
+        public static (Vector3 yer, Quaternion yon) KosuSolEl(float adim)
+        {
+            var s = -Mathf.Sin(adim * Mathf.PI);
+            return (new Vector3(-0.25f + 0.05f * s, -0.40f + 0.07f * s, 0.36f + 0.12f * s), Bak(new Vector3(0.25f, 0.85f, 0.35f), new Vector3(0.2f, -0.35f, 0.9f)));
         }
     }
 }

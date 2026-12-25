@@ -97,6 +97,13 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 - `CombatFx.Tracer` izi yaya için incedir, uzak kameradan görünmez; uçakta `F16Dunya.Izler` kullanılır.
 - Ağ paketi ilk baytı 152 (yalnızca atış görüntüsü).
 
+### Kasnak Takımı
+
+- Model ve dokular `ArtSource/kasnak/kasnak.py` ile üretilir (Blender, tek atlas, 2048), sesler `sesler.py` ile. Sonra Play kapalıyken "KAOS/Kasnak Kur".
+- Uçuş motorun hızını değiştirir: tam hız vermek için önce `Motor.Stop()`, sonra `Motor.AddVelocity(v)`.
+- Takılma üç yerde olur, üçü de `KasnakTakimi` içinde çözüldü: kancanın dibi, çatı korkuluğu, köşenin arkasında kalan halat. Ayar değiştirirsen birkaç bina arasında 9 saniye uçup 5 m/s altında geçen süreyi ölç.
+- Kılıçla koşu pozu `Silahlar/Savurus.cs` (`KosuDurusu`) içindedir, adımla eşleşmek için `KaosCharacter.StridePhase` okur.
+
 ## Gece ve gündüz
 
 - Saat `Kaos.GeceGunduz.Zaman.Saat` (0-24), karanlık `Zaman.Gece` (0 gündüz, 1 gece). Testte `Zaman.Ayarla(22f)`.

@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2819452369030650278
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4741106069909960927}
+  - component: {fileID: 4705064324862043957}
+  - component: {fileID: 3405142391508259649}
+  m_Layer: 0
+  m_Name: Kasnak
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4741106069909960927
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2819452369030650278}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4705064324862043957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2819452369030650278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17208b39965c93e43a23d93af9b2b1c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Kasnak.KasnakTakimi
+  pala: {fileID: 4110141099953737274, guid: 15a4f825fe1c4244bae93389d305a6e2, type: 3}
+  takimModeli: {fileID: 6201926953000580136, guid: b02928502d2454e45a852c7d4738aab5, type: 3}
+  kancaUcu: {fileID: 4790941294422819856, guid: 6f86e8397cead3d4cb87bd55fc8dfb7b, type: 3}
+  halat: {fileID: 2100000, guid: a40955267dbd8e14b86a9795a990c53e, type: 2}
+  firlat: {fileID: 8300000, guid: ad2ab7d14abb9914cb356108bf524439, type: 3}
+  saplan: {fileID: 8300000, guid: 34bbf8d448890c44abe8308f9322a2ca, type: 3}
+  birak: {fileID: 8300000, guid: ef5fe31833e52f447b6c161b3028dd13, type: 3}
+  gaz: {fileID: 8300000, guid: 0144295130abb6f4eb0cb1d9f76c2905, type: 3}
+  makara: {fileID: 8300000, guid: db6252e02c620504aa378420c8f56a8a, type: 3}
+  ruzgar: {fileID: 8300000, guid: 35697df71c7d3ec408ba755b91dae315, type: 3}
+  giy: {fileID: 8300000, guid: 9a555f8afbbd0bf42bcaf3e8f0c01c67, type: 3}
+--- !u!114 &3405142391508259649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2819452369030650278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbcec02f860f36742a3706b481c97ec9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Kasnak.KasnakAg
