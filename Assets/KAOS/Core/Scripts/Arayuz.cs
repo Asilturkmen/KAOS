@@ -102,8 +102,10 @@ namespace Kaos
             s.active.background = basili;
             s.normal.textColor = yazi;
             s.hover.textColor = s.active.textColor = ustYazi;
+#if UNITY_EDITOR   // yalnız editörde olan bir özellik, oyunda derlenmez
             s.normal.scaledBackgrounds = s.hover.scaledBackgrounds = s.active.scaledBackgrounds = System.Array.Empty<Texture2D>();
             s.onNormal.scaledBackgrounds = s.focused.scaledBackgrounds = System.Array.Empty<Texture2D>();
+#endif
         }
 
         // ------------------------------------------------------------ çizim
