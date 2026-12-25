@@ -61,7 +61,7 @@ namespace Kaos.Silahlar
             Parca(g.transform, "Nisanci_Govde");
             var kol = Parca(g.transform, "Nisanci_Kol", new Vector3(0f, 0.063f, 0.115f));
             var mek = Parca(g.transform, "Nisanci_Mekanizma", new Vector3(0f, 0.063f, 0.115f));
-            var sag = El(g.transform, "Dipcik_SagEl", new Vector3(0f, -0.004f, 0f));
+            El(g.transform, "Dipcik_SagEl", new Vector3(0f, -0.004f, 0f));
             var sol = El(g.transform, "Kundak_SolEl", new Vector3(0f, 0.036f, 0.30f));
             var namlu = Namlu(g.transform, new Vector3(0f, 0.058f, 0.95f), 1.3f);
 
@@ -82,7 +82,6 @@ namespace Kaos.Silahlar
                 NamluKoy(s, namlu, sol.transform);
                 Koy(s, "kol", kol.transform);
                 Koy(s, "mekanizma", mek.transform);
-                Koy(s, "sagEl", sag.transform);
                 Koy(s, "kovan", kovan);
                 Koy(s, "mekanizmaSesi", Ses("Mekanizma"));
             });

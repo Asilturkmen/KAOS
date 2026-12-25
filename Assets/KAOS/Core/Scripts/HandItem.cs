@@ -30,6 +30,9 @@ namespace Kaos
         Spring swayRotation;
         float slideBlend;
         float raise;
+        float run;
+        float calmUntil;
+        float fallSpeed;
 
         public string DisplayName => displayName;
         public HeldModel BodyModel => bodyModel;
@@ -52,6 +55,9 @@ namespace Kaos
 
         public abstract void Tick(HandInput input);
 
+        /// <summary>Bu süre boyunca koşarken bile eşya ileri doğrultulu durur (ateş ettikten sonra gibi).</summary>
+        protected void StayReady(float seconds) => calmUntil = Mathf.Max(calmUntil, Time.time + seconds);
+
         /// <summary>Eşyayı eldeki yerine koyar. loose: 1 serbest salınım, 0'a yakın sabit (nişan).</summary>
         protected void PoseInHand(Vector3 position, Vector3 rotation, float loose, float dt)
         {
@@ -70,6 +76,12 @@ namespace Kaos
             kickPosition.Step(Vector3.zero, 26f, 0.55f, dt);
             kickRotation.Step(Vector3.zero, 24f, 0.5f, dt);
 
+            // Koşarken eşya göğse çekilip yana yatar, yere inince ağırlığıyla çöker
+            var running = motor.IsGrounded && !motor.IsSliding && Time.time > calmUntil ? Mathf.InverseLerp(5f, 8f, motor.Speed) * loose : 0f;
+            run = PlayerView.Damp(run, running, running > run ? 5f : 12f, dt);
+            if (motor.IsGrounded && fallSpeed < -4f) kickPosition.Push(new Vector3(0f, Mathf.Max(fallSpeed, -16f) * 0.06f, 0f));
+            fallSpeed = motor.IsGrounded ? 0f : velocity.y;
+
             var bob = rig.BobWeight * loose;
             var step = motor.StridePhase * Mathf.PI;
             var breathe = Mathf.Sin(Time.time * 1.8f) * 0.0025f * loose;
@@ -78,9 +90,11 @@ namespace Kaos
 
             transform.localPosition = position + swayPosition.Value + kickPosition.Value + bobPosition
                 + new Vector3(-0.05f, -0.015f, 0f) * slideBlend
+                + new Vector3(-0.035f, -0.03f, -0.03f) * run
                 + new Vector3(0f, -0.28f, -0.05f) * raise;
             transform.localRotation = Quaternion.Euler(rotation + swayRotation.Value + kickRotation.Value + bobRotation
                 + new Vector3(0f, 0f, 16f) * slideBlend
+                + new Vector3(7f, -15f, 9f) * run
                 + new Vector3(38f, -12f, 10f) * raise);
         }
     }

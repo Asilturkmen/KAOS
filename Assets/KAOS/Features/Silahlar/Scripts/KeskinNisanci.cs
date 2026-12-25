@@ -7,7 +7,7 @@ namespace Kaos.Silahlar
     {
         const float Gecikme = 0.24f, Sure = 0.86f, Geri = 0.085f;
 
-        [SerializeField] Transform kol, mekanizma, sagEl;
+        [SerializeField] Transform kol, mekanizma;
         [SerializeField] Rigidbody kovan;
         [SerializeField] AudioClip mekanizmaSesi;
         [SerializeField] float durbunFov = 9f;
@@ -67,7 +67,7 @@ namespace Kaos.Silahlar
             var kay = Vector3.back * (Geri * cek);
             kol.SetLocalPositionAndRotation(kolYeri + kay, Quaternion.Euler(0f, 0f, 62f * don));
             mekanizma.localPosition = mekanizmaYeri + kay;
-            sagEl.localPosition = new Vector3(0.035f, 0.075f, 0.1f) * el + kay * el;
+            Kollar.Kollar.Kavra(false, "Surgu_SagEl", kol, el);
         }
 
         static float Yol(float t, float a, float b) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, t));

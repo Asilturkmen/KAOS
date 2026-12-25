@@ -109,6 +109,8 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 - Uç yönüyle duran silahta (katana gibi) poz `Savurus.cs` içinde el yeri + ucun baktığı yön olarak yazılır; keskin taraf harekete göre döner.
 - Yeni insan: Rocketbox FBX'i `ArtSource/insan/insan.py ... tek=1` ile çevrilir, dokusuyla `Features/Insanlar` içine konur, "KAOS/İnsanları kur" çalıştırılır. Doku adı `<Kişi>_<body|head|opacity>_<color|normal>`. `KaosCharacter`'daki "Relaxed" sıradan insan duruşu verir.
 
+- Birinci şahıs kolları `Features/Kollar`: eşya prefab'ındaki `_SagEl` / `_SolEl` mesh'leri artık yalnız "el burada" işaretidir, oyunda gizlenir ve yerine bükülen gerçek kollar gelir. Yeni eşya ekleyince menüden "KAOS/Kolları kur": avucu yüzeye oturtur, parmakları değene kadar kapatır. Yeni el adı `KolKur.Tablo`'ya eklenir. Eli oynarken başka yere götürmek için `Kollar.Kavra(...)`.
+
 ## Unity tuzakları
 
 - Basamak çıkan karakterin kapsülü 0,4 m yükselir: kapı üstü çarpışması zeminden 2,6 m'nin altındaysa eşikte takılır.

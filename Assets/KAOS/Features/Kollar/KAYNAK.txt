@@ -1,0 +1,4 @@
+Birinci şahıs kolları (Models/Kollar.fbx, Textures/*)
+Kaynak: Microsoft Rocketbox, Male_Adult_17 (https://github.com/microsoft/Microsoft-Rocketbox)
+Lisans: MIT, Copyright (c) Microsoft Corporation. Metni: ../Insanlar/KAYNAK.txt
+Değişiklik: yalnız kollar alındı, sıklaştırıldı, ön kola burulma kemikleri eklendi, kumaş rengi oyundan boyanır (ArtSource/insan/kollar.py).

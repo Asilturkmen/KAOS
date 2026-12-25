@@ -56,7 +56,7 @@ namespace Kaos
         /// <summary>Ekranda sayı görünsün mü? Yakın dövüş silahında kapalıdır.</summary>
         public virtual bool ShowsAmmo => true;
         /// <summary>Şarjör değiştirmenin neresinde: 0-1, değiştirmiyorsa 0.</summary>
-        protected float ReloadProgress => IsReloading ? Mathf.Clamp01(1f - (reloadEnds - Time.time) / reloadTime) : 0f;
+        public float ReloadProgress => IsReloading ? Mathf.Clamp01(1f - (reloadEnds - Time.time) / reloadTime) : 0f;
 
         /// <summary>Tek atış. aim, kameranın ortasından çıkan ışındır.</summary>
         protected abstract void Shoot(Ray aim);
@@ -123,6 +123,7 @@ namespace Kaos
             kickPosition.Push(new Vector3(0f, 0.15f, -kickBack) * control);
             kickRotation.Push(new Vector3(-kickUp, Random.Range(-25f, 25f), Random.Range(-60f, 60f)) * control);
             slideBack = 1f;
+            StayReady(0.7f);
             flashUntil = Time.time + 0.04f;
             Owner.Sounds.Play(shotSound, 0.7f, 0.06f);
         }
@@ -146,13 +147,14 @@ namespace Kaos
 
         void Pose(float dt)
         {
+            if (IsReloading || IsAiming) StayReady(0.2f);
             aimBlend = PlayerView.Damp(aimBlend, IsAiming ? 1f : 0f, 16f, dt);
             reloadBlend = PlayerView.Damp(reloadBlend, IsReloading && Time.time < reloadEnds - 0.18f ? 1f : 0f, 11f, dt);
             if (muzzleFlash != null) muzzleFlash.SetActive(Time.time < flashUntil);
 
             // Nişan alırken savrulma azalır, nişan noktası sabit kalır
             PoseInHand(
-                Vector3.Lerp(hipPosition, aimPosition, aimBlend) + new Vector3(0f, 0.03f, 0f) * reloadBlend,
+                Vector3.Lerp(hipPosition, aimPosition, aimBlend) + new Vector3(-0.06f, 0.055f, 0.02f) * reloadBlend,
                 new Vector3(-14f, 12f, -28f) * reloadBlend - kickRotation.Value * (aimBlend * 0.7f),
                 1f - aimBlend * 0.9f, dt);
             MoveParts(dt);
