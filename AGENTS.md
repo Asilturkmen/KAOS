@@ -16,7 +16,7 @@ Buna göre davran:
 - Unity **6000.7.0f1**, URP, yeni Input System (`Keyboard.current`, `Mouse.current`). Eski `Input.GetKey` çalışmaz.
 - Oyun tek başına da online da oynanır (`Features/Online`, Netcode for GameObjects + Unity Relay). Başka oyuncuların görmesi gereken bir şey yaparsan `OnlineSistemi.Ornek.OzelGonder` / `OzelGeldi` kullan. Kod değişince oyun sürümü değişir; farklı sürümler aynı odada buluşamaz.
 - Görünüm: stilize, yumuşak hatlı, hafif çizgi film. Ortak renkler `Core/Models/Materials` içinde. Modeller `ArtSource/` içindeki betiklerle Blender'da üretilir.
-- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, M (büyük harita), B (üçüncü şahıs), V, Tab, F1 (garaj, araç çağırır), G (Kasnak Takımı giy, çıkar), 1-9, Esc, fare. Takım giyiliyken Q ve E tek kanca, sağ tık iki kanca, havada Shift gaz. Araçta ayrıca L (far), F (otobüs kapısı, BMW 335i tavanı); H korna, C kamera, R düzelt olur. F-16'da: Q E dümen, J atlama, Shift art yakıcı, C basılı serbest bakış. Yeni özellikte bunlarla çakışan tuş seçme.
+- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, M (büyük harita), B (üçüncü şahıs), V, Tab, F1 (garaj, araç çağırır), F2 (donanım menüsü), G (Kasnak Takımı giy, çıkar), 1-9, Esc, fare. Takım giyiliyken Q ve E tek kanca, sağ tık iki kanca, havada Shift gaz. Araçta ayrıca L (far), F (otobüs kapısı, BMW 335i tavanı); H korna, C kamera, R düzelt olur. F-16'da: Q E dümen, J atlama, Shift art yakıcı, C basılı serbest bakış. Yeni özellikte bunlarla çakışan tuş seçme.
 - Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 2000 x 2000 m, merkez `(0, 0, 0)`, zemin `y = 0`. Merkezin 18 m çevresinde kafe var. Rastgele yer seçerken `KaosGame.RandomPoint` kullan, bina ve kafenin içine düşmez.
 
 ```

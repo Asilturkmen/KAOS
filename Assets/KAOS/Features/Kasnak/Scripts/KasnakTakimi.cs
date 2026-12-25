@@ -98,6 +98,9 @@ namespace Kaos.Kasnak
             GovdeyiDuzelt();
         }
 
+        /// <summary>Takım üstündeyken silahtan palalara döner.</summary>
+        public void PalalariAl() => paliIstiyor = Giyili;
+
         void TakimiTak()
         {
             takim = Instantiate(takimModeli).transform;
@@ -123,9 +126,7 @@ namespace Kaos.Kasnak
 
             if (acik && k.gKey.wasPressedThisFrame)
             {
-                if (!Giyili) Giy();
-                else if (PalaElde || oyuncu.Weapons.Carried != null) Cikar();
-                else paliIstiyor = true;   // elinde silah varken G palaları geri alır
+                if (Giyili) Cikar(); else Giy();
             }
             if (Giyili) ElleriYonet(k, acik);
 
@@ -525,7 +526,7 @@ namespace Kaos.Kasnak
             var en = Screen.width / o;
             if (!Giyili)
             {
-                if (Time.time - basladi < 25f && !KaosMenu.AnaMenu) Ipucu(en, "G   Kasnak Takımı'nı giy");
+                if (Time.time - basladi < 25f && !KaosMenu.AnaMenu) Ipucu(en, "G   Kasnak Takımı'nı giy   ·   F2 donanım");
             }
             else
             {
