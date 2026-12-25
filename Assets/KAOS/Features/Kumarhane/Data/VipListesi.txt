@@ -1,3 +1,5 @@
 # VIP odasına girebilenler: KOD İsim
 # Kodunu bilmeyen VIP kapısındaki korumaya yaklaşsın, koruma söyler. Ekledikten sonra oyun yeniden derlenmeli.
 53B2-3EED Eren
+45E1-5C66 Mert
+2D06-A23E Asil
