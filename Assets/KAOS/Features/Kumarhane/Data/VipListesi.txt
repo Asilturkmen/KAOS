@@ -1,0 +1,3 @@
+# VIP odasına girebilenler: KOD İsim
+# Kodunu bilmeyen VIP kapısındaki korumaya yaklaşsın, koruma söyler. Ekledikten sonra oyun yeniden derlenmeli.
+53B2-3EED Eren
