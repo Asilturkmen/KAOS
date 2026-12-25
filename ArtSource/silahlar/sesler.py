@@ -23,6 +23,7 @@ def tik(fr, sonme, g=1.0, s=.12):
 def surtme(s, lo, hi, g): q = t(s) / s; return g * norm(gur(s, lo, hi)) * np.sin(np.pi * q) ** .7 * (1 + .35 * np.sin(2 * np.pi * 34 * t(s)))
 CELIK = [(1850, .5), (2930, .4), (4400, .3), (6100, .2)]; AGIR = [(620, .7), (1240, .5), (2210, .35), (3700, .2)]
 def yaz(ad, x, tepe=.92):
+    if ad in ("Nisanci", "Cifte", "Mekanizma", "NisanciDoldur", "CifteDoldur", "BombaPatla"): return   # bunlar gerçek kayıttan: gercek_sesler.py
     x = norm(x) * tepe; k = int(.012 * H); x[-k:] *= np.linspace(1, 0, k)
     with wave.open(f"{D}/{ad}.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(H); w.writeframes((x * 32767).astype("<i2").tobytes())
     print(ad, round(len(x) / H, 2), "sn")

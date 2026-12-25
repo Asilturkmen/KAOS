@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4741106069909960927}
   - component: {fileID: 4705064324862043957}
   - component: {fileID: 3405142391508259649}
+  - component: {fileID: 371479138745686477}
   m_Layer: 0
   m_Name: Kasnak
   m_TagString: Untagged
@@ -68,3 +69,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbcec02f860f36742a3706b481c97ec9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.Kasnak.KasnakAg
+--- !u!114 &371479138745686477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2819452369030650278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dac990e99e70a5d44a42e29481bdfc4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Kasnak.Donanim
+  resim: {fileID: 2800000, guid: 2b6aae67816c4d74792d2038c88bc15d, type: 3}

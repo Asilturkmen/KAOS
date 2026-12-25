@@ -47,11 +47,57 @@ namespace Kaos.Kasnak.Editor
             var kok = new GameObject("Kasnak");
             var t = kok.AddComponent<KasnakTakimi>();
             kok.AddComponent<KasnakAg>();
+            Ata(kok.AddComponent<Donanim>(), ("resim", Resim(takim)));
             Ata(t, ("pala", pala), ("takimModeli", takim), ("kancaUcu", kanca), ("halat", Malzeme("KasnakHalat")), ("firlat", Ses("Firlat")), ("saplan", Ses("Saplan")), ("birak", Ses("Birak")), ("gaz", Ses("Gaz")), ("makara", Ses("Makara")), ("ruzgar", Ses("Ruzgar")), ("giy", Ses("Giy")));
             PrefabUtility.SaveAsPrefabAsset(kok, K + "Resources/KaosFeatures/Kasnak.prefab");
             Object.DestroyImmediate(kok);
             AssetDatabase.SaveAssets();
             return "Kasnak kuruldu";
+        }
+
+        /// <summary>F2 menüsündeki resim: takım ve önünde çapraz iki pala.</summary>
+        static Texture2D Resim(GameObject takim)
+        {
+            var yer = new Vector3(0f, 3000f, 0f);
+            var kok = new GameObject("Resim") { hideFlags = HideFlags.DontSave };
+            kok.transform.position = yer;
+            Object.Instantiate(takim, kok.transform).transform.SetLocalPositionAndRotation(new Vector3(0f, 0.36f, 0f), Quaternion.identity);
+            foreach (var s in new[] { -1f, 1f })
+                Model("Pala", kok.transform).transform.SetLocalPositionAndRotation(new Vector3(s * 0.27f, -0.27f, -0.20f), Quaternion.LookRotation(new Vector3(-s, 0.16f, 0f), Vector3.up));
+            var isik = new GameObject("Isik").AddComponent<Light>();
+            isik.transform.SetParent(kok.transform);
+            (isik.type, isik.intensity) = (LightType.Directional, 1.3f);
+            isik.transform.rotation = Quaternion.Euler(36f, 28f, 0f);
+            var kam = new GameObject("Kamera").AddComponent<Camera>();
+            kam.transform.SetParent(kok.transform);
+            var rt = new RenderTexture(776, 388, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            var (sis, es) = (RenderSettings.fog, ShaderUtil.allowAsyncCompilation);
+            (RenderSettings.fog, ShaderUtil.allowAsyncCompilation) = (false, false);
+            try
+            {
+                (kam.clearFlags, kam.backgroundColor, kam.fieldOfView, kam.nearClipPlane, kam.farClipPlane, kam.targetTexture) = (CameraClearFlags.SolidColor, new Color(0.13f, 0.15f, 0.2f), 22f, 0.05f, 20f, rt);
+                kam.transform.position = yer + new Vector3(0.42f, 0.42f, -1.75f);
+                kam.transform.LookAt(yer + new Vector3(0f, -0.06f, 0f));
+                kam.Render();
+                RenderTexture.active = rt;
+                var d = new Texture2D(776, 388, TextureFormat.RGB24, false);
+                d.ReadPixels(new Rect(0, 0, 776, 388), 0, 0);
+                Directory.CreateDirectory(K + "Resimler");
+                File.WriteAllBytes(K + "Resimler/Takim.png", d.EncodeToPNG());
+                Object.DestroyImmediate(d);
+            }
+            finally
+            {
+                (RenderSettings.fog, ShaderUtil.allowAsyncCompilation) = (sis, es);
+                RenderTexture.active = null;
+                Object.DestroyImmediate(kok);
+                Object.DestroyImmediate(rt);
+            }
+            AssetDatabase.ImportAsset(K + "Resimler/Takim.png", ImportAssetOptions.ForceSynchronousImport);
+            var t = (TextureImporter)AssetImporter.GetAtPath(K + "Resimler/Takim.png");
+            (t.mipmapEnabled, t.npotScale, t.wrapMode) = (false, TextureImporterNPOTScale.None, TextureWrapMode.Clamp);
+            t.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(K + "Resimler/Takim.png");
         }
 
         static AudioClip Ses(string ad) => AssetDatabase.LoadAssetAtPath<AudioClip>(K + "Audio/" + ad + ".wav");
