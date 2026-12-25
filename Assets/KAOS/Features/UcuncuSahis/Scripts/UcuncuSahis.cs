@@ -25,12 +25,15 @@ namespace Kaos.UcuncuSahis
         Quaternion gozYonu;
         float uzak, yan, tersMesafe = 0.05f;
         bool istenen, tasindi, gizli, masada;
-        GUIStyle dugme;
 
         /// <summary>Şu an omuz arkasından mı çiziliyor?</summary>
         public static bool Acik { get; private set; }
 
-        void Awake() => istenen = PlayerPrefs.GetInt(Anahtar, 0) == 1;
+        void Awake()
+        {
+            istenen = PlayerPrefs.GetInt(Anahtar, 0) == 1;
+            KaosMenu.AyarEkle("Kamera", () => { if (GUILayout.Button(istenen ? "Kamera: Üçüncü şahıs  (B)" : "Kamera: Birinci şahıs  (B)", GUILayout.Height(36f))) Degistir(); });
+        }
 
         void OnDisable()
         {
@@ -147,12 +150,8 @@ namespace Kaos.UcuncuSahis
             var olcek = Screen.height / 720f;
             GUI.matrix = Matrix4x4.Scale(new Vector3(olcek, olcek, 1f));
             var orta = new Vector2(Screen.width / olcek / 2f, 360f);
-            if (oyuncu.MenuOpen)
-            {
-                dugme ??= new GUIStyle(GUI.skin.button) { fontSize = 14 };
-                if (GUI.Button(new Rect(orta.x - 170f, 530f, 340f, 32f), istenen ? "Kamera: Üçüncü şahıs  (B)" : "Kamera: Birinci şahıs  (B)", dugme)) Degistir();
-            }
-            else if (Acik && oyuncu.ControlEnabled && Event.current.type == EventType.Repaint && oyuncu.Weapons.Current != null && oyuncu.Weapons.Current.IsAiming)
+            if (oyuncu.MenuOpen) return;
+            if (Acik && oyuncu.ControlEnabled && Event.current.type == EventType.Repaint && oyuncu.Weapons.Current != null && oyuncu.Weapons.Current.IsAiming)
             {
                 // Ortak ekran nişandayken işareti gizler, burada gez arpacık olmadığı için gerekir
                 Cizgi(new Rect(orta.x - 1.5f, orta.y - 1.5f, 3f, 3f));

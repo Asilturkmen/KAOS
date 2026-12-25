@@ -25,14 +25,21 @@ namespace Kaos
             player.Health.Damaged += (_, _) => hurtUntil = Time.time + 0.35f;
         }
 
+        void LateUpdate() => KaosMenu.Guncelle(player);
+
         void OnGUI()
         {
-            if (player.MenuOpen) DrawMenu();
+            Arayuz.Kur();
+            GUI.depth = player.MenuOpen ? -100 : 1;   // menü her şeyin üstünde
+            if (player.MenuOpen)
+            {
+                KaosMenu.Ciz(player);
+                return;
+            }
             if (Event.current.type != EventType.Repaint) return;
-            big ??= new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerRight };
-            small ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.LowerRight };
-
-            center ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter };
+            big ??= new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerRight };
+            small ??= new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.LowerRight };
+            center ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = false };
 
             // 720p'ye göre ölçekle, her ekranda aynı boyda dursun
             var scale = Screen.height / 720f;
@@ -46,71 +53,64 @@ namespace Kaos
                 return;
             }
             DrawHealth(size);
-            if (!player.ControlEnabled || player.MenuOpen) return;
+            if (!player.ControlEnabled) return;
             DrawWeapon(size);
             DrawCrosshair(size / 2f);
             var hint = player.Weapons.InHand != null ? player.Weapons.InHand.Hint : null;
             if (hint != null) Label(hint, size.x / 2f, size.y - 46f, true);
             var prompt = player.Target?.Prompt;
-            if (!string.IsNullOrEmpty(prompt)) Label($"[E]  {prompt}", size.x / 2f + 26f, size.y / 2f, false);
+            if (string.IsNullOrEmpty(prompt)) return;
+            var key = new Rect(size.x / 2f + 26f, size.y / 2f - 15f, 30f, 30f);
+            Arayuz.Doldur(key, Arayuz.Vurgu, 7f);
+            GUI.Label(key, "E", center);
+            Label(prompt, key.xMax + 6f, size.y / 2f, false);
         }
 
         void DrawDeath(Vector2 size)
         {
             var t = player.DeadFor;
-            Fill(new Rect(Vector2.zero, size), new Color(0.22f, 0f, 0f, Mathf.Clamp01(t / 0.8f) * 0.42f));
-            dead ??= new GUIStyle(GUI.skin.label) { fontSize = 64, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(0f, size.y * 0.24f, size.x, 90f), "ÖLDÜN", dead);
-            if (!string.IsNullOrEmpty(player.KillerName)) Label($"Seni öldüren: {player.KillerName}", size.x / 2f, size.y * 0.24f + 108f, true);
+            Fill(new Rect(Vector2.zero, size), new Color(0.2f, 0f, 0f, Mathf.Clamp01(t / 0.8f) * 0.46f));
+            dead ??= new GUIStyle(GUI.skin.label) { fontSize = 78, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            Arayuz.Golgeli(new Rect(0f, size.y * 0.22f, size.x, 100f), "ÖLDÜN", dead, Color.white);
+            Arayuz.Doldur(new Rect(size.x / 2f - 38f, size.y * 0.22f + 100f, 76f, 6f), Arayuz.Vurgu, 3f);
+            if (!string.IsNullOrEmpty(player.KillerName)) Label($"Seni öldüren: {player.KillerName}", size.x / 2f, size.y * 0.22f + 136f, true);
             if (t >= KaosPlayer.CanSkipAfter) Label("Space: yeniden doğ", size.x / 2f, size.y * 0.82f, true);
         }
 
         /// <summary>Her zeminde okunan, koyu kutulu yazı.</summary>
         void Label(string text, float x, float y, bool centered)
         {
-            var width = center.CalcSize(new GUIContent(text)).x + 24f;
+            var width = center.CalcSize(new GUIContent(text)).x + 26f;
             var rect = new Rect(centered ? x - width / 2f : x, y - 15f, width, 30f);
-            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0.07f, 0.09f, 0.10f, 0.72f), 0f, 8f);
+            Arayuz.Doldur(rect, new Color(0.055f, 0.065f, 0.09f, 0.78f), 7f);
             GUI.Label(rect, text, center);
-        }
-
-        /// <summary>Esc menüsü: herkesin kendi ayarı.</summary>
-        void DrawMenu()
-        {
-            var scale = Screen.height / 720f;
-            var old = GUI.matrix;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            GUILayout.BeginArea(new Rect(Screen.width / scale / 2f - 170f, 210f, 340f, 312f), "KAOS", GUI.skin.window);
-            GUILayout.Label($"Fare hassasiyeti: {KaosSettings.Sensitivity:F2}");
-            KaosSettings.Sensitivity = GUILayout.HorizontalSlider(KaosSettings.Sensitivity, 0.1f, 4f);
-            GUILayout.Label($"Görüş açısı: {KaosSettings.Fov:F0}");
-            KaosSettings.Fov = Mathf.Round(GUILayout.HorizontalSlider(KaosSettings.Fov, 60f, 110f));
-            GUILayout.Label(KaosSettings.Volume > 0f ? $"Ses: %{KaosSettings.Volume * 100f:F0}" : "Ses: kapalı");
-            KaosSettings.Volume = Mathf.Round(GUILayout.HorizontalSlider(KaosSettings.Volume, 0f, 1f) * 20f) / 20f;
-            GUILayout.Space(8f);
-            if (GUILayout.Button(KaosSettings.LightGraphics ? "Görüntü: Hafif (hızlı)" : "Görüntü: Yüksek")) KaosSettings.LightGraphics = !KaosSettings.LightGraphics;
-            GUILayout.Space(12f);
-            GUILayout.Label("WASD koş  ·  Ctrl yürü  ·  Shift kay  ·  C eğil\nSpace zıpla  ·  R şarjör  ·  1-9 silah  ·  H sırta as  ·  E kullan");
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Devam et", GUILayout.Height(34f))) player.SetMenu(false);
-            GUILayout.EndArea();
-            GUI.matrix = old;
         }
 
         void DrawHealth(Vector2 size)
         {
-            var bar = new Rect(24f, size.y - 40f, 220f, 16f);
-            var ratio = player.Health.Current / player.Health.Max;
-            Fill(bar, new Color(0f, 0f, 0f, 0.5f));
-            Fill(new Rect(bar.x + 2f, bar.y + 2f, (bar.width - 4f) * ratio, bar.height - 4f), Color.Lerp(new Color(0.9f, 0.15f, 0.1f), new Color(0.35f, 0.85f, 0.3f), ratio));
+            var panel = new Rect(20f, size.y - 58f, 268f, 40f);
+            Arayuz.Doldur(panel, new Color(0.055f, 0.065f, 0.09f, 0.78f), 10f);
+            var ratio = Mathf.Clamp01(player.Health.Current / player.Health.Max);
+            var color = Color.Lerp(new Color(0.95f, 0.2f, 0.14f), new Color(0.4f, 0.86f, 0.42f), ratio);
+            Arayuz.Doldur(new Rect(panel.x + 14f, panel.y + 17f, 16f, 6f), color, 2f);
+            Arayuz.Doldur(new Rect(panel.x + 19f, panel.y + 12f, 6f, 16f), color, 2f);
+            var bar = new Rect(panel.x + 40f, panel.y + 15f, 176f, 10f);
+            Arayuz.Doldur(bar, new Color(1f, 1f, 1f, 0.12f), 5f);
+            if (ratio > 0f) Arayuz.Doldur(new Rect(bar.x, bar.y, Mathf.Max(10f, bar.width * ratio), bar.height), color, 5f);
+            GUI.Label(new Rect(bar.xMax, panel.y, 46f, panel.height), Mathf.CeilToInt(player.Health.Current).ToString(), center);
         }
 
         void DrawWeapon(Vector2 size)
         {
             var weapon = player.Weapons.Current;
             if (weapon == null) return;
-            GUI.Label(new Rect(size.x - 324f, size.y - 64f, 300f, 44f), $"{weapon.Ammo} / {weapon.Reserve}", big);
-            GUI.Label(new Rect(size.x - 324f, size.y - 92f, 300f, 26f), weapon.IsReloading ? "Şarjör değişiyor..." : weapon.DisplayName, small);
+            var panel = new Rect(size.x - 232f, size.y - 96f, 212f, 78f);
+            Arayuz.Doldur(panel, new Color(0.055f, 0.065f, 0.09f, 0.78f), 10f);
+            Arayuz.Doldur(new Rect(panel.xMax - 5f, panel.y + 12f, 3f, panel.height - 24f), Arayuz.Vurgu, 1.5f);
+            var right = panel.width - 18f;
+            GUI.Label(new Rect(panel.x, panel.y + 4f, right, 26f), weapon.IsReloading ? "Şarjör değişiyor..." : weapon.DisplayName, small);
+            GUI.Label(new Rect(panel.x, panel.y + 24f, right - 62f, 52f), weapon.Ammo.ToString(), big);
+            GUI.Label(new Rect(panel.x, panel.y + 24f, right, 46f), $"/ {weapon.Reserve}", small);
         }
 
         void DrawCrosshair(Vector2 c)

@@ -42,7 +42,6 @@ namespace Kaos.Online
                 if (baslamaSaati > 0f) Golgeli(new Rect(0f, 240f, en, 120f), Mathf.CeilToInt(Mathf.Max(0.01f, baslamaSaati - Time.time)).ToString(), buyuk, Color.white);
                 if (!oyuncu.MenuOpen && Keyboard.current != null && Keyboard.current.tabKey.isPressed) Skorlar(en);
             }
-            if (oyuncu.MenuOpen) { Panel(en); SesPaneli(en); }
             GUI.matrix = eski;
         }
 
@@ -100,16 +99,24 @@ namespace Kaos.Online
         }
 
         // ------------------------------------------------------------ lobi paneli
-        void Panel(float en)
+        void Panel()
         {
-            GUILayout.BeginArea(new Rect(en / 2f + 185f, 150f, 270f, 400f), "ONLINE", GUI.skin.window);
+            etiket ??= new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = false };
+            kodYazisi ??= new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            bilgiYazisi ??= new GUIStyle(GUI.skin.label) { wordWrap = true, richText = false };
+            GUILayout.BeginHorizontal();
+            GUILayout.BeginVertical(GUILayout.Width(285f));
             GUI.enabled = !mesgul;
             if (oda == null) Giris();
             else Lobi();
             GUI.enabled = true;
-            GUILayout.FlexibleSpace();
             if (bilgi.Length > 0) GUILayout.Label(bilgi, bilgiYazisi);
-            GUILayout.EndArea();
+            GUILayout.EndVertical();
+            GUILayout.Space(16f);
+            GUILayout.BeginVertical(GUILayout.Width(270f));
+            SesPaneli();
+            GUILayout.EndVertical();
+            GUILayout.EndHorizontal();
         }
 
         void Giris()

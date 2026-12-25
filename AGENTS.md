@@ -47,6 +47,7 @@ Assets/KAOS/
 - `Kaos.GeceGunduz.Zaman`: oyunun saati (`Saat`, 0-24) ve karanlık (`Gece`, 0-1). Geceye göre davranacak şey bunu okur.
 - `Spring`: yaylı hareket hissi için hazır yapı.
 - `KaosPlayer.Local`: oyuncu. Araca binince `ControlEnabled = false`, inince `Teleport(...)` ve `ControlEnabled = true`. `ControlEnabled` kapalıyken oyuncunun kamerası da kapanır, araç kendi kamerasını açmalı.
+- `Kaos.Arayuz` / `Kaos.KaosMenu`: ortak tema ve menüler. `GUI.skin` temaya göre ayarlıdır, kendi stilini `GUI.skin`'den türet. Menüye sayfa için `KaosMenu.SayfaEkle(ad, çiz)`, ayar satırı için `KaosMenu.AyarEkle`.
 - `IKillerName`: hasarı veren objeye eklersen ölüm ekranında adı yazar.
 - `IInteractable`: E ile kullanılan objeler. Objede veya çocuğunda collider olmalı.
 - `Health`: can taşıyan her şeye ekle, hasarı `TakeDamage(miktar, kaynak)` ile ver, ölümü `Died` olayından dinle. Özellikler birbirini tanımadan bu sayede etkileşir.

@@ -94,11 +94,12 @@ namespace Kaos
             character.SetFirstPerson(true);
         }
 
-        void Start() => SetMenu(false);
+        void Start() => SetMenu(KaosMenu.AnaMenu);
 
         public void SetMenu(bool open)
         {
             MenuOpen = open;
+            if (!open) KaosMenu.Kapandi();
             Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = open;
         }
@@ -111,7 +112,7 @@ namespace Kaos
 
             // Fareyi geri kilitleyen tık ateş etmesin diye kilit durumu önce okunur
             var locked = Cursor.lockState == CursorLockMode.Locked;
-            if (keyboard.escapeKey.wasPressedThisFrame) SetMenu(!MenuOpen);
+            if (keyboard.escapeKey.wasPressedThisFrame) { if (!MenuOpen || !KaosMenu.Geri()) SetMenu(!MenuOpen); }
             else if (!MenuOpen && !locked && mouse.leftButton.wasPressedThisFrame) SetMenu(false);
 
             if (Health.IsDead)

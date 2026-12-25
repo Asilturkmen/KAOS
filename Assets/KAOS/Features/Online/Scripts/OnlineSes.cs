@@ -137,9 +137,9 @@ namespace Kaos.Online
 
         GUIStyle etiketKucuk;
 
-        void SesPaneli(float en)
+        void SesPaneli()
         {
-            GUILayout.BeginArea(new Rect(en / 2f - 455f, 150f, 270f, 400f), "SESLİ SOHBET", GUI.skin.window);
+            GUILayout.Label("Sesli sohbet", Arayuz.Kucuk);
             if (GUILayout.Button(konusmaModu switch { KonusmaModu.BasKonus => "Mikrofon: V basılıyken", KonusmaModu.SurekliAcik => "Mikrofon: konuşunca açılır", _ => "Mikrofon: kapalı" }, GUILayout.Height(30f)))
             {
                 konusmaModu = (KonusmaModu)(((int)konusmaModu + 1) % 3);
@@ -170,9 +170,7 @@ namespace Kaos.Online
             var ses = Mathf.Round(GUILayout.HorizontalSlider(digerleriSesi, 0f, 1f) * 20f) / 20f;
             if (ses != digerleriSesi) PlayerPrefs.SetFloat(SesOn + "ses", digerleriSesi = ses);
             foreach (var u in uzaklar.Values) if (u != null) u.Susturuldu = GUILayout.Toggle(u.Susturuldu, $" {u.Ad} sussun");
-            GUILayout.FlexibleSpace();
             GUILayout.Label(oda == null ? "Bir odaya girince çalışır." : $"Ses {SesOynatici.Menzil:F0} metreye kadar gider.", bilgiYazisi);
-            GUILayout.EndArea();
 
             static float Olcu(float guc) => Mathf.Clamp01(Mathf.Sqrt(guc / 0.25f));
         }

@@ -128,6 +128,10 @@ Sahnede sazcı söyler, dansöz oynar. Yedi şarkı sırayla çalar. Şarkılar 
 - Prime Living 6. kat A618'de biri bekliyor. Modeli ve sesi `ArtSource/oda618` betikleriyle üretilir.
 - Kampüste müzik açmış BMW'ler gezer; E ile çalınabilirler.
 
+### Menü
+
+Oyun ana menüyle açılır; Esc duraklatma menüsüdür (Online, Ayarlar, Kontroller). Oyun dünyası menüdeyken de akar.
+
 ### Boş alanlar
 
 Geniş boş çimler kuzeydoğuda (x > 450, z > 300), batıda (x < -430) ve güneybatıda (x < 100, z < -450).

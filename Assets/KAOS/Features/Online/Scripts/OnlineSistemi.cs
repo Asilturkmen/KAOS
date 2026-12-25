@@ -65,6 +65,7 @@ namespace Kaos.Online
         void Start()
         {
             Ornek = this;
+            KaosMenu.SayfaEkle("Online", Panel);
             ad = PlayerPrefs.GetString(AdAnahtari, "Oyuncu");
             araclar = new OnlineAraclar(this);
             SesBasla();

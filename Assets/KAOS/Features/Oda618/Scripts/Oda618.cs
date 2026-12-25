@@ -126,7 +126,7 @@ namespace Kaos.Oda618
 
         void OnGUI()
         {
-            if (!odada || gecen < 0f || gecen > ses.clip.length + 1f) return;
+            if (!odada || KaosPlayer.Local.MenuOpen || gecen < 0f || gecen > ses.clip.length + 1f) return;
             yazi ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             yazi.fontSize = Mathf.RoundToInt(Screen.height * 0.034f);
             var metin = gecen < SoruBaslar ? "Meeerrtiiim!" : "Nerede kaldın yakışıklı?";
