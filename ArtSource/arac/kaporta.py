@@ -126,6 +126,55 @@ class Govde:
         g.f = g.f[iyi]
         if len(g.mat) == len(iyi): g.mat, g.parca = g.mat[iyi], g.parca[iyi]
 
+    def _birles(g, a, b):
+        """a[i] ile b[i] köşelerini tek köşe yapar (x=0 dikişindeki köşe kazanır), yassılan üçgenleri atar."""
+        k = np.arange(len(g.v)); orta = np.abs(g.v[:, 0]) < 1e-5
+        def bul(i):
+            while k[i] != i: i = k[i]
+            return i
+        for i, j in zip(a, b):
+            i, j = bul(i), bul(j)
+            if i != j:
+                if orta[j] and not orta[i]: i, j = j, i
+                k[j] = i
+        g.f = np.array([bul(i) for i in range(len(k))])[g.f]; iyi = (g.f[:, 0] != g.f[:, 1]) & (g.f[:, 1] != g.f[:, 2]) & (g.f[:, 0] != g.f[:, 2]); g.f, g.mat, g.parca = g.f[iyi], g.mat[iyi], g.parca[iyi]
+
+    def temizle(g):
+        """Ön ve arka kubbede katlanıp ters dönen iplik üçgenleri kısa kenarından kapatır: kapaklar ayrılınca sırtları görünürdü."""
+        for _ in range(12):
+            q = g._yuznormal(); L = np.linalg.norm(q, axis=1); k = np.nonzero(((q * g.n[g.f].sum(1)).sum(1) < 1.0 * L) | (L < 1e-9))[0]
+            if not len(k): break
+            v = g.v[g.f[k]]; j = np.argmin(np.linalg.norm(v - np.roll(v, -1, 1), axis=2), axis=1); g._birles(g.f[k, j], g.f[k, (j + 1) % 3]); g._normal()
+
+    def dik(g, e=6e-5):
+        """Bıçağın yalnız bir tarafta böldüğü kenarları komşusuna da böldürür. Sonrasında ağın tek açık kenarı x=0 dikişidir, parça sınırı güvenle bulunur."""
+        def acik(): k = np.concatenate([g.f[:, [0, 1]], g.f[:, [1, 2]], g.f[:, [2, 0]]]); nv = len(g.v); b = np.isin(k[:, 0] * nv + k[:, 1], k[:, 1] * nv + k[:, 0], invert=True); i = np.nonzero(b)[0]; i = i[~((np.abs(g.v[k[i]][:, :, 0]) < 1e-5).all(1))]; return i % len(g.f), i // len(g.f), k[i]
+        t, h, k = acik(); u = np.unique(k); P_ = g.v[u]; y = [(u[i], u[j]) for i in range(len(u)) for j in np.nonzero(np.abs(P_[i + 1:] - P_[i]).max(1) < e)[0] + i + 1]
+        if y: g._birles(*zip(*y))
+        for _ in range(40):
+            t, h, k = acik(); u = np.unique(k); P_ = g.v[u]; bol = {}
+            for ti, hi, (a, b) in zip(t, h, k):
+                if ti in bol: continue
+                d = g.v[b] - g.v[a]; L = np.linalg.norm(d); w = (P_ - g.v[a]) @ d / L; j = np.nonzero((w > e) & (w < L - e) & (np.linalg.norm(P_ - g.v[a] - np.outer(w / L, d), axis=1) < e) & (u != a) & (u != b))[0]
+                if len(j): bol[ti] = (hi, u[j[np.argmin(np.abs(w[j] - L / 2))]])
+            if not bol: break
+            F = []; S = []
+            for ti, (hi, v) in bol.items(): a, b, c = (g.f[ti][(hi + o) % 3] for o in range(3)); F += [q for q in ((a, v, c), (v, b, c)) if v != c]; S += [ti] * (2 if v != c else 0)
+            kal = np.ones(len(g.f), bool); kal[list(bol)] = False; g.f = np.concatenate([g.f[kal], np.array(F).reshape(-1, 3)]); g.mat = np.concatenate([g.mat[kal], g.mat[S]]); g.parca = np.concatenate([g.parca[kal], g.parca[S]])
+
+    def ada(g, matlar, alan=.004):
+        """Farın içinde bıçağın atladığı ufak boyalı adaları çevresinin malzemesine katar."""
+        nv = len(g.v); ke = np.sort(np.concatenate([g.f[:, [0, 1]], g.f[:, [1, 2]], g.f[:, [2, 0]]]), 1); ke = ke[:, 0] * nv + ke[:, 1]; s = np.argsort(ke, kind="stable"); n = len(g.f); i = np.nonzero(ke[s][1:] == ke[s][:-1])[0]; A, B = s[i] % n, s[i + 1] % n; e = np.arange(n); ayni = g.mat[A] == g.mat[B]
+        while True:
+            y = e.copy(); np.minimum.at(y, A[ayni], e[B[ayni]]); np.minimum.at(y, B[ayni], e[A[ayni]])
+            if (y == e).all(): break
+            e = y
+        al = np.bincount(e, np.linalg.norm(g._yuznormal(), axis=1) / 2, n)
+        for k in np.nonzero((np.bincount(e, minlength=n) > 0) & (al < alan))[0]:
+            if g.mat[k] != "Boya": continue
+            km = np.concatenate([g.mat[B[(e[A] == k) & ~ayni]], g.mat[A[(e[B] == k) & ~ayni]]])
+            if len(km) and np.isin(km, matlar).mean() > .85: g.mat[e == k] = max(set(km), key=list(km).count)
+
     def _yuznormal(g): a, b, c = (g.v[g.f[:, i]] for i in range(3)); return np.cross(b - a, c - a)
 
     def _normal(g):
@@ -227,9 +276,36 @@ class Govde:
         if parca: k &= g.parca != parca
         g.f, g.mat, g.parca = g.f[k], g.mat[k], g.parca[k]
 
+    def ayir(g, cok, gor, parca, alan=None, haric=("Bosluk", "Stop", "FarKoyu", "FarIc"), pay=.13):
+        """Kopan parça sınırı: çokgeni bakış yönünde uzatıp ağı kenar kenar dilimler (yüzey eğik de olsa çatlak bırakmaz), içini parca yapar. alan: (eksen, min, max), sınırları da keser."""
+        i0, i1, der = GORUNUS[gor]; c = np.array(cok, float); w = []
+        for a, b in zip(c, np.roll(c, -1, 0)):
+            L = np.linalg.norm(b - a)
+            if L > 1e-6: t = (b - a) / L; w.append((lambda v, a=a, t=t: (v[:, [i0, i1]] - a) @ np.array([-t[1], t[0]]), lambda v, a=a, t=t, L=L: np.abs((v[:, [i0, i1]] - a) @ t - L / 2) < L / 2 + pay))
+        if alan:
+            lo, hi = c.min(0) - pay, c.max(0) + pay
+            for s in alan[1:]:
+                if abs(s) < 8: w.append((lambda v, s=s: v[:, alan[0]] - s, lambda v: ((v[:, [i0, i1]] > lo) & (v[:, [i0, i1]] < hi)).all(1)))
+        for uz, icte in w: g._dilim(uz, (lambda v, i=icte: i(v) & (v[:, alan[0]] > alan[1] - .02) & (v[:, alan[0]] < alan[2] + .02)) if alan else icte)
+        m = g.v[g.f].mean(1); k = _icinde(c, m[:, [i0, i1]]) & ~np.isin(g.mat, list(haric))
+        if alan: k &= (m[:, alan[0]] > alan[1]) & (m[:, alan[0]] < alan[2])
+        g.parca[k] = parca; return int(k.sum())
+
+    def _dilim(g, uz, icte):
+        """uz(v) = 0 düzlemini kesen üçgen kenarlarını böler. Karar kenar başınadır: komşu üçgenler aynı noktayı paylaşır."""
+        d = uz(g.v); d = np.where(np.abs(d) < 3e-5, 0, d); nv = len(g.v); e = np.sort(np.concatenate([g.f[:, [0, 1]], g.f[:, [1, 2]], g.f[:, [2, 0]]]), 1); b, ters = np.unique(e[:, 0] * nv + e[:, 1], return_inverse=True); a, b = b // nv, b % nv; k = np.nonzero(d[a] * d[b] < 0)[0]
+        if not len(k): return
+        w = (d[a[k]] / (d[a[k]] - d[b[k]]))[:, None]; p = g.v[a[k]] * (1 - w) + g.v[b[k]] * w; n = g.n[a[k]] * (1 - w) + g.n[b[k]] * w; u = icte(p); k, p, n = k[u], p[u], n[u]
+        if not len(k): return
+        no = np.full(len(a), -1); no[k] = nv + np.arange(len(k)); M = no[ters.ravel()].reshape(3, -1).T; g.v = np.concatenate([g.v, p]); g.n = np.concatenate([g.n, n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]])
+        F, S = [], []
+        for t in np.nonzero((M >= 0).any(1))[0]:
+            f, m = g.f[t], M[t]; r = int(np.nonzero(m >= 0)[0][0]) if (m >= 0).sum() == 1 else (int(np.nonzero(m < 0)[0][0]) + 1) % 3; i, j, q = (int(f[(r + o) % 3]) for o in range(3)); x, y = int(m[r]), int(m[(r + 1) % 3]); y3 = [(i, x, q), (x, j, q)] if y < 0 else [(x, j, y), (i, x, y), (i, y, q)]; F += y3; S += [t] * len(y3)
+        kal = (M < 0).all(1); g.f = np.concatenate([g.f[kal], np.array(F)]); g.mat = np.concatenate([g.mat[kal], g.mat[S]]); g.parca = np.concatenate([g.parca[kal], g.parca[S]]); g._bvh_n = None
+
     def _sinir(g, sec):
         """Seçili üçgenlerin dış kenarları (yönlü). x=0 dikişinde kalanlar atlanır."""
-        f = g.f[sec]; e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); s_ = set(map(tuple, e)); o = [(a, b) for a, b in s_ if (b, a) not in s_]; yarim = g.v[np.unique(f), 0].min() > -.05; return [(a, b) for a, b in o if not (yarim and abs(g.v[a, 0]) < 1e-4 and abs(g.v[b, 0]) < 1e-4)]
+        f = g.f[sec]; e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); s_ = set(map(tuple, e)); o = [(a, b) for a, b in s_ if (b, a) not in s_]; return [(a, b) for a, b in o if not (abs(g.v[a, 0]) < 1e-4 and abs(g.v[b, 0]) < 1e-4)]
 
     def gom(g, mat, derin, kenar="Derz", parca=None, yon=None):
         """Bir bölgeyi içeri (derin > 0) ya da dışarı (derin < 0) kaydırır, kenarına duvar örer."""
@@ -242,16 +318,49 @@ class Govde:
             if L > 1e-12: g.duvar.append((q, nn / L, kenar, g.parca[sec[0]] if parca is None else parca))
         g.v = np.concatenate([g.v, yv]); g.n = np.concatenate([g.n, g.n[u]]); g.f[sec] = esle[g.f[sec]]
 
-    def kalinlastir(g, parca, t, ic="IcKaplama"):
-        """Ayrı parçaya (kapı) iç yüz ve kenar verir. Cam bölgesi içeriden de camdır."""
-        sec = np.nonzero(g.parca == parca)[0]; sn = g._sinir(sec); u = np.unique(g.f[sec]); esle = np.full(len(g.v), -1); esle[u] = np.arange(len(u)) + len(g.v); nv = len(g.v); yv = g.v[u] - g.n[u] * t; cam = np.isin(g.mat[sec], ["Cam", "Bosluk"])
-        for a, b in sn: q = np.array([g.v[b], g.v[a], yv[esle[a] - nv], yv[esle[b] - nv]]); nn = np.cross(q[1] - q[0], q[2] - q[0]); L = np.linalg.norm(nn); g.duvar.append((q, nn / max(L, 1e-9), ic, parca))
-        g.v = np.concatenate([g.v, yv]); g.n = np.concatenate([g.n, -g.n[u]]); nf = esle[g.f[sec[~cam]]][:, ::-1]; g.f = np.concatenate([g.f, nf]); g.mat = np.concatenate([g.mat, np.full(len(nf), ic, object)]); g.parca = np.concatenate([g.parca, np.full(len(nf), parca, object)])
+    def yumusat(g, r=.05):
+        """Kalınlık yönü: çevredeki yüzün alan ağırlıklı ortalaması. Köşe normali dar yuvarlamada saçılıyor, içe alınan yüz dışarı fırlıyordu."""
+        from mathutils.kdtree import KDTree
+        q = g._yuznormal(); A = np.zeros_like(g.v); [np.add.at(A, g.f[:, i], q) for i in range(3)]; u = np.unique(g.f); t = KDTree(len(u)); [t.insert(g.v[i], i) for i in u]; t.balance(); g.o = g.n.copy()
+        for i in u: k = np.array([(j, d) for _, j, d in t.find_range(g.v[i], r)]); n = (A[k[:, 0].astype(int)] * np.exp(-(k[:, 1] / r * 2) ** 2)[:, None]).sum(0); g.o[i] = n / max(np.linalg.norm(n), 1e-12)
 
-    def dudak(g, parca_sinir, t, mat="IcKaplama", hedef="Govde"):
-        """Ayrı parçanın gövdede bıraktığı deliğin kenarına kalınlık verir."""
-        sec = np.nonzero(g.parca == parca_sinir)[0]
-        for a, b in g._sinir(sec): q = np.array([g.v[a], g.v[b], g.v[b] - g.n[b] * t, g.v[a] - g.n[a] * t]); nn = np.cross(q[1] - q[0], q[2] - q[0]); L = np.linalg.norm(nn); g.duvar.append((q, nn / max(L, 1e-9), mat, hedef))
+    def kalinlastir(g, parca, t, ic="IcKaplama", camsiz=False, kenar=None):
+        """Ayrı parçaya (kapı) iç yüz ve kenar verir. Cam bölgesi içeriden de camdır. camsiz: camın kendi kenarına duvar örme. kenar: dış kenarın malzemesi."""
+        sec = np.nonzero(g.parca == parca)[0]; sn = g._sinir(sec[g.mat[sec] != "Cam"] if camsiz else sec); g.dis = getattr(g, "dis", len(g.f)); u = np.unique(g.f[sec]); esle = np.full(len(g.v), -1); esle[u] = np.arange(len(u)) + len(g.v); nv = len(g.v); o = getattr(g, "o", g.n); yv = g.v[u] - o[u] * t; cam = np.isin(g.mat[sec], ["Cam", "Bosluk"])
+        ke = set(map(tuple, np.concatenate([g.f[:, [1, 0]], g.f[:, [2, 1]], g.f[:, [0, 2]]]))) if kenar else ()   # komşusu olan kenar dış kenardır, cam boşluğunun komşusu yoktur
+        for a, b in sn: q = np.array([g.v[b], g.v[a], yv[esle[a] - nv], yv[esle[b] - nv]]); nn = np.cross(q[1] - q[0], q[2] - q[0]); L = np.linalg.norm(nn); g.duvar.append((q, nn / max(L, 1e-9), kenar if (a, b) in ke else ic, parca))
+        g.v = np.concatenate([g.v, yv]); g.n = np.concatenate([g.n, -o[u]]); g.o = np.concatenate([o, -o[u]]); nf = esle[g.f[sec[~cam]]][:, ::-1]; g.f = np.concatenate([g.f, nf]); g.mat = np.concatenate([g.mat, np.full(len(nf), ic, object)]); g.parca = np.concatenate([g.parca, np.full(len(nf), parca, object)])
+
+    def dudak(g, parca_sinir, t, mat="IcKaplama", hedef="Govde", komsu=None, flans=0):
+        """Ayrı parçanın gövdede bıraktığı deliğin kenarına kalınlık verir. komsu: yalnız bu parçaya değen kenarlar. flans: dudağın dibinden delikten dışarı dönen, içeri bakan şerit."""
+        sec = np.nonzero(g.parca == parca_sinir)[0]; sn = g._sinir(sec); o = getattr(g, "o", g.n)
+        if komsu: f = g.f[(g.parca == komsu) & (g.mat != "Bosluk")]; ke = set(map(tuple, np.concatenate([f[:, [1, 0]], f[:, [2, 1]], f[:, [0, 2]]]))); sn = [k for k in sn if k in ke]
+        for a, b in sn: q = np.array([g.v[a], g.v[b], g.v[b] - o[b] * t, g.v[a] - o[a] * t]); nn = np.cross(q[1] - q[0], q[2] - q[0]); L = np.linalg.norm(nn); g.duvar.append((q, nn / max(L, 1e-9), mat, hedef))
+        if flans:
+            D = {}
+            for a, b in sn: d = np.cross(g.v[b] - g.v[a], o[a] + o[b]); [D.__setitem__(i, D.get(i, 0) + d) for i in (a, b)]
+            for a, b in sn: u = [g.v[i] - o[i] * t for i in (a, b)]; w = [D[i] / max(np.linalg.norm(D[i]), 1e-9) * flans for i in (a, b)]; q = np.array([u[0], u[1], u[1] + w[1], u[0] + w[0]]); n = -(o[a] + o[b]); g.duvar.append((q if np.cross(q[1] - q[0], q[2] - q[0]) @ n > 0 else q[[1, 0, 3, 2]], n / np.linalg.norm(n), "IcKaplama", hedef))
+
+    def duvar_sade(g, e=.0004, boy=.11):
+        """Örülen duvarları (dudak, kalınlık, fitil) seyreltir: düz giden komşu duvarlar birleşir, dönüşler yumuşak normal alır."""
+        kum = {}; [kum.setdefault((m, p), []).append((q, n)) for q, n, m, p in g.duvar]; yeni = []; an = lambda q: tuple(np.round(q * 2e4).astype(np.int64))
+        def sapma(P): u = P[-1] - P[0]; L = max(np.linalg.norm(u), 1e-9); return np.linalg.norm(np.cross(P - P[0], u / L), axis=1).max(), L
+        for (m, p), D in kum.items():
+            bas = {an(q[0]) + an(q[3]): i for i, (q, n) in enumerate(D)}; son = {an(q[1]) + an(q[2]) for q, n in D}; kalan = set(range(len(D)))
+            for i0 in [i for i in range(len(D)) if an(D[i][0][0]) + an(D[i][0][3]) not in son] + list(range(len(D))):
+                if i0 not in kalan: continue
+                zi = [i0]; kalan.discard(i0)
+                while (j := bas.get(an(D[zi[-1]][0][1]) + an(D[zi[-1]][0][2]), -1)) in kalan: zi.append(j); kalan.discard(j)
+                U = np.array([D[i][0][0] for i in zi] + [D[zi[-1]][0][1]]); A = np.array([D[i][0][3] for i in zi] + [D[zi[-1]][0][2]]); par = []; a = 0
+                while a < len(zi):
+                    b = a + 1
+                    while b < len(zi) and (r := sapma(U[a:b + 2]))[0] < e and r[1] < boy and sapma(A[a:b + 2])[0] < e * 3: b += 1
+                    par.append((a, b)); a = b
+                N = []
+                for a, b in par: n = np.cross(U[b] - U[a], A[b] - U[a]) if np.linalg.norm(np.cross(U[b] - U[a], A[b] - U[a])) > 1e-9 else np.cross(A[b] - A[a], A[a] - U[a]); N.append(n / max(np.linalg.norm(n), 1e-12) if np.dot(n, D[zi[a]][1]) >= 0 else -n / max(np.linalg.norm(n), 1e-12))
+                k = len(par); halka = k > 2 and an(U[0]) + an(A[0]) == an(U[-1]) + an(A[-1]); orta = lambda i, j: N[i] if not (halka or 0 <= j < k) or np.dot(N[i], N[j % k]) < .8 else (N[i] + N[j % k]) / np.linalg.norm(N[i] + N[j % k])
+                for i, (a, b) in enumerate(par): n0, n1 = orta(i, i - 1), orta(i, i + 1); yeni.append((np.array([U[a], U[b], A[b], A[a]]), np.array([n0, n1, n1, n0]), m, p))
+        g.duvar = yeni
 
     def isin(g, o, d):
         """o noktasından d yönüne ışın: (değdiği nokta, normal)."""
@@ -266,7 +375,7 @@ class Govde:
     def ucgenler(g, parca):
         """(köşe konumları, normaller, malzeme) listesi döner."""
         k = g.parca == parca; f = g.f[k]; o = [(g.v[f], g.n[f], g.mat[k])]; dv = [d for d in g.duvar if d[3] == parca]
-        if dv: q = np.array([d[0] for d in dv]); n = np.array([d[1] for d in dv]); m = np.array([d[2] for d in dv], object); o.append((np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), np.repeat(np.concatenate([n, n])[:, None], 3, 1), np.concatenate([m, m])))
+        if dv: q = np.array([d[0] for d in dv]); n = np.array([d[1] for d in dv]); m = np.array([d[2] for d in dv], object); o.append((np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), np.repeat(np.concatenate([n, n])[:, None], 3, 1) if n.ndim == 2 else np.concatenate([n[:, [0, 1, 2]], n[:, [0, 2, 3]]]), np.concatenate([m, m])))
         return np.concatenate([a[0] for a in o]), np.concatenate([a[1] for a in o]), np.concatenate([a[2] for a in o])
 
 
@@ -292,6 +401,14 @@ def torna(pr, mat, c=(0, 0, 0), n=32, rot=(0, 0, 0), s=1): P.torna(pr, mat, c, n
 def levha(nk, kal, mat, c=(0, 0, 0), rot=(0, 0, 0), r=.003): P.levha(nk, kal, mat, c, rot, r if KAL[0] == 0 else 0)
 def top(c, r, mat, n=20, rot=(0, 0, 0)): P.top(c, r, mat, n if KAL[0] == 0 else 8, rot)
 yer, nokta = P.yer, P.nokta
+
+
+@P.contextmanager
+def ayri(T, aci=38):
+    """İçinde eklenen parca.py parçaları o ana kadarkilere karışmadan T'ye gider."""
+    eski, P._P = P._P, {k: [] for k in P._P}
+    try: yield; T.parcalar(aci)
+    finally: P._P = eski
 
 
 _yer = None
@@ -327,13 +444,16 @@ def sar(t, g, ad, c, en, yon, boy=None, nx=10, ny=4, pay=.004):
 class Toplayici:
     """Gövde parçalarını ve parca.py nesnelerini tek mesh'te birleştirir. Palet renkleri 'Arac' malzemesine iner."""
     OZEL = ("Boya", "Cam", "Bosluk", "FarIsik", "StopIsik")
-    def __init__(s, isik=None): s.v, s.n, s.uv, s.m = [], [], [], []; s.isik = isik
-    def ucgen(s, V, N, M, UV=None):
+    def __init__(s, isik=None): s.v, s.n, s.uv, s.m, s.sac = [], [], [], [], []; s.isik = isik
+    def ucgen(s, V, N, M, UV=None, sac=0):
         s.v.append(V.reshape(-1, 3)); s.n.append(N.reshape(-1, 3)); s.m.append(np.asarray(M, object))
         if UV is None: r = {a: renk_uv(a) if a in RENK else (.5, .5) for a in set(M)}; UV = np.repeat(np.array([r[a] for a in M])[:, None], 3, 1)
-        s.uv.append(UV.reshape(-1, 2))
+        s.uv.append(UV.reshape(-1, 2)); s.sac.append(np.repeat(np.broadcast_to(sac, len(V)), 3))
     def govde(s, g, parca="Govde", pivot=(0, 0, 0)):
-        V, N, M = g.ucgenler(parca); k = M != "Bosluk"; s.ucgen(V[k] - np.array(pivot), N[k], M[k]); return s
+        V, N, M = g.ucgenler(parca); k = M != "Bosluk"; i = np.nonzero(g.parca == parca)[0]; sac = np.full(len(M), 1); sac[:len(i)] = np.where(i < getattr(g, "dis", len(g.f)), 2, 3)   # 1 duvar, 2 dış sac, 3 iç yüz
+        s.ucgen(V[k] - np.array(pivot), N[k], M[k], sac=sac[k]); return s
+    def tasi(s, pivot): s.v = [v - np.array(pivot) for v in s.v]; return s
+    def orta(s): v = np.concatenate(s.v); return np.round((v.min(0) + v.max(0)) / 2, 4)
     def parcalar(s, aci=38):
         """parca.py ile o ana kadar eklenen her şeyi alır."""
         if not P._P["v"]: return s
@@ -344,8 +464,26 @@ class Toplayici:
             if a in RENK: UV[i] = renk_uv(a)
         # Blender ekseninden dönüşte sarım yönü değişmez (iki eksen ters), yine de normale göre düzelt
         q = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]); ters = (q * N.mean(1)).sum(1) < 0; V[ters] = V[ters][:, ::-1]; N[ters] = N[ters][:, ::-1]; UV[ters] = UV[ters][:, ::-1]; s.ucgen(V, N, M, UV); bpy.data.objects.remove(o); return s
-    def bitir(s, ad, opak=False, sade=.9):
-        """Blender nesnesi yapar. opak: cam da palete iner (uzak model)."""
+    @staticmethod
+    def _bol(me, bol, cam, boya):
+        """Gövde sacında bol'dan uzun kenarları ortadan böler. Karar yalnız uzunluğa bağlı: üst üste gelen kenarlar (malzeme ve parça sınırı) aynı yerden bölünür."""
+        al = lambda k, ad, n, tip: (lambda b: (k.foreach_get(ad, b), b.reshape(-1, n) if n > 1 else b)[1])(np.empty(len(k) * n, tip)); f = al(me.loops, "vertex_index", 1, np.int64).reshape(-1, 3); m = al(me.polygons, "material_index", 1, np.int64); uv = np.empty((len(me.vertices), 2)); uv[f.ravel()] = al(me.uv_layers["UV"].data, "uv", 2, float); X = np.column_stack([al(me.vertices, "co", 3, float), al(me.attributes["nrm"].data, "vector", 3, float), uv]); sac = al(me.attributes["sac"].data, "value", 1, np.int32)
+        tam = np.zeros(len(X), bool); tam[f[m == boya].ravel()] = True   # boyalı yüz tam bölünür, ötekilerin yalnız kenarı
+        for _ in range(8):
+            nv = len(X); e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); b, ters = np.unique(e[:, 0] * nv + e[:, 1], return_inverse=True); ters = ters.ravel(); a, b = b // nv, b % nv; sacli = np.zeros(len(a), bool); sacli[ters[np.tile(m != cam, 3)]] = True; tek = np.bincount(ters) == 1; k = np.nonzero(sacli & (sac[a] > 0) & ((sac[a] == 2) & tam[a] | tek) & (np.linalg.norm(X[a, :3] - X[b, :3], axis=1) > bol))[0]
+            if not len(k): break
+            no = np.full(len(a), -1); no[k] = nv + np.arange(len(k)); M = no[ters].reshape(3, -1).T; X = np.concatenate([X, (X[a[k]] + X[b[k]]) / 2]); sac = np.concatenate([sac, sac[a[k]]]); tam = np.concatenate([tam, tam[a[k]]]); F, S = [], []
+            for t in np.nonzero((M >= 0).any(1))[0]:
+                q, w = f[t], M[t]; n = (w >= 0).sum(); r = 0 if n == 3 else int(np.nonzero(w >= 0)[0][0]) if n == 1 else (int(np.nonzero(w < 0)[0][0]) + 1) % 3; i, j, l = (q[(r + o) % 3] for o in range(3)); x, y, z = (w[(r + o) % 3] for o in range(3))
+                if n == 3: y3 = [(i, x, z), (x, j, y), (z, y, l), (x, y, z)]
+                elif n == 1: y3 = [(i, x, l), (x, j, l)]
+                else: y3 = [(x, j, y)] + ([(i, x, y), (i, y, l)] if np.linalg.norm(X[i, :3] - X[y, :3]) < np.linalg.norm(X[x, :3] - X[l, :3]) else [(i, x, l), (x, y, l)])
+                F += y3; S += [t] * len(y3)
+            kal = (M < 0).all(1); f = np.concatenate([f[kal], np.array(F)]); m = np.concatenate([m[kal], m[S]])
+        me.clear_geometry(); me.from_pydata(X[:, :3].tolist(), [], f.tolist()); me.polygons.foreach_set("material_index", m); me.polygons.foreach_set("use_smooth", np.ones(len(f), bool)); (me.uv_layers.get("UV") or me.uv_layers.new(name="UV")).data.foreach_set("uv", X[f.ravel(), 6:].ravel()); me.attributes.new("nrm", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", X[:, 3:6].ravel())
+
+    def bitir(s, ad, opak=False, sade=.9, bol=None):
+        """Blender nesnesi yapar. opak: cam da palete iner (uzak model). bol: gövde sacında en uzun kenar (m), ezilebilsin diye."""
         V, N, UV, M = np.concatenate(s.v), np.concatenate(s.n), np.concatenate(s.uv), np.concatenate(s.m)
         if s.isik: M[:] = s.isik
         if opak: k = M == "Cam"; UV = UV.copy(); UV[np.repeat(k, 3)] = renk_uv("CamOpak"); M = np.where(k, "CamOpak", M)
@@ -354,7 +492,12 @@ class Toplayici:
         me = bpy.data.meshes.new(ad); me.from_pydata(np.stack([-vv[:, 0], -vv[:, 2], vv[:, 1]], 1).tolist(), [], f[:, ::-1].tolist()); adlar = [a for a in ("Boya", "Arac", "Cam", "FarIsik", "StopIsik") if a in set(M)]
         for a in adlar: me.materials.append(bpy.data.materials.get(a) or bpy.data.materials.new(a))
         me.polygons.foreach_set("material_index", [adlar.index(a) for a in M]); me.polygons.foreach_set("use_smooth", np.ones(len(f), bool)); uvl = me.uv_layers.new(name="UV").data; lv = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", lv); uvl.foreach_set("uv", uu[lv].ravel()); nb = np.stack([-nn[:, 0], -nn[:, 2], nn[:, 1]], 1); at = me.attributes.new("nrm", "FLOAT_VECTOR", "POINT"); at.data.foreach_set("vector", nb.ravel())
+        if bol: me.attributes.new("sac", "INT", "POINT").data.foreach_set("value", np.concatenate(s.sac)[ilk])
         if sade:   # aynı renkteki düz üçgenleri birleştir
-            import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(sade), use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={"MATERIAL"}); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="BEAUTY"); bm.to_mesh(me); bm.free()
-        nv_ = len(me.vertices); nb = np.empty(nv_ * 3); me.attributes["nrm"].data.foreach_get("vector", nb); nb = nb.reshape(-1, 3); lv = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", lv); me.attributes.remove(me.attributes["nrm"]); me.normals_split_custom_set(nb[lv].tolist()); me.update()
+            import bmesh; bm = bmesh.new(); bm.from_mesh(me)
+            if bol: sl = bm.verts.layers.int["sac"]; iv = [v for v in bm.verts if v[sl] == 3]; bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(2.2), use_dissolve_boundaries=False, verts=iv, edges=[e for e in bm.edges if e.verts[0][sl] == 3 == e.verts[1][sl]], delimit={"MATERIAL"})
+            bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(sade), use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={"MATERIAL"}); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="BEAUTY")
+            bm.to_mesh(me); bm.free()
+        if bol: s._bol(me, bol, *(adlar.index(k) if k in adlar else -1 for k in ("Cam", "Boya")))
+        nv_ = len(me.vertices); nb = np.empty(nv_ * 3); me.attributes["nrm"].data.foreach_get("vector", nb); nb = nb.reshape(-1, 3); lv = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", lv); [me.attributes.remove(me.attributes[k]) for k in ("nrm", "sac") if k in me.attributes]; me.normals_split_custom_set(nb[lv].tolist()); me.update()
         o = bpy.data.objects.new(ad, me); bpy.context.collection.objects.link(o); P.nesneler.append(o); print("MODEL", ad, len(f), "->", len(me.polygons), {a: int((M == a).sum()) for a in adlar}); return o

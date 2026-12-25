@@ -70,6 +70,7 @@ namespace Kaos.Araclar
         public static AracDunya Instance { get; private set; }
         public AracKamera Kamera => kamera;
         public AracSes Ses => ses;
+        public AracEfekt Efekt => efekt;
         public Material YanikMalzeme => yanikMalzeme;
         /// <summary>Şu an gerçek araç olarak duranların listesi.</summary>
         public IReadOnlyList<Arac> Gercekler => gercekler;

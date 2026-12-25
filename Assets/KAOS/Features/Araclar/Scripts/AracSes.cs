@@ -17,7 +17,7 @@ namespace Kaos.Araclar
 
         readonly AudioSource[] tekler = new AudioSource[8];
         int sira;
-        float yukleme;
+        float yukleme, havada, dusus;
 
         void Awake()
         {
@@ -72,6 +72,7 @@ namespace Kaos.Araclar
                 foreach (var t in a.Fizik.Tekerler) if (t.yerde) kay = Mathf.Max(kay, t.kayma);
                 hiz = a.Fizik.YerdekiTeker > 0 ? Mathf.Abs(a.Fizik.Hiz) : 0f;
             }
+            Inis(a, dt);
             kayma.pitch = Mathf.Lerp(0.8f, 1.1f, kay / 9f);
             Ayarla(kayma, Mathf.Clamp01((kay - 1.4f) / 6f) * 0.5f, 14f, dt);
             yol.pitch = 0.7f + hiz * 0.018f;
@@ -79,6 +80,25 @@ namespace Kaos.Araclar
             if (a != null && korna.clip != a.Korna) korna.clip = a.Korna;
             Ayarla(korna, a != null && a.KornaCaliyor ? 0.75f : 0f, 40f, dt);
             Ayarla(alarm, a != null && Time.time < a.AlarmBitis ? 0.32f : 0f, 30f, dt);
+        }
+
+        /// <summary>Havalanan araç yere inince süspansiyon güm eder, kamera sarsılır.</summary>
+        void Inis(Arac a, float dt)
+        {
+            if (a == null) { havada = 0f; return; }
+            if (a.Fizik.YerdekiTeker == 0)
+            {
+                havada += dt;
+                dusus = -a.Fizik.Govde.linearVelocity.y;
+                return;
+            }
+            if (havada > 0.22f && dusus > 1.5f)
+            {
+                var guc = Mathf.Clamp01(dusus / 11f);
+                Cal(carpmalar[0], a.transform.position, 0.12f + 0.55f * guc, 0.62f);
+                AracDunya.Instance.Kamera.Sars(1.5f + guc * 6f);
+            }
+            havada = 0f;
         }
 
         static void Ayarla(AudioSource s, float hedef, float hizi, float dt)
