@@ -32,26 +32,34 @@ namespace Kaos.Kopekler
         public Vector3 Goz => Yer + Vector3.up * (Arac != null ? 0.9f : 1.2f);
         public Vector3 Iz(int no) => iz[Mathf.Clamp(no - IzBasi, 0, iz.Count - 1)];
 
+        /// <summary>Aracın görünen parçalarının kendi eksenlerindeki kutusu.</summary>
+        public static Bounds Olc(Arac arac)
+        {
+            var kutu = new Bounds();
+            var ilk = true;
+            foreach (var m in arac.GetComponentsInChildren<MeshFilter>())
+            {
+                if (m.sharedMesh == null || m.GetComponentInParent<KaosCharacter>() != null) continue;
+                var b = m.sharedMesh.bounds;
+                for (var i = 0; i < 8; i++)
+                {
+                    var k = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                    k = arac.transform.InverseTransformPoint(m.transform.TransformPoint(k));
+                    if (ilk) kutu = new Bounds(k, Vector3.zero);
+                    ilk = false;
+                    kutu.Encapsulate(k);
+                }
+            }
+            return kutu;
+        }
+
         /// <summary>Aracın dış yüzünde, verilen yere en yakın nokta.</summary>
         public Vector3 AracYuzeyi(Vector3 yer)
         {
             if (olculen != Arac)
             {
                 olculen = Arac;
-                var ilk = true;
-                foreach (var m in Arac.GetComponentsInChildren<MeshFilter>())
-                {
-                    if (m.sharedMesh == null || m.GetComponentInParent<KaosCharacter>() != null) continue;
-                    var b = m.sharedMesh.bounds;
-                    for (var i = 0; i < 8; i++)
-                    {
-                        var k = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
-                        k = Arac.transform.InverseTransformPoint(m.transform.TransformPoint(k));
-                        if (ilk) kutu = new Bounds(k, Vector3.zero);
-                        ilk = false;
-                        kutu.Encapsulate(k);
-                    }
-                }
+                kutu = Olc(Arac);
             }
             var p = Arac.transform.InverseTransformPoint(yer);
             var y = kutu.ClosestPoint(p);

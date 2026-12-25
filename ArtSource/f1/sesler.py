@@ -1,4 +1,5 @@
-"""F1 motor sesi, tamamı kodla üretilir (V6 turbo). Yöntem ArtSource/arac/sesler.py ile aynı.
+"""ESKİ: oyundaki F1 sesi artık kayıttan gelir (ArtSource/arac/motor_kayit.py), bunu çalıştırırsan üstüne yazar.
+F1 motor sesi, tamamı kodla üretilir (V6 turbo). Yöntem ArtSource/arac/sesler.py ile aynı.
 Çalıştır: python ArtSource/f1/sesler.py Assets/KAOS/Features/F1/Audio"""
 import sys, os, wave, numpy as np
 out = sys.argv[1]; os.makedirs(out, exist_ok=True); R = 32000; rng = np.random.default_rng(3)

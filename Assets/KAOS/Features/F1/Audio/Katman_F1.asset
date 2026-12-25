@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6acbf94380b0f824fa55668a283b15bb, type: 3}
+  m_Name: Katman_F1
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Araclar.MotorKatmanlari
+  rolantiDevri: 4300
+  azamiDevir: 18000
+  siddet: 1.15
+  rolanti:
+    klip: {fileID: 8300000, guid: 2433962e0e3b0f74b8de743b9d62486e, type: 3}
+    devir: 4501.43
+  gazli:
+  - klip: {fileID: 8300000, guid: 4ad4af85a1c9ff342a5a18bebbf1a421, type: 3}
+    devir: 10554.95
+  - klip: {fileID: 8300000, guid: 6d45a0fc156cb22428cea2f4025c4b5f, type: 3}
+    devir: 13951.89
+  - klip: {fileID: 8300000, guid: 99defbd593f991c48bc77cdb7bffc5d8, type: 3}
+    devir: 18053.17
+  bosta: []
+  patlaklar:
+  - {fileID: 8300000, guid: 0a285643aacd4b14a90aa9bb1d954dce, type: 3}
+  - {fileID: 8300000, guid: 199d390d3b0dc5d448839e2b92cd577d, type: 3}
+  - {fileID: 8300000, guid: 64ef35c4bf382d94ba66b8e4a2dc21df, type: 3}
+  - {fileID: 8300000, guid: d8d91e6225300a3428e9e109ff32a1bf, type: 3}
+  - {fileID: 8300000, guid: e7633cb8dc8300a46b12256898b2ab3d, type: 3}

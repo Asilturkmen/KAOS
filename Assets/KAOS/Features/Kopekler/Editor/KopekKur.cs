@@ -35,6 +35,9 @@ namespace Kaos.Kopekler.Editor
             new(170f, 0f, 503f, 2f),   // kuzeydoğu patikası
         };
 
+        /// <summary>Tek başına gezen kara köpek: arabayı tutup havaya savurur.</summary>
+        static readonly Vector3 KaraYuva = new(232f, 0f, 262f);
+
         // renk, pürüzsüzlük, metal, ışıma
         static readonly Dictionary<string, (Color renk, float puruzsuz, float metal, float isima)> Renkler = new()
         {
@@ -125,15 +128,57 @@ namespace Kaos.Kopekler.Editor
             var oz = new GameObject("Kopekler");
             var suru = oz.AddComponent<Kopekler>();
             Ata(suru, "prefab", prefab.GetComponent<Kopek>());
+            Ata(suru, "karaPrefab", KaraKur(prefab));
             var so = new SerializedObject(suru);
             var liste = so.FindProperty("yuvalar");
             liste.arraySize = Yuvalar.Length;
             for (var i = 0; i < Yuvalar.Length; i++) liste.GetArrayElementAtIndex(i).vector4Value = Yuvalar[i];
+            so.FindProperty("karaYuva").vector3Value = KaraYuva;
             so.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(oz, K + "Resources/KaosFeatures/Kopekler.prefab");
             Object.DestroyImmediate(oz);
             AssetDatabase.SaveAssets();
             return $"Köpekler kuruldu: {Yuvalar.Sum(y => y.w)} köpek";
+        }
+
+        [MenuItem("KAOS/Kara Köpeği Kur")] public static void KaraMenu() => Debug.Log(KaraEkle());
+
+        /// <summary>Öteki köpeklere dokunmadan kara köpeği yazar ve özellik prefab'ına bağlar.</summary>
+        public static string KaraEkle()
+        {
+            var kara = KaraKur(AssetDatabase.LoadAssetAtPath<GameObject>(K + "Prefabs/Kopek.prefab"));
+            var yol = K + "Resources/KaosFeatures/Kopekler.prefab";
+            var oz = PrefabUtility.LoadPrefabContents(yol);
+            var so = new SerializedObject(oz.GetComponent<Kopekler>());
+            so.FindProperty("karaPrefab").objectReferenceValue = kara;
+            so.FindProperty("karaYuva").vector3Value = KaraYuva;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(oz, yol);
+            PrefabUtility.UnloadPrefabContents(oz);
+            AssetDatabase.SaveAssets();
+            return "Kara köpek kuruldu";
+        }
+
+        static Kopek KaraKur(GameObject asil)
+        {
+            var yol = K + "Materials/KopekKara.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(yol);
+            if (m == null) AssetDatabase.CreateAsset(m = new Material(AssetDatabase.LoadAssetAtPath<Material>(K + "Materials/Kopek.mat")), yol);
+            m.SetColor("_BaseColor", new Color(0.13f, 0.13f, 0.15f));
+            m.SetColor("_EmissionColor", new Color(3.2f, 0.7f, 0.5f));   // gözler kor gibi
+            EditorUtility.SetDirty(m);
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(asil);
+            foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.sharedMaterials = new[] { m };
+            var k = new SerializedObject(g.GetComponent<Kopek>());
+            k.FindProperty("kara").boolValue = true;
+            k.FindProperty("boy").floatValue = 1.5f;
+            k.ApplyModifiedPropertiesWithoutUndo();
+            var c = new SerializedObject(g.GetComponent<Health>());
+            c.FindProperty("max").floatValue = 600f;
+            c.ApplyModifiedPropertiesWithoutUndo();
+            var p = PrefabUtility.SaveAsPrefabAsset(g, K + "Prefabs/KaraKopek.prefab");
+            Object.DestroyImmediate(g);
+            return p.GetComponent<Kopek>();
         }
 
         static Object Kapsul(Transform kemik, Transform kok, Vector3 yer, float yaricap, float boy, int eksen = 2)

@@ -1,0 +1,19 @@
+Araç sesleri (Audio)
+
+Aşağıdaki sesler Freesound kayıtlarından ArtSource/arac/motor_kayit.py ile kesilip döngüye çevrildi. Kaynak olarak sitenin yüksek kaliteli önizleme dosyaları kullanıldı.
+Hepsinin lisansı CC0 1.0 (Creative Commons Zero, https://creativecommons.org/publicdomain/zero/1.0/). Lisanslar kayıtların kendi sayfasından kontrol edildi (2026-12-25).
+
+Motor_R: "Car Engine Start, Idle, and Revving", NHumphrey, https://freesound.org/people/NHumphrey/sounds/200973/
+Motor, Motor_G*, Motor_B*: "Car Engine Contact Recording-Mini Cooper S 2019_Gear Shift", TheLittleCrow, https://freesound.org/people/TheLittleCrow/sounds/669623/
+MotorSpor_R: "Maserati GranTurismo Sport Mode and Launch", myeclecticself, https://freesound.org/people/myeclecticself/sounds/585215/
+MotorSpor, MotorSpor_G*, MotorSpor_B*: "Import car revs on Chassis Dyno with Turbo", editboy23, https://freesound.org/people/editboy23/sounds/496171/
+Dizel, MotorDizel_*: "chugging diesel bus and rev", CraftyIndividual, https://freesound.org/people/CraftyIndividual/sounds/418436/
+Patlak1-5: "S63 AMG V8 Engine Revs", marcelweiss, https://freesound.org/people/marcelweiss/sounds/505321/
+Kayma: "Chrysler LHS tire squeal 04", audible-edge, https://freesound.org/people/audible-edge/sounds/71739/
+Mars: "G13-01-Car Starter", craigsmith, https://freesound.org/people/craigsmith/sounds/437983/
+Carpma1: "metal_collision", RichieMcMullen, https://freesound.org/people/RichieMcMullen/sounds/386798/
+Carpma2: "snd_metal_smash", gristi, https://freesound.org/people/gristi/sounds/562198/
+Carpma3: "Car Crash (with Glass)", magnuswaker, https://freesound.org/people/magnuswaker/sounds/592388/
+
+Öteki sesler (korna, alarm, kapı, cam, lastik uğultusu, elektrikli motor, patlama) ArtSource/arac/sesler.py ile kodla üretildi.
+F1 arabasının motor sesi: Features/F1/KAYNAK.txt

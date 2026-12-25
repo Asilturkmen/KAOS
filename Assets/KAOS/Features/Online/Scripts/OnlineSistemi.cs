@@ -369,6 +369,9 @@ namespace Kaos.Online
         // ------------------------------------------------------------ araçların gönderdikleri
         public ulong Kimligim => Ben;
         public bool OdaSahibi => Kurucu;
+        /// <summary>Numarası (Arac.ParkYeri) verilen eşitlenen araç, yoksa null.</summary>
+        public Arac AracBul(short no) => araclar?.Bul(no);
+
         public void AracGonder(AracDurumu d) => Gonder(Tur.Arac, Herkes, d.Yaz, false);
         public void AracBittiGonder(short no) => Gonder(Tur.AracBitti, Herkes, y => y.WriteValueSafe(no), true);
 

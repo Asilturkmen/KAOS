@@ -107,6 +107,10 @@ namespace Kaos.Araclar
         /// <summary>Motorun gücü: 1 sağlam, 0 çalışmıyor. Hasar sistemi yazar.</summary>
         public float MotorSagligi { get; set; } = 1f;
 
+        /// <summary>Aracı arkadan çeken şeyin istediği hız (m/s) ve aracın gücüyle yarışan en büyük ivmesi (m/s2). 0: çeken yok. Fren ve el freni tutmaz.</summary>
+        public float CekilmeHizi { get; set; }
+        public float CekilmeGucu { get; set; }
+
         /// <summary>Yamulan teker aracı yana çeker ve az tutunur. miktar 0-1. Sıra: ön sol, ön sağ, arka sol, arka sağ.</summary>
         public void TekerYamult(int teker, float miktar) => tekerler[teker].yamuk = Mathf.Clamp01(miktar);
 
@@ -231,6 +235,8 @@ namespace Kaos.Araclar
 
         void FixedUpdate()
         {
+            var cekiliyor = CekilmeHizi > 0f && !rb.isKinematic;
+            if (cekiliyor && rb.IsSleeping()) rb.WakeUp();
             if (rb.IsSleeping() && !Suruluyor) return;
             var dt = Time.fixedDeltaTime;
             if (savurmaBekle > 0 && --savurmaBekle == 0 && !rb.isKinematic)
@@ -259,7 +265,9 @@ namespace Kaos.Araclar
             if (Gaz < 0f && Hiz < 1.2f) geri = true;
             else if (Gaz > 0f && Hiz > -1.2f) geri = false;
             if (!ortakSurus && geri && Hiz < -geriHiz) gaz = 0f;
-            kol = Mathf.MoveTowards(kol, ElFreni ? 1f : 0f, (ElFreni ? kolHizi : 9f) * dt);
+            if (cekiliyor) fren = 0f;
+            var elFreni = ElFreni && !cekiliyor;
+            kol = Mathf.MoveTowards(kol, elFreni ? 1f : 0f, (elFreni ? kolHizi : 9f) * dt);
             var kilitli = kol >= KolKilidi;
             kilitSuresi = kilitli ? kilitSuresi + dt : 0f;
 
@@ -282,6 +290,11 @@ namespace Kaos.Araclar
             kuvvet -= hizi * (surat * surtunme);
             if (YerdekiTeker > 0) kuvvet -= yukari * (Hiz * Hiz * basma);
             Yardimlar(istenenAci, gaz, fren, kilitli, surat, hizi, donme, yukari, ileri, sag, ref kuvvet, ref moment);
+            if (cekiliyor && YerdekiTeker > 0)
+            {
+                var geriye = -Vector3.ProjectOnPlane(ileri, Vector3.up).normalized;
+                kuvvet += geriye * (kutle * Mathf.Clamp((Hiz + CekilmeHizi) * 16f, 0f, CekilmeGucu));
+            }
             rb.AddForce(kuvvet);
             rb.AddTorque(moment);
             if (Suruluyor) KendiniDuzelt(yukari, ileri, hizi, surat, dt);
@@ -575,6 +588,16 @@ namespace Kaos.Araclar
             Savur(o, n.point, n.normal);
         }
 
+        /// <summary>Aracı verilen hız ve dönüşle havaya atar. Birkaç saniye devrilmesine izin verilir.</summary>
+        public void Firlat(Vector3 hiz, Vector3 donme)
+        {
+            if (rb.isKinematic) return;
+            rb.WakeUp();
+            rb.linearVelocity = hiz;
+            rb.angularVelocity = donme;
+            vurulma = Time.time + 2.5f;
+        }
+
         /// <summary>Hızlı gelen sert vurur, burun sağlamdır, yandan ve arkadan yiyen çok savrulur ve devrilir. yon: karşıdan bu araca.</summary>
         void Savur(AracFizik o, Vector3 nokta, Vector3 yon)
         {
@@ -612,7 +635,7 @@ namespace Kaos.Araclar
 
         void Uyu(float dt)
         {
-            durgun = !Suruluyor && rb.linearVelocity.sqrMagnitude < 0.006f && rb.angularVelocity.sqrMagnitude < 0.006f ? durgun + dt : 0f;
+            durgun = !Suruluyor && CekilmeHizi <= 0f && rb.linearVelocity.sqrMagnitude < 0.006f && rb.angularVelocity.sqrMagnitude < 0.006f ? durgun + dt : 0f;
             if (durgun < 0.5f) return;
             durgun = 0f;
             Ivme = OncekiHiz = OncekiDonme = Vector3.zero;

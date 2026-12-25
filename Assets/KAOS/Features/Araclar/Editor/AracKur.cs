@@ -314,7 +314,7 @@ namespace Kaos.Araclar.Editor
             lod.SetLODs(l);
 
             var can = kok.AddComponent<Health>();
-            Ata(can, ("max", o.can));
+            Ata(can, ("max", o.can * 3f));
             var f = kok.AddComponent<AracFizik>();
             var solOn = nokta["Teker0"];
             Ata(f, ("yaricap", solOn.y), ("ortakSurus", !o.ozelSurus), ("motorCarpani", o.motorC), ("tutunmaCarpani", o.tutunmaC), ("guc", o.guc), ("azamiIvme", o.ivme), ("azamiHiz", o.azamiHiz), ("geriHiz", buyuk ? 5f : 10f), ("arkaPay", o.arkaPay), ("vitesSayisi", o.vites), ("tutunma", o.tutunma), ("elFreniTutunma", o.elFreni), ("frenIvmesi", o.fren), ("direksiyonAcisi", o.direksiyon), ("yaylanma", o.yay), ("denge", o.denge * 0.6f), ("yatmaz", buyuk ? 0.5f : 0.22f), ("agirlikMerkezi", new Vector3(0f, o.agirlik, buyuk ? -0.7f : 0.04f)));
@@ -340,6 +340,8 @@ namespace Kaos.Araclar.Editor
             // arka koltuğa ve otobüsün iki yanına da inilebilsin diye birkaç aday
             var inisler = new List<Transform> { Bos("Inis", nokta["Inis"]), Bos("InisSag", nokta["InisSag"]), Bos("InisArka", new Vector3(0f, .1f, -lod.size * .5f - .9f)) };
             Ata(a, ("ad", o.gorunenAd), ("surucu", surucu), ("goz", goz), ("inis", inisler), ("direksiyon", dir), ("direksiyonEgimi", o.egim), ("gosterge", gosterge), ("yolcuKapisi", buyuk), ("farIsigi", far.gameObject), ("stopIsigi", stop.gameObject), ("boyali", yakin.Append(orta).Append(uzak).ToArray()), ("kameraUzakligi", o.kameraU), ("kameraYuksekligi", o.kameraY), ("motorSesi", Ses(o.motor)), ("motorPerdesi", o.perde), ("korna", Ses(o.korna)), ("kapiAcSesi", Ses(buyuk ? "HavaliKapi" : "KapiAc")), ("kapiSesi", Ses(buyuk ? "HavaliKapi" : "Kapi")));
+            var takim = SesKur.Takim(o.motor);
+            if (takim != null) Ata(a, ("motorKatmanlari", takim));
             so = new SerializedObject(a);
             var kp = so.FindProperty("kapilar");
             kp.arraySize = kapilar.Count;

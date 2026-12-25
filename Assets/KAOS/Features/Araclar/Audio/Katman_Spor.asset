@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6acbf94380b0f824fa55668a283b15bb, type: 3}
+  m_Name: Katman_Spor
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Araclar.MotorKatmanlari
+  rolantiDevri: 850
+  azamiDevir: 6500
+  siddet: 1.1
+  rolanti:
+    klip: {fileID: 8300000, guid: b287ee1bb68a9754081e67d837c2c0b5, type: 3}
+    devir: 845.08
+  gazli:
+  - klip: {fileID: 8300000, guid: 6d191ac48bf21a848959bc756e52a6fa, type: 3}
+    devir: 1681.06
+  - klip: {fileID: 8300000, guid: 8e17a5085c68d02449d1682ae05d6519, type: 3}
+    devir: 2526.93
+  - klip: {fileID: 8300000, guid: d54a688392ac5b54e9bd46c9ff34a304, type: 3}
+    devir: 3086.47
+  - klip: {fileID: 8300000, guid: 4fe9a3442e9a6fb4597fc816b4331f99, type: 3}
+    devir: 4096.73
+  - klip: {fileID: 8300000, guid: 5f8f624208c251943ae98fe48a5d6d50, type: 3}
+    devir: 5768.62
+  bosta:
+  - klip: {fileID: 8300000, guid: 207e967b2ac890a4e9ec5b8c135cf81b, type: 3}
+    devir: 1256.79
+  - klip: {fileID: 8300000, guid: 303d646e30097b44d8e015b1e5790b95, type: 3}
+    devir: 2815.63
+  - klip: {fileID: 8300000, guid: 832e795056ed2bb48b3165c35161e4ce, type: 3}
+    devir: 4082.93
+  patlaklar:
+  - {fileID: 8300000, guid: 0a285643aacd4b14a90aa9bb1d954dce, type: 3}
+  - {fileID: 8300000, guid: 199d390d3b0dc5d448839e2b92cd577d, type: 3}
+  - {fileID: 8300000, guid: 64ef35c4bf382d94ba66b8e4a2dc21df, type: 3}
+  - {fileID: 8300000, guid: d8d91e6225300a3428e9e109ff32a1bf, type: 3}
+  - {fileID: 8300000, guid: e7633cb8dc8300a46b12256898b2ab3d, type: 3}

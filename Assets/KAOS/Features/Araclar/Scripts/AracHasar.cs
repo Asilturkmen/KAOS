@@ -280,7 +280,7 @@ namespace Kaos.Araclar
                 if (d.tanim.cam >= 0 && siddet > 0.2f) CamlariYipra(d, siddet, Uzaklik);
             }
             TekerleriYipra(siddet, yer, kenar);
-            if (yer.z - govde.center.z > govde.extents.z * 0.5f) fizik.MotorSagligi = Mathf.Max(0.35f, fizik.MotorSagligi - Mathf.Max(0f, siddet - 0.3f) * 0.22f);
+            if (yer.z - govde.center.z > govde.extents.z * 0.5f) fizik.MotorSagligi = Mathf.Max(0.35f, fizik.MotorSagligi - Mathf.Max(0f, siddet - 0.3f) * 0.075f);
             if (siddet > 0.25f && Enkaz.Instance != null) Enkaz.Instance.SacSac(transform.TransformPoint(yer), transform.TransformDirection(yon), fizik.Govde.linearVelocity * 0.5f, Mathf.InverseLerp(0.25f, 1f, siddet));
             if (siddet > 0.35f) AracDunya.Instance.Efekt.Toz(transform.TransformPoint(yer), fizik.Govde.linearVelocity, siddet);
             enabled = true;

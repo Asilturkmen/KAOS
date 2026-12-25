@@ -655,7 +655,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc969c9d1b97442448153ebc7dee2dc1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.Health
-  max: 300
+  max: 900
 --- !u!114 &4909822716421916005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -741,6 +741,7 @@ MonoBehaviour:
   - {fileID: 3949790673126737472}
   kameraUzakligi: 5.5
   kameraYuksekligi: 1.45
+  motorKatmanlari: {fileID: 11400000, guid: 395be3a065eff2e4ebadc9a87bf06795, type: 2}
   motorSesi: {fileID: 8300000, guid: 92e410c7b7b0ed347be9f53c10c349e5, type: 3}
   motorPerdesi: {x: 0.55, y: 2.7}
   korna: {fileID: 8300000, guid: b4801a21f982105478d0faa514357d03, type: 3}

@@ -1073,7 +1073,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc969c9d1b97442448153ebc7dee2dc1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.Health
-  max: 260
+  max: 780
 --- !u!114 &6176178145407431046
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1100,6 +1100,9 @@ MonoBehaviour:
     nokta: {x: 0.762, y: 0.3535, z: -1.7}
     on: 0
   yaricap: 0.3535
+  ortakSurus: 0
+  motorCarpani: 1
+  tutunmaCarpani: 1
   guc: 735
   azamiIvme: 13.5
   azamiHiz: 97
@@ -1136,6 +1139,7 @@ MonoBehaviour:
   - {fileID: 7491589425702596773}
   direksiyon: {fileID: 1862840356669326701}
   direksiyonEgimi: 73
+  gosterge: {fileID: 0}
   kapilar: []
   yolcuKapisi: 0
   farIsigi: {fileID: 4137389891551569088}
@@ -1154,6 +1158,7 @@ MonoBehaviour:
   - {fileID: 458981063276420826}
   kameraUzakligi: 5.6
   kameraYuksekligi: 1.15
+  motorKatmanlari: {fileID: 11400000, guid: 52d9b0b40dc871b439661ac47a019882, type: 2}
   motorSesi: {fileID: 8300000, guid: 011309530e8b15642acd9ab0b9d856e8, type: 3}
   motorPerdesi: {x: 0.5, y: 2.2}
   korna: {fileID: 8300000, guid: 1cdb6170330eb7f44895b075836b0fcf, type: 3}

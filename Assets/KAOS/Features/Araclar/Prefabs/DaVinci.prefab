@@ -1145,7 +1145,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc969c9d1b97442448153ebc7dee2dc1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.Health
-  max: 180
+  max: 540
 --- !u!114 &2691579532641199711
 MonoBehaviour:
   m_ObjectHideFlags: 0

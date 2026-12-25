@@ -235,7 +235,7 @@ namespace Kaos.F1.Editor
             l[2].screenRelativeTransitionHeight = Esik(450f);
             lod.SetLODs(l);
 
-            Ata(kok.AddComponent<Health>(), ("max", 260f));
+            Ata(kok.AddComponent<Health>(), ("max", 780f));
             var f = kok.AddComponent<AracFizik>();
             Ata(f, ("yaricap", nokta["Teker0"].y), ("guc", 735f), ("azamiIvme", 13.5f), ("azamiHiz", 97f), ("geriHiz", 8f), ("arkaPay", .65f), ("vitesSayisi", 8), ("tutunma", 2.1f), ("elFreniTutunma", .4f), ("frenIvmesi", 20f), ("direksiyonAcisi", 28f), ("yaylanma", .045f), ("denge", .6f), ("yatmaz", .5f), ("agirlikMerkezi", new Vector3(0f, .28f, -.08f)));
             var so = new SerializedObject(f);
@@ -255,7 +255,7 @@ namespace Kaos.F1.Editor
             surucu.localScale = Vector3.one * .001f;   // ortak karakter kokpite sığmaz, yerine F1Pilot görünür
             var inis = new Object[] { Bos("Inis", nokta["Inis"]), Bos("InisSag", nokta["InisSag"]), Bos("InisArka", new Vector3(0f, .1f, -3.4f)) };
             AudioClip Ses(string yol) => AssetDatabase.LoadAssetAtPath<AudioClip>(yol);
-            Ata(a, ("ad", "F1 Arabası"), ("surucu", surucu), ("goz", Bos("Goz", nokta["Goz"])), ("inis", inis), ("direksiyon", dir), ("direksiyonEgimi", Egim), ("farIsigi", far.gameObject), ("stopIsigi", stop.gameObject), ("boyali", yakin.Append(orta).Append(uzak).ToArray()), ("kameraUzakligi", 5.6f), ("kameraYuksekligi", 1.15f), ("motorSesi", Ses(K + "Audio/MotorF1.wav")), ("motorPerdesi", new Vector2(.5f, 2.2f)), ("korna", Ses(Ortak + "Audio/KornaKucuk.wav")), ("kapiAcSesi", null), ("kapiSesi", null));
+            Ata(a, ("ad", "F1 Arabası"), ("surucu", surucu), ("goz", Bos("Goz", nokta["Goz"])), ("inis", inis), ("direksiyon", dir), ("direksiyonEgimi", Egim), ("farIsigi", far.gameObject), ("stopIsigi", stop.gameObject), ("boyali", yakin.Append(orta).Append(uzak).ToArray()), ("kameraUzakligi", 5.6f), ("kameraYuksekligi", 1.15f), ("motorKatmanlari", Kaos.Araclar.Editor.SesKur.Takim("MotorF1")), ("motorSesi", Ses(K + "Audio/MotorF1.wav")), ("motorPerdesi", new Vector2(.5f, 2.2f)), ("korna", Ses(Ortak + "Audio/KornaKucuk.wav")), ("kapiAcSesi", null), ("kapiSesi", null));
             Ata(kok.AddComponent<F1Pilot>(), ("govde", pilot), ("kask", kask));
             var p = PrefabUtility.SaveAsPrefabAsset(kok, K + "Prefabs/F1Araba.prefab");
             Object.DestroyImmediate(kok);

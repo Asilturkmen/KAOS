@@ -44,6 +44,7 @@ Assets/KAOS/
 - `Kaos.Araclar`: haritadaki araçlar çalınıp sürülür. `Arac.Surulen` oyuncunun sürdüğü araçtır (yayaysa null). Aracı kodla sürmek için `arac.Sur(gaz, yön, elFreni)`, hasar için üstündeki `Health`. Çarpan araç ezilir ve parça döker (`AracHasar`). Yeni araç yapacaksan bu sistemi kullan.
 - `Kaos.BinaIci`: içi gezilen binalar (Prime Living yurdu, Bilgisayar Mühendisliği). Yeni bina içi `ArtSource/icler/BENIOKU.md`'deki yolla eklenir; kapı için `Kapi`, oturulacak yer için `Otur`, asansör için `Asansor` hazır.
 - `Kaos.Minimap`: haritada görünmesini istediğin şey için `Minimap.Ekle(...)`, kaldırmak için `Minimap.Sil(...)`.
+- `Kaos.GeceGunduz.Zaman`: oyunun saati (`Saat`, 0-24) ve karanlık (`Gece`, 0-1). Geceye göre davranacak şey bunu okur.
 - `Spring`: yaylı hareket hissi için hazır yapı.
 - `KaosPlayer.Local`: oyuncu. Araca binince `ControlEnabled = false`, inince `Teleport(...)` ve `ControlEnabled = true`. `ControlEnabled` kapalıyken oyuncunun kamerası da kapanır, araç kendi kamerasını açmalı.
 - `IInteractable`: E ile kullanılan objeler. Objede veya çocuğunda collider olmalı.

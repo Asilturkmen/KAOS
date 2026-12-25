@@ -1,9 +1,12 @@
-"""Araç sesleri, tamamı kodla üretilir. Çalıştır: python ArtSource/arac/sesler.py Assets/KAOS/Features/Araclar/Audio"""
+"""Korna, kapı, cam gibi araç sesleri, kodla üretilir. Çalıştır: python ArtSource/arac/sesler.py Assets/KAOS/Features/Araclar/Audio
+Motor, fren, marş ve çarpma sesleri artık gerçek kayıttan gelir (motor_kayit.py); buradaki eskileri yazılmaz."""
+KAYITTAN = {"Motor", "MotorSpor", "Dizel", "Kayma", "Mars", "Carpma1", "Carpma2", "Carpma3"}
 import sys, wave, os, numpy as np
 out = sys.argv[1]; os.makedirs(out, exist_ok=True); R = 32000; rng = np.random.default_rng(5); T = lambda d: np.arange(int(R * d)) / R; N = lambda n: rng.uniform(-1, 1, n); S = lambda f, t: np.sin(2 * np.pi * f * t)
 def band(x, lo, hi, w=1.5): f = np.fft.rfft(x); q = np.fft.rfftfreq(len(x), 1 / R); g = 1 / (1 + (lo / np.maximum(q, 1)) ** (2 * w)) / (1 + (q / hi) ** (2 * w)); return np.fft.irfft(f * g, len(x))
 def tin(x, fs): f = np.fft.rfft(x); q = np.fft.rfftfreq(len(x), 1 / R); g = sum(a / (1 + ((q - c) / b) ** 2) for c, b, a in fs); return np.fft.irfft(f * g, len(x))
 def save(n, x, peak=.7, fade=.006, loop=False):
+    if n in KAYITTAN: return
     x = x / np.abs(x).max() * peak
     if not loop: k = int(R * fade); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k)
     with wave.open(f"{out}/{n}.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((x * 32767).astype("<i2").tobytes())

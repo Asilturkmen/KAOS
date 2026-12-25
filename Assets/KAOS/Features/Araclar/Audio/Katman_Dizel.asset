@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6acbf94380b0f824fa55668a283b15bb, type: 3}
+  m_Name: Katman_Dizel
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Araclar.MotorKatmanlari
+  rolantiDevri: 600
+  azamiDevir: 2300
+  siddet: 1.05
+  rolanti:
+    klip: {fileID: 8300000, guid: 30657626374e1d749bc00c5532fc33c9, type: 3}
+    devir: 599.96
+  gazli:
+  - klip: {fileID: 8300000, guid: eec47448cee37334ba93aba18f85e862, type: 3}
+    devir: 1247.61
+  - klip: {fileID: 8300000, guid: a2da3a8d23f45bd40a416065bbd9ca11, type: 3}
+    devir: 1522.66
+  bosta: []
+  patlaklar: []

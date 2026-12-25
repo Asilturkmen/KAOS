@@ -16,6 +16,8 @@ namespace Kaos.Kopekler
         public Vector2 Bakis { get; set; }
         /// <summary>Sakinken başını yere indirip koklar.</summary>
         public bool Kokluyor { get; set; }
+        /// <summary>Dişini tampona geçirmiş, geri geri çekiyor.</summary>
+        public bool Asiliyor { get; set; }
         public bool Oldu { get; private set; }
 
         class Kemik { public Transform t; public Quaternion ilk, kok; }
@@ -24,7 +26,7 @@ namespace Kaos.Kopekler
         readonly string[] yanlar = { "_l", "_r" };
         Vector3 iskeletYeri;
         Quaternion iskeletYonu;
-        float faz, ofke, hiz, kosu, kokla, isirik = 9f, olum, devrilmeYonu = 1f, kendi;
+        float asil, faz, ofke, hiz, kosu, kokla, isirik = 9f, savurus = 9f, olum, devrilmeYonu = 1f, kendi;
         Vector2 bakis;
 
         void Awake() => Hazirla();
@@ -40,6 +42,8 @@ namespace Kaos.Kopekler
         }
 
         public void Isir() => isirik = 0f;
+        /// <summary>Ağzındakini başının üstünden savurur.</summary>
+        public void Savur() => savurus = 0f;
 
         public void Ol(float yon)
         {
@@ -53,7 +57,8 @@ namespace Kaos.Kopekler
             Oldu = false;
             olum = 0f;
             isirik = 9f;
-            hiz = ofke = kokla = 0f;
+            hiz = ofke = kokla = asil = 0f;
+            Asiliyor = false;
         }
 
         /// <summary>Kemiği, köpeğin kendi eksenlerinde döndürür: x öne eğme, y yana çevirme, z yatırma.</summary>
@@ -71,13 +76,16 @@ namespace Kaos.Kopekler
             bakis = Vector2.Lerp(bakis, Oldu ? Vector2.zero : Bakis, 1f - Mathf.Exp(-8f * dt));
             kosu = Damp(kosu, Mathf.InverseLerp(3f, 6.5f, hiz), 6f, dt);
             kokla = Damp(kokla, Kokluyor && !Oldu ? 1f - ofke : 0f, 3f, dt);
+            asil = Damp(asil, Asiliyor && !Oldu ? 1f : 0f, 9f, dt);
             isirik += dt;
+            savurus += dt;
+            var at = savurus < 0.7f ? Mathf.Sin(Mathf.Sqrt(savurus / 0.7f) * Mathf.PI) : 0f;
             if (Oldu) olum += dt;
 
             // bir adımda alınan yol: yürüyüşte 0.9 m, dörtnalada 3 m
             var adim = Mathf.Lerp(0.9f, 3f, kosu);
             faz = Mathf.Repeat(faz + hiz / adim * dt, 1f);
-            var yuru = Mathf.Clamp01(hiz / 0.8f);
+            var yuru = Mathf.Clamp01(Mathf.Abs(hiz) / 0.8f);
             var nefes = Mathf.Sin((Time.time + kendi) * Mathf.Lerp(2.2f, 9f, Mathf.Max(ofke, kosu)));
             var duser = Mathf.Clamp01(olum / 0.55f);
             duser *= duser;
@@ -87,10 +95,13 @@ namespace Kaos.Kopekler
             var dortnal = Mathf.Sin(faz * 2f * Mathf.PI);
             var esne = dortnal * 13f * kosu;
             var isir = isirik < 0.5f ? Mathf.Sin(isirik / 0.5f * Mathf.PI) : 0f;
-            var cokme = Mathf.Lerp(0f, 0.045f, ofke * (1f - kosu)) + kokla * 0.02f;
+            var cokme = Mathf.Lerp(0f, 0.045f, ofke * (1f - kosu)) + kokla * 0.02f + asil * 0.025f;
+            // çekerken kısa ve sert asılışlar: gövde geriye yaslanır, kafa iki yana savrulur
+            var cek = asil * (0.55f + 0.45f * Mathf.Sin((Time.time + kendi) * 7.5f));
+            var savur = asil * Mathf.Sin((Time.time + kendi) * 11f);
             var zipla = kosu * 0.075f * Mathf.Sin(faz * 2f * Mathf.PI + 0.9f) + (1f - kosu) * yuru * 0.012f * Mathf.Sin(faz * 4f * Mathf.PI);
-            iskelet.localPosition = iskeletYeri + new Vector3(0f, (zipla - cokme) * canli + 0.15f * duser, isir * 0.22f * canli);
-            var egim = -kosu * 6f * Mathf.Sin(faz * 2f * Mathf.PI + 0.4f) - isir * 3f;
+            iskelet.localPosition = iskeletYeri + new Vector3(0f, (zipla - cokme) * canli + 0.15f * duser, (isir * 0.22f - cek * 0.07f) * canli);
+            var egim = -kosu * 6f * Mathf.Sin(faz * 2f * Mathf.PI + 0.4f) - isir * 3f + cek * 7f - at * 20f;
             iskelet.localRotation = Quaternion.Euler(egim * canli, 0f, devrilmeYonu * 86f * duser) * iskeletYonu;
             Dondur("Kalca", esne * 0.7f * canli, 0f, (1f - kosu) * yuru * 2.5f * dortnal);
             Dondur("Bel", -esne * canli);
@@ -107,13 +118,14 @@ namespace Kaos.Kopekler
             }
 
             // baş: sinirliyken öne ve aşağı uzanır, koşarken dengelenir
-            var boyun = Mathf.Lerp(0f, 20f, ofke) - kosu * 4f + kokla * 58f - isir * 8f + egim * -0.5f;
-            Dondur("Boyun", boyun * canli + duser * 14f, bakis.x * 0.4f * canli);
-            var kafa = -Mathf.Lerp(0f, 14f, ofke) + bakis.y - kokla * 12f + isir * 4f + Mathf.Sin((Time.time + kendi) * 21f) * 0.9f * ofke * (1f - kosu);
-            Dondur("Kafa", kafa * canli, bakis.x * 0.6f * canli, Mathf.Sin((Time.time + kendi) * 0.7f) * 4f * (1f - ofke) * canli);
+            var boyun = Mathf.Lerp(0f, 20f, ofke) - kosu * 4f + kokla * 58f - isir * 8f + egim * -0.5f + asil * 22f - at * 62f;
+            Dondur("Boyun", boyun * canli + duser * 14f, (bakis.x * 0.4f + savur * 7f) * canli);
+            var kafa = -Mathf.Lerp(0f, 14f, ofke) + bakis.y - kokla * 12f + isir * 4f + Mathf.Sin((Time.time + kendi) * 21f) * 0.9f * ofke * (1f - kosu) - asil * 16f - at * 25f;
+            Dondur("Kafa", kafa * canli, bakis.x * 0.6f * canli, (Mathf.Sin((Time.time + kendi) * 0.7f) * 4f * (1f - ofke) + savur * 9f) * canli);
             // çene: hırlarken aralık, koşarken açık, ısırırken önce ardına kadar açılıp kapanır
             var cene = Mathf.Lerp(1f + 1.5f * nefes * (1f - ofke), 13f + 3f * nefes, ofke) + kosu * 7f;
             if (isirik < 0.5f) cene = isirik < 0.24f ? Mathf.Lerp(cene, 40f, isirik / 0.16f) : Mathf.Lerp(40f, 2f, (isirik - 0.24f) / 0.07f);
+            cene = Mathf.Lerp(cene, 9f, asil);
             Dondur("Cene", Mathf.Lerp(cene, 16f, duser));
             var kulak = Mathf.Lerp(4f * Mathf.Sin((Time.time + kendi) * 1.3f), 24f, ofke) + kosu * (14f + 12f * dortnal);   // sarkık kulak koşarken savrulur
             Dondur("Kulak_l", kulak, 0f, -10f * kosu);

@@ -109,9 +109,15 @@ Oyuna başlayınca tam önünde, DA VINCI'nin yanında duruyor; haritada yıldı
 - Çağırmazsan patlayan araba kendiliğinden ilk yerine döner: uzaktaysan 15, yanındaysan 60 saniye sonra.
 - Unity 6000.7.1f1 ile denendi, 6000.7.0f1 ile henüz denenmedi. Sorun görürsen Mert'e yaz.
 
+### Gece ve gündüz
+
+Oyun sabah 10'da başlar. Gündüz 16, gece 8 dakika sürer. Hava kararınca sokak lambaları ve pencereler yanar. Online'da herkes aynı saattedir.
+
 ### Ekor Vista ve kumarhane
 
-Ekor Vista'nın altındaki tünelden kumarhaneye inilir: yirmi bir, poker, rulet, çip dükkânı, VIP. Dışarıda dört Sivas kangalı kovalar.
+Ekor Vista'nın altındaki tünelden kumarhaneye inilir: yirmi bir, poker, rulet, çip dükkânı, VIP. Dışarıda Sivas kangalları kovalar. Arabadaysan arka tampona asılırlar: üçü birden asılınca araba geri geri çekilir, inip hepsini vurana kadar bırakmazlar.
+
+Yakınlarda tek başına gezen iri **kara köpek** de var. Arabayı tek başına tutup havaya savurur: kaporta içine çöker ama arabanın canı azalmaz, patlamaz. Kendisi de zor ölür.
 
 Sahnede sazcı söyler, dansöz oynar. Yedi şarkı sırayla çalar. Şarkılar hazır kayıt değildir; sözü, ezgisi ve sesi `ArtSource/sazci/sarkilar.py` ile üretilir.
 

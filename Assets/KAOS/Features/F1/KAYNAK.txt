@@ -1,5 +1,9 @@
 F1 arabası (Models, Textures, Audio)
 
 Model: Mert Demirdöven'in KuzgunK01 projesi (Blender). Unity'ye ArtSource/f1/aktar.py ve doku.py ile verilir; .blend dosyası bu depoda yoktur.
-Motor sesi: ArtSource/f1/sesler.py ile kodla üretildi.
+Motor sesi: ArtSource/arac/motor_kayit.py ile Freesound kayıtlarından üretildi, üçü de CC0 1.0 (Creative Commons Zero):
+  MotorF1_R, MotorF1_G2: "F-1raceCar-IdleAndRaceStartDemo", Ears68, https://freesound.org/people/Ears68/sounds/181187/
+  MotorF1_G1, MotorF1: "6-cyl-V-6-FormulaRaceCar-comeToStart-Burnout-Start-and Climb-056", Ears68, https://freesound.org/people/Ears68/sounds/185152/
+  MotorF1_G3: "backstraight", Heigh-hoo, https://freesound.org/people/Heigh-hoo/sounds/14833/
+  (ArtSource/f1/sesler.py eski, kodla üretilen motor sesidir; çalıştırılırsa MotorF1.wav'ın üstüne yazar.)
 Kaplama: Red Bull RB22 (2026) görünümüdür. Red Bull, Oracle, Ford, Mobil 1 ve diğer logolar kendi sahiplerinin markasıdır; CC0 ya da açık lisanslı DEĞİLDİR.

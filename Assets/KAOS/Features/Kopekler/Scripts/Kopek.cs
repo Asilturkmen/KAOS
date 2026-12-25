@@ -10,9 +10,10 @@ namespace Kaos.Kopekler
     /// </summary>
     public class Kopek : MonoBehaviour
     {
-        public enum Hal : byte { Sakin, Kovaliyor, Olu, Yok }
+        public enum Hal : byte { Sakin, Kovaliyor, Olu, Yok, Asili }
 
         const float YurumeHizi = 1.5f, KosmaHizi = 8.9f, AracHizi = 13f;
+        const float KaraTutma = 0.8f, KaraDinlenme = 5f;
         const float Gorus = 40f, YakinGorus = 15f, SuruUzakligi = 28f;
         const float IsirmaMenzili = 1.55f, IsirmaArasi = 1.15f;
         const float YanAlan = 9f, EnYuksekBasamak = 0.65f, EnYuksekZiplama = 1.35f, Yaricap = 0.3f;
@@ -25,6 +26,8 @@ namespace Kaos.Kopekler
         [SerializeField] AudioClip[] havlama;
         [SerializeField] AudioClip isirma, inleme;
         [SerializeField] Collider[] carpisma;
+        [SerializeField, Tooltip("Kara köpek: iri ve tek başına. Tamponu yakalayınca aracı havaya savurur.")] bool kara;
+        [SerializeField] float boy = 1f;
 
         static readonly float[] Acilar = { 0f, 28f, -28f, 55f, -55f, 85f, -85f, 120f, -120f, 160f };
         readonly RaycastHit[] vurus = new RaycastHit[16];
@@ -32,7 +35,7 @@ namespace Kaos.Kopekler
         Kopekler suru;
         Vector3 hedef, agYeri, agHizi, ziplaBas, ziplaSon;
         float ziplama = -1f, ziplaSaati;
-        float bekle, havla, isirSaati, carpSaati, takilma, dolasma, kayip, ulasilmaz, yaraSaati = -9f, agYonu, agSaati, dusus;
+        float asilmaSaati, bekle, havla, isirSaati, carpSaati, takilma, dolasma, kayip, ulasilmaz, yaraSaati = -9f, agYonu, agSaati, dusus;
         int izNo, taraf = 1;
         bool izde, bastir;
 
@@ -41,12 +44,17 @@ namespace Kaos.Kopekler
         public Hal Durum { get; private set; }
         public Av Avi { get; private set; }
         public Health Can => can;
+        public bool Kara => kara;
+        public float Olcek => transform.localScale.x;
         public Collider[] Carpisma => carpisma;
         public float Hiz { get; private set; }
         public byte IsirikSayisi { get; private set; }
         public float OlumSaati { get; private set; }
         public Vector3 Bas => transform.position + Vector3.up * 0.95f + transform.forward * 0.5f;
-        public bool Canli => Durum is Hal.Sakin or Hal.Kovaliyor;
+        public bool Canli => Durum is Hal.Sakin or Hal.Kovaliyor or Hal.Asili;
+        /// <summary>Dişini geçirdiği (Asili) ya da tamponuna koştuğu araç ve tampondaki yeri.</summary>
+        public Arac Tampon { get; private set; }
+        public int Kanca { get; private set; }
 
         public void Kur(Kopekler suru, byte no, Vector3 yuva)
         {
@@ -56,9 +64,9 @@ namespace Kaos.Kopekler
             can.Damaged += HasarAldi;
             can.Died += Ol;
             foreach (var c in carpisma) c.excludeLayers = ~0;   // kimseyi itmez, araba ona takılıp durmaz; ışınlar yine değer
-            transform.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.1f, Mathf.Repeat(no * 0.37f, 1f));
+            transform.localScale = Vector3.one * (kara ? boy : Mathf.Lerp(0.94f, 1.1f, Mathf.Repeat(no * 0.37f, 1f)));
             hirilti.time = Mathf.Repeat(no * 0.71f, 2.5f);
-            hirilti.pitch = agiz.pitch = Mathf.Lerp(1.08f, 0.9f, Mathf.Repeat(no * 0.37f, 1f));
+            hirilti.pitch = agiz.pitch = kara ? 0.66f : Mathf.Lerp(1.08f, 0.9f, Mathf.Repeat(no * 0.37f, 1f));
             Dogur();
         }
 
@@ -81,6 +89,7 @@ namespace Kaos.Kopekler
 
         void Gecis(Hal yeni)
         {
+            if (yeni is not (Hal.Kovaliyor or Hal.Asili)) Tampon = null;
             if (ziplama >= 0f && yeni != Hal.Kovaliyor) { ziplama = -1f; if (ZeminBul(transform.position + Vector3.up * 0.3f, 5f, out var z)) transform.position = z.point; }
             Durum = yeni;
             var gorunur = yeni != Hal.Yok;
@@ -135,6 +144,13 @@ namespace Kaos.Kopekler
                     if (Goruyor(a)) { Saldir(a); return; }
                 return;
             }
+            if (Durum == Hal.Asili)
+            {
+                // yalnızca ölünce, araç yanınca ya da ortada kimse kalmayınca bırakır
+                if (!KopekTamponu.Tutunur(Tampon)) TamponuBirak();
+                else if (!suru.Yakin(transform.position, KayipUzakligi)) Birak();
+                return;
+            }
             if (Durum != Hal.Kovaliyor) return;
             if (Avi.Isinlandi || !suru.Avlar.ContainsKey(Avi.Kimlik)) { Birak(); return; }
             // daha yakına gelen başka birine dönebilir
@@ -174,7 +190,7 @@ namespace Kaos.Kopekler
 
         public void Saldir(Av a, bool haber = true)
         {
-            if (!Canli || a == null || Durum == Hal.Kovaliyor) return;
+            if (!Canli || a == null || Durum is Hal.Kovaliyor or Hal.Asili) return;
             Avi = a;
             a.Goruldu = true;
             izde = false;
@@ -191,12 +207,41 @@ namespace Kaos.Kopekler
             Avi = null;
             hedef = Yuva;
             bekle = 0f;
-            if (Durum == Hal.Kovaliyor) Gecis(Hal.Sakin);
+            if (Durum is Hal.Kovaliyor or Hal.Asili) Gecis(Hal.Sakin);
+        }
+
+        /// <summary>Dişi tampondan kaydı ya da araç bitti: yeniden kovalar.</summary>
+        public void TamponuBirak()
+        {
+            if (Durum != Hal.Asili) return;
+            Tampon = null;
+            isirSaati = Time.time + 1.2f;
+            if (Avi == null || !suru.Avlar.ContainsKey(Avi.Kimlik)) { Birak(); return; }
+            izde = false;
+            takilma = dolasma = kayip = ulasilmaz = 0f;
+            Gecis(Hal.Kovaliyor);
+        }
+
+        /// <summary>Tampona asılı köpek araçla birlikte gider: ağızı tamponda, ayakları yerde. Her bilgisayarda aynı çalışır.</summary>
+        public void TampondaDur(float dt)
+        {
+            if (Tampon == null) return;
+            var t = Tampon.transform;
+            var ileri = Yatay(t.forward).normalized;
+            transform.position = Vector3.Lerp(transform.position, KopekTamponu.Yer(Tampon, Kanca, Olcek), 1f - Mathf.Exp(-30f * dt));
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(ileri), 1f - Mathf.Exp(-14f * dt));
+            Hiz = Tampon.Fizik != null ? Vector3.Dot(Tampon.Fizik.Govde.linearVelocity, ileri) : 0f;
+            Yereotur(dt);
         }
 
         public void Yurut(float dt)
         {
             if (Durum == Hal.Kovaliyor) Kovala(dt);
+            else if (Durum == Hal.Asili)
+            {
+                TampondaDur(dt);
+                if (kara && Time.time > asilmaSaati + KaraTutma) Firlat();
+            }
             else if (Durum == Hal.Sakin) Gezin(dt);
         }
 
@@ -230,6 +275,7 @@ namespace Kaos.Kopekler
             if (ziplama >= 0f) { Zipla(dt); return; }
             var fark = Avi.Yer - transform.position;
             var araba = Avi.Arac != null;
+            if (araba ? TamponaKos(dt) : Tampon != null) { if (araba) return; Tampon = null; }
             var duz = Yatay(araba ? Avi.AracYuzeyi(transform.position) - transform.position : fark);   // arabada en yakın kaporta
             var uzak = duz.magnitude;
             const float menzil = IsirmaMenzili;
@@ -246,7 +292,7 @@ namespace Kaos.Kopekler
             Vector3 gidis;
             if (Avi.Goruldu && !izde) gidis = Yatay((araba ? transform.position + duz : Avi.Yer) + Avi.Hiz * Mathf.Min(uzak / KosmaHizi, 0.6f) + yan - transform.position);
             else gidis = IzSur(dt);
-            var hizi = araba ? AracHizi : KosmaHizi;
+            var hizi = araba ? (kara ? AracHizi * 1.35f : AracHizi) : KosmaHizi;
             var gitti = 0f;
             if (yetisti || gidis.sqrMagnitude < 0.04f)
             {
@@ -271,12 +317,64 @@ namespace Kaos.Kopekler
             dolasma = izde || !Avi.Goruldu ? dolasma + dt : 0f;
             if ((takilma > 3f || dolasma > 25f) && uzak > 14f && KestirmeBul()) { takilma = dolasma = 0f; izde = false; }
 
-            if (uzak < menzil && Mathf.Abs(fark.y) < 1.5f && Time.time > isirSaati && Vector3.Dot(transform.forward, duz.normalized) > 0.5f)
+            if (!(kara && araba) && uzak < menzil && Mathf.Abs(fark.y) < 1.5f && Time.time > isirSaati && Vector3.Dot(transform.forward, duz.normalized) > 0.5f)
             {
                 isirSaati = Time.time + IsirmaArasi + Random.value * 0.2f;
                 Isir();
-                suru.Isirdi(Avi, araba);
+                suru.Isirdi(this, Avi, araba);
             }
+        }
+
+        /// <summary>Kara köpek: ağzındaki aracı havaya atar, sonra bir süre dinlenir.</summary>
+        void Firlat()
+        {
+            var arac = Tampon;
+            if (KopekTamponu.Tutunur(arac)) suru.Firlat(this, arac);
+            TamponuBirak();
+            isirSaati = Time.time + KaraDinlenme;
+        }
+
+        public void SavurGoster()
+        {
+            govde.Savur();
+            agiz.PlayOneShot(havlama[0], 1f);
+        }
+
+        /// <summary>Tamponda boş yer varsa arkaya dolanır ve dişini geçirir. Yer yoksa ya da araç çok hızlıysa false: kaportayı ısırır.</summary>
+        bool TamponaKos(float dt)
+        {
+            var arac = Avi.Arac;
+            if (!Avi.Goruldu || izde || Time.time < isirSaati || !KopekTamponu.Tutunur(arac)) { Tampon = null; return false; }
+            var hiz = arac.Fizik.Govde.linearVelocity;
+            if (Tampon != arac)
+            {
+                Tampon = null;
+                if ((arac.transform.position - transform.position).sqrMagnitude > 18f * 18f) return false;
+                var yer = suru.BosKanca(arac, transform.position);
+                if (yer < 0) return false;
+                Tampon = arac;
+                Kanca = yer;
+            }
+            var hedefYer = KopekTamponu.Yer(arac, Kanca, Olcek);
+            var fark = Yatay(hedefYer - transform.position);
+            if (fark.sqrMagnitude < 0.75f && Mathf.Abs(hedefYer.y - transform.position.y) < 1.4f)
+            {
+                if (hiz.magnitude > KopekTamponu.EnCokTutmaHizi * (kara ? 1.7f : 1f)) { Tampon = null; return false; }
+                takilma = 0f;
+                Isir();
+                if (!kara) suru.Isirdi(this, Avi, true);
+                asilmaSaati = Time.time;
+                Gecis(Hal.Asili);
+                return true;
+            }
+            var gidis = Yatay(KopekTamponu.Yol(arac, Kanca, transform.position, Olcek) + hiz * 0.25f - transform.position);
+            var gitti = Ilerle(gidis.normalized, Mathf.Min(kara ? AracHizi * 1.35f : AracHizi, 5f + fark.magnitude * 3f + hiz.magnitude), 12f, dt);
+            takilma = gitti < 1.5f ? takilma + dt : 0f;
+            if (takilma < 1.2f) return true;
+            takilma = 0f;                            // arkası duvara dayalı: şimdilik yandan ısırır
+            isirSaati = Time.time + 1f;
+            Tampon = null;
+            return false;
         }
 
         /// <summary>Oraya düz yürüyerek varılır mı? Arada diz boyundan yüksek engel ve büyük kot farkı olmamalı.</summary>
@@ -461,7 +559,7 @@ namespace Kaos.Kopekler
             if (hal != Durum)
             {
                 if (hal == Hal.Olu && Canli) Ol();
-                else if (Durum is Hal.Olu or Hal.Yok && hal is Hal.Sakin or Hal.Kovaliyor)
+                else if (Durum is Hal.Olu or Hal.Yok && hal is Hal.Sakin or Hal.Kovaliyor or Hal.Asili)
                 {
                     // vurup öldürdüğümü patron henüz duymadı: dirilme
                     if (Durum == Hal.Olu && Time.time - OlumSaati < 1f) return;
@@ -483,9 +581,18 @@ namespace Kaos.Kopekler
             bastir = false;
         }
 
+        /// <summary>Konukta: köpek bu aracın tamponunda.</summary>
+        public void AgdanAsildi(Arac arac, int kanca, byte isirik, float canOrani)
+        {
+            Tampon = arac;
+            Kanca = kanca;
+            AgdanGeldi(KopekTamponu.Yer(arac, kanca, Olcek), arac.transform.eulerAngles.y, 0f, Hal.Asili, isirik, canOrani);
+        }
+
         public void AgdaTasi(float dt)
         {
             if (!Canli) return;
+            if (Durum == Hal.Asili) { TampondaDur(dt); return; }
             var y = agYeri + agHizi * Mathf.Min(Time.time - agSaati, 0.25f);
             var o = 1f - Mathf.Exp(-12f * dt);
             transform.SetPositionAndRotation(Vector3.Lerp(transform.position, y, o), Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, agYonu, 0f), o));
@@ -509,10 +616,11 @@ namespace Kaos.Kopekler
         public void Goster(float uzak, Vector3 kamera, float dt)
         {
             if (Durum == Hal.Yok) return;
-            var kizgin = Durum == Hal.Kovaliyor;
+            var asili = Durum == Hal.Asili;
+            var kizgin = Durum == Hal.Kovaliyor || asili;
             var duyulur = uzak < 55f && kizgin;
             if (duyulur != hirilti.isPlaying) { if (duyulur) hirilti.Play(); else hirilti.Stop(); }
-            if (kizgin && uzak < 90f && Time.time > havla)
+            if (kizgin && !asili && uzak < 90f && Time.time > havla)   // ağzı tampondayken havlayamaz
             {
                 if (havla > 0f || No % 2 == 0) agiz.PlayOneShot(havlama[Random.Range(0, havlama.Length)], 0.95f);
                 havla = Time.time + (Random.value < 0.6f ? Random.Range(0.38f, 0.6f) : Random.Range(1.2f, 2.8f));
@@ -521,8 +629,9 @@ namespace Kaos.Kopekler
             if (uzak > 110f || Durum == Hal.Olu && Time.time - OlumSaati > 1.5f && govde.Oldu) return;
             govde.Hiz = Hiz;
             govde.Ofke = kizgin ? 1f : 0f;
+            govde.Asiliyor = asili;
             var bakis = Vector2.zero;
-            if (Canli && uzak < 45f && kizgin)
+            if (Canli && uzak < 45f && kizgin && !asili)
             {
                 var d = transform.InverseTransformPoint(kamera) - new Vector3(0f, 0.95f, 0.5f);
                 if (d.z > 0f) bakis = new Vector2(Mathf.Clamp(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -45f, 45f), Mathf.Clamp(-Mathf.Atan2(d.y, d.z) * Mathf.Rad2Deg, -22f, 18f));
@@ -536,7 +645,7 @@ namespace Kaos.Kopekler
         public void AracaBak(Arac a, Vector3 hiz)
         {
             var v = hiz.magnitude;
-            if (!Canli || v < 3.5f || Time.time < carpSaati) return;
+            if (!Canli || Durum == Hal.Asili || v < 3.5f || Time.time < carpSaati) return;
             if ((a.transform.position - transform.position).sqrMagnitude > 64f) return;
             foreach (var c in Physics.OverlapSphere(transform.position + Vector3.up * 0.5f, 0.5f, ~0, QueryTriggerInteraction.Ignore))
             {

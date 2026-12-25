@@ -73,7 +73,17 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 - El freni aniden çekilince arkayı savuran itki `SavurmaGucu` ve `SavurmaHizi`. Basılı tutunca araç kendi etrafında döner, bilerek böyle.
 - Hasar `AracHasar` (ezik, cam, kopan parça, teker), enkaz `Enkaz`. Eşikler `Direncler` tablosunda. Kopan parça için FBX'te `<Model>_<Ad>` mesh'i ve `.txt`'de `Parca_<Ad>` pivotu gerekir, şimdilik yalnızca Sedan ve Spor'da var. Diğerlerinde ezilme, cam, sürücü kapısı ve teker çalışır.
 - Araç kamerasını betikle çekerken `Camera.Render()` bir önceki karenin yerini gösterir. `targetTexture` verip iki kare bekle. Unity penceresi odakta değilken oyun menüyü açar ve tuşlar kesilir, testte aracı `Arac.Sur(...)` ile sür.
+- Aracı dışarıdan çekmek için `AracFizik.CekilmeHizi` ve `CekilmeGucu` (köpekler böyle yapar, `KopekTamponu`). Çekilirken fren ve el freni tutmaz. Kuvveti yalnızca aracın fiziği kimdeyse (`Govde.isKinematic` kapalı) o verir.
+- Aracı havaya atmak için `Arac.Firlat(hız, dönme, kazasızSüre)`: süre boyunca kaza canını azaltmaz. Yalnızca ezik istersen `AracHasar.Vur(...)`, cana dokunmaz (kara köpek ikisini birlikte kullanır).
+- Motor sesi `MotorKatmanlari` asset'inden gelir: aynı motorun farklı devir kayıtları birlikte çalar, `AracSes` düzeylerini karıştırır. Kayıtlar `ArtSource/arac/motor_kayit.py` ile kesilir, sonra **KAOS > Araç Seslerini Kur**. Kaynaklar `Araclar/KAYNAK.txt` içinde.
+- Sesi Play'de `AudioListener.GetOutputData` ile ölç. Editörün sesi kısıksa (Mute Audio) sonuç -170 dB çıkar.
 - Park yerleri `ArtSource/arac/park.py`'den gelir, `KampusCizer` araç çizmez.
+
+## Gece ve gündüz
+
+- Saat `Kaos.GeceGunduz.Zaman.Saat` (0-24), karanlık `Zaman.Gece` (0 gündüz, 1 gece). Testte `Zaman.Ayarla(22f)`.
+- Gece ışıkları `GeceIsiklari` içinde: yalnızca oyuncuya en yakın 8 lamba (Hafif modda 3) gerçek `Light`, ötekiler ve pencereler shader ile çizilir. Yüzlerce lamba bu sayede kareyi yavaşlatmaz, her lambaya ayrı `Light` koyma.
+- Güneşi, gökyüzünü ve ortam ışığını `Gokyuzu` yönetir. Kurulum: `GeceGunduzKur.Kur()`.
 
 ## Hız (önemli)
 
@@ -91,6 +101,8 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 
 - Hazır kavramalar `Core/Models/Eller.fbx` içinde: `Bardak_SagEl`, `FincanKucuk_SagEl`, `Kulp_SagEl`, `Sap_SagEl`. Elin sıfır noktası tutulan yerin ortasıdır, eşyayı ona göre kaydır.
 - Yenisi `ArtSource/kavramalar.py` içine eklenir, sonra `kaos_karakter.py` çalıştırılır.
+- Silah modelleri `ArtSource/kaos_silahlar.py` ile üretilir. FBX malzemeleri kendiliğinden bağlanmaz: prefab'daki renderer'lara `Core/Models/Materials/Silah*.mat` aynı sırayla verilir. Poz değişince `Kavramalar.json`'daki bilek ve parmak değerleri `_Dis` prefab'larına aktarılır. Karakterin kolu 45 cm'dir: sol el tüfekte göğüsten 45 cm'den ileri konursa yetişmez.
+- Oyuncudan çıkan ışın için `Physics.Raycast` değil `KaosPlayer.Local.RaycastPastSelf` kullan. Zıplarken fizik kapsülü kameradan geride kalır, düz ışın oyuncunun kendisini vurur.
 - Eşyanın elden yere geçerken durumunu korumak için düz bir C# sınıfı taşı (örnek: `Kafe/Scripts/Esya.cs`), iki ayrı prefab yalnızca onu göstersin.
 
 ## Unity tuzakları

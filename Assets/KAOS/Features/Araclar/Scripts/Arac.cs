@@ -38,19 +38,21 @@ namespace Kaos.Araclar
         [SerializeField] float kameraUzakligi = 6f;
         [SerializeField] float kameraYuksekligi = 1.6f;
         [Header("Ses")]
+        [SerializeField, Tooltip("Devir devir kaydedilmiş motor sesi. Boşsa motorSesi tek başına perdesi değiştirilerek çalar.")] MotorKatmanlari motorKatmanlari;
         [SerializeField] AudioClip motorSesi;
         [SerializeField] Vector2 motorPerdesi = new(0.55f, 2.6f);
         [SerializeField] AudioClip korna;
         [SerializeField] AudioClip kapiAcSesi;
         [SerializeField] AudioClip kapiSesi;
 
-        const float EnCokKazaPayi = 0.2f;
+        const float EnCokKazaPayi = 0.2f / 3f;
 
         float[] kapiAcisi;
         bool kapiAcik;
         float yenidenBin;
         float binisSaati;
         float carpmaSaati, kazaBitis, kazaPayi;
+        float kazasiz = -1f;
         Coroutine binis;
         Material[][] asilMalzeme;
         AracHasar hasar;   // F1 gibi ezilmeyen araçta yok
@@ -70,6 +72,7 @@ namespace Kaos.Araclar
         public float DireksiyonYaricapi => yolcuKapisi ? 0.24f : 0.185f;
         public float KameraUzakligi => kameraUzakligi;
         public float KameraYuksekligi => kameraYuksekligi;
+        public MotorKatmanlari MotorKatmanlari => motorKatmanlari;
         public AudioClip MotorSesi => motorSesi;
         public Vector2 MotorPerdesi => motorPerdesi;
         public AudioClip Korna => korna;
@@ -178,6 +181,13 @@ namespace Kaos.Araclar
             player.ControlEnabled = true;
             if (hiz.sqrMagnitude > 9f) player.Motor.AddVelocity(hiz * 0.7f + Vector3.up * 2f);
             AracDunya.Instance.Ses.Cal(kapiSesi, transform.position);
+        }
+
+        /// <summary>Aracı havaya savurur. Kaporta ezilir ama inene kadar kaza canını azaltmaz, bu yüzden patlamaz.</summary>
+        public void Firlat(Vector3 hiz, Vector3 donme, float kazasizSure)
+        {
+            kazasiz = Time.time + kazasizSure;
+            Fizik.Firlat(hiz, donme);
         }
 
         KaosPlayer Birak()
@@ -314,11 +324,12 @@ namespace Kaos.Araclar
         }
 
         /// <summary>
-        /// Kaza hasarı hızla artar ama doyar: araç hiçbir hızda tek çarpmada bitmez. En sert kaza canın beşte birini götürür,
+        /// Kaza hasarı hızla artar ama doyar: araç hiçbir hızda tek çarpmada bitmez. En sert kaza canın on beşte birini götürür,
         /// aynı kazada art arda gelen darbeler de bu payı aşamaz.
         /// </summary>
         void KazaHasari(float darbe, GameObject kaynak)
         {
+            if (Time.time < kazasiz) return;
             if (Time.time > kazaBitis) kazaPayi = 0f;
             kazaBitis = Time.time + 1.2f;
             var pay = Mathf.Min(EnCokKazaPayi * (1f - Mathf.Exp(-(darbe - 3f) / 14f)), EnCokKazaPayi - kazaPayi);

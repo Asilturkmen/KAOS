@@ -45,6 +45,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.Kopekler.Kopekler
   prefab: {fileID: 7452718463347806041, guid: 0a1339395c9d334408ffc8638935bb52, type: 3}
+  karaPrefab: {fileID: 5254167099309713420, guid: c0e5d81d79b187a488d495158bf5bc66, type: 3}
+  karaYuva: {x: 232, y: 0, z: 262}
   yuvalar:
   - {x: 282.1, y: 0, z: 332.7, w: 1}
   - {x: 287, y: 0, z: 339, w: 1}
