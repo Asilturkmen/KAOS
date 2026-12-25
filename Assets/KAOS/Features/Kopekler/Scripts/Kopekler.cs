@@ -12,7 +12,7 @@ namespace Kaos.Kopekler
     /// bildirir. Ölen köpek yarım saat sonra yuvasında yeniden doğar.
     /// </summary>
     [DefaultExecutionOrder(60)]
-    public class Kopekler : MonoBehaviour
+    public class Kopekler : MonoBehaviour, IKillerName
     {
         /// <summary>Paketin ikinci baytı: aynı kapıyı kullanan kumarhane bu numarada masa bulamayıp geçer.</summary>
         const byte Bizim = 255;
@@ -20,6 +20,7 @@ namespace Kaos.Kopekler
 
         const float DogmaSuresi = 30f * 60f, LesSuresi = 90f, DogmaUzakligi = 45f;
         const float IsirikHasari = 9f, KaraIsirik = 22f, AracHasari = 3f;
+        string IKillerName.KillerName => "Köpekler";
         const float FirlatmaHizi = 15.5f;   // m/s yukarı: yaklaşık dokuz metre
         const float Aralik = 0.1f, TamAralik = 1.5f;
         const int Boy = 14;

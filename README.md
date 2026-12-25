@@ -121,6 +121,13 @@ Yakınlarda tek başına gezen iri **kara köpek** de var. Arabayı tek başına
 
 Sahnede sazcı söyler, dansöz oynar. Yedi şarkı sırayla çalar. Şarkılar hazır kayıt değildir; sözü, ezgisi ve sesi `ArtSource/sazci/sarkilar.py` ile üretilir.
 
+### Ölüm, online sürüm ve 618
+
+- Ölünce kimin öldürdüğü yazar; Space ile (ya da birkaç saniye sonra kendiliğinden) yeniden doğarsın.
+- Online oynayacak herkes aynı sürümde olmalı: menüdeki "Oyun sürümü" yazısı tutmuyorsa odaya girilmez.
+- Prime Living 6. kat A618'de biri bekliyor. Modeli ve sesi `ArtSource/oda618` betikleriyle üretilir.
+- Kampüste müzik açmış BMW'ler gezer; E ile çalınabilirler.
+
 ### Boş alanlar
 
 Geniş boş çimler kuzeydoğuda (x > 450, z > 300), batıda (x < -430) ve güneybatıda (x < 100, z < -450).
@@ -128,5 +135,7 @@ Geniş boş çimler kuzeydoğuda (x > 450, z > 300), batıda (x < -430) ve güne
 Yol ve bina yerleri: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL. Kampüsü yeniden üretmek için: [ArtSource/kampus/BENIOKU.md](ArtSource/kampus/BENIOKU.md).
 
 F1 arabasının üstündeki logolar (Red Bull, Oracle, Ford, Mobil 1 ve diğerleri) sahiplerinin markasıdır, serbest lisanslı değildir: [KAYNAK.txt](Assets/KAOS/Features/F1/KAYNAK.txt).
+
+Kampüste gezen BMW'lerin adı, ön ızgarası ve amblemi BMW AG'nin markasıdır, serbest lisanslı değildir. İçlerinden gelen müzik özgündür (`ArtSource/bmw/muzik.py`).
 
 Agent'lar için teknik ipuçları: [docs/AGENT_NOTLARI.md](docs/AGENT_NOTLARI.md)

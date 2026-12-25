@@ -93,6 +93,10 @@ namespace Kaos.Online
             F1Bul();
             if (Arac.Surulen != null) Sahiplen(Arac.Surulen);
             if (OzelAraclar.Benim != null && !kayitlar.ContainsKey((short)OzelAraclar.Benim.ParkYeri)) Sahiplen(OzelAraclar.Benim);
+            // gezen araçlar odayı kuranındır: kopyaları herkes görür
+            if (sistem.OdaSahibi && TrafikAraclari.Hepsi != null)
+                foreach (var a in TrafikAraclari.Hepsi)
+                    if (!kayitlar.ContainsKey((short)a.ParkYeri)) Sahiplen(a);
             if (Time.time >= taramaSaati)
             {
                 taramaSaati = Time.time + 0.2f;
@@ -130,6 +134,8 @@ namespace Kaos.Online
         }
 
         static bool Degisti(Arac a) => a.Calindi || a.Yandi || a.Can.Current < a.Can.Max || a.Fizik.Govde.linearVelocity.sqrMagnitude > 1f;
+
+        public void Al(Arac a) => Sahiplen(a);
 
         void Sahiplen(Arac a)
         {
@@ -201,7 +207,7 @@ namespace Kaos.Online
             F1Bul();
             if (!kayitlar.TryGetValue(d.No, out var k))
             {
-                var a = d.No == F1No ? f1 : d.No < F1No ? OzelAraclar.Bul?.Invoke(d.No) : Dunya.GercekYap(d.No);
+                var a = d.No == F1No ? f1 : d.No <= TrafikAraclari.Ilk ? TrafikAraclari.Bul?.Invoke(d.No) : d.No < F1No ? OzelAraclar.Bul?.Invoke(d.No) : Dunya.GercekYap(d.No);
                 if (a == null) return;
                 k = Ekle(d.No, a);
                 k.sahip = kimden;
@@ -253,6 +259,7 @@ namespace Kaos.Online
         void Yenile(Kayit k, AracDurumu d)
         {
             if (k.no == F1No) k.arac.Kur(null, d.Yer, d.Yon);
+            else if (k.no <= TrafikAraclari.Ilk) TrafikAraclari.Kur?.Invoke(k.arac, d.Yer, d.Yon);
             else if (k.no < F1No) OzelAraclar.Kur?.Invoke(k.arac, d.Yer, d.Yon);
             else
             {
@@ -312,6 +319,25 @@ namespace Kaos.Online
         public void HasarGeldi(short no, float miktar)
         {
             if (kayitlar.TryGetValue(no, out var k) && k.benim) k.arac.Can.TakeDamage(miktar);
+        }
+
+        // ------------------------------------------------------------ ezik
+        /// <summary>Bu aracı ben mi yönetiyorum? Henüz kimsenin olmayan park aracı ezilince benim olur.</summary>
+        public bool Benimki(Arac a)
+        {
+            if (kayitlar.TryGetValue((short)a.ParkYeri, out var k)) return k.benim;
+            Sahiplen(a);
+            return true;
+        }
+
+        public void EzikGeldi(short no, in Darbe e)
+        {
+            Arac a = null;
+            if (kayitlar.TryGetValue(no, out var k)) a = k.benim ? null : k.arac;
+            else if (Dunya != null && no >= 0) a = Dunya.GercekYap(no);
+            if (a == null || a == Arac.Surulen || a.Yandi) return;
+            var hasar = a.GetComponent<AracHasar>();
+            if (hasar != null) hasar.Vur(e.Yer, e.Yon, e.Siddet, e.Yayilim, e.Savrulma);
         }
 
         // ------------------------------------------------------------ bırakma

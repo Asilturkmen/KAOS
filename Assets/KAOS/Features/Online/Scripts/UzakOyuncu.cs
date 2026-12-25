@@ -8,7 +8,7 @@ namespace Kaos.Online
     /// Odadaki başka bir oyuncunun görünen gövdesi. Gelen paketlerin arasını yumuşatır, silahını ve atışını gösterir.
     /// Üstündeki Health bir kopyadır: bu bilgisayardaki oyuncu vurunca hasar asıl sahibine gönderilir.
     /// </summary>
-    public class UzakOyuncu : MonoBehaviour
+    public class UzakOyuncu : MonoBehaviour, IKillerName
     {
         const float Yumusatma = 14f;
         const float IsinlanmaUzakligi = 8f;
@@ -25,12 +25,13 @@ namespace Kaos.Online
         OyuncuDurumu durum;
         Vector3 hiz;
         string silah = "";
-        float sonPaket, sonVurus = -99f;
+        float sonPaket, sonVurus = -99f, yatis;
         bool ilk = true, bastir, aracta;
 
         /// <summary>Oyuncunun kendinde olmayan silahların görünüşü: ad, gövdenin elinde duran model.</summary>
         public static readonly System.Collections.Generic.Dictionary<string, HeldModel> EkSilahlar = new();
 
+        string IKillerName.KillerName => Ad;
         public ulong Kimlik { get; private set; }
         public KaosCharacter Karakter => karakter;
         public string Ad => durum.Ad;
@@ -149,7 +150,11 @@ namespace Kaos.Online
             if (!aracta) Yuru(dt, suruyor);
 
             var egik = durum.Var(OyuncuDurumu.Bayrak.Egik) || durum.Var(OyuncuDurumu.Bayrak.Kayiyor);
-            govde.enabled = !suruyor;
+            // Ölen yere yığılır, yeniden doğana kadar mermiyi de durdurmaz
+            var olu = can.IsDead;
+            yatis = Mathf.MoveTowards(yatis, olu ? 1f : 0f, dt * (olu ? 2.5f : 100f));
+            if (!aracta) karakter.transform.SetLocalPositionAndRotation(Vector3.up * (0.12f * yatis), Quaternion.Euler(-90f * Mathf.SmoothStep(0f, 1f, yatis), 0f, 0f));
+            govde.enabled = !suruyor && !olu;
             govde.height = egik ? 1.2f : 1.8f;
             govde.center = Vector3.up * (govde.height * 0.5f + 0.02f);
 

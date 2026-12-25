@@ -31,6 +31,10 @@ namespace Kaos
         Transform seat;
         Vector3 standPosition;
         Vector3 bodyOffset;
+        float deathTime = -1f;
+        Vector3 deathView;
+        GameObject lastSource;
+        readonly System.Collections.Generic.List<Renderer> heldRenderers = new();
 
         public static KaosPlayer Local { get; private set; }
         /// <summary>Esc menüsü açık mı? Oyun durmaz, yalnızca oyuncu girdisi kesilir.</summary>
@@ -49,6 +53,14 @@ namespace Kaos
         public IInteractable Target { get; private set; }
 
         public bool IsSeated => seat != null;
+
+        /// <summary>Ölünce yeniden doğana kadar geçen süre (sn); yaşıyorken 0.</summary>
+        public float DeadFor => deathTime < 0f ? 0f : Time.time - deathTime;
+        /// <summary>Ölüm ekranında görünen "seni kim öldürdü" yazısı, bilinmiyorsa null.</summary>
+        public string KillerName { get; private set; }
+        /// <summary>Bu süreden sonra Space ile hemen doğulur.</summary>
+        public const float CanSkipAfter = 1.2f;
+        const float RespawnDelay = 4f;
 
         /// <summary>Araca binince false, inince true yap. Kapalıyken hareket, çarpışma, silah, gövde ve kamera durur.</summary>
         public bool ControlEnabled
@@ -76,7 +88,8 @@ namespace Kaos
             Weapons = GetComponent<PlayerWeapons>();
             Sounds = GetComponent<PlayerSounds>();
             Fx = GetComponent<CombatFx>();
-            Health.Died += Respawn;
+            Health.Damaged += (_, source) => lastSource = source;
+            Health.Died += Die;
             bodyOffset = character.transform.localPosition;
             character.SetFirstPerson(true);
         }
@@ -101,6 +114,12 @@ namespace Kaos
             if (keyboard.escapeKey.wasPressedThisFrame) SetMenu(!MenuOpen);
             else if (!MenuOpen && !locked && mouse.leftButton.wasPressedThisFrame) SetMenu(false);
 
+            if (Health.IsDead)
+            {
+                TickDeath(keyboard);
+                return;
+            }
+            if (deathTime >= 0f) EndDeath();   // canı başkası doldurdu (online tur başı gibi)
             if (!controlEnabled) return;
 
             if (locked) CameraRig.Look(mouse.delta.ReadValue());
@@ -209,8 +228,61 @@ namespace Kaos
             SpeedMultiplier = Weapons.Current != null && Weapons.Current.IsAiming ? aimSpeedMultiplier : 1f,
         };
 
+        void Die()
+        {
+            deathTime = Time.time;
+            var killer = lastSource != null ? lastSource.GetComponentInParent<IKillerName>() : null;
+            KillerName = killer?.KillerName;
+            Stand();
+            Motor.Stop();
+            Target = null;
+            deathView = Vector3.zero;
+        }
+
+        /// <summary>Yere yığılan gövde ve ona yukarıdan bakan kamera.</summary>
+        void TickDeath(Keyboard keyboard)
+        {
+            if (deathTime < 0f) deathTime = Time.time;
+            if (DeadFor >= RespawnDelay || DeadFor >= CanSkipAfter && !MenuOpen && keyboard[jumpKey].wasPressedThisFrame)
+            {
+                Respawn();
+                return;
+            }
+            if (!controlEnabled) return;   // araçtaysa araç bırakana kadar onun kamerası durur
+            if (body.enabled) Motor.Tick(new MoveInput { SpeedMultiplier = 1f });   // havada ölen yere düşsün
+
+            var t = Mathf.SmoothStep(0f, 1f, DeadFor / 0.7f);
+            character.SetFirstPerson(false);
+            character.Pose(new CharacterPose { Grounded = true });
+            character.transform.localPosition = bodyOffset + Vector3.up * (0.12f * t);
+            character.transform.localRotation = Quaternion.Euler(-90f * Mathf.SmoothStep(0f, 1f, DeadFor / 0.5f), 0f, 0f);
+            View.GetComponentsInChildren(true, heldRenderers);
+            foreach (var r in heldRenderers) r.forceRenderingOff = true;
+
+            var lying = transform.position + Vector3.up * 0.3f - transform.forward * 0.8f;
+            var eye = transform.position + Vector3.up * 1.6f;
+            var wanted = lying + Vector3.up * 2.4f + transform.forward * 1.9f + transform.right * 0.8f;
+            var away = wanted - lying;
+            if (RaycastPastSelf(lying, away.normalized, out var hit, away.magnitude)) wanted = lying + away.normalized * Mathf.Max(0.4f, hit.distance - 0.3f);
+            if (deathView == Vector3.zero) deathView = eye;
+            deathView = Vector3.Lerp(deathView, wanted, 1f - Mathf.Exp(-5f * Time.deltaTime));
+            View.transform.SetPositionAndRotation(deathView, Quaternion.LookRotation(lying - deathView));
+        }
+
+        void EndDeath()
+        {
+            deathTime = -1f;
+            lastSource = null;
+            character.transform.SetLocalPositionAndRotation(bodyOffset, Quaternion.identity);
+            character.SetFirstPerson(true);
+            View.GetComponentsInChildren(true, heldRenderers);
+            foreach (var r in heldRenderers) r.forceRenderingOff = false;
+            CameraRig.Snap();
+        }
+
         void Respawn()
         {
+            if (deathTime >= 0f) EndDeath();
             Health.ResetHealth();
             Weapons.RefillAll();
             var spawn = KaosGame.Instance.RandomSpawn();

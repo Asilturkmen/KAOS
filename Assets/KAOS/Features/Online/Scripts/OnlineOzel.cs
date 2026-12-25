@@ -42,6 +42,15 @@ namespace Kaos.Online
     /// <summary>
     /// Haritadaki park yerlerinden gelmeyen, bir oyuncuya ait araçlar. Numaraları -10'dan küçüktür: -(10 + sahibinin kimliği).
     /// </summary>
+    /// <summary>Kendi kendine gezen araçlar (Features/Bmw): numaraları Ilk ve altıdır, odayı kuran sürer.</summary>
+    public static class TrafikAraclari
+    {
+        public const short Ilk = -1000;
+        public static System.Collections.Generic.IReadOnlyList<Kaos.Araclar.Arac> Hepsi;
+        public static System.Func<short, Kaos.Araclar.Arac> Bul;
+        public static System.Action<Kaos.Araclar.Arac, UnityEngine.Vector3, UnityEngine.Quaternion> Kur;
+    }
+
     public static class OzelAraclar
     {
         public const short Ilk = -10;

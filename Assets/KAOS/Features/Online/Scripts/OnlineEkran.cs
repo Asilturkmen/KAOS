@@ -114,6 +114,7 @@ namespace Kaos.Online
 
         void Giris()
         {
+            GUILayout.Label($"Oyun sürümü: {OyunSurumu.Kod}");
             GUILayout.Label("Adın");
             ad = GUILayout.TextField(ad, OyuncuDurumu.EnUzunAd);
             GUILayout.Space(8f);

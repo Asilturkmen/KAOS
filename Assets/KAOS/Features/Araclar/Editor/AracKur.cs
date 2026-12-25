@@ -46,7 +46,20 @@ namespace Kaos.Araclar.Editor
             Ozellik Kopya(string kaynak, string ad, string ek) { var o = d[kaynak]; return new Ozellik { model = o.model, gorunenAd = ad, ek = ek, kutle = o.kutle, guc = o.guc * 1.15f, ivme = o.ivme, azamiHiz = o.azamiHiz, arkaPay = o.arkaPay, vites = o.vites, yay = o.yay, agirlik = o.agirlik, tutunma = o.tutunma, denge = o.denge, kameraU = o.kameraU, kameraY = o.kameraY, surucuBoyu = o.surucuBoyu, motorC = o.motorC, tutunmaC = o.tutunmaC, perde = o.perde, minder = o.minder, kutular = o.kutular }; }
             d["Taksi"] = Kopya("Sedan", "Taksi", "Sedan_Taksi");
             d["Guvenlik"] = Kopya("Suv", "DAÜ Güvenlik", "Suv_Guvenlik");
+            // kampüste piyasa yapan BMW (Features/Bmw); sona eklenir ki ötekilerin sırası değişmesin
+            d["Bmw"] = new() { motorC = 1.08f, tutunmaC = 1.04f, model = "Bmw", gorunenAd = "BMW", motor = "MotorSpor", kutle = 1550, guc = 300, ivme = 8.2f, azamiHiz = 72, arkaPay = 1f, vites = 7, yay = 0.07f, agirlik = 0.42f, surucuBoyu = 0.82f, tutunma = 1.25f, fren = 12, denge = 0.8f, kameraY = 1.3f, perde = new(.45f, 2.4f), minder = new(0.36f, 0.45f, -0.1f), kutular = new[] { Kutu(1.8f, 0.24f, 0.95f, -2.3f, 2.22f), Kutu(1.26f, 0.95f, 1.39f, -1.35f, 0.62f) } };
             return d;
+        }
+
+        /// <summary>Yalnız verilen aracın prefab'ını kurar.</summary>
+        public static Arac TekKur(string ad)
+        {
+            IceAktar();
+            var mal = Malzemeler();
+            Directory.CreateDirectory(K + "Prefabs");
+            var a = PrefabKur(ad, Ozellikler()[ad], mal);
+            AssetDatabase.SaveAssets();
+            return a;
         }
 
         [MenuItem("KAOS/Araçları Kur")]

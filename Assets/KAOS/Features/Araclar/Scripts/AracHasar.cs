@@ -8,6 +8,13 @@ namespace Kaos.Araclar
 {
     public enum ParcaTuru { Sabit, Kaput, Bagaj, Tampon, Kapi, Ayna, Cam }
 
+    /// <summary>Bir darbe: AracHasar.Vur'un aldıkları (yer ve yön araca göre).</summary>
+    public struct Darbe
+    {
+        public Vector3 Yer, Yon, Yayilim, Savrulma;
+        public float Siddet;
+    }
+
     /// <summary>
     /// Aracın ezilmesi ve parçalanması. Çarpma sertliğini eziğe, kırılan cama, gevşeyen ve kopan parçaya, yamulan tekere
     /// çevirir. Çarpmamış araçta kapalıdır, hiç iş yapmaz. Ayrı parçası olmayan modelde yalnızca gövde ezilir, camlar ve
@@ -167,11 +174,15 @@ namespace Kaos.Araclar
         }
 
         // ------------------------------------------------------------ darbe
+        /// <summary>Bu bilgisayardaki bir çarpışma ezik bıraktı (online bunu odadakilere gönderir).</summary>
+        public static event System.Action<AracHasar, Darbe> Carpildi;
+
         /// <summary>Arac çarpışmada çağırır. Sertlik, çarpmanın yarattığı hız değişimiyle ölçülür.</summary>
         public void Carp(Collision c)
         {
             var diger = c.rigidbody;
             Hazirla();
+            if (AracDunya.Instance != null && AracDunya.Instance.Uzaktan.Contains(arac)) return;   // kopyanın eziği sahibinden gelir
             var asilKutle = fizik.Govde.mass;
             var kutle = asilKutle;
             if (diger != null && !diger.isKinematic)
@@ -209,7 +220,11 @@ namespace Kaos.Araclar
             // Kopan parça çözümden önceki hızı bir ölçüde korur: araç durur, kaput gitmeye devam eder. Duvardan ise geri seker
             var kaybedilen = c.impulse.magnitude / asilKutle * -dunyaYon;
             Genislet(c.collider, transform.InverseTransformDirection(dunyaYon), ref az, ref cok);
-            Vur((az + cok) * 0.5f, yon, siddet, (cok - az) * 0.5f, kaybedilen * (diger != null ? 0.45f : -0.12f));
+            var yer = (az + cok) * 0.5f;
+            var yayilim = (cok - az) * 0.5f;
+            var savrulma = kaybedilen * (diger != null ? 0.45f : -0.12f);
+            Vur(yer, yon, siddet, yayilim, savrulma);
+            Carpildi?.Invoke(this, new Darbe { Yer = yer, Yon = yon, Siddet = siddet, Yayilim = yayilim, Savrulma = savrulma });
         }
 
         /// <summary>

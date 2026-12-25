@@ -68,7 +68,7 @@ namespace Kaos.UcuncuSahis
                 koltuk = oyuncu.transform.parent;
                 masada = koltuk != null && koltuk.GetComponentInParent<MasaKoltugu>() != null;
             }
-            var ac = istenen && !masada;
+            var ac = istenen && !masada && !oyuncu.Health.IsDead;
             if (ac != Acik)
             {
                 if (ac) { Acik = true; uzak = 0.3f; yan = 0f; gizli = true; }

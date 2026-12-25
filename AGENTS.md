@@ -14,9 +14,9 @@ Buna göre davran:
 ## Teknik
 
 - Unity **6000.7.0f1**, URP, yeni Input System (`Keyboard.current`, `Mouse.current`). Eski `Input.GetKey` çalışmaz.
-- Oyun şu an tek kişilik, ağ kodu yok.
+- Oyun tek başına da online da oynanır (`Features/Online`, Netcode for GameObjects + Unity Relay). Başka oyuncuların görmesi gereken bir şey yaparsan `OnlineSistemi.Ornek.OzelGonder` / `OzelGeldi` kullan. Kod değişince oyun sürümü değişir; farklı sürümler aynı odada buluşamaz.
 - Görünüm: stilize, yumuşak hatlı, hafif çizgi film. Ortak renkler `Core/Models/Materials` içinde. Modeller `ArtSource/` içindeki betiklerle Blender'da üretilir.
-- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, M (büyük harita), T (F1 arabasını çağırır), 1-9, Esc, fare. Araçta ayrıca L (far), F (otobüs kapısı); H korna, C kamera, R düzelt olur. Yeni özellikte bunlarla çakışan tuş seçme.
+- Kullanılan tuşlar: WASD, Ctrl, Shift, C, Space, R, E, H, M (büyük harita), B (üçüncü şahıs), V, Tab, T (F1 arabasını çağırır), 1-9, Esc, fare. Araçta ayrıca L (far), F (otobüs kapısı); H korna, C kamera, R düzelt olur. Yeni özellikte bunlarla çakışan tuş seçme.
 - Sahne: `Assets/KAOS/Map/KaosMap.unity`. Dünya 2000 x 2000 m, merkez `(0, 0, 0)`, zemin `y = 0`. Merkezin 18 m çevresinde kafe var. Rastgele yer seçerken `KaosGame.RandomPoint` kullan, bina ve kafenin içine düşmez.
 
 ```
@@ -47,6 +47,7 @@ Assets/KAOS/
 - `Kaos.GeceGunduz.Zaman`: oyunun saati (`Saat`, 0-24) ve karanlık (`Gece`, 0-1). Geceye göre davranacak şey bunu okur.
 - `Spring`: yaylı hareket hissi için hazır yapı.
 - `KaosPlayer.Local`: oyuncu. Araca binince `ControlEnabled = false`, inince `Teleport(...)` ve `ControlEnabled = true`. `ControlEnabled` kapalıyken oyuncunun kamerası da kapanır, araç kendi kamerasını açmalı.
+- `IKillerName`: hasarı veren objeye eklersen ölüm ekranında adı yazar.
 - `IInteractable`: E ile kullanılan objeler. Objede veya çocuğunda collider olmalı.
 - `Health`: can taşıyan her şeye ekle, hasarı `TakeDamage(miktar, kaynak)` ile ver, ölümü `Died` olayından dinle. Özellikler birbirini tanımadan bu sayede etkileşir.
 

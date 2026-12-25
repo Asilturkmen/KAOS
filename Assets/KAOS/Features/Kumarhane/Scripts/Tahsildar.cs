@@ -6,8 +6,9 @@ namespace Kaos.Kumarhane
     /// Süresi geçen borcu almaya gelen koruma. Yalnızca borçlunun bilgisayarında vardır. Koşup yumruk atar; üç yumrukta ya da oyuncu
     /// ölünce ne varsa alır ve borç kapanır. Vurulursa düşer, bir süre sonra yenisi gelir.
     /// </summary>
-    public class Tahsildar : MonoBehaviour
+    public class Tahsildar : MonoBehaviour, IKillerName
     {
+        string IKillerName.KillerName => "Tahsildar";
         const float Hiz = 9.1f, Menzil = 1.7f, Darbe = 18f, Ara = 1f, Bekleme = 75f;
 
         [SerializeField] CharacterController govde;

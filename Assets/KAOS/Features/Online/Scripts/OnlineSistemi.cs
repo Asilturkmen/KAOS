@@ -19,7 +19,7 @@ namespace Kaos.Online
     /// </summary>
     public partial class OnlineSistemi : MonoBehaviour
     {
-        enum Tur : byte { Durum, Arac, AracBitti, AracHasari, Hasar, Oldum, Basla, Ozel, Ses }
+        enum Tur : byte { Durum, Arac, AracBitti, AracHasari, Hasar, Oldum, Basla, Ozel, Ses, Ezik }
 
         [Serializable]
         class SilahSesi
@@ -29,6 +29,9 @@ namespace Kaos.Online
         }
 
         const string Mesaj = "kaos";
+        const string SurumAnahtari = "surum";
+        /// <summary>Netcode bağlantı sürümü: sürüm kontrolü olmayan eski yapılar (0) yeni odaya hiç giremez.</summary>
+        const ushort AgSurumu = 1;
         const string AdAnahtari = "kaos.online.ad";
         const ulong Herkes = ulong.MaxValue;
         const int EnCokOyuncu = 4;
@@ -70,12 +73,14 @@ namespace Kaos.Online
             obje.SetActive(false);
             var tasiyici = obje.AddComponent<UnityTransport>();
             ag = obje.AddComponent<NetworkManager>();
-            ag.NetworkConfig = new NetworkConfig { NetworkTransport = tasiyici, EnableSceneManagement = false };
+            ag.NetworkConfig = new NetworkConfig { NetworkTransport = tasiyici, EnableSceneManagement = false, ProtocolVersion = AgSurumu };
             obje.SetActive(true);
+            AracHasar.Carpildi += EzikGonder;
         }
 
         void OnDestroy()
         {
+            AracHasar.Carpildi -= EzikGonder;
             if (dinlenen != null) dinlenen.Health.Died -= Oldum;
             if (oda != null) _ = Sessizce(oda.LeaveAsync());
             if (ag != null) Destroy(ag.gameObject);
@@ -93,7 +98,13 @@ namespace Kaos.Online
         {
             var isim = $"{OyuncuDurumu.AdDuzelt(ad)} odası";
             Baglan("Oda kuruluyor...", async () =>
-                await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { Name = isim, MaxPlayers = EnCokOyuncu, IsPrivate = !listede }.WithRelayNetwork()));
+                await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions
+                {
+                    Name = isim,
+                    MaxPlayers = EnCokOyuncu,
+                    IsPrivate = !listede,
+                    SessionProperties = new Dictionary<string, SessionProperty> { [SurumAnahtari] = new SessionProperty(OyunSurumu.Kod, VisibilityPropertyOptions.Public) },
+                }.WithRelayNetwork()));
         }
 
         void KodlaGir()
@@ -115,8 +126,14 @@ namespace Kaos.Online
             {
                 await Hazirlan();
                 var sonuc = await MultiplayerService.Instance.QuerySessionsAsync(new QuerySessionsOptions { Count = 5 });
-                foreach (var o in sonuc.Sessions) if (o.AvailableSlots > 0) odalar.Add(o);
-                bilgi = odalar.Count == 0 ? "Açık oda yok." : "";
+                var baska = 0;
+                foreach (var o in sonuc.Sessions)
+                {
+                    if (o.AvailableSlots <= 0) continue;
+                    if (Surum(o.Properties) == OyunSurumu.Kod) odalar.Add(o);
+                    else baska++;
+                }
+                bilgi = odalar.Count > 0 ? "" : baska > 0 ? $"Açık odalarda oyunun başka sürümü var. Sende {OyunSurumu.Kod}." : "Açık oda yok.";
             }
             catch (Exception hata)
             {
@@ -144,6 +161,13 @@ namespace Kaos.Online
                 {
                     // Beklerken oyun kapandı ya da sahne değişti
                     _ = Sessizce(yeni.LeaveAsync());
+                    return;
+                }
+                var oninki = Surum(yeni.Properties);
+                if (oninki != OyunSurumu.Kod)
+                {
+                    _ = Sessizce(yeni.LeaveAsync());
+                    bilgi = $"Bu odada oyunun başka sürümü var ({oninki}), sende {OyunSurumu.Kod}. Herkes aynı sürümü açsın.";
                     return;
                 }
                 OdayaGirildi(yeni);
@@ -195,11 +219,14 @@ namespace Kaos.Online
             catch (Exception hata) { Debug.LogWarning($"[KAOS] Odadan çıkarken: {hata.Message}"); }
         }
 
+        static string Surum(IReadOnlyDictionary<string, SessionProperty> ozellikler) =>
+            ozellikler != null && ozellikler.TryGetValue(SurumAnahtari, out var s) ? s.Value : "eski";
+
         static string HataYazisi(Exception hata)
         {
             if (string.IsNullOrEmpty(Application.cloudProjectId)) return "Proje henüz Unity Cloud'a bağlı değil.";
             if (hata is SessionException s && (s.Error == SessionError.SessionNotFound || s.Error == SessionError.InvalidSessionIdentifier)) return "Bu kodla açık bir oda yok.";
-            return Application.internetReachability == NetworkReachability.NotReachable ? "İnternet bağlantısı yok." : "Bağlanamadı, tekrar dene. Ayrıntısı konsolda.";
+            return Application.internetReachability == NetworkReachability.NotReachable ? "İnternet bağlantısı yok." : $"Bağlanamadı, tekrar dene. Arkadaşınla aynı sürümde olun (sende {OyunSurumu.Kod}). Ayrıntısı konsolda.";
         }
 
         // ------------------------------------------------------------ her kare
@@ -327,6 +354,9 @@ namespace Kaos.Online
                 case Tur.Ses:
                     SesOku(kimden, okuyucu);
                     break;
+                case Tur.Ezik:
+                    EzikOku(okuyucu);
+                    break;
             }
         }
 
@@ -371,6 +401,14 @@ namespace Kaos.Online
         public bool OdaSahibi => Kurucu;
         /// <summary>Numarası (Arac.ParkYeri) verilen eşitlenen araç, yoksa null.</summary>
         public Arac AracBul(short no) => araclar?.Bul(no);
+        /// <summary>Kimsenin sürmediği aracı bu bilgisayar üstlenir.</summary>
+        public void AracAl(Arac a) => araclar?.Al(a);
+        /// <summary>Başka bir oyuncu bu noktaya yakın mı?</summary>
+        public bool OyuncuYakin(Vector3 yer, float uzaklik)
+        {
+            foreach (var u in uzaklar.Values) if (u != null && (u.transform.position - yer).sqrMagnitude < uzaklik * uzaklik) return true;
+            return false;
+        }
 
         public void AracGonder(AracDurumu d) => Gonder(Tur.Arac, Herkes, d.Yaz, false);
         public void AracBittiGonder(short no) => Gonder(Tur.AracBitti, Herkes, y => y.WriteValueSafe(no), true);
@@ -380,6 +418,45 @@ namespace Kaos.Online
             y.WriteValueSafe(no);
             y.WriteValueSafe(miktar);
         }, true);
+
+        // ------------------------------------------------------------ kaporta ezikleri
+        /// <summary>Ezik, aracın fiziği kimdeyse onda hesaplanır ve herkese gönderilir.</summary>
+        void EzikGonder(AracHasar hasar, Darbe e)
+        {
+            if (!Bagli) return;
+            var arac = hasar.GetComponent<Arac>();
+            if (arac != null && araclar.Benimki(arac)) Gonder(Tur.Ezik, Herkes, y => { y.WriteValueSafe((short)arac.ParkYeri); DarbeYaz(y, e); }, true);
+        }
+
+        void EzikOku(FastBufferReader o)
+        {
+            o.ReadValueSafe(out short no);
+            if (DarbeOku(o, out var e)) araclar.EzikGeldi(no, e);
+        }
+
+        static void DarbeYaz(FastBufferWriter y, Darbe e)
+        {
+            y.WriteValueSafe(e.Yer);
+            y.WriteValueSafe(e.Yon);
+            y.WriteValueSafe(e.Siddet);
+            y.WriteValueSafe(e.Yayilim);
+            y.WriteValueSafe(e.Savrulma);
+        }
+
+        static bool DarbeOku(FastBufferReader o, out Darbe e)
+        {
+            e = default;
+            o.ReadValueSafe(out e.Yer);
+            o.ReadValueSafe(out e.Yon);
+            o.ReadValueSafe(out e.Siddet);
+            o.ReadValueSafe(out e.Yayilim);
+            o.ReadValueSafe(out e.Savrulma);
+            if (!OyuncuDurumu.Saglam(e.Yer) || !OyuncuDurumu.Saglam(e.Yon) || !OyuncuDurumu.Saglam(e.Yayilim) || !OyuncuDurumu.Saglam(e.Savrulma) || !OyuncuDurumu.Saglam(e.Siddet)) return false;
+            e.Siddet = Mathf.Clamp01(e.Siddet);
+            e.Yayilim = Vector3.ClampMagnitude(e.Yayilim, 8f);
+            e.Savrulma = Vector3.ClampMagnitude(e.Savrulma, 30f);
+            return true;
+        }
 
         // ------------------------------------------------------------ vurma ve tur
         void HasarGeldi(ulong kimden, float miktar)

@@ -125,3 +125,5 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 ## Kaynak ve lisans
 
 - Dışarıdan alınan her dosyanın yanına `KAYNAK.txt` koy: nereden, hangi lisans. Yalnızca CC0 veya benzeri serbest lisans kullan. Repo herkese açık.
+
+- Aracı yapay zekâyla sürerken `arac.Fizik.Suruluyor = true` yap; kapalıyken AracFizik freni basılı tutar ve `Arac.Sur` motor kapalı sayıp frenler. Örnek: `Features/Bmw`.

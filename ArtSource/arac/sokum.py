@@ -12,6 +12,7 @@ import kaporta
 # kaput_y: kaputun ızgara üstündeki ön kenarı. on_y / arka_y: tamponların üst kenarı. bagaj: arkadan görünen yarım kapak (x, y); bagaj_z: menteşesi
 PLAN = dict(
     Sedan=dict(kaput_y=.777, on_y=.590, arka_y=.595, bagaj=[(-.1, .62), (.52, .62), (.60, .78), (.66, 1.02), (.66, 1.6), (-.1, 1.6)], bagaj_z=-1.655),
+    Bmw=dict(kaput_y=.718, on_y=.545, arka_y=.560, bagaj=[(-.1, .58), (.52, .58), (.60, .74), (.66, .98), (.66, 1.6), (-.1, 1.6)], bagaj_z=-1.70),
     Spor=dict(kaput_y=.550, on_y=.505, arka_y=.575, bagaj=[(-.1, .60), (0, .60), (.60, .62), (.70, .74), (.68, .95), (.66, 1.6), (-.1, 1.6)], bagaj_z=-1.665))
 KAPILAR = {0: ("Kapi", "KapiYolcu"), 1: ("KapiArkaSag", "KapiArkaSol")}   # t.kapilar sırası: (sağ, sol)
 
@@ -144,7 +145,7 @@ def dolgu(ad, g, t, T, govde):
         yuzey(T, hal, mat, (0, y1 + .3, z0 + yon * .25)); yuzey(T, [hal[1], [(q[0], q[1], z0) for q in hal[1]]], zem, (0, 5, z0))
     zo = dg + t.ark - .02; canak(zo, 1, p["on_y"] + .02, alt, "Siyah", "Siyah"); zf = t.on_cam[0] - .012; bolme(t, zf, alt - .05, "Plastik"); kutu((0, alt - .01, (zf + zo) / 2), (1.02, .02, zo - zf + .02), "Siyah", r=0)
     zb = p["bagaj_z"] + .035; ba = alt + .14; canak(-zo, -1, p["arka_y"] + .03, ba, "IcKaplama", "DosemeKoyu"); bolme(t, zb, alt, "IcKaplama"); kutu((0, ba - .01, (zb - zo) / 2), (1.02, .02, abs(zb + zo) + .04), "DosemeKoyu", r=0); torna([(0, .010), (.225, .010), (.235, .004), (.235, -.01)], "IcKaplama", c=(0, ba, (t.z0 + zb) / 2 - .03), n=22)
-    zm = dg + (.10 if ad == "Sedan" else .08); y1 = min(t.yc(zm + .28) - .075, t.yc(zm) - .10); zr = g.isin((0, p["on_y"] + .03, 9), (0, 0, -1))[0][2] - (.17 if ad == "Sedan" else .26); motor(ad, t, alt, y1, zm, zr, p["kaput_y"] - .035 if ad == "Sedan" else p["kaput_y"] - .01)
+    zm = dg + (.10 if ad == "Sedan" else .08); y1 = min(t.yc(zm + .28) - .075, t.yc(zm) - .10); zr = g.isin((0, p["on_y"] + .03, 9), (0, 0, -1))[0][2] - (.26 if ad == "Spor" else .17); motor(ad, t, alt, y1, zm, zr, p["kaput_y"] - .01 if ad == "Spor" else p["kaput_y"] - .035)
     if ad == "Sedan":   # amortisör kuleleri
         for s in (-1, 1): torna([(0, .795), (.045, .795), (.055, .782), (.075, .778), (.098, .765), (.115, .66)], "Plastik", c=(s * .585, 0, dg - .02), n=16); torna([(0, .81), (.022, .81), (.028, .79)], "Metal", c=(s * .585, 0, dg - .02), n=8)
     else: boru([(-.60, y1 + .045, dg - .10), (-.42, y1 + .052, dg - .10), (.42, y1 + .052, dg - .10), (.60, y1 + .045, dg - .10)], .015, "Metal", n=7, ara=2)

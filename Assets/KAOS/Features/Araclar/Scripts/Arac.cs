@@ -11,7 +11,7 @@ namespace Kaos.Araclar
     /// H korna, L far, C kamera, R ters dönen aracı düzeltir, F otobüsün kapıları.
     /// </summary>
     [RequireComponent(typeof(AracFizik), typeof(Health))]
-    public class Arac : MonoBehaviour, IInteractable
+    public class Arac : MonoBehaviour, IInteractable, IKillerName
     {
         [Serializable]
         public class Kapi
@@ -69,6 +69,7 @@ namespace Kaos.Araclar
         public Transform Gosterge => gosterge;
         public Transform Direksiyon => direksiyon;
         public float DireksiyonEgimi => direksiyonEgimi;
+        string IKillerName.KillerName => "Patlayan araç";
         public float DireksiyonYaricapi => yolcuKapisi ? 0.24f : 0.185f;
         public float KameraUzakligi => kameraUzakligi;
         public float KameraYuksekligi => kameraYuksekligi;

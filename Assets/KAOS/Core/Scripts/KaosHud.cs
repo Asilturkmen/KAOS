@@ -9,6 +9,7 @@ namespace Kaos
         GUIStyle big;
         GUIStyle small;
         GUIStyle center;
+        GUIStyle dead;
         float hitUntil;
         float hurtUntil;
         bool lastHitKilled;
@@ -39,6 +40,11 @@ namespace Kaos
             var size = new Vector2(Screen.width, Screen.height) / scale;
 
             if (Time.time < hurtUntil) Fill(new Rect(Vector2.zero, size), new Color(0.8f, 0f, 0f, (hurtUntil - Time.time) * 0.8f));
+            if (player.Health.IsDead)
+            {
+                DrawDeath(size);
+                return;
+            }
             DrawHealth(size);
             if (!player.ControlEnabled || player.MenuOpen) return;
             DrawWeapon(size);
@@ -47,6 +53,16 @@ namespace Kaos
             if (hint != null) Label(hint, size.x / 2f, size.y - 46f, true);
             var prompt = player.Target?.Prompt;
             if (!string.IsNullOrEmpty(prompt)) Label($"[E]  {prompt}", size.x / 2f + 26f, size.y / 2f, false);
+        }
+
+        void DrawDeath(Vector2 size)
+        {
+            var t = player.DeadFor;
+            Fill(new Rect(Vector2.zero, size), new Color(0.22f, 0f, 0f, Mathf.Clamp01(t / 0.8f) * 0.42f));
+            dead ??= new GUIStyle(GUI.skin.label) { fontSize = 64, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            GUI.Label(new Rect(0f, size.y * 0.24f, size.x, 90f), "ÖLDÜN", dead);
+            if (!string.IsNullOrEmpty(player.KillerName)) Label($"Seni öldüren: {player.KillerName}", size.x / 2f, size.y * 0.24f + 108f, true);
+            if (t >= KaosPlayer.CanSkipAfter) Label("Space: yeniden doğ", size.x / 2f, size.y * 0.82f, true);
         }
 
         /// <summary>Her zeminde okunan, koyu kutulu yazı.</summary>
