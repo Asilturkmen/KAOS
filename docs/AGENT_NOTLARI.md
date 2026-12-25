@@ -105,6 +105,10 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 - Oyuncudan çıkan ışın için `Physics.Raycast` değil `KaosPlayer.Local.RaycastPastSelf` kullan. Zıplarken fizik kapsülü kameradan geride kalır, düz ışın oyuncunun kendisini vurur.
 - Eşyanın elden yere geçerken durumunu korumak için düz bir C# sınıfı taşı (örnek: `Kafe/Scripts/Esya.cs`), iki ayrı prefab yalnızca onu göstersin.
 
+- Katana, balyoz, el bombası, keskin nişancı ve çifte: modeller `ArtSource/silahlar/silahlar.py`, el pozları `eller.py`, sesler `sesler.py`, prefab'lar menüden "KAOS/Silahları kur". Kurulum prefab'ları baştan yazar, ayarı `SilahKur.cs` içinde değiştir.
+- Uç yönüyle duran silahta (katana gibi) poz `Savurus.cs` içinde el yeri + ucun baktığı yön olarak yazılır; keskin taraf harekete göre döner.
+- Yeni insan: Rocketbox FBX'i `ArtSource/insan/insan.py ... tek=1` ile çevrilir, dokusuyla `Features/Insanlar` içine konur, "KAOS/İnsanları kur" çalıştırılır. Doku adı `<Kişi>_<body|head|opacity>_<color|normal>`. `KaosCharacter`'daki "Relaxed" sıradan insan duruşu verir.
+
 ## Unity tuzakları
 
 - Basamak çıkan karakterin kapsülü 0,4 m yükselir: kapı üstü çarpışması zeminden 2,6 m'nin altındaysa eşikte takılır.

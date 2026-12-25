@@ -76,7 +76,8 @@ namespace Kaos.Kumarhane
                 if (botKim[i] == kim) continue;
                 botKim[i] = kim;
                 if (kim == 0) { botlar[i].gameObject.SetActive(false); continue; }
-                if (botlar[i] == null) botlar[i] = K.Kisi(koltuklar[i], K.OturmaKlibi);
+                if (botlar[i] != null) Object.Destroy(botlar[i].gameObject);
+                botlar[i] = K.Kisi(koltuklar[i], K.OturmaKlibi, tohum: (int)-kim - 1);   // aynı isim hep aynı kişi
                 botlar[i].gameObject.SetActive(true);
                 Kiyafet.Yabanci((int)-kim - 1).Giydir(botlar[i]);
             }

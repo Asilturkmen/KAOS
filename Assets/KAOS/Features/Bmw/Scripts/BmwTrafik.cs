@@ -65,8 +65,7 @@ namespace Kaos.Bmw
                 var b = new Araba { arac = a, boya = boyalar[i % boyalar.Length], gezinti = Random.Range(9f, 13f) };
                 Koy(b, serit, n);
                 SesKur(b, muzikler[i % muzikler.Length]);
-                b.surucu = Instantiate(surucu, a.Surucu, false);
-                b.surucu.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                b.surucu = Insanlar.Insanlar.Yarat(surucu, a.Surucu, Insanlar.Insanlar.Siradaki());
                 Arabalar.Add(b);
                 araclar.Add(a);
                 Minimap.Minimap.Ekle(a.transform, Minimap.Simge.Araba, "BMW", new Color(0.35f, 0.65f, 1f));

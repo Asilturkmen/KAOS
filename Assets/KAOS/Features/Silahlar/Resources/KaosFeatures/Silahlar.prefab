@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8335583361298849833
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5803749133353753598}
+  - component: {fileID: 5746298112039886022}
+  m_Layer: 0
+  m_Name: Silahlar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5803749133353753598
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8335583361298849833}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5746298112039886022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8335583361298849833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e131c582155cfa849a09e750f557bcd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Silahlar.Silahlar
+  silahlar:
+  - {fileID: 8962157137967334751, guid: 8b0968299d574a24f96e54b0455931bb, type: 3}
+  - {fileID: 4807811749567689219, guid: 10dc14f868490b8429310b4b870c2131, type: 3}
+  - {fileID: 4972765896779268213, guid: 74fd3f2c0f6641d42866f43e34fe6226, type: 3}
+  - {fileID: 6363094858087094285, guid: 5684cf91ebc88f44c839234e1dc5fd1f, type: 3}
+  - {fileID: 4088568930450325526, guid: 8cb70fdc8b69d0e44afb12c4ea7c5fbd, type: 3}
+  atisSesleri:
+  - {fileID: 8300000, guid: 8e983c636e8cae54f817e00d8f43cfab, type: 3}
+  - {fileID: 8300000, guid: 475ff38c848a9c9439d03e417a405cb5, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  katanaSavurma: {fileID: 8300000, guid: 9569e7417866d514da5a128e44b2e307, type: 3}
+  balyozSavurma: {fileID: 8300000, guid: b7f4caf16be845d4d87913d260c47736, type: 3}
+  bombaPrefab: {fileID: 720833679180218117, guid: a85b8a6fcc8fa5d46a09e9a8729e006d, type: 3}

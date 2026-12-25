@@ -20,7 +20,8 @@ namespace Kaos.Oda618
         Bina bina;
         Transform oda, kafa, cene, kapakSag, kapakSol;
         Renderer odaCizim;
-        Quaternion ceneDurus, sagDurus, solDurus;
+        Quaternion ceneDurus;
+        Vector3 sagDurus, solDurus, basYukari;
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         bool odada;
@@ -33,11 +34,12 @@ namespace Kaos.Oda618
             foreach (var t in kadin.GetComponentsInChildren<Transform>(true))
             {
                 if (t.name == "Head") kafa = t;
-                else if (t.name == "Cene") cene = t;
-                else if (t.name == "Kapak_r") kapakSag = t;
-                else if (t.name == "Kapak_l") kapakSol = t;
+                else if (t.name == "jaw") cene = t;
+                else if (t.name == "lid_top_r") kapakSag = t;
+                else if (t.name == "lid_top_l") kapakSol = t;
             }
-            (ceneDurus, sagDurus, solDurus) = (cene.localRotation, kapakSag.localRotation, kapakSol.localRotation);
+            (ceneDurus, sagDurus, solDurus) = (cene.localRotation, kapakSag.localPosition, kapakSol.localPosition);
+            basYukari = kafa.InverseTransformDirection(kadin.transform.up);
             graph = PlayableGraph.Create("Oda618");
             mixer = AnimationMixerPlayable.Create(graph, 2);
             graph.Connect(AnimationClipPlayable.Create(graph, bekleme), 0, mixer, 0);
@@ -117,11 +119,9 @@ namespace Kaos.Oda618
 
             kirpma -= Time.deltaTime;
             if (kirpma < -0.14f) kirpma = Random.Range(1.6f, 4.5f);
-            var kapali = kirpma < 0f ? Mathf.Sin(-kirpma / 0.14f * Mathf.PI) * 55f : 0f;
-            kapakSag.localRotation = sagDurus;
-            kapakSol.localRotation = solDurus;
-            kapakSag.rotation = Quaternion.AngleAxis(kapali, eksen) * kapakSag.rotation;
-            kapakSol.rotation = Quaternion.AngleAxis(kapali, eksen) * kapakSol.rotation;
+            var kapali = kirpma < 0f ? Mathf.Sin(-kirpma / 0.14f * Mathf.PI) * 0.0085f : 0f;
+            kapakSag.localPosition = sagDurus - basYukari * kapali;
+            kapakSol.localPosition = solDurus - basYukari * kapali;
         }
 
         void OnGUI()

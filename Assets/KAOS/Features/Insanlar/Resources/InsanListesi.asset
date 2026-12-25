@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93f536ae85355584294351b774544938, type: 3}
+  m_Name: InsanListesi
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Insanlar.InsanListesi
+  kisiler:
+  - prefab: {fileID: 2210928793010219061, guid: 0383df88cb41cd64a8997e5b227b8d12, type: 3}
+    grup: 2
+  - prefab: {fileID: 8725926203323977080, guid: 30cbba043409ca347a714a7df1ba66c8, type: 3}
+    grup: 1
+  - prefab: {fileID: 5823891587429412787, guid: 7ce61c3723ac07f43968b3ee10d718fa, type: 3}
+    grup: 1
+  - prefab: {fileID: 3326855806388839967, guid: 6700b4fec115f7749b0cc9c4e9933da9, type: 3}
+    grup: 2
+  - prefab: {fileID: 5471149595059786546, guid: 6f64079807def284aa512b8f8801429c, type: 3}
+    grup: 0
+  - prefab: {fileID: 3005574730143031645, guid: 4fc6c659fcf362d49abd7a120113f436, type: 3}
+    grup: 0
+  - prefab: {fileID: 7757469414891721278, guid: 3e1c54ad1273ad847b06f2bad03c369e, type: 3}
+    grup: 0
+  - prefab: {fileID: 4298305198352383495, guid: 42356f84e94aca34aa1ae012f66b56fd, type: 3}
+    grup: 0
+  - prefab: {fileID: 5787390165444815334, guid: 25a07976b31495a40bdc39c25713afcd, type: 3}
+    grup: 0
+  - prefab: {fileID: 1791288589674622305, guid: f7e5f1c0ad9891048a62d760086c13a4, type: 3}
+    grup: 0
+  - prefab: {fileID: 2931467757915012511, guid: 147e0af189880b94084e59b950acdfe6, type: 3}
+    grup: 0
+  - prefab: {fileID: 3304072738627287284, guid: 4a2ffc962b5f0bd4ead0172dc81e8529, type: 3}
+    grup: 0
+  - prefab: {fileID: 6518776626085774557, guid: f56311ce3c72cc044b73c34852aed648, type: 3}
+    grup: 0
+  - prefab: {fileID: 1483718131161730360, guid: 485953f27121be948b9b4f5a8c13ab9b, type: 3}
+    grup: 0
+  - prefab: {fileID: 3468665705075244125, guid: ab20d01a3b214fb4e850b4e23f1419bd, type: 3}
+    grup: 0

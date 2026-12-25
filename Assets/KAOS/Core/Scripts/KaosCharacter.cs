@@ -46,6 +46,8 @@ namespace Kaos
         [Tooltip("Açıkken pozu objenin hareketinden çıkarır. Oyuncuda kapalıdır.")]
         [SerializeField] bool selfDriven = true;
         [SerializeField] float runSpeed = 8.5f;
+        [Tooltip("Sıradan insan duruşu: ayaklar yakın, kollar yanda, eller gevşek. Klipler dövüşçü duruşuna göredir.")]
+        [SerializeField] bool relaxed;
 
         [Header("Klipler")]
         [SerializeField] AnimationClip idle;
@@ -61,6 +63,8 @@ namespace Kaos
         [SerializeField] Renderer legs;
         [SerializeField] Renderer[] upperBody;
         [SerializeField] Transform eyes;
+        [Tooltip("Gerçekçi insanlarda göz kapağı kemikleri: üst sağ, üst sol, alt sağ, alt sol.")]
+        [SerializeField] Transform[] lids;
 
         class Foot
         {
@@ -119,6 +123,8 @@ namespace Kaos
         float sink;
         float squat;
         float nextBlink;
+        Vector3[] lidRest;
+        Vector3 headUp;
         bool backwards;
         bool actOnB;
         AnimationClip acting;
@@ -130,6 +136,8 @@ namespace Kaos
         /// <summary>Şu an oynayan özel hareket (oturma, dans...), yoksa null.</summary>
         public AnimationClip Acting => acting;
         public Transform RightHand => rightArm.Hand;
+        /// <summary>Şu an eldeki model, yoksa null.</summary>
+        public HeldModel Held => held;
         public Transform Head => head;
 
         void Awake()
@@ -155,6 +163,8 @@ namespace Kaos
             thighRest = toRoot * right.Upper.rotation;
             neckRest = toRoot * neck.rotation;
             headRest = toRoot * head.rotation;
+            if (lids != null) lidRest = Array.ConvertAll(lids, l => l.localPosition);
+            headUp = head.InverseTransformDirection(transform.up);
             BuildGraph();
         }
 
@@ -313,6 +323,7 @@ namespace Kaos
             var hipYaw = PoseBody(pose);
             PoseLegs(gait, hipYaw, dt);
             PoseHead(pose);
+            if (relaxed) Relax();
             PoseHeld(pose, dt);
             Blink();
         }
@@ -412,6 +423,7 @@ namespace Kaos
         void ReadFoot(Foot foot)
         {
             foot.Position = transform.InverseTransformPoint(foot.End.position);
+            if (relaxed) foot.Position.x *= Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(0.65f, 0.82f, transform.InverseTransformPoint(hips.position).y));   // otururken dokunma
             foot.Rotation = Quaternion.Inverse(transform.rotation) * foot.End.rotation;
         }
 
@@ -538,6 +550,18 @@ namespace Kaos
             HoldWith(leftArm, held != null ? held.leftHand : null, dt);
         }
 
+        void Relax()
+        {
+            var inward = 11f * (1f - act) * (1f - air);
+            Turn(rightArm.Upper, 0f, 0f, -inward);
+            Turn(leftArm.Upper, 0f, 0f, inward);
+            for (var i = 0; i < 30; i++)
+            {
+                var arm = i < 15 ? rightArm : leftArm;
+                arm.Fingers[i % 15].localRotation = Quaternion.Slerp(arm.FingerRest[i % 15], arm.Fingers[i % 15].localRotation, 0.42f);
+            }
+        }
+
         /// <summary>Bileği kavrama noktasına götürür, ön kolu ele göre burar, parmakları kapatır.</summary>
         void HoldWith(Arm arm, HandGrip grip, float dt)
         {
@@ -575,11 +599,12 @@ namespace Kaos
 
         void Blink()
         {
-            if (eyes == null) return;
+            if (eyes == null && (lids == null || lids.Length == 0)) return;
             var since = Time.time - nextBlink;
             if (since > 0.16f) nextBlink = Time.time + (UnityEngine.Random.value < 0.2f ? 0.12f : UnityEngine.Random.Range(1.8f, 5f));
             var open = since > 0f && since < 0.16f ? Mathf.Abs(since / 0.08f - 1f) : 1f;
-            eyes.localScale = new Vector3(1f, Mathf.Max(0.06f, open), 1f);
+            if (eyes != null) eyes.localScale = new Vector3(1f, Mathf.Max(0.06f, open), 1f);
+            for (var i = 0; lids != null && i < lids.Length; i++) lids[i].localPosition = lidRest[i] + headUp * ((i < 2 ? -0.0085f : 0.002f) * (1f - open));
         }
 
         /// <summary>İki kemikli uzvun dirsek/diz noktası. end, yetişebildiği uçtur.</summary>

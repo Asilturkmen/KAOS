@@ -1,0 +1,81 @@
+using UnityEngine;
+
+namespace Kaos.Silahlar
+{
+    /// <summary>
+    /// Yakın dövüş hareketi. Elin yeri ve silahın ucunun baktığı yön yazılır; keskin taraf hareketin gittiği yöne kendiliğinden döner.
+    /// Birinci şahıs, kendi gövdemiz ve online oyundaki öteki oyuncular aynı hareketi kullanır.
+    /// </summary>
+    public class Savurus
+    {
+        public const int Ozel = 3;
+
+        public float Sure, VurusAni;
+        Vector3 basYer, basUc, sonYer, sonUc;
+        bool sapla;
+
+        static readonly Vector3 KatanaYer = new(0.15f, -0.27f, 0.50f), BalyozYer = new(0.20f, -0.30f, 0.50f);
+        static readonly Quaternion KatanaYon = Bak(new Vector3(-0.30f, 0.80f, 0.52f), new Vector3(-0.75f, -0.2f, 0.6f)), BalyozYon = Bak(new Vector3(-0.32f, 0.84f, 0.42f), Vector3.forward);
+
+        static readonly Savurus[] Katana =
+        {
+            new() { Sure = 0.46f, VurusAni = 0.20f, basYer = new(0.30f, 0.02f, 0.42f), basUc = new(0.62f, 0.75f, 0.10f), sonYer = new(-0.24f, -0.30f, 0.52f), sonUc = new(-0.80f, -0.32f, 0.50f) },
+            new() { Sure = 0.44f, VurusAni = 0.19f, basYer = new(-0.26f, -0.10f, 0.46f), basUc = new(-0.92f, 0.22f, 0.20f), sonYer = new(0.30f, -0.16f, 0.48f), sonUc = new(0.90f, -0.05f, 0.42f) },
+            new() { Sure = 0.56f, VurusAni = 0.25f, basYer = new(0.04f, 0.16f, 0.36f), basUc = new(0.10f, 0.95f, -0.25f), sonYer = new(-0.02f, -0.34f, 0.56f), sonUc = new(-0.05f, -0.30f, 0.95f) },
+            new() { Sure = 0.62f, VurusAni = 0.22f, sapla = true, basYer = new(0.20f, -0.16f, 0.24f), basUc = new(-0.10f, 0.08f, 0.98f), sonYer = new(0.02f, -0.12f, 0.80f), sonUc = new(-0.03f, 0.05f, 1f) },
+        };
+        static readonly Savurus[] Balyoz =
+        {
+            new() { Sure = 0.95f, VurusAni = 0.45f, basYer = new(0.30f, 0.06f, 0.36f), basUc = new(0.48f, 0.82f, -0.28f), sonYer = new(-0.10f, -0.34f, 0.56f), sonUc = new(-0.32f, -0.42f, 0.84f) },
+            new() { Sure = 0.90f, VurusAni = 0.43f, basYer = new(-0.24f, -0.08f, 0.44f), basUc = new(-0.92f, 0.30f, 0.05f), sonYer = new(0.28f, -0.20f, 0.50f), sonUc = new(0.80f, -0.10f, 0.58f) },
+            new() { Sure = 1.00f, VurusAni = 0.48f, basYer = new(0.05f, 0.18f, 0.32f), basUc = new(0.08f, 0.88f, -0.45f), sonYer = new(0f, -0.36f, 0.56f), sonUc = new(0f, -0.52f, 0.85f) },
+            new() { Sure = 1.25f, VurusAni = 0.62f, basYer = new(0.02f, 0.26f, 0.30f), basUc = new(0f, 0.80f, -0.60f), sonYer = new(0f, -0.44f, 0.58f), sonUc = new(0f, -0.72f, 0.70f) },
+        };
+
+        public static Savurus Al(bool balyoz, int no) => (balyoz ? Balyoz : Katana)[Mathf.Clamp(no, 0, Ozel)];
+
+        /// <summary>Uç +Z, keskin taraf -Y.</summary>
+        static Quaternion Bak(Vector3 uc, Vector3 keskin) => Quaternion.LookRotation(uc, -keskin);
+
+        /// <summary>Kameraya göre yer ve yön. s null ise bekleme duruşu.</summary>
+        public static (Vector3 yer, Quaternion yon) Durus(bool balyoz, Savurus s, float t)
+        {
+            var (yer, yon) = balyoz ? (BalyozYer, BalyozYon) : (KatanaYer, KatanaYon);
+            if (s == null || t >= s.Sure) return (yer, yon);
+
+            Vector3 a = s.basUc.normalized, b = s.sonUc.normalized;
+            var eksen = Vector3.Cross(a, b).normalized;
+            Quaternion Kes(Vector3 uc) => s.sapla ? Bak(uc, Vector3.down) : Bak(uc, Vector3.Cross(eksen, uc));
+
+            // Gerilme, savurma (vuruş anında en hızlı), toparlanma
+            var gerBiter = s.VurusAni * 0.62f;
+            var savBiter = s.VurusAni + (s.VurusAni - gerBiter) * 0.9f;
+            if (t < gerBiter)
+            {
+                var g = Mathf.SmoothStep(0f, 1f, t / gerBiter);
+                return (Vector3.Lerp(yer, s.basYer, g), Quaternion.Slerp(yon, Kes(a), g));
+            }
+            if (t < savBiter)
+            {
+                var g = Mathf.InverseLerp(gerBiter, savBiter, t);
+                g = g * g * (3f - 2f * g);
+                var orta = Vector3.forward * (s.sapla ? 0f : 0.10f * Mathf.Sin(g * Mathf.PI));   // kol en öndeyken uzanır
+                return (Vector3.Lerp(s.basYer, s.sonYer, g) + orta, Kes(Vector3.Slerp(a, b, g)));
+            }
+            var d = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(savBiter + (s.Sure - savBiter) * 0.15f, s.Sure, t));
+            return (Vector3.Lerp(s.sonYer, yer, d), Quaternion.Slerp(Kes(b), yon, d));
+        }
+
+        /// <summary>Aynı hareketi karakterin elindeki modele yapar; kollar silahı izler.</summary>
+        public static void GovdeyeUygula(HeldModel eldeki, bool balyoz, Savurus s, float t)
+        {
+            if (eldeki == null) return;
+            var model = eldeki.transform.Find("Model");
+            if (model == null) return;
+            var bos = Durus(balyoz, null, 0f);
+            var d = Durus(balyoz, s, t);
+            model.localPosition = (d.yer - bos.yer) * 0.8f;
+            model.localRotation = d.yon;
+        }
+    }
+}

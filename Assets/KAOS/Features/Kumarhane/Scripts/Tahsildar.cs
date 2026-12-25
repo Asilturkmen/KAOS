@@ -25,7 +25,7 @@ namespace Kaos.Kumarhane
 
         public void Kur()
         {
-            karakter = Kumarhane.Ornek.Kisi(transform, null);
+            karakter = Kumarhane.Ornek.Kisi(transform, null, Insanlar.Grup.Koruma);
             Kiyafet.Koruma.Giydir(karakter);
             can.Died += () => dusenSaat = Time.time;
             gameObject.SetActive(false);

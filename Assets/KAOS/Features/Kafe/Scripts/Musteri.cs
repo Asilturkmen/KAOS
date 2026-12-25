@@ -27,6 +27,7 @@ namespace Kaos.Kafe
         {
             transform.SetPositionAndRotation(koltuk.Oturus.position, koltuk.Oturus.rotation);
             koltuk.Dolu = true;
+            karakter = Insanlar.Insanlar.Degistir(karakter, Insanlar.Insanlar.Siradaki());
             karakter.Act(koltuk.Klip);
             foreach (var mont in montlar)
                 for (var i = 0; i < mont.sharedMaterials.Length; i++)

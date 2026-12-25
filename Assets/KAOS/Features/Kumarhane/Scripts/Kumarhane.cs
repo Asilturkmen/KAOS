@@ -85,11 +85,10 @@ namespace Kaos.Kumarhane
             if (ag != null) ag.OzelGeldi -= Geldi;
         }
 
-        /// <summary>Ortak karakterden bir kişi yaratır.</summary>
-        public KaosCharacter Kisi(Transform ust, AnimationClip klip)
+        /// <summary>Kumarhaneye bir insan koyar.</summary>
+        public KaosCharacter Kisi(Transform ust, AnimationClip klip, Insanlar.Grup grup = Insanlar.Grup.Sivil, int? tohum = null)
         {
-            var k = Instantiate(karakter, ust);
-            k.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var k = Insanlar.Insanlar.Yarat(karakter, ust, tohum ?? Insanlar.Insanlar.Siradaki(), grup);
             k.Act(klip);
             return k;
         }

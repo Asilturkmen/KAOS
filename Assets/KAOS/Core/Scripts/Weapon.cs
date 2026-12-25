@@ -51,6 +51,12 @@ namespace Kaos
         public bool IsReloading { get; private set; }
         public bool IsAiming { get; private set; }
         public override float AimFov => IsAiming ? aimFov : 0f;
+        /// <summary>Mermi atar mı? Kapalıysa online oyunda atış izi ve sesi gösterilmez.</summary>
+        public virtual bool FiresBullets => true;
+        /// <summary>Ekranda sayı görünsün mü? Yakın dövüş silahında kapalıdır.</summary>
+        public virtual bool ShowsAmmo => true;
+        /// <summary>Şarjör değiştirmenin neresinde: 0-1, değiştirmiyorsa 0.</summary>
+        protected float ReloadProgress => IsReloading ? Mathf.Clamp01(1f - (reloadEnds - Time.time) / reloadTime) : 0f;
 
         /// <summary>Tek atış. aim, kameranın ortasından çıkan ışındır.</summary>
         protected abstract void Shoot(Ray aim);
@@ -121,7 +127,7 @@ namespace Kaos
             Owner.Sounds.Play(shotSound, 0.7f, 0.06f);
         }
 
-        void StartReload()
+        protected void StartReload()
         {
             if (IsReloading || Ammo >= magazineSize || Reserve <= 0) return;
             IsReloading = true;

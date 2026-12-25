@@ -30,6 +30,8 @@ namespace Kaos.Online
 
         /// <summary>Oyuncunun kendinde olmayan silahların görünüşü: ad, gövdenin elinde duran model.</summary>
         public static readonly System.Collections.Generic.Dictionary<string, HeldModel> EkSilahlar = new();
+        /// <summary>Başka özelliklerin silahlarının atış sesleri.</summary>
+        public static readonly System.Collections.Generic.Dictionary<string, AudioClip> EkSesler = new();
 
         string IKillerName.KillerName => Ad;
         public ulong Kimlik { get; private set; }

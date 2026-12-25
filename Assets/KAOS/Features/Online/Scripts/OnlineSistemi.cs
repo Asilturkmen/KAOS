@@ -272,7 +272,7 @@ namespace Kaos.Online
         /// <summary>Şarjördeki mermi azaldıysa ateş edilmiştir; diğerleri sayaç değişince atışı gösterir.</summary>
         void AtisSay(Weapon silah)
         {
-            if (silah != null && silah == sonSilah && silah.Ammo < sonMermi) atis++;
+            if (silah != null && silah == sonSilah && silah.FiresBullets && silah.Ammo < sonMermi) atis++;
             sonSilah = silah;
             sonMermi = silah != null ? silah.Ammo : 0;
         }
@@ -386,6 +386,7 @@ namespace Kaos.Online
 
         AudioClip SesBul(string silahAdi)
         {
+            if (UzakOyuncu.EkSesler.TryGetValue(silahAdi, out var ek)) return ek;
             foreach (var s in silahSesleri) if (silahAdi.EndsWith(s.ad)) return s.klip;   // "Altın Tüfek" de tüfektir
             return silahSesleri.Length > 0 ? silahSesleri[0].klip : null;
         }

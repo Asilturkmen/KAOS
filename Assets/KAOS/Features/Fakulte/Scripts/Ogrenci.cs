@@ -34,6 +34,8 @@ namespace Kaos.Fakulte
         public bool Hoca { get; private set; }
         public string Prompt => Time.time < sozBiter ? null : "Konuş";
 
+        void Awake() => karakter = Insanlar.Insanlar.Degistir(karakter, Insanlar.Insanlar.Siradaki());
+
         public void Boya(Color renk)
         {
             var blok = new MaterialPropertyBlock();

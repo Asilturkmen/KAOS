@@ -16,7 +16,7 @@ namespace Kaos.Kumarhane
 
         void Start()
         {
-            govde = Kumarhane.Ornek.Kisi(transform, durus);
+            govde = Kumarhane.Ornek.Kisi(transform, durus, gorev == Is.Koruma ? Insanlar.Grup.Koruma : Insanlar.Grup.Krupiye);
             (gorev == Is.Koruma ? Kiyafet.Koruma : Kiyafet.Krupiye).Giydir(govde);
         }
 

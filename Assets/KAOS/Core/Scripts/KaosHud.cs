@@ -108,7 +108,12 @@ namespace Kaos
             Arayuz.Doldur(panel, new Color(0.055f, 0.065f, 0.09f, 0.78f), 10f);
             Arayuz.Doldur(new Rect(panel.xMax - 5f, panel.y + 12f, 3f, panel.height - 24f), Arayuz.Vurgu, 1.5f);
             var right = panel.width - 18f;
-            GUI.Label(new Rect(panel.x, panel.y + 4f, right, 26f), weapon.IsReloading ? "Şarjör değişiyor..." : weapon.DisplayName, small);
+            GUI.Label(new Rect(panel.x, panel.y + 4f, right, 26f), weapon.IsReloading ? "Dolduruluyor..." : weapon.DisplayName, small);
+            if (!weapon.ShowsAmmo)
+            {
+                GUI.Label(new Rect(panel.x, panel.y + 34f, right, 26f), "Yakın dövüş", small);
+                return;
+            }
             GUI.Label(new Rect(panel.x, panel.y + 24f, right - 62f, 52f), weapon.Ammo.ToString(), big);
             GUI.Label(new Rect(panel.x, panel.y + 24f, right, 46f), $"/ {weapon.Reserve}", small);
         }

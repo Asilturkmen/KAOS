@@ -17,7 +17,7 @@ Tek ortak harita, herkes kafasındakini ekliyor: araba, uzaylı, silah, ne olurs
 | Shift | Kay. Havada basılı tutarsan inince kayarsın, kayarken zıplarsan hızın korunur |
 | C (basılı) | Eğil |
 | Space | Zıpla |
-| Sol tık / Sağ tık | Ateş / Nişan |
+| Sol tık / Sağ tık | Ateş / Nişan (katana, balyoz ve el bombasında özel vuruş) |
 | R, 1-9, tekerlek | Şarjör, silah değiştir |
 | H | Silahını sırtına as, geri çek |
 | E | Kullan |
@@ -125,8 +125,20 @@ Sahnede sazcı söyler, dansöz oynar. Yedi şarkı sırayla çalar. Şarkılar 
 
 - Ölünce kimin öldürdüğü yazar; Space ile (ya da birkaç saniye sonra kendiliğinden) yeniden doğarsın.
 - Online oynayacak herkes aynı sürümde olmalı: menüdeki "Oyun sürümü" yazısı tutmuyorsa odaya girilmez.
-- Prime Living 6. kat A618'de biri bekliyor. Modeli ve sesi `ArtSource/oda618` betikleriyle üretilir.
+- Prime Living 6. kat A618'de biri bekliyor. Sesi `ArtSource/oda618/ses.py` ile üretilir.
 - Kampüste müzik açmış BMW'ler gezer; E ile çalınabilirler.
+
+### Silahlar ve insanlar
+
+| Silah | Sol tık | Sağ tık |
+|---|---|---|
+| Keskin Nişancı | Tek atış, sonra sürgü çekilir | Dürbün |
+| Çifte | İki atış; havadayken seni geri iter | Nişan |
+| Katana | Üç vuruşluk seri | İleri atılıp saplama |
+| Balyoz | Ağır vuruş, arabayı ezer ve iter | Yere vurma: çevredeki her şeyi savurur |
+| El Bombası | Uzağa at | Basılıyken sol tık: yakına yuvarla |
+
+NPC'ler (kafe müşterileri, BMW sürücüleri, kumarhane) 15 gerçekçi insandan seçilir: `Features/Insanlar`.
 
 ### Menü
 
@@ -139,6 +151,8 @@ Geniş boş çimler kuzeydoğuda (x > 450, z > 300), batıda (x < -430) ve güne
 Yol ve bina yerleri: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL. Kampüsü yeniden üretmek için: [ArtSource/kampus/BENIOKU.md](ArtSource/kampus/BENIOKU.md).
 
 F1 arabasının üstündeki logolar (Red Bull, Oracle, Ford, Mobil 1 ve diğerleri) sahiplerinin markasıdır, serbest lisanslı değildir: [KAYNAK.txt](Assets/KAOS/Features/F1/KAYNAK.txt).
+
+Gerçekçi insanlar [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT), silah taramaları [Poly Haven](https://polyhaven.com) (CC0): [insanlar](Assets/KAOS/Features/Insanlar/KAYNAK.txt), [silahlar](Assets/KAOS/Features/Silahlar/KAYNAK.txt).
 
 Kampüste gezen BMW'lerin adı, ön ızgarası ve amblemi BMW AG'nin markasıdır, serbest lisanslı değildir. İçlerinden gelen müzik özgündür (`ArtSource/bmw/muzik.py`).
 

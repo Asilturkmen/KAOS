@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Kaos.Oda618
 {
-    /// <summary>ArtSource/oda618 çıktılarından prefabı kurar.</summary>
+    /// <summary>Prefabı kurar. Ses: ArtSource/oda618, model: Features/Insanlar.</summary>
     public static class Oda618Kur
     {
         const string K = "Assets/KAOS/Features/Oda618/";
@@ -12,42 +12,13 @@ namespace Kaos.Oda618
         [MenuItem("KAOS/Oda 618 kur")]
         public static string Kur()
         {
-            var yol = K + "Models/Kadin.fbx";
-            var im = (ModelImporter)AssetImporter.GetAtPath(yol);
-            im.animationType = ModelImporterAnimationType.Human;
-            im.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            im.importAnimation = false;
-            im.materialImportMode = ModelImporterMaterialImportMode.None;
-            im.optimizeGameObjects = false;
-            im.SaveAndReimport();
-
-            var doku = (TextureImporter)AssetImporter.GetAtPath(K + "Textures/KadinRenk.png");
-            doku.filterMode = FilterMode.Point;
-            doku.mipmapEnabled = false;
-            doku.textureCompression = TextureImporterCompression.Uncompressed;
-            doku.SaveAndReimport();
-            var renk = AssetDatabase.LoadAssetAtPath<Texture2D>(K + "Textures/KadinRenk.png");
-
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(K + "Materials/Kadin.mat");
-            if (!mat) AssetDatabase.CreateAsset(mat = new Material(Shader.Find("Universal Render Pipeline/Lit")), K + "Materials/Kadin.mat");
-            mat.SetTexture("_BaseMap", renk);
-            mat.SetFloat("_Smoothness", 0.2f);
-            mat.EnableKeyword("_EMISSION");   // oda içi loş: yüz okunsun
-            mat.SetTexture("_EmissionMap", renk);
-            mat.SetColor("_EmissionColor", Color.white * 0.22f);
-            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-            EditorUtility.SetDirty(mat);
-
             var kok = new GameObject("Oda618");
             var kadin = new GameObject("Kadin");
             kadin.transform.SetParent(kok.transform, false);
-            var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(yol), kadin.transform);
+            // Model Features/Insanlar'dan gelir; burada kendi oynatıcısı olduğu için KaosCharacter'ı çıkarılır
+            var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/KAOS/Features/Insanlar/Prefabs/Female_Adult_11.prefab"), kadin.transform);
             model.name = "Model";
-            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>())
-            {
-                r.sharedMaterial = mat;
-                r.quality = SkinQuality.Bone4;
-            }
+            Object.DestroyImmediate(model.GetComponent<KaosCharacter>());
             var an = model.GetComponent<Animator>();
             an.applyRootMotion = false;
             an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;

@@ -1,0 +1,4 @@
+Poly Haven (https://polyhaven.com), CC0:
+- bolt_action_rifle_7_62, antique_katana_01, sledgehammer_01, stick_grenade (model ve dokular)
+- black_walnut_veneer_01 (ceviz dokusu, Textures/ceviz_*)
+Çifte modeli ve bütün sesler bu repodaki betiklerle üretildi: ArtSource/silahlar.
