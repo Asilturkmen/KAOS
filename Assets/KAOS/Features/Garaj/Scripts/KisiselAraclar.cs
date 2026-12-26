@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Kaos.Araclar;
+using Kaos.Kampus;
 using Kaos.Online;
 using UnityEngine;
 
@@ -95,8 +96,9 @@ namespace Kaos.Garaj
         void Koy(int i)
         {
             Vector3 yer = parklar[i];
+            yer.y += KampusKotu.Yukseklik(yer);
             if (Physics.Raycast(yer + Vector3.up * 3f, Vector3.down, out var h, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.rigidbody == null) yer.y = h.point.y;
-            araclar[i].Kur(null, yer, Quaternion.Euler(0f, parklar[i].w, 0f));
+            araclar[i].Kur(null, yer, AracDunya.ZeminYonu(yer, Quaternion.Euler(0f, parklar[i].w, 0f)));
         }
     }
 }

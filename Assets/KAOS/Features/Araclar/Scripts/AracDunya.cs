@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Kaos.Kampus;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -77,6 +78,10 @@ namespace Kaos.Araclar
         /// <summary>Online oyunda başka bir oyuncunun yönettiği araçlar. Bunlar kendiliğinden toplanmaz.</summary>
         public HashSet<Arac> Uzaktan { get; } = new();
 
+        // Park çizimi ve fiziksiz trafik de tekerler gibi yolun enine ve boyuna eğimini izler.
+        internal static Quaternion ZeminYonu(Vector3 yer, Quaternion yatayYon) =>
+            Quaternion.FromToRotation(Vector3.up, KampusKotu.Normal(yer.x, yer.z)) * yatayYon;
+
         void Awake()
         {
             Instance = this;
@@ -87,7 +92,14 @@ namespace Kaos.Araclar
                 var a = satir.Trim().Split(' ');
                 if (a.Length < 5) continue;
                 float F(int i) => float.Parse(a[i], CultureInfo.InvariantCulture);
-                var p = new Park { tip = Array.FindIndex(tipler, t => t.ad == a[0]), renk = int.Parse(a[1]), yer = new Vector3(F(2), 0f, F(3)), yon = Quaternion.Euler(0f, F(4), 0f) };
+                var x = F(2);
+                var z = F(3);
+                var yer = new Vector3(x, KampusKotu.Yukseklik(x, z), z);
+                var p = new Park
+                {
+                    tip = Array.FindIndex(tipler, t => t.ad == a[0]), renk = int.Parse(a[1]),
+                    yer = yer, yon = ZeminYonu(yer, Quaternion.Euler(0f, F(4), 0f))
+                };
                 p.m = Matrix4x4.TRS(p.yer, p.yon, Vector3.one);
                 parklar.Add(p);
                 if (a[0] == "Otobus") p.isaret = Minimap.Minimap.Ekle(p.yer, Minimap.Simge.Otobus, "DAÜ Otobüsü");
@@ -146,8 +158,9 @@ namespace Kaos.Araclar
             a.Tip = en.tip;
             a.ParkYeri = parklar.IndexOf(en);
             a.gameObject.SetActive(true);
-            var y = Physics.Raycast(en.yer + Vector3.up * 1.5f, Vector3.down, out var h, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.rigidbody == null ? h.point.y : 0f;
-            a.Kur(boyalar[en.renk], new Vector3(en.yer.x, y, en.yer.z), en.yon);
+            var yer = en.yer;
+            if (Physics.Raycast(yer + Vector3.up * 1.5f, Vector3.down, out var h, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.rigidbody == null) yer.y = h.point.y;
+            a.Kur(boyalar[en.renk], yer, en.yon);
             en.gercek = a;
             gercekler.Add(a);
             degisti = true;

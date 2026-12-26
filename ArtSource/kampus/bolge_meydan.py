@@ -104,14 +104,64 @@ def cl():
         kutle(P, kat=2, kat_h=KH, taban=ZH, cephe=None, kenar={1: S, 3: S}, tavan=True); _cl_bant(P, UST + .72)
         plaka(P, 0, .45, "BejTas", "Krem", kati=True)
         for x in (4.95, 14, 23, 31.65):
-            for y in (-83.2, -76.7, -70.2, -63.7, -57.5): kolon(x, y, .45, ZH, .62, "Somon")
+            for y in (-83.2, -76.7, -70.2, -63.7, -57.5):
+                kafe_kolonu = y == -63.7 and x in (14, 23)
+                kolon(x, y, .45, ZH, .62, None if kafe_kolonu else "Somon")
         merdiven(4.3, -72.5, 12, 3, 180, .15, .34, "Krem"); merdiven(32.3, -79.9, 5.4, 3, 0, .15, .34, "Krem"); merdiven(32.3, -60.6, 5, 3, 0, .15, .34, "Krem")
         for a, b in (((32.1, -73.4), (32.1, -63.9)),): kutu(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .75), (.25, abs(a[1] - b[1]), .6), "Beyaz", kati=True); korkuluk([a, b], 1.05, .5, "Kirmizi", 1.9, 2)
         kutu((4.5, -61, .75), (.25, 6.2, .6), "Beyaz", kati=True); korkuluk([(4.5, -64), (4.5, -57.9)], 1.05, .5, "Kirmizi", 2, 2); korkuluk([(4.5, -83), (4.5, -78.6)], .45, 1, "Kirmizi", 2, 2)
-        kutle(dik(9, -62.5, 27.5, -57.1), kat=1, kat_h=ZH - .02, cati=None, parapet=0, cephe=None, kenar={0: cephe("vitrin", ara=3.2, en=2.9, boy=2.5, den=.75, denizlik=False), 1: None, 3: None})
-        kutu((18.5, -62.75, 3.95), (7.6, .3, .75), "Kirmizi"); yazi("KAFETERYA", 18.5, -62.92, 3.95, .45, "Beyaz", 270)
+        kutle(dik(9, -62.5, 27.5, -57.1), kat=1, kat_h=ZH - .02, cati=None, parapet=0, cephe=None)
+        # DAÜ'nün 2026 etkinlik fotoğrafı: iki sıra açık yazı, mavi pano, somon alın ve metal üst kenar.
+        # Saçak mevcut iki kolonun üzerinde, vitrinin üstünden başlar.
+        kutu((18.5, -62.61, 3.78), (7.6, .24, .98), "MaviKoyu")
+        yazi("MERKEZİ DERSLİKLER", 18.5, -62.73, 3.99, .29, "Krem", 270)
+        yazi("KAFETERYASI", 18.5, -62.73, 3.56, .29, "Krem", 270)
+        kutu((18.5, -63.33, 4.34), (10.2, 1.72, .16), "BeyazKirli")
+        kutu((18.5, -64.18, 4.16), (10.2, .18, .39), "Somon")
+        kutu((18.5, -64.21, 4.36), (10.25, .17, .07), "Metal", uzak=False)
+        for x in (14, 23): kutu((x, -63.82, 3.95), (.72, .91, .32), "Somon", uzak=False)
+        # Aynı cephedeki ahşap kayıtlar, armatürler ve kırmızı servis vitrini.
+        # Fotoğraftaki geçici etkinlik masası ve afişler sabit modele girmez.
+        for x in (15.3, 18.5, 21.7):
+            silindir(x, -63.29, 4.19, 4.27, .145, "Metal", 12, uzak=False)
+            silindir(x, -63.29, 4.18, 4.195, .115, "Krem", 12, uzak=False)
+        # Cam yüzeyleri gerçek kasalara oturt. Geniş alüminyum denizlikle ahşap doğrama
+        # arka duvardan dışarı taşar. Üst bandın derzi ve dükkân eşiği ayrı.
+        pencere(11.38, -62.56, .74, 4.14, 2.49, "petrol", 270, "PanelKahve")
+        for i in range(4):
+            x = 15.725 + 1.85 * i
+            pencere(x, -62.61, 1.09, 1.74, 2.14, "petrol", 270, "PanelKahve")
+            kutu((x, -62.59, .78), (1.84, .16, .63), "Kahve", uzak=False)
+            kutu((x, -62.68, .79), (1.65, .04, .42), "PanelKahve", uzak=False)
+        kutu((18.5, -62.84, 1.11), (7.56, .78, .10), "KahveKoyu", uzak=False)
+        kutu((18.5, -62.84, 1.17), (7.56, .79, .03), "Metal", uzak=False)
+        kutu((18.5, -62.82, 3.29), (7.68, .13, .05), "Metal", uzak=False)
+        for x in (14.8, 16.65, 18.5, 20.35, 22.2):
+            kutu((x, -62.72, 2.19), (.10, .16, 2.19), "Kahve", uzak=False)
+            kutu((x, -62.96, .93), (.07, .41, .28), "Antrasit", uzak=False)
+        kutu((25.35, -62.68, 2.39), (4.05, .36, 3.90), "Kirmizi", kati=True)
+        kutu((25.35, -62.865, .55), (4.08, .12, .2), "Antrasit")
+        pencere(26.0, -62.88, .68, 2.42, 2.46, "petrol", 270, "Antrasit")
+        kutu((26, -62.965, .76), (2.46, .10, .15), "Antrasit", uzak=False)
+        kutu((26, -62.98, 1.9), (.05, .10, 2.36), "Metal", uzak=False)
+        for x in (25.89, 26.11):
+            silindir(x, -63.06, 1.29, 1.77, .024, "Metal", 8, uzak=False)
+            for z in (1.32, 1.74): kutu((x, -62.99, z), (.04, .14, .04), "Metal", uzak=False)
+        yazi("Telsim", 24.62, -62.885, 3.68, .39, "Beyaz", 270, .018)
+        kutu((25.35, -62.89, 3.25), (4.07, .12, .055), "Bordo", uzak=False)
+        kutu((25.35, -63.06, 4.32), (4.21, .96, .12), "BeyazKirli")
         for x in (9.5, 18.5, 27.5):
-            for y in (-80, -73.3, -67): masa(x, y, .45, 90, "Bordo")
+            for y in (-80, -73.3, -67):
+                # Saçak altı oturma grupları. Tablalar, kayıtlar, çift ayaklar ve pabuçlar.
+                with yerel(x, y, 90, .45):
+                    for d, h, en, n in ((0, .72, .74, 4), (-.72, .43, .32, 2), (.72, .43, .32, 2)):
+                        for j in range(n):
+                            kutu((0, d + en * ((j + .5) / n - .5), h), (1.7, en / n - .009, .053), "Bordo", uzak=False)
+                        for t in (-.57, .57):
+                            kutu((t, d, h / 2), (.068, .102, h - .04), "Antrasit", uzak=False)
+                            kutu((t, d, h - .05), (.08, en - .02, .05), "Metal", uzak=False)
+                    for t in (-.57, .57):
+                        kutu((t, 0, .035), (.11, 1.66, .07), "Antrasit", uzak=False)
         # güney ucu kulesi
         A = [(7.1, -91.7), (22.2, -91.7), (22.2, -91.2), (30.4, -91.2), (30.4, -84), (7.1, -84)]; kutle(A, kat=3, zemin_h=ZH, kat_h=KH, cephe=None); halka(A, UST + .72, UST + .84, .12, "Krem")
         for k, z in enumerate((.95, 5.3, 9.3)):
@@ -366,20 +416,24 @@ def egik_boru(a, b, z0, z1, h=.95, renk="Beyaz", adim=1.6):
 def library():
     Z1, Z2 = 4.0, 16.2; TH = 17.7; KZ = 3.6
     with yerel(255, -416.8, 32.5):
+        # Sustainability 12 (2020), 2253, şekil 2–3: üst okuma katları 40.9 m kare.
+        # Geri çekilmiş zemin ile dört giriş kulesinin mevcut merdiven aksları ayrı tutulur.
+        yari = 40.9 / 2
         W, D = 20.4, 19.85
         ZC = cephe("koyu", ara=4.25, en=3.65, boy=1.95, den=1.25, denizlik=False, say=3, bos=.2); a, b = W - 2.2, D - 2.2
         govde([(-a, -b, ZC), (-5, -b), (5, -b, ZC), (a, -b, ZC), (a, -5), (a, 5, ZC), (a, b, ZC), (5, b), (-5, b, ZC), (-a, b, ZC), (-a, 5), (-a, -5, ZC)], kat=1, kat_h=Z1, cati=None, parapet=0)
-        kutle(dik(-W, -D, W, D), kat=1, kat_h=Z2 - Z1, taban=Z1, cephe=None, tavan=True, parapet=.45, esya=False)
-        for don, d, w, ust in ((0, D, W, False), (90, W, D, True), (180, D, W, True), (270, W, D, False)):
+        kutle(dik(-yari, -yari, yari, yari), kat=1, kat_h=Z2 - Z1, taban=Z1, cephe=None, tavan=True, parapet=.45, esya=False)
+        for don, d, ust in ((0, D, False), (90, W, True), (180, D, True), (270, W, False)):
             with yerel(0, 0, don):
                 f = d + 2.0  # kulenin ön yüzü
                 kutle([(-5, -d + 7), (-5, -d), (-3.3, -f), (3.3, -f), (5, -d), (5, -d + 7), (3.8, -d + 8.2), (-3.8, -d + 8.2)], kat=1, kat_h=TH, cephe=None, parapet=.12, esya=False)
                 pencere(0, -d + 8.2, Z2 + .35, 4.6, .75, "koyu", 90, None)
                 for s in (-1, 1):  # pencere grupları: altta küçük sıra, ortada gri pano, üstte iki katlık cam, önünde dikey kanatlar
-                    a, b = sorted((s * 5.45, s * (w - 3.3))); y = -d - .03
+                    a, b = sorted((s * 5.45, s * (yari - 3.3))); y = -yari - .03
                     for z0, z1, h in ((6.0, 7.45, 1.45), (9.55, 14.5, 2.5)): camcephe([(a, y), (b, y)], z0, z1, "koyu", 1.16, h)
-                    kutu(((a + b) / 2, -d - .06, 8.5), (b - a, .2, 1.95), "LeylakGri"); kutu(((a + b) / 2, -d - .1, 5.93), (b - a + .2, .26, .14), "Beyaz"); kutu(((a + b) / 2, -d - .1, 14.57), (b - a + .2, .26, .14), "Beyaz")
-                    lamel(a, -d, b, -d, 6.0, 14.5, 11, .42, "Metal", True, .09)
+                    kutu(((a + b) / 2, -yari - .06, 8.5), (b - a, .2, 1.95), "LeylakGri")
+                    for z in (5.93, 14.57): kutu(((a + b) / 2, -yari - .1, z), (b - a + .2, .26, .14), "Beyaz")
+                    lamel(a, -yari, b, -yari, 6.0, 14.5, 11, .42, "Metal", True, .09)
                 for z in ((9.15, 12.35) if ust else (5.95, 9.15, 12.35)): camcephe([(-2.85, -f - .03), (2.85, -f - .03)], z, z + 1.4, "koyu", 1.14, 1.4); lamel(-2.85, -f, 2.85, -f, z - .05, z + 1.45, 6, .3, "BeyazKirli", True, .1)
                 z = KZ if ust else .12; pencere(0, -f, z, 1.9, 2.5, "camkapi", 270, "Antrasit"); [pencere(x, -f, z + .45, .6, 1.95, "koyu", 270) for x in (-2.2, 2.2)]
                 if ust:
@@ -392,11 +446,51 @@ def library():
         with yerel(0, 0, 180): yazi("ÖZAY ORAL KÜTÜPHANESİ", 0, -D - 2.2, 7.35, .42, "Lacivert", 270); yazi("LIBRARY", 0, -D - 2.2, 6.75, .36, "Lacivert", 270)
         # çatı: camlı kasnak üstünde bakır renkli alçak kırma çatı, tepesinde ışıklık panoları
         kutle(dik(-8.6, -8.6, 8.6, 8.6), kat=1, kat_h=1.15, taban=Z2, duvar="Gri", cephe=cephe("koyu", ara=1.7, en=1.5, boy=.75, den=.2, denizlik=False), cati=None, parapet=0); seritli_kirma(9.6, Z2 + 1.1, 2.45, ("BetonKoyu", "BejTas"), 44)
-        besik(dik(-3.6, -2.3, 3.2, 2.3), Z2 + 3.0, 1.0, "Antrasit", .15, "GriAcik", "GriAcik", .2, 0); [K._cubuk(K._g((-3.1 + 1.5 * i, 0)), K._g((-3.1 + 1.5 * i, k * 2.42)), K._z(Z2 + 4.02), .045, "Gri", K._z(Z2 + 2.97)) for i in range(5) for k in (-1, 1)]
-        silindir(-5.2, .2, Z2 + 2.0, Z2 + 3.3, .75, "BeyazKirli", n=12)
-        for a, b, c, e in ((-11.2, 0, .9, 21), (11.2, 0, .9, 21)): kutu((a, b, Z2 + .5), (c, e, .55), "Metal")
-        for y in (-11.4, 11.4): kutu((0, y, Z2 + .45), (20, .7, .5), "GriAcik")
-        for x, y in ((-15.4, -14.8), (15.4, -14.8), (-15.4, 14.8), (15.4, 14.8)): kutu((x, y, Z2 + .2), (6.4, 6, .35), "GriAcik"); kutu((x + 2.2, y + 1.6, Z2 + .75), (1.1, .9, .8), "BeyazKirli", uzak=False)
+        # A-A kesitindeki yan yana üç kavisli ışıklık. En ve boy yaklaşık.
+        z = Z2 + 3.6
+        kutu((0, 0, z - .42), (6.96, 5.52, .84), "GriAcik")
+        carpisma_kutu((0, 0, z - .22), (6.96, 5.52, 1.24))
+        for y in (-1.8, 0, 1.8):
+            for M, n in ((K._S["L0"], 8), (K._S["L1"], 4)):
+                def kesit(j, x):
+                    t = 2 * j / n - 1
+                    return (*K._g((x, y + .9 * t)), K._z(z + .55 * (1 - t * t)))
+                for j in range(n):
+                    cam = [kesit(j, -3.4), kesit(j, 3.4), kesit(j + 1, 3.4), kesit(j + 1, -3.4)]
+                    K._pencere(M, "petrol", cam, kv=(j / n, (j + 1) / n))
+                    for x in (-3.4, 3.4):
+                        uc = [kesit(0, x), kesit(j, x), kesit(j + 1, x)]
+                        if 0 < j < n - 1: K._dortgen(M, "Antrasit", uc if x > 0 else uc[::-1])
+                    if n == 8:
+                        for x in (-3.4, -1.7, 0, 1.7, 3.4):
+                            a, b = kesit(j, x), kesit(j + 1, x)
+                            K._cubuk(a[:2], b[:2], a[2], .035, "GriAcik", b[2])
+        for y in (-2.7, -.9, .9, 2.7):
+            kutu((0, y, z + .02), (6.96, .09, .10), "Metal", uzak=False)
+        # Bacanın bilezikleri, çatı kanalları ve ünite ızgaraları yalnızca yakından görülür.
+        silindir(-5.2, .2, Z2 + 1.90, Z2 + 3.25, .73, "BeyazKirli", n=16)
+        for h in (2.43, 3.25):
+            silindir(-5.2, .2, Z2 + h, Z2 + h + .07, .78, "Metal", n=16, uzak=False)
+        silindir(-5.2, .2, Z2 + 3.32, Z2 + 3.34, .63, "Antrasit", n=16, uzak=False)
+        for don in (0, 90, 180, 270):
+            with yerel(0, 0, don):
+                kutu((0, 11.2, Z2 + .5), (21.58, .82, .55), "Metal")
+                for x in (-10.7, -7.2, -3.6, 0, 3.6, 7.2, 10.7):
+                    kutu((x, 11.2, Z2 + .5), (.06, .90, .62), "GriAcik", uzak=False)
+                    kutu((x, 11.2, Z2 + .13), (.24, .69, .26), "Gri", uzak=False)
+        for x, y in ((-15.4, -14.8), (15.4, -14.8), (-15.4, 14.8), (15.4, 14.8)):
+            kutu((x, y, Z2 + .2), (6.4, 6, .35), "GriAcik")
+            for off in (-2.8, -1.4, 0, 1.4, 2.8):
+                kutu((x, y + off, Z2 + .39), (6.4, .06, .04), "Metal", uzak=False)
+            with yerel(x + 2.2, y + 1.6, 0, Z2 + .38):
+                kutu((0, 0, .4), (1.1, .9, .8), "BeyazKirli", uzak=False)
+                kutu((0, 0, .8), (1.14, .95, .055), "Metal", uzak=False)
+                silindir(0, 0, .825, .84, .388, "Antrasit", n=16, uzak=False)
+                for i in range(-4, 5):
+                    kutu((0, i * .08, .852), (2 * math.sqrt(.39 ** 2 - (i * .08) ** 2), .021, .022), "Metal", uzak=False)
+                for d in (-.452, .452):
+                    kutu((0, d, .4), (.92, .025, .6), "GriKoyu", uzak=False)
+                    for k in range(5): kutu((0, d, .16 + k * .12), (.94, .055, .045), "Metal", uzak=False)
         for s in (-1, 1): silindir(s * 9.8, 17.6, Z2, Z2 + 2.6, .06, "Metal", n=6, uzak=False); silindir(17.6, s * 9.8, Z2, Z2 + 2.6, .06, "Metal", n=6, uzak=False)
 
 

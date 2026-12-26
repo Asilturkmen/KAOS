@@ -313,7 +313,7 @@ namespace Kaos.Soygun
             {
                 aliciYeri = AliciNo;
                 var p = plan.alicilar[AliciNo];
-                var yer = (Vector3)p;
+                var yer = AliciYeri;
                 if (Physics.Raycast(yer + Vector3.up * 3f, Vector3.down, out var h, 8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) yer = h.point;
                 aliciObje.transform.SetPositionAndRotation(yer, Quaternion.Euler(0f, p.w, 0f));
             }

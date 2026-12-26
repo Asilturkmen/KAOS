@@ -11,7 +11,7 @@ namespace Kaos
         const string FeaturePath = "KaosFeatures";
         const float CafeRadius = 18f;
 
-        /// <summary>Dünya 2000x2000 m, merkezi (0,0,0), zemin y = 0. Kenarlar dağlarla çevrili.</summary>
+        /// <summary>Dünya 2000x2000 m. Merkezdeki kafe sıfır kotunda. Kenarlar dağlarla çevrili.</summary>
         public const float WorldSize = 2000f;
 
         [SerializeField] KaosPlayer playerPrefab;
@@ -27,6 +27,9 @@ namespace Kaos
 
         void Start()
         {
+            // Aynı noktaları yeniden doğma ve çevrimiçi katılım da kullanır.
+            foreach (var nokta in spawnPoints)
+                nokta.position += Vector3.up * Kampus.KampusKotu.Yukseklik(nokta.position);
             var spawn = RandomSpawn();
             Instantiate(playerPrefab, spawn.position, spawn.rotation);
 
@@ -35,6 +38,8 @@ namespace Kaos
                 Instantiate(feature).name = feature.name;
                 Debug.Log($"[KAOS] Özellik yüklendi: {feature.name}");
             }
+            // Park yerlerinin Start içindeki ilk ışınından önce, Ekor oluştuktan sonra.
+            Kampus.KampusTaban.Kur();
         }
 
         /// <summary>Merkezden en fazla radius uzakta, zemin üstünde rastgele nokta. Kafenin ve binaların içine düşmez.</summary>
@@ -44,7 +49,7 @@ namespace Kaos
             for (int i = 0; i < 40; i++)
             {
                 var p = Random.insideUnitCircle.normalized * Mathf.Lerp(CafeRadius, Mathf.Max(radius, CafeRadius), Mathf.Sqrt(Random.value));
-                point = new Vector3(p.x, 0f, p.y);
+                point = new Vector3(p.x, Kampus.KampusKotu.Yukseklik(p.x, p.y), p.y);
                 // yukarıdan bakınca yarım metreden yüksek bir şey varsa orası çatı ya da duvardır
                 if (!Physics.SphereCast(point + Vector3.up * 150f, 1.5f, Vector3.down, out _, 147.5f, ~0, QueryTriggerInteraction.Ignore)) break;
             }

@@ -98,6 +98,7 @@ namespace Kaos.Soygun
         void Awake()
         {
             Ornek = this;
+            transform.position += Vector3.up * Kampus.KampusKotu.Yukseklik(transform.position);
             for (byte i = 0; i < kapilar.Length; i++) kapilar[i].Kur(i);
             for (byte i = 0; i < 5; i++)
             {

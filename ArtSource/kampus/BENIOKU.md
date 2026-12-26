@@ -55,3 +55,65 @@ Sonra Unity'de **KAOS > Kampüsü Kur**, ardından **KAOS > Salamis Yolu'nu Kur*
 Yakındaki çim telleri (`CimCizer`) `Data/Ot.bytes` haritasından çizilir: "Hafif" ayarda 7 m, normalde 17 m çevrede.
 
 `kampus_peyzaj.py` `scipy contourpy pillow shapely`, `kampus_zemin.py` `numpy scipy shapely pillow` gerekir.
+
+## Arazi ve yükseklikler · 26 Aralık 2026
+
+Oyun stadyumu, merkezdeki kafeyi ve dış sınırı sıfır kotunda tutar. Kuzey kampüsünde doğu ve güneydoğu yönündeki yükseliş [DeltaDTM](https://doi.org/10.4121/21997565) yüzeyinden gelir. [Kaynaklar ve lisanslar](KAYNAK.txt) veri kesitini ve model referanslarını belirtir.
+
+### Oyunda hangi değerler kullanılıyor?
+
+Aşağıdaki iki sütun da stadyuma göre metre cinsindendir. Soldaki fark, her bölge için 3 × 3 kaynak hücrenin ortancasından stadyumun 2,47 m değerini çıkarır. Sağdaki değer, Unity'de yapı tabanının ya da belirtilen döşemenin kotudur. İki ondalık, oyun verisini karşılaştırmak içindir. Tek bir hücre yaklaşık 25 × 31 m alan kaplar.
+
+| Yer | Arazi verisi | Oyun |
+|---|---:|---:|
+| Stadyum | 0,00 | 0,00 |
+| Prime Living | 2,40 | 2,38 |
+| Bilgisayar Mühendisliği | 3,29 | 3,28 |
+| Elektrik ve Elektronik Mühendisliği | 2,82 | 2,82 |
+| Öğrenci İşleri | 5,10 | 5,09 |
+| Merkezi Derslikler | 7,96 | 7,94 |
+| CL Meydanı, platform üstü | 8,57 | 8,57 |
+| Özay Oral Kütüphanesi | 9,60 | 9,58 |
+| Koopbank | 5,40 | 5,28 |
+
+CL Meydanı'nın tabanı 8,12 m'dedir. Modeldeki 45 cm platformla birlikte 8,57 m'ye ulaşır. `KampusKotu.Yukseklik` arazi yüzeyini verir. Basamak, platform veya çatı üzerindeki noktalar için çarpışma yüzeyini sorgula.
+
+### Yeniden üretme
+
+1. Bina tabanı veya yerleşim değiştiyse önce ilgili Blender betiğini çalıştır. Değişen bölgenin kurulumunu yukarıdaki sıraya göre tamamla. Zemin FBX'leri yatay üretilir.
+2. Unity'de Play kapalıyken **KAOS > Arazi kotlarını yenile** komutunu çalıştır. Komut `kampus_deltadtm.csv` ile kampüs ve Salamis prefab'larını okuyup `Resources/KampusKotlari.bytes` dosyasını yazar. Normal bir açılışta bu işlemi tekrarlamak gerekmez.
+3. Aynı komut kampüsün `Zemin`, `Zemin_Ek`, `Zemin_Cevre` ve Salamis'in `Zemin` modellerini yeniden içeri alır. Dört FBX'in .meta dosyasında `userData: KAOS/KampusKotu` kalmalı. İçe aktarım sonunda Ekor'un merdiven boşluğu için kesilen zemin de yenilenir.
+4. Play'de meydan merdivenini, Ekor geçidini, otoparkları ve hem yakın hem uzak bina modellerini kontrol et. Yeni yapı kimlikleriyle değişen hedefler varsa `KampusKotUret.Ornekle` içindeki kontrol noktalarını güncelle.
+
+`KampusKotUret` 2024'te yayımlanmış yüzeyi yerel metre koordinatlarına aktarır, eksi farkları sıfırlar ve 5 m aralıklı oyun ızgarasına örnekler. Bina ve çarpışma ağının alt kenarları, spor sahaları ve geçişler düz kalır. Komşu hücreler arası fark yumuşatılır. Tek eksende hedef sınır %11'dir. Çapraz bir yolun boyuna eğimi daha yüksek olabilir. Izgara 289 × 361 düğümden oluşur. Güneybatıdan başlayarak önce X artar, ardından Z artar. Değerler santimetre cinsinden önce düşük baytı yazılan 16 bit işaretsiz sayılardır.
+
+`KampusZeminIceriAl` yüzeyi aynı üçgenlere böler. `KampusTaban` oyun başlarken sürüş ve yürüme yüzeyini kurar. `KampusCizer` bina köklerini, Salamis içlerini ve toplu çizilen bitki ve eşyaları konumlandırır. Bu öğeleri bir kez daha yükseltme.
+
+### Binalardaki değişikliklerin dayanağı
+
+- **Merkezi Derslikler ve CL Meydanı** — [DAÜ'nün Aralık 2026 fotoğrafları](https://www.emu.edu.tr/tr/haberler/dau-halkla-iliskiler-ve-reklamcilik-bolumu-ogrencilerinden-sosyal-sorumluluk-projeleri/1206/pid/5765) kafeteryanın cephesini, saçakları, tabelaları ve oturma alanını gösteriyor. Küçük parçaların ölçüleri görsel tahmin. Meydan heykelinin yatay ve çapraz parçaları da kaideye taşındı.
+- **Mimarlık** — [Demirtaş'ın çalışmasındaki kesit](https://i-rep.emu.edu.tr/items/fb2391ae-16fa-4d15-8396-c4e29c10554a) ofis bloğundaki 3,06 m kat aralığı ve 11,88 m üst kot için kullanıldı. Pencere sıraları ve merdiven holleri buna göre düzenlendi.
+- **Özay Oral Kütüphanesi** — [2020 çalışmasının 3.3 bölümü ve kesitleri](https://doi.org/10.3390/su12062253) üç eğrisel ışıklığın ve okuma salonunun referansı. Çatıdaki tesisatın ayrıntıları stilize edildi.
+
+Aralık 2026'da kontrol edilen 107 taban kaydının OSM geometrisi önceki çizimlerle uyumluydu. Bu karşılaştırma bir binanın güncel cephesini, kat sayısını veya kullanımını kanıtlamaz. Ölçüsü ya da yeni konumu doğrulanamayan yapılarda önceki modeli koruduk. Arazi, 2026 tarihli bir kampüs lazer taramasının hassasiyetini sağlamaz.
+
+### Dış geçitler ve Bilgisayar Mühendisliği
+
+[2022 kampüs yürüyüşünde](https://www.youtube.com/watch?v=3_J4-2VQBiM&t=1228s) Sağlık Merkezi karşısında caddeyle alt avlu arasında taş merdiven görülüyor. Aynı kaydın [20:55–20:59 bölümünde](https://www.youtube.com/watch?v=3_J4-2VQBiM&t=1255s) beyaz saksı ve girişteki üç kısa rıht seçiliyor. [2023 cephe fotoğrafı](https://pr.emu.edu.tr/Documents/Bulletin/2023/5/12may2023.pdf#page=10) ve [2024 kapı önü](https://pr.emu.edu.tr/Documents/DAUdeGecenHafta/2024/12/20_Aralik_2024.pdf#page=6) aynı yapıyı gösteriyor. Google Street View veya 2026 tarihli saha ölçümü kullanılmadı.
+
+| Bağlantı | Oyun geometrisi | Veri sınırı |
+| --- | --- | --- |
+| CMPE, cadde → avlu | 7 rıht, 1,12 m iniş. Yanında üç oturma kademesi. | İniş ve yön görüntüde, sayı ve yükseklik yaklaşık. Cadde eğimi sürüşe uyarlandı. |
+| CMPE, avlu → kapı | İki tarafta üç kısa rıht, giriş döşemesi bina tabanından 32 cm yukarıda. | Eski eşik ve hareketli kapı kotu korundu. |
+| Mimarlık | İki ayrı 1,12 m iniş, amfide oturma kademelerinden bağımsız orta yol. | İki hat OSM'de. Yükseklikler yaklaşık. |
+| Kütüphane | Güneybatı yan yolunda 1,28 m kot farkı. | Yaya hattı OSM'de. Merkez merdivenden ayrı. |
+| Batı bağlantısı | 3 m genişlikte yedi rıht ve yaklaşım yolu. | Genişlik, sayı ve yön OSM'den, 1,05 m kot farkı tahmini. |
+| Kuzey–Güney üst geçidi | 15 + 15 m açıklık, 2,40 m genişliğinde tabliye, iki tarafta ikişer kol. | DAÜ tezinin 3.3 numaralı çizimi, KENT-AG ve OSM. 6 m oyun yüksekliği, rıht sayısı ve sahanlık dönüşleri mevcut yola uyarlandı. |
+
+#### Yeniden üretim
+
+1. Kaynak tablo `Assets/KAOS/Features/Kampus/Resources/YayaGecitleri.csv`. XZ dünya metresi. Başlangıç alt uç, bitiş üst uç. Rıht sayısı ile derinlik çarpımı kol uzunluğunu verir. Sıfır basamak, üst geçidin zemine oturduğu düz bölgedir. Oyun içinde yalnız yakın hücreler 5 metreden 50 santimetreye bölünür.
+2. `ArtSource/kampus` içinden Blender ile `blender -b --factory-startup --python-exit-code 1 -P kampus_uret.py -- bolge_gecit.py --fbx <mutlak_yol>/Assets/KAOS/Features/Kampus/Models/Yaya/Gecitler.fbx` çalıştır. FBX meta dosyasındaki `KAOS/YayaGecitleri` işaretini koru. Yalnız BATI_YOLU arazi boyunca bükülür. Diğer parçalar iki mutlak kotu doğrudan bağlar. Bina_Muhendislik ve Acik modelleri sırasıyla bolge_muhendislik.py ve bolge_acik.py kaynaklarından gelir.
+3. Peyzaj yenilendiğinde depo kökünden `python -B ArtSource/kampus/yaya_ac.py --yaz` çalıştır. İşlem aynı veriyle tekrarlandığında ek taşıma yapmaz. Kampüs ve çevre çim maskeleri ayrı sınırlara sahiptir.
+4. Unity'de **KAOS → Arazi kotlarını yenile**, ardından **KAOS → Dış geçitleri kur**. Yalnız CSV'yi yenilemek önceki asfalt ağını önbellekte bırakabilir. Yeni prefab, KaosFeatures altından yüklenir. Bina gibi bir kez daha yükseltme.
+5. Oyunda üst kotta (280, 262) dur, (271, 254) yönünde in, taş oturağın yanından (262, 245) üzerinden çiçekliğe yürü. İki yandan (255, 231) kapısına ulaşılabilmeli. Ana yolda asfalt, kaldırım, zemin ve basamak kenarlarında kopma olmamalı. F1, E93 ve DaVinci'nin yerleri Sağlık Merkezi otoparkına taşındı. Çevrimiçi yedek park yerleri korundu.

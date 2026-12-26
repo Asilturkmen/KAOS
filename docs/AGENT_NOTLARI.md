@@ -27,8 +27,10 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 
 ## Kampüs (DAÜ kuzey kampüsü)
 
-- Dünyanın büyük kısmı artık kampüs. Oyundaki yer: `Unity X = x + 303`, `Unity Z = y + 120` (x doğu, y kuzey, kampüs metresi). CL Meydanı (540, 0, -191), Bilgisayar Mühendisliği (248, 0, 226), kütüphane (552, 0, -296), stadyum (-73, 0, 113), kafe (0, 0, 0).
-- Boş, düz yer arıyorsan: kuzeydoğu (X > 450, Z > 300), batı (X < -430) ve güneybatı (X < 100, Z < -450) ağaçsız sayılacak kadar seyrek: tarla, çalı, tek tük ağaç ve küçük zeytinlikler var, bina yok. Dünyanın kenarına giden yolların ucunda tünel ağzı durur (`ArtSource/kampus/cevre_yol.py`).
+- Kampüs metrelerini Unity'ye `X = x + 303`, `Z = y + 120` ile çevir (x doğu, y kuzey). XZ konumları CL Meydanı (540, -191), Bilgisayar Mühendisliği (248, 226), kütüphane (552, -296), stadyum (-73, 113), kafe (0, 0).
+- Sabit XZ noktasında arazi yüksekliğini `Kaos.Kampus.KampusKotu.Yukseklik(x, z)` ile al. `KaosGame.RandomPoint` ve doğma noktaları kotu zaten içerir. Platform, kat ve merdivende gerçek çarpışma yüzeyini kullan.
+- `KampusCizer` yakın ve uzak modeli çarpışmayla birlikte taşır. `KaosGame`, Ekor yüklendikten sonra ve ilk park ışınlarından önce `KampusTaban.Kur()` çağırır. Bina tabanı veya zemin değişince ilgili kurulumun ardından Play kapalıyken **KAOS > Arazi kotlarını yenile** komutunu çalıştır.
+- Kuzeydoğu (X > 450, Z > 300), batı (X < -430) ve güneybatı (X < 100, Z < -450) seyrek ağaçlı ve binasız alanlardır. Yer seçerken eğimi de kontrol et. Dünya kenarına giden yolların ucunda tünel ağzı durur (`ArtSource/kampus/cevre_yol.py`).
 - İçi gezilen binalar: Bilgisayar Mühendisliği ve Prime Living (`Features/BinaIci`). Ötekilerin yalnızca dışı var, çarpışmalı. Üstlerine, çatılarına obje koyabilirsin; `Physics.Raycast` ile yüksekliği bul.
 - Yollar asfalt, kenarlarında 11-14 cm kaldırım var. Araba yapan: tekerlek yarıçapını buna göre seç.
 - Prefab'ı elle düzenleme. Üretim adımları: `ArtSource/kampus/BENIOKU.md`, sonra Unity'de **KAOS > Kampüsü Kur**.
@@ -39,7 +41,7 @@ Bu projede çalışırken öğrenilen, koddan hemen anlaşılmayan şeyler. Kıs
 
 ## Salamis Yolu
 
-- Kampüsün doğusundaki cadde: Crown Hotel (654, 0, 23), çember (776, 0, -200), Okka (893, 0, -409). Üretim: `ArtSource/salamis/BENIOKU.md`, sonra **KAOS > Salamis Yolu'nu Kur**.
+- Kampüsün doğusundaki caddede XZ konumları Crown Hotel (654, 23), çember (776, -200) ve Okka (893, -409). `ArtSource/salamis/BENIOKU.md` adımlarının ardından **KAOS > Salamis Yolu'nu Kur** komutunu çalıştır.
 - Kampüs zemini veya harita dokusu yeniden üretilirse ardından `salamis_yama.py` çalıştırılır, yoksa binaların içinden ağaç çıkar.
 - Dükkânların içi gerçek geometridir, ışığı köşe rengine pişmiştir (`Kaos/SalamisIc`): sahneye ışık eklemeden aydınlık görünür. Oda eklemek için `salamis_odalar.py`.
 
@@ -167,3 +169,7 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 - Dışarıdan alınan her dosyanın yanına `KAYNAK.txt` koy: nereden, hangi lisans. Yalnızca CC0 veya benzeri serbest lisans kullan. Repo herkese açık.
 
 - Aracı yapay zekâyla sürerken `arac.Fizik.Suruluyor = true` yap; kapalıyken AracFizik freni basılı tutar ve `Arac.Sur` motor kapalı sayıp frenler. Örnek: `Features/Bmw`.
+
+### Dış geçitlerde kot kontrolü
+
+CMPE önündeki yaya geçidi ve avlu iki ayrı kotta. Bina girişindeki üç rıhtın üst ucu kapı eşiğinde biter. Araziyi değiştirirken yalnız görsele bakmak, asfaltın altından çıkan zemini veya havada kalan çarpışmayı kaçırabilir. YayaGecitleri.csv değiştiğinde Blender modeliyle birlikte dört zemin modelinin içe aktarımını da yenile. Uygulama sırası ve deneme rotası [kampüs rehberinde](../ArtSource/kampus/BENIOKU.md). Batı yolunu hem Ot.bytes hem OtCevre.bytes etkiler.

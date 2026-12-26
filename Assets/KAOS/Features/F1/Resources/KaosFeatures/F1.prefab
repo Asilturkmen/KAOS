@@ -45,5 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.F1.F1Dunya
   prefab: {fileID: 6373137148820648328, guid: ce1ebdb76cfc01d438851b6ae0ecddf2, type: 3}
-  parkYeri: {x: 275.9, y: 0, z: 257.3}
-  parkYonu: 340
+  parkYeri: {x: 295.60, y: 0, z: 320.22}
+  parkYonu: 139.2

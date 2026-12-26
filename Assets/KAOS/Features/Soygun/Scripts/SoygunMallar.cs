@@ -243,7 +243,14 @@ namespace Kaos.Soygun
         }
 
         // ------------------------------------------------------------ satış
-        public Vector3 AliciYeri => (Vector3)plan.alicilar[AliciNo];
+        public Vector3 AliciYeri
+        {
+            get
+            {
+                Vector3 p = plan.alicilar[AliciNo];
+                return p + Vector3.up * Kampus.KampusKotu.Yukseklik(p);
+            }
+        }
 
         public int SatilikToplam(ulong kim, List<Mal> liste = null)
         {

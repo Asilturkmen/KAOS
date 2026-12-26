@@ -1,3 +1,4 @@
+using Kaos.Kampus;
 using UnityEngine;
 
 namespace Kaos.BinaIci
@@ -46,6 +47,10 @@ namespace Kaos.BinaIci
 
         void Awake()
         {
+            // CMPE'nin kökü planın köşesinde. Katlar, kapılar ve asansör aynı taban kotunu paylaşır.
+            var merkez = transform.TransformPoint((alan.x + alan.z) * .5f, 0f, (alan.y + alan.w) * .5f);
+            transform.position += Vector3.up * KampusKotu.Yukseklik(merkez);
+
             gorunur = new bool[bolumler.Length];
             aralik = new bool[bolumler.Length];
             foreach (var b in bolumler) foreach (var r in b.cizim) r.enabled = false;

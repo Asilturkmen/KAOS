@@ -75,7 +75,7 @@ namespace Kaos.GeceGunduz
             // Yer altındaki kumarhaneyi gün ışığı değil kendi lambaları aydınlatır: orada ışık hep gündüz ayarında kalır,
             // yoksa gece oradaki insanlar kararır
             var p = KaosPlayer.Local;
-            var derinde = p != null && p.transform.position.y < YeraltiYuksekligi;
+            var derinde = p != null && p.transform.position.y < Kampus.KampusKotu.Yukseklik(p.transform.position) + YeraltiYuksekligi;
             var elle = surum != Zaman.Surum || derinde != yeraltinda;
             yeraltinda = derinde;
             if (!elle && Time.unscaledTime < bekleme) return;

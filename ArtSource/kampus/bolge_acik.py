@@ -51,8 +51,11 @@ def _():
             m = int(math.radians(a1 - a0) * r / .105)
             for i in range(m + 1):
                 t = i / m; a = math.radians(a0 + (a1 - a0) * t); x, y = cx + r * math.cos(a), cy + r * math.sin(a); silindir(x, y, 1.1, 1.1 + h(t), .034, "Metal" if i % 3 else "Altin", 5, uzak=i % 2 == 0, ust=False)
-            for z in (1.5, 2.6): [_cubuk((cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / 8)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / 8))), (cx + r * math.cos(math.radians(a0 + (a1 - a0) * (i + 1) / 8)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * (i + 1) / 8))), z, .02, "Metal") for i in range(8)]
-        for i in range(8): _cubuk((-2.2 + i * .08, -1.62), (1.9, -1.62 + i * .02), 1.4 + i * .16, .016, "GriAcik", 2.3 + i * .22)
+            # _cubuk kampüs ekseninde çalışır. Yatay kayıtları da dikmelerle birlikte döndür.
+            yay_noktalar = [_g(p) for p in yay(cx, cy, r, a0, a1, 8)]
+            for z in (1.5, 2.6):
+                for a, b in zip(yay_noktalar, yay_noktalar[1:]): _cubuk(a, b, z, .02, "Metal")
+        for i in range(8): _cubuk(_g((-2.2 + i * .08, -1.62)), _g((1.9, -1.62 + i * .02)), 1.4 + i * .16, .016, "GriAcik", 2.3 + i * .22)
         with yerel(0, -1.72, 0, 3.9): plaka(cokgen(0, 0, .40, 16), 0, 0, "Antrasit") if False else None; kutu((0, 0, .1), (.66, .10, .86), "Antrasit"); silindir(0, -.02, -.28, .42, .29, "GriKoyu", 12, .24); silindir(0, -.02, .42, .56, .24, "GriKoyu", 12, .10); silindir(0, -.02, -.42, -.28, .20, "GriKoyu", 12, .29)
     # arkadaki iki kavisli yazıt duvarı
     for a0, a1, h0, h1 in ((60, 88, 2.7, 1.55), (128, 93, 2.7, 1.55)):
@@ -88,10 +91,26 @@ def _():
 def _():
     """Mimarlığın önündeki açık hava amfisi: ortası pembe taş daire, güneyinde ve batısında yükselen basamaklar."""
     X, Y = 142.91, -31.06; plaka(cokgen(X, Y, 7.6, 40), 0, .05, "Beton", ust="TasDoseme"); plaka(cokgen(X, Y, 2.2, 28), .05, .06, "Pembe"); plaka(cokgen(X, Y, 4.6, 36), .05, .056, "Somon", ic=[cokgen(X, Y, 4.35, 36)], uzak=False)
-    for i in range(4): plaka(sektor(X, Y, 7.4 + i * .85, 10.8, 196, 318, 22), 0, .38 * (i + 1), "BejTas", ust="BeyazKirli", kati=True)
+    # Oturma sıralarını orta geçidin önünde bitir. Önceki tek parça
+    # basamaklarda görünmeyen koltuk yüzü yürüyüş yolunu kapatıyordu.
+    yari = 5
+    for i in range(4):
+        r, h = 7.4 + i*.85, .38*(i+1)
+        for a, b in ((196, 257-yari), (257+yari, 318)):
+            plaka(sektor(X, Y, r, r+.85, a, b, 12), -.12, h, "BejTas", "BeyazKirli", kati=True)
+            plaka(sektor(X, Y, r-.025, r+.055, a, b, 12), h-.072, h+.004, "Krem", uzak=False)
     for i in range(3): plaka(sektor(X, Y, 7.4 + i * .85, 9.95, 150, 186, 8), 0, .38 * (i + 1), "BejTas", ust="BeyazKirli", kati=True)
-    a = math.radians(257)  # basamak arasındaki dar merdiven
-    for i in range(8): r = 7.2 + i * .425; kutu((X + r * math.cos(a), Y + r * math.sin(a), .095 * (i + 1)), (.425, 1.2, .19 * (i + 1)), "Beton", don=257)
+    with yerel(X, Y, 257):
+        for i in range(8):
+            r, h = 7.4 + i*.425, .19*(i+1)
+            plaka(sektor(0, 0, r, r+.425, -yari, yari, 1), -.10, h,
+                  "Beton", "TasDoseme", kati=i==7)
+            plaka(sektor(0, 0, r+.035, r+.067, -yari, yari, 1), h, h+.004, "GriKoyu", uzak=False)
+        def kenar(r, yon, h):
+            a = math.radians(yari)
+            return (*_g((r*math.cos(a), yon*r*math.sin(a))), h)
+        _S["C"].yuz([kenar(7.34, -1, .05), kenar(10.375, -1, 1.52),
+                     kenar(10.375, 1, 1.52), kenar(7.34, 1, .05)], "c", None)
     plaka(sektor(X, Y, 9.2, 9.5, 20, 95, 12), 0, .5, "TasKaplama", kati=True)
 
 @bina("EMUHARF")

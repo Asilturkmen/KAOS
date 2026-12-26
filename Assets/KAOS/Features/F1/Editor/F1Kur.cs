@@ -18,8 +18,8 @@ namespace Kaos.F1.Editor
         const string K = "Assets/KAOS/Features/F1/", Ortak = "Assets/KAOS/Features/Araclar/";
         const float Egim = 73f;   // direksiyon milinin eğimi, ArtSource/f1/aktar.py ile aynı
 
-        static readonly Vector3 ParkYeri = new(275.9f, 0f, 257.3f);
-        const float ParkYonu = 340f;
+        static readonly Vector3 ParkYeri = new(295.60f, 0f, 320.22f);
+        const float ParkYonu = 139.2f;
 
         [MenuItem("KAOS/F1 Kur")]
         public static void Menu() => Debug.Log(Kur());

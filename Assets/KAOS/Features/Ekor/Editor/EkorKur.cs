@@ -26,6 +26,23 @@ namespace Kaos.Ekor.Editor
 
         [MenuItem("KAOS/Ekor'u Kur")] public static void Menu() => Debug.Log(Kur());
 
+        /// <summary>Arazi kotu değişirken yalnız zemindeki merdiven ağzını yenile.</summary>
+        public static void ZeminiYenile()
+        {
+            const string yol = K + "Resources/KaosFeatures/Ekor.prefab";
+            var kok = PrefabUtility.LoadPrefabContents(yol);
+            try
+            {
+                var so = new SerializedObject(kok.GetComponent<Ekor>());
+                Vector4 a = so.FindProperty("agiz").vector4Value;
+                int n = ZeminDel(so.FindProperty("delikler"), kok.transform, new[] { a.x, a.y, a.z, a.w });
+                if (n == 0) throw new InvalidOperationException("Ekor merdiveni kampüs zeminiyle kesişmiyor.");
+                if (so.ApplyModifiedPropertiesWithoutUndo()) PrefabUtility.SaveAsPrefabAsset(kok, yol);
+                AssetDatabase.SaveAssets();
+            }
+            finally { PrefabUtility.UnloadPrefabContents(kok); }
+        }
+
         public static string Kur()
         {
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -121,6 +138,7 @@ namespace Kaos.Ekor.Editor
                     var kopya = Del(m, Matrix4x4.TRS(kok.position, kok.rotation, Vector3.one).inverse * Matrix4x4.Translate(Kaydir), d);
                     if (!kopya) continue;
                     var yol = K + "Data/" + r.name.Replace("Zemin_", "Zemin ") + ".asset";
+                    kopya.name = Path.GetFileNameWithoutExtension(yol);
                     var eski = AssetDatabase.LoadAssetAtPath<Mesh>(yol);
                     if (eski) { EditorUtility.CopySerialized(kopya, eski); Object.DestroyImmediate(kopya); kopya = eski; }
                     else AssetDatabase.CreateAsset(kopya, yol);

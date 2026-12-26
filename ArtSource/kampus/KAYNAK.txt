@@ -1,0 +1,61 @@
+Doğu Akdeniz Üniversitesi kuzey kampüsü · 26 Aralık 2026
+
+Arazi
+Maarten Pronk (2024). DeltaDTM: A global coastal digital terrain model.
+4TU.ResearchData. https://doi.org/10.4121/21997565
+Veri dosyası Asia.zip içindeki DeltaDTM_v1_1_N35E033.tif.
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Yöntem https://doi.org/10.1038/s41597-024-03091-9
+
+KAOS için yapılan değişiklikler
+kampus_deltadtm.csv, Gazimağusa'dan alınan 56 sütun × 54 satırlık kesittir.
+WGS84, EGM2008. Kuzeybatı hücre merkezi 33,901111111° D ve 35,152500° K.
+Her sütun bir yay saniyesi doğuya, her satır bir yay saniyesi güneye ilerler.
+Yükseklikler en yakın santimetreye yuvarlanmıştır.
+KampusKotUret 3 × 3 ortancaları stadyuma göre hesaplar ve yeniden örnekler.
+Bina temellerini ve spor alanlarını düzler, eğimleri yumuşatır ve kenarları
+oyuna uyarlar. KampusKotlari.bytes ve bundan üretilen zeminler bu işlemleri içerir.
+
+Bina tabanları ve yollar
+© OpenStreetMap contributors, Open Database License 1.0 (ODbL).
+https://www.openstreetmap.org/copyright
+kampus_osm.json ve kampus_binalar.json aynı lisansla kullanılır.
+
+Mimari referanslar
+DAÜ, 10 Aralık 2026. Merkezi Derslikler kafeterya cephesi.
+https://www.emu.edu.tr/tr/haberler/dau-halkla-iliskiler-ve-reklamcilik-bolumu-ogrencilerinden-sosyal-sorumluluk-projeleri/1206/pid/5765
+Demirtaş, 2023. Mimarlık Fakültesi ofis kesiti, PDF s. 67.
+https://i-rep.emu.edu.tr/items/fb2391ae-16fa-4d15-8396-c4e29c10554a
+Sustainability 12(6), 2253 (2020). Özay Oral Kütüphanesi, bölüm 3.3, şekil 2 ve 3.
+https://doi.org/10.3390/su12062253
+Geometri KAOS'un Blender betikleriyle üretilmiştir. Bu referanslardaki
+fotoğraflar ve paftalar oyun dosyalarına gömülmemiştir.
+
+Dış yaya geçitleri ve Bilgisayar Mühendisliği avlusu • 26 Aralık 2026
+
+Görsel araştırma için başvurulan kaynaklar
+DAÜ'deki yürüyüş turu, 2022. Sağlık Merkezi karşısındaki cadde, taş merdiven,
+alt meydan, iki taraftaki giriş basamakları ve çiçeklik. 20:14, 20:28–20:41,
+20:55–20:59. Yükseklikler fotoğraftan alınmış ölçümler değildir.
+https://www.youtube.com/watch?v=3_J4-2VQBiM&t=1228s
+DAÜ İngilizce bülteninde bölüm tabelası ve bahçe. 12 Mayıs 2023, sayfa 10.
+https://pr.emu.edu.tr/Documents/Bulletin/2023/5/12may2023.pdf#page=10
+DAÜ, 2024 Aralık bülteninde kapı önü, sayfa 6.
+https://pr.emu.edu.tr/Documents/DAUdeGecenHafta/2024/12/20_Aralik_2024.pdf#page=6
+DAÜ yaya üst geçidi. 2014 tezinde şekil 3.3 ve açıklık ölçüleri.
+https://i-rep.emu.edu.tr/server/api/core/bitstreams/11476cc1-cbb0-4120-944d-860102652531/content#page=37
+2018 onarımı ve 2021 KENT-AG yerleşke incelemesindeki fotoğraflar.
+https://pr.emu.edu.tr/Documents/Bulletin/2018/26october2018.pdf#page=2
+https://urdc.emu.edu.tr/en/Documents/MASTERPLAN_Revise%203_Draft_26.02.2021.pdf#page=30
+
+Yaya eksenleri © OpenStreetMap katkıcıları, ODbL 1.0.
+https://www.openstreetmap.org/copyright
+CMPE bağlantısı 1371271041 ve 1371271042, cadde 91640976.
+Mimarlık 282397956 ve 282397958. Kütüphane yan kolu 282401517.
+Batı yolu 192135986, 192135981, 192135991 ve 1375775115.
+Üst geçit 1009652951. Kuzey 192135995, güney 1009652952.
+CMPE satırı bir oyun yerleşimidir. OSM'de ayrıca etiketlenmiş bir merdiven değildir.
+Üst geçidin yaklaşım açıları, ara sahanlıkları ve oyun kotları yaklaşık.
+Betiklerle oluşturulan yeni modeller KAOS malzemelerini kullanır. Kaynak video,
+fotoğraflar, Google görüntüleri ve ses dosyaları oyuna dahil edilmedi.

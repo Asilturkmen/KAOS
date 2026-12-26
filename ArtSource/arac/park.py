@@ -17,8 +17,8 @@ asf = d["asfalt"]; asfk = asf.boundary
 def kenar(t, x, z, y, pay=.35):
     """Yolda y yönüne giden aracı sol kaldırıma yanaştırır (KKTC'de trafik soldan)."""
     f = (math.sin(math.radians(y)), math.cos(math.radians(y))); so = (-f[1], f[0]); p = Point(x - 303, z - 120); h = LineString([p, (p.x + so[0] * 25, p.y + so[1] * 25)]).intersection(asfk); u = p.distance(h) if not h.is_empty else 0; m = u - pay - BOY[t][1] / 2; return x + so[0] * m, z + so[1] * m
-# başlangıç meydanı: otobüs yolda, DA VINCI meydanda, spor araba karşıda
-x, z = kenar("Otobus", 287, 263, -20.4); ekle("Otobus", x, z, -20.4, 0); ekle("DaVinci", 271.3, 257.6, 128, 0); [ekle("DaVinci", *k, 140.7, 0) for k in ((290.65, 302.15), (292.63, 303.77), (294.6, 305.39))]; x, z = kenar("Spor", 295.5, 243, 159.6); ekle("Spor", x, z, 159.6, 8)
+# CMPE önünde yaya geçidini boş tut. DaVinci, Sağlık Merkezi otoparkında.
+ekle("Otobus", 289.64, 249.10, -20.4, 0); ekle("DaVinci", 291.65, 316.96, 139.2, 0); [ekle("DaVinci", *k, 140.7, 0) for k in ((290.65, 302.15), (292.63, 303.77), (294.6, 305.39))]; x, z = kenar("Spor", 295.5, 243, 159.6); ekle("Spor", x, z, 159.6, 8)
 for e in es["esya"]:   # otobüs parkı
     if e[0].startswith("otobus"): ekle("Otobus", e[1] + 303, e[2] + 120, 90 - e[4])
 du = [e for e in es["esya"] if e[0] == "durak"]; ek = 0; print("durak", len(du))

@@ -54,7 +54,7 @@ namespace Kaos.Kampus
             if (!kam || !kam.isActiveAndEnabled) kam = Camera.main;
             if (!kam) return;
             var y = kam.transform.position; int kalite = QualitySettings.GetQualityLevel();
-            if (y.y > 14f) return;   // yukarıdan bakınca seçilmez
+            if (y.y - KampusKotu.Yukseklik(y) > 14f) return;   // yukarıdan bakınca seçilmez
             if ((new Vector2(y.x - son.x, y.z - son.z)).sqrMagnitude > 1.2f || kalite != sonKalite) { son = y; sonKalite = kalite; Diz(QualitySettings.names[kalite] == "PC" ? uzaklik : uzaklikHafif); }
             for (int t = 0; t < 2; t++) for (int i = 0; i < say[t]; i += 500) Graphics.RenderMeshInstanced(ayar, model[t], 0, liste[t], Mathf.Min(500, say[t] - i), i);
         }
@@ -67,7 +67,7 @@ namespace Kaos.Kampus
                 uint h = Karma(i, j); float x = (i + (h & 255) / 255f) * aralik, z = (j + ((h >> 8) & 255) / 255f) * aralik, dx = x - son.x, dz = z - son.z, q = dx * dx + dz * dz; if (q > R * R) continue;
                 int t = Tur(x, z); if (t == 0) continue; float r = ((h >> 16) & 255) / 255f, kenar = Mathf.Clamp01((R - Mathf.Sqrt(q)) / (R * .35f)); if (t == 2 && r > .40f || t == 3 && r > .05f || r > .25f + kenar) continue;
                 int d = t == 1 ? 0 : 1; float s = (.7f + .55f * ((h >> 24) & 255) / 255f) * (.45f + .55f * kenar); if (say[d] == liste[d].Length) Array.Resize(ref liste[d], liste[d].Length * 2);
-                liste[d][say[d]++] = Matrix4x4.TRS(new Vector3(x, .02f, z), Quaternion.Euler(0, r * 720f, 0), new Vector3(s, s, s));
+                liste[d][say[d]++] = Matrix4x4.TRS(new Vector3(x, KampusKotu.Yukseklik(x, z) + .02f, z), Quaternion.Euler(0, r * 720f, 0), new Vector3(s, s, s));
             }
         }
     }
