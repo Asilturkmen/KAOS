@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Kaos.Kampus;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -53,6 +54,7 @@ namespace Kaos.Bmw
             {
                 var y = (sik[Mathf.Min(i + 1, n.Length - 1)] - sik[Mathf.Max(i - 1, 0)]).normalized;
                 n[i] = sik[i] + new Vector3(-y.z, 0f, y.x) * sol;
+                n[i].y = KampusKotu.Yukseklik(n[i]);
             }
             var s = new Serit { n = n, bas = Anahtar(eksen[0]), son = Anahtar(eksen[^1]) };
             Seritler.Add(s);
@@ -65,13 +67,15 @@ namespace Kaos.Bmw
         public Serit Sonraki(Serit s)
         {
             if (!cikanlar.TryGetValue(s.son, out var l)) return s.ters ?? Seritler[Random.Range(0, Seritler.Count)];
-            var yon = (s.n[^1] - s.n[^2]).normalized;
+            // Kavşaktaki dönüş tercihini yokuş değiştirmesin.
+            static Vector3 YatayYon(Vector3 fark) => new Vector3(fark.x, 0f, fark.z).normalized;
+            var yon = YatayYon(s.n[^1] - s.n[^2]);
             Serit secilen = null;
             var toplam = 0f;
             foreach (var c in l)
             {
                 if (c == s.ters) continue;
-                var w = 0.15f + Mathf.Max(0f, 1f + Vector3.Dot(yon, (c.n[1] - c.n[0]).normalized));
+                var w = 0.15f + Mathf.Max(0f, 1f + Vector3.Dot(yon, YatayYon(c.n[1] - c.n[0])));
                 toplam += w;
                 if (Random.value * toplam <= w) secilen = c;
             }

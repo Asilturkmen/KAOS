@@ -281,7 +281,8 @@ def cmpe():
         # ön bahçe (CMPE_01 ve CMPE_02 fotoğrafları): latalı kavisli taş oturaklar, yuvarlak taş çiçeklikler
         tas_oturak(57.8, 44.4, 6.4, 58, 122); tas_oturak(58.4, 45.2, 3.2, 200, 300); [tas_saksi(x, y, .85, .3) for x, y in ((54.6, 46.9), (58.0, 48.0), (61.3, 46.9))]
         # bölüm tabelası: taş kaide üstünde lacivert levha
-        with yerel(45.2, 52.2, 45):
+        # 2022 yürüyüş turu 20:14. Yön levhası kaldırımın bahçe tarafında.
+        with yerel(69.397, 37.032, 0):
             kutu((0, 0, .22), (.5, 3.0, .44), "TasKaplama", kati=True); kutu((0, 0, .47), (.58, 3.08, .06), "Beton", uzak=False); kutu((0, 0, 1.1), (.12, 2.7, 1.2), "Lacivert", kati=True); kutu((0, 0, 1.73), (.16, 2.76, .06), "Altin", uzak=False)
             for s, yn in ((1, 0), (-1, 180)): yazi("DAÜ", .063 * s, 0, 1.47, .26, "Altin", yn, kalin=.004); yazi("BİLGİSAYAR MÜHENDİSLİĞİ", .063 * s, 0, 1.12, .135, "Beyaz", yn, kalin=.004); yazi("YAZILIM MÜHENDİSLİĞİ", .063 * s, 0, .88, .135, "Beyaz", yn, kalin=.004); yazi("DEPARTMENT OF COMPUTER ENGINEERING", .063 * s, 0, .67, .07, "GriAcik", yn, kalin=.004)
         # girişin iki yanında duvar lambası

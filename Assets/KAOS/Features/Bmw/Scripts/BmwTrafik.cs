@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Kaos.Araclar;
+using Kaos.Kampus;
 using Kaos.Online;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -97,7 +98,11 @@ namespace Kaos.Bmw
             return v.z > 0f && v.z < 120f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f;
         }
 
-        static Quaternion Yon(YolAgi.Serit s, int n) => Quaternion.LookRotation(n + 1 < s.n.Length ? s.n[n + 1] - s.n[n] : s.n[n] - s.n[n - 1]);
+        static Quaternion Yon(YolAgi.Serit s, int n)
+        {
+            var fark = n + 1 < s.n.Length ? s.n[n + 1] - s.n[n] : s.n[n] - s.n[n - 1];
+            return AracDunya.ZeminYonu(s.n[n], Quaternion.LookRotation(Duz(fark)));
+        }
 
         /// <summary>Oyuncudan en az/en çok bu kadar uzakta, başka BMW'nin olmadığı bir yol noktası.</summary>
         void Yer(float enAz, float enCok, out YolAgi.Serit serit, out int n)
@@ -252,7 +257,8 @@ namespace Kaos.Bmw
             var hedef = b.rota[b.sira + 1];
             var yon = Duz(hedef - yeni);
             yeni = Vector3.MoveTowards(yeni, hedef, kalan);
-            var don = yon.sqrMagnitude > 0.01f ? Quaternion.LookRotation(yon) : b.arac.transform.rotation;
+            yeni.y = KampusKotu.Yukseklik(yeni);
+            var don = yon.sqrMagnitude > 0.01f ? AracDunya.ZeminYonu(yeni, Quaternion.LookRotation(yon)) : b.arac.transform.rotation;
             b.arac.transform.SetPositionAndRotation(yeni, don);
             g.position = yeni;
             g.rotation = don;
@@ -329,7 +335,8 @@ namespace Kaos.Bmw
             if (b.gidilen > 40f) { b.gidilen = 0f; b.deneme = 0; }
             b.devrik = t.up.y < 0.4f ? b.devrik + dt : 0f;
             var kayboldu = Duz(b.rota[b.sira] - t.position).sqrMagnitude > 15f * 15f;
-            if ((b.deneme >= 3 || b.devrik > 4f || kayboldu || t.position.y < -3f) && !Gorunur(t.position) && !OyuncuYakin(t.position, 25f)) { Yenile(b); return; }
+            var zemininAltinda = t.position.y < KampusKotu.Yukseklik(t.position) - 3f;
+            if ((b.deneme >= 3 || b.devrik > 4f || kayboldu || zemininAltinda) && !Gorunur(t.position) && !OyuncuYakin(t.position, 25f)) { Yenile(b); return; }
 
             f.Gaz = gaz;
             f.Fren = fren;

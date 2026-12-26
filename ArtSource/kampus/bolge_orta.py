@@ -384,36 +384,46 @@ def merkez():
 def archofis():
     """Mimarlık ofis bloğu: beyaz, kademeli, bordo shingle çatılar, bahçe yanında mavi merdiven kuleleri. PLAN_09."""
     with yerel(106, 10, 34.0):
-        h = 3.25; w = cephe("dortlu", 3.05, 1.35, 1.25, 1.0, bos=.5); w2 = cephe("dortlu", 3.4, 1.35, 1.25, 1.0, bos=.5); q = cephe("dortlu", 4.5, 1.2, 1.2, 1.05, bos=1.2); kc = SHINGLE
+        # Demirtaş (2023), Revit kesiti s. 67: döşemeler 0 / 3.06 / 6.12 / 9.18 m.
+        # Kulede +11.88'e kitin yakında çizdiği 7 cm harpuşta dahildir.
+        h = 3.06
+        kule_parapeti = .40
+        kule_dami = 11.88 - kule_parapeti - .07
+        w = cephe("dortlu", 3.05, 1.35, 1.25, 1.0, bos=.5); w2 = cephe("dortlu", 3.4, 1.35, 1.25, 1.0, bos=.5); q = cephe("dortlu", 4.5, 1.2, 1.2, 1.05, bos=1.2); kc = SHINGLE
         def yan(x, y0, y1, za, zb, x2, kal=.3): kanat(x, y0, x2, y0, 0, za, zb, kal); kanat(x, y1, x2, y1, 0, za, zb, kal)
         # E blok (kuzey): önde iki katlı kısım, arkada üç katlı, ortada beyaz mahya duvarı
         blok(-12.4, 14.4, -7.6, 34.5, 1, 5.6, parapet=0, cati=None)
-        for z in (1.0, 3.9):
+        for z in (1.0, h + 1.0):
             for v in (17.2, 20.6, 24.4, 28.0, 31.6): pencere(-12.4, v, z, 1.35, 1.15, "dortlu", 180)
         tekegim(-12.4, 14.4, -7.6, 34.5, 5.6, 7.0, 180, kc, sira=5); kutu((-12.55, 24.45, 5.52), (.45, 20.4, .3), "Bordo")
         blok(-7.8, 14.4, -1.4, 34.5, 1, 7.4, parapet=0, cati=None); tekegim(-7.8, 14.4, -1.4, 34.5, 7.4, 9.3, 180, kc, sira=5); kutu((-7.92, 24.45, 7.32), (.4, 20.4, .26), "Bordo")
         blok(-1.6, 14.2, -.9, 34.6, 1, 9.9, parapet=0, cati="Beyaz", esya=False)
-        blok(-1.1, 14.4, 5.1, 34.5, 2, 3.7, E=w, parapet=0, cati=None); tekegim(-1.1, 14.4, 5.1, 34.5, 7.4, 9.2, 0, kc, sira=5); kutu((5.22, 24.45, 7.32), (.4, 20.4, .26), "Bordo")
-        for u0, u1, z in ((-7.8, -1.4, 1.1), (-7.8, -1.4, 4.4), (-1.1, 5.1, 1.1), (-1.1, 5.1, 4.4)):
-            for t in (.3, .72): pencere(u0 + (u1 - u0) * t, 34.5, z, 1.35, 1.25, "dortlu", 90)
+        # Eğimli kanatların saçakları aynı kotta kalır, üst kat pencereleri döşemeyi izler.
+        blok(-1.1, 14.4, 5.1, 34.5, 2, 7.4 - h, zemin_h=h, E=w, parapet=0, cati=None); tekegim(-1.1, 14.4, 5.1, 34.5, 7.4, 9.2, 0, kc, sira=5); kutu((5.22, 24.45, 7.32), (.4, 20.4, .26), "Bordo")
+        for u0, u1 in ((-7.8, -1.4), (-1.1, 5.1)):
+            for z in (1.1, h + 1.1):
+                for t in (.3, .72): pencere(u0 + (u1 - u0) * t, 34.5, z, 1.35, 1.25, "dortlu", 90)
         for x0, z0, x1, z1 in ((-12.7, 5.9, -7.6, 7.35), (-7.8, 7.8, -1.4, 9.7), (5.4, 7.75, -1.1, 9.6)): kanat(x0, 34.55, x1, 34.55, min(z0, z1) - .5, z0, z1, .3); kanat(x0, 14.3, x1, 14.3, min(z0, z1) - .5, z0, z1, .3)
         # D merdiven holü (düz çatı) ve mavi kulesi
-        blok(-8.2, 5.9, 8.6, 14.4, 3, h, W=None, E=None, parapet=.9, esya=False); blok(-8.9, 8.0, -4.6, 11.4, 1, 11.6, duvar="Mavi", parapet=.4, esya=False)
-        for z in (4.3, 7.55): pencere(-8.2, 12.9, z, 1.5, 1.6, "uclu", 180)
+        blok(-8.2, 5.9, 8.6, 14.4, 3, h, W=None, E=None, parapet=.9, esya=False)
+        blok(-8.9, 8.0, -4.6, 11.4, 1, kule_dami, duvar="Mavi", parapet=kule_parapeti, esya=False)
+        for z in (h + 1.05, 2 * h + 1.05): pencere(-8.2, 12.9, z, 1.5, 1.6, "uclu", 180)
         # C blok: üç kat, düz beyaz
         blok(-8.4, -5.5, 6.2, 6.2, 3, h, W=[q, q, cephe("dortlu", 3.0, 1.2, 1.2, 1.05, bos=.6)], parapet=1.1)
-        blok(6.0, -5.9, 12.6, 14.2, 2, 3.3, E=w, parapet=0, cati=None); tekegim(6.0, -5.9, 12.6, 14.2, 6.6, 8.5, 0, kc, sira=5); kutu((12.72, 4.15, 6.5), (.4, 20.2, .26), "Bordo")
+        blok(6.0, -5.9, 12.6, 14.2, 2, 6.6 - h, zemin_h=h, E=w, parapet=0, cati=None); tekegim(6.0, -5.9, 12.6, 14.2, 6.6, 8.5, 0, kc, sira=5); kutu((12.72, 4.15, 6.5), (.4, 20.2, .26), "Bordo")
         for v in (-5.95, 14.25): kanat(12.9, v, 6.0, v, 6.1, 6.95, 8.9, .3)
         # B merdiven holü ve mavi kulesi; doğu yanında mavi giriş bloğu
-        blok(-3.9, -14.2, 8.2, -5.3, 3, h, parapet=.9, esya=False); blok(-4.9, -11.6, -1.8, -8.3, 1, 11.6, duvar="Mavi", parapet=.4, esya=False); pencere(-3.9, -6.8, 4.3, 1.5, 4.8, "camduvar", 180)
+        blok(-3.9, -14.2, 8.2, -5.3, 3, h, parapet=.9, esya=False)
+        blok(-4.9, -11.6, -1.8, -8.3, 1, kule_dami, duvar="Mavi", parapet=kule_parapeti, esya=False)
+        pencere(-3.9, -6.8, h + 1.05, 1.5, 2 * h - 1.7, "camduvar", 180)
         blok(8.0, -14, 12.75, -5.7, 2, h, parapet=.5, duvar="Beyaz", esya=False); blok(9.0, -12.2, 12.95, -7.6, 1, 7.4, duvar="Mavi", parapet=.2, esya=False)
         # A blok (güney): bahçe yanında tek katlı eğimli kısım, üç katlı gövde, doğuda iki katlı kısım
         blok(-4, -35.1, .4, -13.9, 1, 3.0, W=w2, parapet=0, cati=None); tekegim(-4, -35.1, .4, -13.9, 3.0, 4.3, 180, kc, sira=5); kutu((-4.14, -24.5, 2.92), (.45, 21.4, .28), "Bordo")
         blok(.2, -35.1, 6.6, -13.9, 1, 8.7, parapet=0, cati=None); tekegim(.2, -35.1, 6.6, -13.9, 8.7, 10.3, 180, kc, sira=5); kutu((.08, -24.5, 8.62), (.4, 21.4, .26), "Bordo"); blok(6.4, -35.2, 7.2, -13.8, 1, 10.9, parapet=0, cati="Beyaz", esya=False)
-        for v in range(6): pencere(.2, -32.9 + v * 3.35, 4.6, 1.35, .9, "dortlu", 180); pencere(.2, -32.9 + v * 3.35, 7.0, 1.35, 1.2, "dortlu", 180)
-        blok(7.0, -35.1, 12.6, -13.9, 2, 3.3, E=w, parapet=0, cati=None); tekegim(7.0, -35.1, 12.6, -13.9, 6.6, 8.4, 0, kc, sira=5); kutu((12.72, -24.5, 6.5), (.4, 21.4, .26), "Bordo")
-        for z in (1.1, 4.35, 7.4):
-            for u_ in ((-2, 2.6, 9.6) if z < 3 else (2.6, 9.6) if z < 7 else (3.4,)): pencere(u_, -35.1, z, 1.35, 1.25, "dortlu", 270)
+        for v in range(6): pencere(.2, -32.9 + v * 3.35, 4.6, 1.35, .9, "dortlu", 180); pencere(.2, -32.9 + v * 3.35, 2 * h + 1, 1.35, 1.2, "dortlu", 180)
+        blok(7.0, -35.1, 12.6, -13.9, 2, 6.6 - h, zemin_h=h, E=w, parapet=0, cati=None); tekegim(7.0, -35.1, 12.6, -13.9, 6.6, 8.4, 0, kc, sira=5); kutu((12.72, -24.5, 6.5), (.4, 21.4, .26), "Bordo")
+        for kat, akslar in enumerate(((-2, 2.6, 9.6), (2.6, 9.6), (3.4,))):
+            for u_ in akslar: pencere(u_, -35.1, kat * h + 1.1, 1.35, 1.25, "dortlu", 270)
         for x0, z0, x1, z1 in ((-4.3, 3.35, .4, 4.75), (0, 9.05, 6.6, 10.75), (12.9, 6.95, 7.0, 8.85)): kanat(x0, -35.15, x1, -35.15, min(z0, z1) - .5, z0, z1, .3); kanat(x0, -13.85, x1, -13.85, min(z0, z1) - .5, z0, z1, .3)
         # girişler: iki merdiven holünün iki yanında küçük saçaklar, basamak ve rampa
         for x, y, yo in ((-8.2, 7.0, 180), (-3.9, -13.0, 180), (8.6, 10, 0)):

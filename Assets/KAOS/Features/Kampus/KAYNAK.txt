@@ -8,3 +8,15 @@ Modeller, dokular ve renkler ArtSource/kampus içindeki betiklerle bu proje içi
 Dokuların içinde fotoğraf ya da uydu görüntüsü yoktur, hazır model kullanılmadı; binalar kampüs
 fotoğraflarına bakılarak kuruldu. Ağaç, çim ve toprak alanlarının yerleri uydu görüntüsünden çıkarıldı.
 Okulla resmi bir bağı yoktur.
+
+KampusKotlari.bytes ve kampüs ile Salamis zeminleri için kullanılan yükseklikler
+Maarten Pronk (2024), DeltaDTM: A global coastal digital terrain model, 4TU.ResearchData.
+https://doi.org/10.4121/21997565 · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Gazimağusa kesiti filtrelendi, stadyuma göre yükseltildi ve bina tabanları ile
+oyun yollarına uyarlandı. Ayrıntılı kaynak listesi ArtSource/kampus/KAYNAK.txt içindedir.
+
+Dış geçit ve merdiven hatları © OpenStreetMap katkıcıları, ODbL 1.0.
+https://www.openstreetmap.org/copyright
+YayaGecitleri.csv içindeki CMPE satırı özel oyun yerleşimidir. Kaynakları ve
+yaklaşık ölçüleri ArtSource/kampus/KAYNAK.txt ve BENIOKU.md açıklar.
+Yeni modelin tamamı KAOS betikleri ve malzemeleriyle üretildi.

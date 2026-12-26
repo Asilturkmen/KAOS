@@ -11,6 +11,7 @@ namespace Kaos.Kampus
     /// Kampüsteki binlerce ağacı ve eşyayı tek tek GameObject yapmadan çizer. Her tür için yakın / orta / uzak model vardır,
     /// kameranın görmediği 40 m'lik kareler atlanır, liste yalnızca kamera oynayınca yenilenir. Çarpışmaları da burası kurar.
     /// </summary>
+    [DefaultExecutionOrder(-100)]
     public class KampusCizer : MonoBehaviour
     {
         [Serializable] public class Duzey { public Mesh mesh; public Material[] malzeme; public float uzaklik; }
@@ -46,8 +47,28 @@ namespace Kaos.Kampus
             return false;
         }
 
+        // Her iki kampüs çizicisinde binalar ortak FBX orijinini paylaşır.
+        // Tek bir bina kökünü taşıyarak iki LOD ve çarpışmasını birlikte tut.
+        void YapilariYerlestir()
+        {
+            var kok = transform.parent;
+            if (!kok) return;
+            foreach (var grup in kok.GetComponentsInChildren<LODGroup>(true))
+            {
+                var yakin = grup.transform.Find("Yakin");
+                if (!yakin || !yakin.TryGetComponent<MeshFilter>(out var mf)) continue;
+                var orta = yakin.TransformPoint(mf.sharedMesh.bounds.center);
+                grup.transform.position += Vector3.up * KampusKotu.Yukseklik(orta);
+            }
+            var icler = kok.Find("Icler");
+            if (icler)
+                foreach (var m in icler.GetComponentsInChildren<MeshFilter>(true))
+                    m.transform.position += Vector3.up * KampusKotu.Yukseklik(m.transform.TransformPoint(m.sharedMesh.bounds.center));
+        }
+
         void Awake()
         {
+            YapilariYerlestir();
             using var o = new BinaryReader(new MemoryStream(yerlesim.bytes)); var kok = transform.localToWorldMatrix; var sinir = new Bounds(transform.position, Vector3.one * 6000f);
             if (o.ReadInt32() != turler.Length)
             {
@@ -62,10 +83,22 @@ namespace Kaos.Kampus
                 foreach (var d in turler[t].duzey) { boy = Mathf.Max(boy, d.mesh.bounds.extents.magnitude); v.enUzak = Mathf.Max(v.enUzak, d.uzaklik); }
                 for (int i = 0; i < n; i++)
                 {
-                    float x = o.ReadSingle(), y = o.ReadSingle(), z = o.ReadSingle(), a = o.ReadSingle(), s = o.ReadSingle(), sx = o.ReadSingle(); var m = kok * Matrix4x4.TRS(new Vector3(x, y, z), Quaternion.Euler(0, a, 0), new Vector3(s * sx, s, s)); var q = new Ornek { m = m, p = new Vector2(m.m03, m.m23) }; var k = (Mathf.FloorToInt(m.m03 / Kare), Mathf.FloorToInt(m.m23 / Kare));
+                    float x = o.ReadSingle(), y = o.ReadSingle(), z = o.ReadSingle(), a = o.ReadSingle(), s = o.ReadSingle(), sx = o.ReadSingle();
+                    var m = kok * Matrix4x4.TRS(new Vector3(x, y, z), Quaternion.Euler(0, a, 0), new Vector3(s * sx, s, s));
+                    m.m13 += KampusKotu.Yukseklik(m.m03, m.m23);
+                    var q = new Ornek { m = m, p = new Vector2(m.m03, m.m23) };
+                    var k = (Mathf.FloorToInt(m.m03 / Kare), Mathf.FloorToInt(m.m23 / Kare));
                     if (!kareler.TryGetValue(k, out var l)) kareler[k] = l = new List<Ornek>(); l.Add(q);
                 }
-                int j = 0; foreach (var (k, l) in kareler) { l.CopyTo(v.ornek, j); v.obek.Add(new Obek { merkez = new Vector3((k.Item1 + .5f) * Kare, 3f, (k.Item2 + .5f) * Kare), yaricap = Kare * .7072f + boy * 1.3f, bas = j, son = j + l.Count }); j += l.Count; }
+                int j = 0;
+                foreach (var (k, l) in kareler)
+                {
+                    l.CopyTo(v.ornek, j);
+                    float mx = (k.Item1 + .5f) * Kare, mz = (k.Item2 + .5f) * Kare;
+                    var merkez = new Vector3(mx, KampusKotu.Yukseklik(mx, mz) + 3f, mz);
+                    v.obek.Add(new Obek { merkez = merkez, yaricap = Kare * .7072f + boy * 1.3f, bas = j, son = j + l.Count });
+                    j += l.Count;
+                }
                 int dn = turler[t].duzey.Length; ayar[t] = new RenderParams[dn + 1][];
                 for (int d = 0; d <= dn; d++)
                 {

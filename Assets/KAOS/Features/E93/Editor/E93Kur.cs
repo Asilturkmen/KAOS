@@ -18,8 +18,8 @@ namespace Kaos.E93.Editor
     public static class E93Kur
     {
         const string K = "Assets/KAOS/Features/E93/", Model = "Assets/KAOS/Features/Araclar/Models/E93", Ses = "Assets/KAOS/Features/Araclar/Audio/";
-        static readonly Vector3 ParkYeri = new(279.9f, 0f, 258.8f);
-        const float ParkYonu = 340f;
+        static readonly Vector3 ParkYeri = new(297.57f, 0f, 321.85f);
+        const float ParkYonu = 139.2f;
 
         [MenuItem("KAOS/E93 Kur")]
         public static void Menu() => Debug.Log(Kur());

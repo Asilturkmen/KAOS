@@ -31,6 +31,8 @@ namespace Kaos.Ekor
         bool ilk = true;
         bool[] durum = new bool[7];
 
+        void Awake() => transform.position += Vector3.up * Kampus.KampusKotu.Yukseklik(transform.position);
+
         IEnumerator Start()
         {
             // özelliklerin yüklenme sırası belli değil: kampüs gelene kadar beklenir
@@ -59,50 +61,18 @@ namespace Kaos.Ekor
                 }
                 if (!oldu) Debug.LogWarning("[Ekor] Kampüs zemini değişmiş, merdiven boşluğu açılamadı. Menüden KAOS > Ekor'u Kur'a bas.");
             }
-            foreach (var kutu in FindObjectsByType<BoxCollider>(FindObjectsSortMode.None))
-                if (kutu.enabled && !kutu.isTrigger && !kutu.transform.parent && kutu.bounds.size.x > 500f && kutu.bounds.size.z > 500f && Mathf.Abs(kutu.bounds.max.y) < .1f) SahneZemininiAc(kutu);
             Physics.SyncTransforms();
         }
 
-        /// <summary>
-        /// Sahnenin altındaki tek parça dev kutu yer altını doldurur. Kutu, yer altının çevresinde dört kutuya bölünür; ortada kalan
-        /// kareyi merdiven ağzı açık ince bir yüzey kapatır. Sahne dosyası değişmez.
-        /// </summary>
-        void SahneZemininiAc(BoxCollider kutu)
+        // Kampüsün ortak sürüş yüzeyi bu dört noktanın içini açık bırakır.
+        internal Vector3[] MerdivenAgzi() => new[]
         {
-            var b = kutu.bounds;
-            var ic = new Bounds(transform.TransformPoint(altAlan.x, 0f, altAlan.y), Vector3.zero);
-            foreach (var (x, z) in new[] { (altAlan.z, altAlan.y), (altAlan.z, altAlan.w), (altAlan.x, altAlan.w) }) ic.Encapsulate(transform.TransformPoint(x, 0f, z));
-            var kose = new[] { transform.TransformPoint(agiz.x, 0f, agiz.y), transform.TransformPoint(agiz.x, 0f, agiz.w), transform.TransformPoint(agiz.z, 0f, agiz.w), transform.TransformPoint(agiz.z, 0f, agiz.y) };
-
-            void Parca(float x0, float z0, float x1, float z1)
-            {
-                var k = kutu.gameObject.AddComponent<BoxCollider>();
-                k.sharedMaterial = kutu.sharedMaterial;
-                k.center = kutu.transform.InverseTransformPoint(new Vector3((x0 + x1) / 2f, b.center.y, (z0 + z1) / 2f));
-                var o = kutu.transform.lossyScale;
-                k.size = new Vector3((x1 - x0) / o.x, b.size.y / o.y, (z1 - z0) / o.z);
-            }
-            Parca(b.min.x, b.min.z, ic.min.x, b.max.z);
-            Parca(ic.max.x, b.min.z, b.max.x, b.max.z);
-            Parca(ic.min.x, b.min.z, ic.max.x, ic.min.z);
-            Parca(ic.min.x, ic.max.z, ic.max.x, b.max.z);
-
-            var orta = new GameObject("Zemin (Ekor)") { layer = kutu.gameObject.layer };
-            orta.transform.SetParent(transform, true);
-            orta.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            orta.AddComponent<MeshCollider>().sharedMesh = Cerceve(ic.min, ic.max, b.max.y, kose, v => v, default);
-            kutu.enabled = false;
-
-            if (kutu.TryGetComponent<MeshFilter>(out var mf) && kutu.TryGetComponent<MeshRenderer>(out _))
-            {
-                var t = kutu.transform;
-                mf.sharedMesh = Cerceve(b.min, b.max, b.max.y, kose, t.InverseTransformPoint, b);   // görünen üst yüz
-            }
-        }
+            transform.TransformPoint(agiz.x, 0f, agiz.y), transform.TransformPoint(agiz.x, 0f, agiz.w),
+            transform.TransformPoint(agiz.z, 0f, agiz.w), transform.TransformPoint(agiz.z, 0f, agiz.y)
+        };
 
         /// <summary>Dört köşeli deliği olan yatay dikdörtgen. Köşeler saat yönünde verilir.</summary>
-        static Mesh Cerceve(Vector3 a, Vector3 c, float y, Vector3[] delik, Func<Vector3, Vector3> yerel, Bounds uv)
+        internal static Mesh Cerceve(Vector3 a, Vector3 c, float y, Vector3[] delik, Func<Vector3, Vector3> yerel, Bounds uv)
         {
             var dis = new[] { new Vector3(a.x, y, a.z), new Vector3(a.x, y, c.z), new Vector3(c.x, y, c.z), new Vector3(c.x, y, a.z) };
             // iki halka boyunca saat yönünde ilerle: dış köşe sıradaki delik kenarını görüyorsa onu, görmüyorsa dış kenarı kapat

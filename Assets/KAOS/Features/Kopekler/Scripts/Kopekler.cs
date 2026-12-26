@@ -51,7 +51,7 @@ namespace Kaos.Kopekler
 
         public bool KopekMi(Collider c) => govdeler.Contains(c);
         /// <summary>Tünel ve kumarhane: silah yasak olduğu için köpekler de inmez.</summary>
-        public static bool YerAlti(Vector3 p) => p.y < -1.2f;
+        public static bool YerAlti(Vector3 p) => p.y < Kampus.KampusKotu.Yukseklik(p) - 1.2f;
 
         void Awake() => Ornek = this;
 
@@ -66,9 +66,9 @@ namespace Kaos.Kopekler
                 for (var i = 0; i < Mathf.RoundToInt(y.w); i++)
                 {
                     var yer = new Vector3(y.x, y.y, y.z) + Quaternion.Euler(0f, i * 137f, 0f) * Vector3.forward * (i == 0 ? 0f : 2.2f + i * 0.5f);
-                    Dogur(prefab, yer);
+                    Dogur(prefab, yer + Vector3.up * Kampus.KampusKotu.Yukseklik(yer));
                 }
-            if (karaPrefab != null) Dogur(karaPrefab, karaYuva);   // en sonda: ötekilerin numarası değişmesin
+            if (karaPrefab != null) Dogur(karaPrefab, karaYuva + Vector3.up * Kampus.KampusKotu.Yukseklik(karaYuva));
         }
 
         void Dogur(Kopek tur, Vector3 yer)

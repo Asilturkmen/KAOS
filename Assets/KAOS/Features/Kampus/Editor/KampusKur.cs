@@ -92,23 +92,54 @@ namespace Kaos.Kampus.Editor
             }
             foreach (var y in Directory.GetFiles(K + "Models", "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(a => a is not ("Zemin" or "Zemin_Ek" or "Zemin_Cevre" or "Esya" or "Agaclar")).OrderBy(a => a))
             {
-                var bol = Alt(y.Replace("Bina_", "")); var hep = Model(y).ToDictionary(r => r.name);
-                foreach (var (ad, r) in hep)
-                {
-                    if (ad.EndsWith("_L1") || ad.EndsWith("_C")) continue; bina++; var g = new GameObject(ad); g.transform.SetParent(bol, false); var me = r.GetComponent<MeshFilter>().sharedMesh; var c = me.bounds.center; c.y = 0;
-                    MeshRenderer Ekle(string isim, MeshRenderer kay, bool golge) { var o = new GameObject(isim); o.transform.SetParent(g.transform, false); o.AddComponent<MeshFilter>().sharedMesh = kay.GetComponent<MeshFilter>().sharedMesh; var q = o.AddComponent<MeshRenderer>(); q.sharedMaterials = Mal(kay); q.shadowCastingMode = golge ? ShadowCastingMode.On : ShadowCastingMode.Off; return q; }
-                    var a = Ekle("Yakin", r, true); yakin += me.triangles.LongLength / 3; hep.TryGetValue(ad + "_L1", out var u); var b = u ? Ekle("Uzak", u, true) : null; if (u) uzak += u.GetComponent<MeshFilter>().sharedMesh.triangles.LongLength / 3;
-                    // eşikler: 75 derece görüş ve lodBias 2 için istenen uzaklıktan hesaplanır
-                    var l = g.AddComponent<LODGroup>(); float boy = Mathf.Max(me.bounds.size.x, me.bounds.size.y, me.bounds.size.z); float Esik(float uz) => Mathf.Clamp(boy / (1.535f * uz) * 2f, .0005f, .98f); float d0 = Mathf.Clamp(boy * 1.7f, 26f, 120f), d1 = boy < 6f ? 150f : boy < 25f ? 900f : 4000f;
-                    l.SetLODs(b ? new[] { new LOD(Mathf.Max(Esik(d0), Esik(d1) * 1.5f), new Renderer[] { a }), new LOD(Esik(d1), new Renderer[] { b }) } : new[] { new LOD(Esik(d1), new Renderer[] { a }) }); l.RecalculateBounds();
-                    if (hep.TryGetValue(ad + "_C", out var k)) g.AddComponent<MeshCollider>().sharedMesh = k.GetComponent<MeshFilter>().sharedMesh;
-                }
+                BolgeEkle(y, Alt(y.Replace("Bina_", "")), Mal, ref bina, ref yakin, ref uzak);
             }
             CizerKur(Alt("Bitki ve Esya").gameObject, mal, Mal);
             foreach (var t in kok.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
             Directory.CreateDirectory(K + "Resources/KaosFeatures"); PrefabUtility.SaveAsPrefabAsset(kok, Prefab); Object.DestroyImmediate(kok);
             return $"Kampüs kuruldu: {bina} yapı, yakın {yakin / 1000}k, uzak {uzak / 1000}k üçgen. Eksik malzeme: {(eksik.Count == 0 ? "yok" : string.Join(", ", eksik))}";
         }
+        // Köprü ve merdivenler iki farklı kotu birleştirir. Bina gibi tek
+        // yüksekliğe ötelenmemeleri için aynı LOD yordamıyla ayrı kökte üret.
+        [MenuItem("KAOS/Dış geçitleri kur")]
+        public static void GecitKur()
+        {
+            const string ad = "Yaya/Gecitler";
+            var mal = AssetDatabase.FindAssets("t:Material", new[] { K + "Materials" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g)))
+                .ToDictionary(m => m.name);
+            Material[] Mal(MeshRenderer r) => r.sharedMaterials.Select(m => mal[m.name.Split('.')[0]]).ToArray();
+            var kok = new GameObject("YayaGecitleri");
+            try
+            {
+                kok.transform.position = Kaydir;
+                int adet = 0;
+                long yakin = 0, uzak = 0;
+                BolgeEkle(ad, kok.transform, Mal, ref adet, ref yakin, ref uzak);
+                if (adet == 0 || kok.GetComponentsInChildren<MeshCollider>().Length != adet)
+                    throw new System.InvalidOperationException("Dış geçit modelinde çarpışma eksik.");
+                PrefabUtility.SaveAsPrefabAsset(kok, K + "Resources/KaosFeatures/YayaGecitleri.prefab");
+                Debug.Log($"Dış geçitler kuruldu. {adet} grup, {yakin} yakın ve {uzak} uzak üçgen.");
+            }
+            finally { Object.DestroyImmediate(kok); }
+        }
+
+        static void BolgeEkle(string y, Transform bol, System.Func<MeshRenderer, Material[]> Mal,
+            ref int bina, ref long yakin, ref long uzak)
+        {
+            var hep = Model(y).ToDictionary(r => r.name);
+            foreach (var (ad, r) in hep)
+            {
+                if (ad.EndsWith("_L1") || ad.EndsWith("_C")) continue; bina++; var g = new GameObject(ad); g.transform.SetParent(bol, false); var me = r.GetComponent<MeshFilter>().sharedMesh;
+                MeshRenderer Ekle(string isim, MeshRenderer kay, bool golge) { var o = new GameObject(isim); o.transform.SetParent(g.transform, false); o.AddComponent<MeshFilter>().sharedMesh = kay.GetComponent<MeshFilter>().sharedMesh; var q = o.AddComponent<MeshRenderer>(); q.sharedMaterials = Mal(kay); q.shadowCastingMode = golge ? ShadowCastingMode.On : ShadowCastingMode.Off; return q; }
+                var a = Ekle("Yakin", r, true); yakin += me.triangles.LongLength / 3; hep.TryGetValue(ad + "_L1", out var u); var b = u ? Ekle("Uzak", u, true) : null; if (u) uzak += u.GetComponent<MeshFilter>().sharedMesh.triangles.LongLength / 3;
+                // eşikler: 75 derece görüş ve lodBias 2 için istenen uzaklıktan hesaplanır
+                var l = g.AddComponent<LODGroup>(); float boy = Mathf.Max(me.bounds.size.x, me.bounds.size.y, me.bounds.size.z); float Esik(float uz) => Mathf.Clamp(boy / (1.535f * uz) * 2f, .0005f, .98f); float d0 = Mathf.Clamp(boy * 1.7f, 26f, 120f), d1 = boy < 6f ? 150f : boy < 25f ? 900f : 4000f;
+                l.SetLODs(b ? new[] { new LOD(Mathf.Max(Esik(d0), Esik(d1) * 1.5f), new Renderer[] { a }), new LOD(Esik(d1), new Renderer[] { b }) } : new[] { new LOD(Esik(d1), new Renderer[] { a }) }); l.RecalculateBounds();
+                if (hep.TryGetValue(ad + "_C", out var k)) g.AddComponent<MeshCollider>().sharedMesh = k.GetComponent<MeshFilter>().sharedMesh;
+            }
+        }
+
         static MeshRenderer[] Model(string ad) => AssetDatabase.LoadAssetAtPath<GameObject>(K + "Models/" + ad + ".fbx").GetComponentsInChildren<MeshRenderer>(true);
 
         // tür: (yakın, orta, uzak görüş uzaklığı), gölge uzaklığı 0 ise gölge düşürmez

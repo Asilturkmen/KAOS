@@ -65,7 +65,11 @@ namespace Kaos.Kumarhane
         string Adim => ag != null ? ag.Adim : "Sen";
         static int Bugun => int.Parse(DateTime.Now.ToString("yyyyMMdd"));
 
-        void Awake() => Ornek = this;
+        void Awake()
+        {
+            transform.position += Vector3.up * Kampus.KampusKotu.Yukseklik(transform.position);
+            Ornek = this;
+        }
 
         void Start()
         {

@@ -1684,7 +1684,7 @@ MonoBehaviour:
   delikler:
   - asil: {fileID: -1321610294993325459, guid: 75a3cbc5de56db54ea7d7e75c07b75d1, type: 3}
     delikli: {fileID: 4300000, guid: a0a0f003b500f8045b1e918f2c14375d, type: 2}
-    nokta: 2241
+    nokta: 24898
   agiz: {x: 20.75, y: -4.3, z: 22.7, w: 1.45}
   altAlan: {x: 0, y: -8, z: 48, w: 98}
   disYakin:
