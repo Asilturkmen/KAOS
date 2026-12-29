@@ -14,7 +14,19 @@ namespace Kaos
         static readonly List<(string ad, Action ciz)> ayarlar = new();
         static string sayfa;
         static Camera kamera;
-        static float aci = 200f;
+        // Ana menünün arkasında dönen çekimler: başlangıç ve bitiş yeri (x, araziden yükseklik, z), bakılan yer, saat
+        static readonly (Vector3 a, Vector3 b, Vector3 bakA, Vector3 bakB, float saat, float fov)[] Cekimler =
+        {
+            (new(566f, 1.5f, -146f), new(559f, 2.3f, -156f), new(500f, 7f, -196f), new(494f, 8f, -204f), 18.75f, 52f),
+            (new(792f, 1.5f, -158f), new(787f, 1.9f, -143f), new(752f, 5f, -60f), new(746f, 6f, -52f), 19.05f, 50f),
+            (new(400f, 58f, -330f), new(425f, 46f, -300f), new(520f, 6f, -190f), new(545f, 6f, -180f), 18.35f, 48f),
+            (new(30f, 1.4f, -33f), new(24f, 1.9f, -26f), new(0f, 3f, 0f), new(0f, 2.6f, 2f), 18.55f, 46f),
+            (new(-20f, 26f, 20f), new(-34f, 20f, 40f), new(-90f, 2f, 130f), new(-96f, 2f, 136f), 18.9f, 52f),
+        };
+        const float CekimSuresi = 15f, Karartma = 0.9f;
+        static int cekim;
+        static float cekimSaati;
+        static bool ilkMenu = true;   // oyun ilk açıldığında: saat henüz kimsenin değil, menü istediği ışığı seçer
         static Texture2D gecis;
         static Vector2 kaydirma;
 
@@ -31,7 +43,9 @@ namespace Kaos
             ayarlar.Clear();
             sayfa = null;
             kamera = null;
-            AnaMenu = true;
+            AnaMenu = ilkMenu = true;
+            cekim = 0;
+            cekimSaati = 0f;
         }
 
         public static void SayfaEkle(string ad, Action ciz) => Ekle(sayfalar, ad, ciz);
@@ -46,6 +60,8 @@ namespace Kaos
         /// <summary>Menü kapanırken KaosPlayer çağırır.</summary>
         public static void Kapandi()
         {
+            if (ilkMenu && AnaMenu && !(Online.OnlineSistemi.Ornek != null && Online.OnlineSistemi.Ornek.Bagli)) GeceGunduz.Zaman.Ayarla(GeceGunduz.Zaman.Baslangic);
+            ilkMenu = false;
             AnaMenu = false;
             sayfa = null;
         }
@@ -58,7 +74,7 @@ namespace Kaos
             return true;
         }
 
-        /// <summary>Ana menüde kamera kampüsün üstünde döner.</summary>
+        /// <summary>Ana menüde kamera kampüsün köşelerinden ağır ağır geçer.</summary>
         public static void Guncelle(KaosPlayer oyuncu)
         {
             if (!AnaMenu)
@@ -75,15 +91,20 @@ namespace Kaos
                 kamera.CopyFrom(oyuncu.View);
                 kamera.GetUniversalAdditionalCameraData().renderPostProcessing = oyuncu.View.GetUniversalAdditionalCameraData().renderPostProcessing;
                 kamera.tag = "MainCamera";
-                kamera.fieldOfView = 55f;
+                cekimSaati = 0f;
             }
             oyuncu.View.enabled = false;
-            aci += Time.unscaledDeltaTime * 3.5f;
-            var yon = Quaternion.Euler(0f, aci, 0f) * Vector3.forward;
-            var bak = new Vector3(0f, 4f, 0f);
-            kamera.transform.position = bak - yon * 62f + Vector3.up * 22f;
-            // bakılan nokta sola kaydırılır: kafe, menünün sağında kalsın
-            kamera.transform.rotation = Quaternion.LookRotation(bak - kamera.transform.position) * Quaternion.Euler(0f, -13f, 0f);
+            cekimSaati += Time.unscaledDeltaTime;
+            if (cekimSaati > CekimSuresi) { cekimSaati = 0f; cekim = (cekim + 1) % Cekimler.Length; }
+            var c = Cekimler[cekim];
+            var t = cekimSaati / CekimSuresi;
+            Vector3 Yer(Vector3 p) => new(p.x, p.y + Kampus.KampusKotu.Yukseklik(p.x, p.z), p.z);
+            kamera.fieldOfView = c.fov;
+            kamera.transform.position = Vector3.Lerp(Yer(c.a), Yer(c.b), t);
+            // bakılan yer biraz sola kayar: konu menü yazılarının altında değil, ekranın sağında kalsın
+            kamera.transform.rotation = Quaternion.LookRotation(Vector3.Lerp(Yer(c.bakA), Yer(c.bakB), t) - kamera.transform.position) * Quaternion.Euler(0f, -9f, 0f);
+            var odada = Online.OnlineSistemi.Ornek != null && Online.OnlineSistemi.Ornek.Bagli;   // odadaysa saat odanındır
+            if (ilkMenu && !odada && Mathf.Abs(GeceGunduz.Zaman.Saat - c.saat) > 0.12f) GeceGunduz.Zaman.Ayarla(c.saat);
         }
 
         public static void Ciz(KaosPlayer oyuncu)
@@ -100,6 +121,11 @@ namespace Kaos
                 gecis.Apply();
             }
             if (!AnaMenu) Arayuz.Doldur(new Rect(0f, 0f, en, 720f), new Color(0.02f, 0.03f, 0.05f, 0.55f));
+            else
+            {
+                var k = Mathf.Max(1f - cekimSaati / Karartma, 1f - (CekimSuresi - cekimSaati) / Karartma);
+                if (k > 0f) Arayuz.Doldur(new Rect(0f, 0f, en, 720f), new Color(0f, 0f, 0f, Mathf.SmoothStep(0f, 1f, k)));
+            }
             GUI.DrawTexture(new Rect(0f, 0f, Mathf.Min(en, 780f), 720f), gecis);
 
             Arayuz.Golgeli(new Rect(64f, 62f, 340f, 120f), "KAOS", Arayuz.Baslik, Color.white);

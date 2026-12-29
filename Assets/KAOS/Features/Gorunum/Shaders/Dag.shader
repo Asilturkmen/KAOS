@@ -51,6 +51,9 @@ Shader "Kaos/Dag"
                     half yes = smoothstep(.25h, .6h, m.g + (gu.r - .5h) * .7h) * saturate(n0.y * 2.2h - .7h); half3 yk2 = lerp(lerp(k1 * .85h, to, saturate(m.b + m.g * .8h + (gu.b - .2h) * .4h)), ot, yes); a = lerp(a, yk2 * lerp(.8h, 1.15h, gu.r), dip * .85h);
                 }
                 half3 nk = UnpackNormalScale(SAMPLE_TEXTURE2D(_KayaN, sampler_Kaya, b.y > .5h ? p.xz : b.x > b.z ? p.zy : p.xy), 1.0h * yk + .001h); half3 tk = b.y > .5h ? half3(nk.x, 0, nk.y) : b.x > b.z ? half3(0, nk.y, nk.x) : half3(nk.x, nk.y, 0); n = normalize(n + tk * kaya * yk);
+                // orta mesafe: aynı kabartma iri ölçekte, kaya yüzünü keskin gölgelere böler
+                float3 pb = p * .115 + .27; half3 nb = UnpackNormalScale(SAMPLE_TEXTURE2D(_KayaN, sampler_Kaya, b.x > b.z ? pb.zy : pb.xy), 1.5h), tb = b.x > b.z ? half3(0, nb.y, nb.x) : half3(nb.x, nb.y, 0); n = normalize(n + tb * (kaya * .9h + .25h) * ort);
+                half3 kb = Uc(TEXTURE2D_ARGS(_Kaya, sampler_Kaya), p * .052 + .6, b).rgb; a *= lerp(1, clamp(dot(kb, half3(.3h, .59h, .11h)) / .42h, .55h, 1.5h), (kaya * .7h + .2h) * ort);
                 half3 r = KaosIsikla(i.ws, i.cs, n, a, .08h + .12h * m.r, 0, 1, m.a, _MainLightColor.rgb * a * .05h * m.a);
                 return half4(MixFog(r, i.fog), 1);
             }

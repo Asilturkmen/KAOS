@@ -35,6 +35,7 @@ namespace Kaos
 
             foreach (var feature in Resources.LoadAll<GameObject>(FeaturePath))
             {
+                if (feature.name == "Ornek") continue;   // kopyalanacak örnek (_Ornek): oyunda görünmez, kopyası kendi adıyla yüklenir
                 Instantiate(feature).name = feature.name;
                 Debug.Log($"[KAOS] Özellik yüklendi: {feature.name}");
             }
