@@ -48,7 +48,7 @@ Shader "Kaos/Cimen"
                 half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv); half al = saturate((t.a - _Cutoff) / max(fwidth(t.a), .02h) + .5h); clip(al - .02h); half par = dot(t.rgb, half3(.3h, .59h, .11h));
                 half ac = KaosDunya(i.ws.xz).r, uc = i.renk.a; half3 a = i.renk.rgb * lerp(.50h, 1.45h, saturate(par * 3.6h)) * lerp(.52h, 1.25h, uc) * lerp(.72h, 1, ac); half3 n = normalize(i.n), V = GetWorldSpaceNormalizeViewDir(i.ws);
                 Light l = KaosGunes(i.ws); half nl = saturate(dot(n, l.direction)), ic = pow(saturate(dot(-V, l.direction)), 4) * .55h * uc;   // güneşe karşı ot ışır
-                half3 r = a * (l.color * l.shadowAttenuation * (nl + ic) + SampleSH(n) * ac * lerp(.8h, 1.15h, uc));
+                half3 r = a * (l.color * l.shadowAttenuation * (nl + ic) + SampleSH(n) * lerp(.55h, 1, ac) * lerp(1.0h, 1.5h, uc));
                 #if defined(_ADDITIONAL_LIGHTS)
                     InputData inputData = (InputData)0; inputData.positionWS = i.ws; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); uint say = GetAdditionalLightsCount();
                     LIGHT_LOOP_BEGIN(say)

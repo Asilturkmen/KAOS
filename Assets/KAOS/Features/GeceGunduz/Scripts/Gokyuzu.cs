@@ -34,7 +34,7 @@ namespace Kaos.GeceGunduz
 
         // Gölge gökten gelen mavi ışıkla, güneşli yüz sıcak güneşle dolar: ikisinin arası bilerek açık tutulur, dümdüz görünen gündüz buradan geliyordu
         static readonly Hava Gunduz = new() { tepe = new(.16f, .38f, .74f), ufuk = new(.66f, .78f, .90f), alt = new(.52f, .60f, .66f), ust = new(.60f, .71f, .88f), yan = new(.53f, .57f, .63f), yer = new(.37f, .35f, .29f) };
-        static readonly Hava Alacakaranlik = new() { tepe = new(.17f, .24f, .48f), ufuk = new(.72f, .55f, .50f), alt = new(.36f, .30f, .33f), ust = new(.47f, .48f, .64f), yan = new(.50f, .42f, .44f), yer = new(.29f, .24f, .21f) };
+        static readonly Hava Alacakaranlik = new() { tepe = new(.17f, .24f, .48f), ufuk = new(.79f, .56f, .42f), alt = new(.36f, .30f, .33f), ust = new(.47f, .48f, .64f), yan = new(.50f, .42f, .44f), yer = new(.29f, .24f, .21f) };
         static readonly Hava Geceleyin = new() { tepe = new(.040f, .070f, .175f), ufuk = new(.115f, .165f, .285f), alt = new(.06f, .08f, .14f), ust = new(.39f, .45f, .58f), yan = new(.33f, .37f, .47f), yer = new(.22f, .22f, .25f) };
 
         Light gunes;

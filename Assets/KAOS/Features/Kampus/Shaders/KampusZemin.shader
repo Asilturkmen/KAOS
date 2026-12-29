@@ -44,7 +44,7 @@ Shader "Kaos/KampusZemin"
                 // doku parlaklığıyla sertleştirilmiş geçiş: ot toprağın içine tek tek girer
                 half4 h = half4(a.g, b.g, c.r, d.r) * .5 + k * 1.6; h = saturate(h - max(max(h.x, h.y), max(h.z, h.w)) + .32) * step(.02, k); h /= max(dot(h, 1), 1e-3);
                 half3 r = a * h.x + b * h.y + c * h.z + d * h.w; r *= lerp(.80h, 1.14h, g1.r); r *= 1 + (g3.a - .5h) * .16h;
-                half ac = KaosDunya(w).r; r *= lerp(.72h, 1, ac);
+                half ac = KaosDunya(w).r; r *= lerp(.80h, 1, ac); ac = lerp(.42h, 1, ac);
                 float2 e = float2(.021, 0); half3 n = KaosAraziNormali(w); half y0 = g3.a; float2 uh = w * .77;
                 n = normalize(n + half3(y0 - SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, uh + e.xy).a, 0, y0 - SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, uh + e.yx).a) * .55h * saturate(1.2 - length(i.ws - _WorldSpaceCameraPos) * .04));
                 float yk = length(i.ws - _WorldSpaceCameraPos); half parlak = .10h;

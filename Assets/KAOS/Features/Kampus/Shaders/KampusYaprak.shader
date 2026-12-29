@@ -62,7 +62,7 @@ Shader "Kaos/KampusYaprak"
             {
                 half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor; half3 V = GetWorldSpaceNormalizeViewDir(i.ws.xyz);
                 half yan = abs(dot(normalize(cross(ddy(i.ws.xyz), ddx(i.ws.xyz))), V)); half al = t.a * lerp(1, smoothstep(.04, .24, yan), _Yan); al = _Cutoff > .01h ? saturate((al - _Cutoff) / max(fwidth(al), .02h) + .5h) : 1; clip(al - .02h);   // tam yandan görünen yaprak kartı bıçak gibi durmasın
-                half3 a = t.rgb * i.k.rgb; half gri = dot(a, half3(.3h, .59h, .11h)); a = lerp(gri.xxx, a, .72h) * half3(.56h, .60h, .43h);   // Akdeniz yeşili: koyu ve biraz tozlu
+                half3 a = t.rgb * i.k.rgb; half gri = dot(a, half3(.3h, .59h, .11h)); a = lerp(gri.xxx, a, .78h) * half3(.40h, .50h, .33h);   // Akdeniz yeşili: koyu ve biraz tozlu
                 half3 n = normalize(i.n);
                 if (_Kabartma > .01h)
                 {
@@ -71,7 +71,7 @@ Shader "Kaos/KampusYaprak"
                     if (m > 1e-14) { half2 q = (SAMPLE_TEXTURE2D(_NR, sampler_BaseMap, i.uv).rg * 2 - 1) * _Kabartma; n = normalize((T * q.x + B * q.y) * rsqrt(m) + n); }
                 }
                 Light l = KaosGunes(i.ws.xyz); half nl = saturate((dot(n, l.direction) + .3) / 1.3), g = i.k.w;
-                half ic = pow(saturate(dot(-V, normalize(l.direction + n * .35))), 3) * _Isik; half3 r = a * (l.color * l.shadowAttenuation * (nl * lerp(.7, 1, g) + ic) + SampleSH(n) * g * 1.3h + i.lamba);
+                half ic = pow(saturate(dot(-V, normalize(l.direction + n * .35))), 4) * _Isik * 1.3h * (1 - _Kabartma * .9h); half3 r = a * (l.color * l.shadowAttenuation * (nl * lerp(.7, 1, g) + ic) + SampleSH(n) * g * 1.75h + i.lamba);
                 return half4(MixFog(r, i.ws.w), al);
             }
             ENDHLSL

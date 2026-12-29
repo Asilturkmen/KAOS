@@ -30,7 +30,7 @@ Shader "Kaos/Ucusan"
                 float a1 = t * (1.5 + i.b.x * 2) + i.a.x * 50, a2 = t * (1.1 + i.a.y * 1.7) + i.b.y * 50; float3 X = float3(cos(a1), sin(a1) * .6, sin(a1) * .8), Z = normalize(cross(X, float3(sin(a2), cos(a2), .3))); if (toz) { X = UNITY_MATRIX_V[0].xyz; Z = UNITY_MATRIX_V[1].xyz; }
                 float boy = (toz ? .0045 + .004 * i.b.x : .026 + .020 * i.b.x) * step(.01, var_); p += (X * i.p.x + Z * i.p.y * (toz ? 1 : .55)) * boy; o.cs = TransformWorldToHClip(p); o.u = i.p.xy; o.toz = toz;
                 Light l = KaosGunes(p); half3 V = -f / max(uz, .01); half3 isik = l.color * l.shadowAttenuation; half karsi = pow(saturate(dot(-V, l.direction)), 6);
-                o.renk = toz ? half4(isik * (.35h + 3 * karsi), .55h * var_ * l.shadowAttenuation) : half4(lerp(half3(.22h, .20h, .06h), half3(.36h, .20h, .06h), i.a.x) * (isik * (abs(dot(Z, l.direction)) * .8h + .25h + karsi) + SampleSH(half3(0, 1, 0))), var_); return o;
+                o.renk = toz ? half4(isik * (.15h + 3 * karsi), (.12h + .5h * karsi) * var_ * l.shadowAttenuation) : half4(lerp(half3(.22h, .20h, .06h), half3(.36h, .20h, .06h), i.a.x) * (isik * (abs(dot(Z, l.direction)) * .8h + .25h + karsi) + SampleSH(half3(0, 1, 0))), var_); return o;
             }
             half4 f(Y i) : SV_Target
             {

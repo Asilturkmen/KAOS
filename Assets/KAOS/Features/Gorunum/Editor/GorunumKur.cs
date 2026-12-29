@@ -124,7 +124,7 @@ namespace Kaos.Gorunum.EditorTools
             var t = Bilesen<Tonemapping>(p); t.mode.Override(TonemappingMode.AgX); t.agxContrast.Override(1.24f);
             var c = Bilesen<ColorAdjustments>(p); c.postExposure.Override(.16f); c.contrast.Override(9f); c.saturation.Override(16f); c.colorFilter.Override(Color.white); c.hueShift.Override(0);
             var s = Bilesen<SplitToning>(p); s.shadows.Override(new Color(.44f, .49f, .57f)); s.highlights.Override(new Color(.56f, .51f, .45f)); s.balance.Override(-8f);
-            var b = Bilesen<Bloom>(p); b.threshold.Override(1.35f); b.intensity.Override(.20f); b.scatter.Override(.60f); b.clamp.Override(12f); b.highQualityFiltering.Override(true);
+            var b = Bilesen<Bloom>(p); b.threshold.Override(1.35f); b.intensity.Override(.17f); b.scatter.Override(.60f); b.clamp.Override(12f); b.highQualityFiltering.Override(true);
             var v = Bilesen<Vignette>(p); v.intensity.Override(.20f); v.smoothness.Override(.45f);
             EditorUtility.SetDirty(p);
         }

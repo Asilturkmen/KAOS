@@ -86,7 +86,7 @@ Shader "Kaos/Gok"
                 float3 d = normalize(i.d), gun = _KaosGunYon.xyz, ay = normalize(_AyYon.xyz); float3 r = KaosGokRengi(d); float acik = smoothstep(-.02, .01, d.y);
                 // tül bulut: çok yüksekte, ince
                 if (d.y > .02) { float2 u = d.xz / (d.y + .12) * .22 + _KaosBulutAyar.xy * .4; float tul = tex2Dlod(_KaosBulut, float4(u, 0, 1)).b * smoothstep(.35, .8, tex2Dlod(_KaosBulut, float4(u * .27 + .2, 0, 0)).a); r = lerp(r, _KaosBulutIsik.rgb * .55 + _KaosBulutGolge.rgb * .9, tul * .34 * smoothstep(.04, .3, d.y) * (1 - _Gece * .8)); }
-                float4 bulut = Bulutlar(d, i.cs.xy); float3 gunes = _KaosGokGun.rgb * _KaosGokGun.a * (smoothstep(.0175, .0150, length(d - gun)) * 5 + pow(saturate(dot(d, gun)), 900) * .30) * acik;
+                float4 bulut = Bulutlar(d, i.cs.xy); float3 gunes = _KaosGokGun.rgb * _KaosGokGun.a * (smoothstep(.0175, .0150, length(d - gun)) * 26 + pow(saturate(dot(d, gun)), 900) * .30) * acik;
 
                 if (_Gece > .01)
                 {
