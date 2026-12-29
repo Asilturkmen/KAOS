@@ -1,0 +1,147 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &4873737665452222268
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8500651576373310981, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d2b80a5f3d6f0b643a59a822f444d7db, type: 2}
+    - target: {fileID: -4162231394094831379, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d2b80a5f3d6f0b643a59a822f444d7db, type: 2}
+    - target: {fileID: -501745262569015265, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d2b80a5f3d6f0b643a59a822f444d7db, type: 2}
+    - target: {fileID: 919132149155446097, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      propertyPath: m_Name
+      value: Kedi
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4634979584624934464}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1187833501272849503}
+  m_SourcePrefab: {fileID: 100100000, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+--- !u!137 &404820445373075409 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -4162231394094831379, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+  m_PrefabInstance: {fileID: 4873737665452222268}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &4227630739500179235 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -501745262569015265, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+  m_PrefabInstance: {fileID: 4873737665452222268}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &5306754355727118023 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -8500651576373310981, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+  m_PrefabInstance: {fileID: 4873737665452222268}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &5720582271106652781 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 34c3a12e1971d234c8f2469e1165bb43, type: 3}
+  m_PrefabInstance: {fileID: 4873737665452222268}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &4634979584624934464
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5720582271106652781}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 47840301308369248b4b65e0248e321e, type: 2}
+  m_CullingMode: 2
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!205 &1187833501272849503
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5720582271106652781}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0.009047579, y: 0.25084856, z: -0.066807985}
+  m_Size: 0.7096446
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.1
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4227630739500179235}
+  - screenRelativeHeight: 0.035
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 5306754355727118023}
+  - screenRelativeHeight: 0.006
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 404820445373075409}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

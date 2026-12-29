@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 1125460942742430143}
   - component: {fileID: 3124105656323064029}
   - component: {fileID: 1577188814447707785}
+  - component: {fileID: 839133618237650235}
+  - component: {fileID: 6284025738290072830}
   m_Layer: 0
   m_Name: Yasam
   m_TagString: Untagged
@@ -67,3 +69,40 @@ MonoBehaviour:
   malzeme: {fileID: 2100000, guid: 4e75ee50a6485a5489ef74f8851c3db9, type: 2}
   yaprak: 260
   toz: 340
+--- !u!114 &839133618237650235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3253371210626281893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4476ca2ab0f8c0b45a649f8ee8f75893, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Yasam.Kediler
+  kedi: {fileID: 5720582271106652781, guid: 4cad7824bd8ec354d9a04b679ffecc07, type: 3}
+  kurkler:
+  - {fileID: 2100000, guid: d2b80a5f3d6f0b643a59a822f444d7db, type: 2}
+  - {fileID: 2100000, guid: 7b9d02ce98232fb4a842436f04640bbf, type: 2}
+  - {fileID: 2100000, guid: 20a20178b30736042922d4caa4601ce4, type: 2}
+  sayi: 7
+  enUzak: 85
+--- !u!114 &6284025738290072830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3253371210626281893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: facda6061a0ac204fb51c905b79d8e17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Yasam.Kuslar
+  guvercinUcan: {fileID: -941679953385348569, guid: 05f3164dc854edd4ab9567e09a00be00, type: 3}
+  guvercinDuran: {fileID: -6344422964552817357, guid: 05f3164dc854edd4ab9567e09a00be00, type: 3}
+  kargaUcan: {fileID: 5347324162511322018, guid: 05f3164dc854edd4ab9567e09a00be00, type: 3}
+  malzeme: {fileID: 2100000, guid: 7cd99afe62e407947aecdb6d05da7d6d, type: 2}
+  guvercinSayisi: 34
+  kargaSayisi: 26

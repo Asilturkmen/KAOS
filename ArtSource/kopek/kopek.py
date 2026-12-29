@@ -1,20 +1,17 @@
-"""Sivas kangalı: yontulmuş gövde, iskelet, deri ağırlıkları. Hareketi Unity'de kod verir (KopekGovde.cs).
-Çalıştır: blender -b --factory-startup -P ArtSource/kopek/kopek.py -- <önbellek klasörü> [fbx=<çıktı.fbx>] [resim=<önizleme.png>]
-Eksen: x sağ, y ileri, z yukarı, metre."""
-import bpy, sys, os, math, numpy as np
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from yontu import *
-args = sys.argv[sys.argv.index("--") + 1:]; opt = dict(a.split("=", 1) for a in args[1:] if "=" in a)
-bpy.ops.wm.read_factory_settings(use_empty=True)
+"""Kangal kırması. Blender -b -P ArtSource/kopek/kopek.py -- <çalışma klasörü>
+Ardından sistem Python'uyla ArtSource/yasam/atlas.py <çalışma klasörü> Kopek.
+Gövde +y yönünde modellenir. Birim metre. Kemikler KopekGovde.cs ile ortaktır.
+"""
+import sys
+from pathlib import Path
+import numpy as np
 
-COLORS = {"KopekKurk": ((.50, .33, .17), .85, 0), "KopekMaske": ((.022, .018, .017), .75, 0), "KopekKrem": ((.70, .56, .38), .85, 0), "KopekBurun": ((.008, .008, .010), .22, 0), "KopekDis": ((.80, .72, .54), .28, 0),
-          "KopekEt": ((.26, .030, .035), .30, 0), "KopekGoz": ((1.0, .30, .02), .3, 3.0), "KopekTasma": ((.10, .095, .09), .45, 0), "KopekMetal": ((.42, .42, .45), .32, 0)}
-mats = {}
-for n, (c, r, em) in COLORS.items():
-    m = bpy.data.materials.new(n); m.use_nodes = True; m.diffuse_color = (*c, 1); b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = r; b.inputs["Metallic"].default_value = .85 if n == "KopekMetal" else 0
-    if em: b.inputs["Emission Color"].default_value = (*c, 1); b.inputs["Emission Strength"].default_value = em
-    mats[n] = m
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from yontu import *
+from yasam import deri
+
+klasor = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # ---------------------------------------------------------------- iskelet (sağ taraf, sol aynası)
 B = {"Kalca": ((0, -.43, .70), (0, -.10, .735)), "Bel": ((0, -.10, .735), (0, .16, .72)), "Gogus": ((0, .16, .72), (0, .38, .79)), "Boyun": ((0, .38, .79), (0, .60, 1.00)),
@@ -29,106 +26,128 @@ for n, (a, b) in B.items():
     if n.endswith("_r"):
         s = np.array([-1, 1, 1]); BONES[n[:-2] + "_l"] = (np.array(a) * s, np.array(b) * s); p = PARENT[n]; PAR[n[:-2] + "_l"] = p[:-2] + "_l" if p.endswith("_r") else p
 
-# ---------------------------------------------------------------- gövde
+
 def coat(P):
-    Q = mirror(P); x, y, z = Q[..., 0], Q[..., 1], Q[..., 2]
-    d = ellipsoid(P, (0, .20, .665), (.172, .285, .205))                                     # derin göğüs kafesi
-    d = smin(d, ellipsoid(P, (0, -.12, .695), (.138, .29, .138)), .10)                      # karın
-    d = smin(d, ellipsoid(P, (0, -.40, .690), (.142, .172, .142)), .09)                     # sağrı
-    d = smin(d, ellipsoid(Q, (.085, .30, .69), (.080, .13, .16)), .05)                    # kürek kası
-    d = smin(d, tube(P, [(0, .27, .755, .165), (0, .42, .850, .148), (0, .555, .975, .122)]), .08)   # boyun
-    # bacaklar
-    front = tube(Q, [(.095, .315, .66, .088), (.116, .235, .43, .060), (.114, .25, .29, .047), (.112, .265, .15, .040), (.112, .278, .075, .040)])
-    d = smin(d, front, .045)
-    rear = tube(Q, [(.085, -.40, .655, .122), (.115, -.315, .48, .088), (.120, -.30, .41, .063), (.115, -.42, .29, .044), (.112, -.498, .225, .038), (.112, -.485, .12, .034), (.112, -.472, .06, .036)])
-    d = smin(d, rear, .045)
-    for px, py in ((.112, .315), (.112, -.435)):
-        paw = ellipsoid(Q, (px, py, .036), (.054, .070, .040))
-        for t in (-.026, 0, .026): paw = smin(paw, ellipsoid(Q, (px + t, py + .046 - abs(t) * .35, .028), (.0165, .034, .026)), .008)
-        d = smin(d, paw, .022)
-    # kuyruk
-    d = smin(d, tube(P, [(0, -.50, .735, .048), (0, -.615, .80, .047), (0, -.672, .91, .054), (0, -.635, 1.025, .058), (0, -.53, 1.075, .055), (0, -.43, 1.035, .042), (0, -.385, .975, .016)]), .04)
-    # kafa: geniş kafatası, güçlü çene kası, uzun burun
-    head = ellipsoid(P, (0, .610, 1.020), (.118, .128, .084))
-    head = smin(head, ellipsoid(Q, (.078, .635, .965), (.054, .078, .062)), .03)
-    muz = box(P, (0, .815, .978), (.053, .125, .036), .030); muz = smin(muz, ellipsoid(P, (0, .735, .985), (.074, .075, .048)), .03)
-    head = smin(head, muz, .035)
-    head = smin(head, tube(Q, [(.020, .725, 1.050, .012), (.050, .712, 1.055, .017), (.077, .675, 1.043, .012)]), .014)                 # çatık kaş
-    head = smax(head, -ellipsoid(Q, (.049, .728, 1.022), (.021, .022, .013)), .008)                                            # göz çukuru
-    wr = np.sin((y - z * .9) * 230) * smooth(.735, .765, y) * smooth(.87, .83, y) * smooth(.965, .985, z); head = head - .0024 * wr        # hırlarken kırışan burun
-    head = smax(head, -box(P, (0, .845, .926), (.034, .125, .018), .008), .008)                                                    # ağzın üst boşluğu
-    d = smin(d, head, .045)
-    ruff = np.sin(y * 71 + z * 47 + np.sin(x * 60) * 1.4) * np.sin(z * 83 - y * 29) * smooth(.12, .02, np.abs(y - .40)) * smooth(.60, .72, z) * .0065
-    return d - ruff + .0016 * wrinkle(P, 5, 95, 6)
+    Q = mirror(P)
+    x,y,z = Q[...,0], Q[...,1], Q[...,2]
+    d = ellipsoid(P, (0,.177,.657), (.166,.311,.213))
+    d = smin(d, ellipsoid(P, (0,-.110,.696), (.125,.345,.137)), .086)
+    d = smin(d, ellipsoid(P, (0,-.398,.680), (.147,.18,.161)), .073)
+    # Omuz, sternum, baldır ve bilek çıkıntıları
+    d = smin(d, tube(Q, [(.096,.242,.765,.081),(.111,.324,.650,.086),(.113,.235,.438,.052),
+        (.114,.255,.26,.035),(.112,.265,.15,.037),(.112,.287,.070,.031)], 3, (.85,1,1)), .039)
+    d = smin(d, ellipsoid(Q, (.055,.354,.597), (.074,.115,.132)), .042)
+    d = smin(d, ellipsoid(Q, (.124,.239,.685), (.048,.092,.131)), .026)
+    d = smin(d, ellipsoid(Q, (.11,-.402,.593), (.079,.148,.167)), .049)
+    d = smin(d, tube(Q, [(.109,-.356,.599,.114),(.121,-.297,.441,.077),(.12,-.350,.35,.055),
+        (.112,-.501,.225,.034),(.112,-.493,.155,.027),(.112,-.464,.060,.033)], 3,(.71,1,1)), .027)
+    d = smin(d, ellipsoid(Q, (.114,-.399,.436),(.053,.075,.094)), .035)
+    for py in (.310,-.441):
+        paw = ellipsoid(Q,(.112,py,.042),(.049,.065,.041))
+        for t in (-.036,-.012,.012,.036):
+            paw = smin(paw,ellipsoid(Q,(.112+t,py+.050-abs(t)*.51,.026),(.015,.034,.026)),.005)
+        d = smin(d,paw,.019)
+    tail = tube(P,[(0,-.495,.751,.044),(0,-.617,.817,.045),(.006,-.675,.928,.052),
+        (.014,-.62,1.035,.056),(.021,-.507,1.065,.048),(.036,-.414,1.018,.033),
+        (.055,-.392,.957,.012)],4)
+    d = smin(d,tail,.028)
+    d = smin(d,tube(P,[(0,.275,.746,.177),(0,.416,.841,.151),(0,.556,.965,.123)],3),.074)
+    d = smin(d,ellipsoid(P,(0,.433,.726),(.105,.078,.139)),.046)
+    head = ellipsoid(P,(0,.627,1.011),(.131,.151,.115))
+    head = smin(head,ellipsoid(Q,(.074,.684,.966),(.061,.090,.079)),.033)
+    head = smin(head,ellipsoid(P,(0,.772,.980),(.079,.109,.061)),.021)
+    # Üst dudak geride yukarı kıvrılır. Kapalı pozda çenenin iki yanını örter.
+    lip = P.copy()
+    lip[...,2] += .039*smooth(.728,.881,y) - .008*smooth(.857,.936,y)
+    head = smin(head,box(lip,(0,.825,.979),(.066,.109,.053),.039),.020)
+    head = smin(head,ellipsoid(Q,(.039,.854,.935),(.037,.078,.047)),.016)
+    head = smin(head,tube(Q,[(.033,.735,1.052,.014),(.066,.732,1.058,.022),(.105,.689,1.045,.017)],3),.014)
+    head = smax(head,-ellipsoid(Q,(.068,.747,1.024),(.024,.026,.019)),.009)
+    head = smax(head,-box(P,(0,.833,.877),(.047,.085,.054),.020),.005)
+    d = smin(d,head,.039)
+    return d - .0025*wrinkle(P,7,71,4)*smooth(.15,.035,abs(y-.396))*smooth(.58,.73,z)
 
 def ear(P):
-    """Başın yanından sarkan, ucu yuvarlak üçgen kulak."""
-    a, b = V(.092, .590, 1.088), V(.186, .625, .945); L = np.linalg.norm(b - a); ax = (b - a) / L; q = P - a; t = q @ ax; k = clamp(t / L)
-    side = V(-.12, 1, .10); side = side - ax * (side @ ax); side /= np.linalg.norm(side); f = np.cross(ax, side); u = q @ side; v = q @ f
-    w = .054 * np.sqrt(np.maximum(1 - k ** 2.2, 0)) + .004; plate = smax(np.abs(u) - w, np.abs(v + .30 * u * u / .05 + .012 * np.sin(k * 3.1)) - .0085, .008); return smax(plate, np.maximum(-t - .012, t - L), .008)
+    # Pinna katlandığında dış kenarı yüze döner.
+    u = P[...,1]-.624
+    k = clamp((1.102-P[...,2])/.168)
+    a = .109+.050*np.sin(1.87*k)+.018*np.sin(4*k)
+    w = .057*np.sqrt(np.maximum(1-k**2.9,0))+.008
+    r = P[...,0]-a+.016*(u/.06)**2-.004*np.sin(80*u)
+    return smax(smax(abs(u-.016*k)-w,abs(r)-(.014-.007*k),.013),
+                np.maximum(.933-P[...,2],P[...,2]-1.104),.012)
 
 def jaw(P):
-    d = smin(tube(mirror(P), [(.046, .675, .935, .024), (.038, .77, .905, .019), (.022, .885, .892, .0165)]), box(P, (0, .80, .896), (.032, .105, .010), .009), .014)
-    return smin(d, ellipsoid(P, (0, .895, .892), (.030, .026, .017)), .012)
+    return smin(tube(mirror(P),[(.047,.656,.937,.039),(.043,.736,.911,.033),
+        (.033,.794,.894,.027),(.023,.881,.881,.022)],3),
+        ellipsoid(P,(0,.820,.888),(.052,.104,.034)),.014)
 
-def gum(P): return np.minimum(box(P, (0, .820, .945), (.034, .100, .006), .005), box(P, (0, .81, .909), (.029, .098, .006), .005))
 def tongue(P):
-    y = P[..., 1]; Q = P.copy(); Q[..., 2] = Q[..., 2] - .006 * np.sin((y - .70) * 22); return box(Q, (0, .815, .919), (.021, .095, .0055), .005) + .003 * smooth(.006, 0, np.abs(P[..., 0]))
-def cone(P, a, b, r): return tube(P, [(*a, r), ((a[0] * .6 + b[0] * .4), (a[1] * .6 + b[1] * .4) + .001, (a[2] * .6 + b[2] * .4), r * .82), (*b, .0012)], 4)
-def upper_teeth(P):
-    Q = mirror(P); d = cone(Q, (.031, .905, .946), (.033, .914, .893), .0095)
-    for y, h in ((.872, .020), (.846, .024), (.818, .027), (.788, .024), (.76, .018)): d = np.minimum(d, cone(Q, (.036, y, .944), (.038, y - .002, .944 - h), .0085))
-    for x, h in ((.007, .017), (.020, .020)): d = np.minimum(d, cone(Q, (x, .931, .945), (x, .934, .945 - h), .0062))
+    q=P.copy()
+    q[...,2] += .017*smooth(.72,.91,q[...,1])+.002*smooth(.006,0,abs(q[...,0]))
+    return box(q,(0,.805,.926),(.029,.091,.012),.011)
+
+def teeth(P):
+    Q=mirror(P)
+    d=tube(Q,[(.035,.882,.937,.010),(.036,.879,.918,.008),(.036,.874,.891,.0013)],2)
+    for y in (.839,.810,.781):
+        d=np.minimum(d,tube(Q,[(.038,y,.932,.009),(.038,y-.003,.913,.001)]))
     return d
-def lower_teeth(P):
-    Q = mirror(P); d = cone(Q, (.024, .888, .903), (.027, .899, .950), .0085)
-    for y, h in ((.856, .018), (.83, .021), (.80, .023), (.77, .019)): d = np.minimum(d, cone(Q, (.029, y, .904), (.030, y - .002, .904 + h), .0078))
-    for x, h in ((.006, .014), (.016, .016)): d = np.minimum(d, cone(Q, (x, .906, .903), (x, .909, .903 + h), .0055))
+
+def alt_dis(P):
+    Q=mirror(P)
+    d=tube(Q,[(.032,.863,.894,.008),(.033,.866,.907,.006),(.032,.864,.920,.001)],2)
+    for y in (.834,.806,.778):
+        d=np.minimum(d,tube(Q,[(.036,y,.90,.008),(.036,y,.916,.001)]))
     return d
+
 def nose(P):
-    Q = mirror(P); d = smin(ellipsoid(P, (0, .938, .990), (.026, .019, .017)), ellipsoid(Q, (.015, .936, .984), (.013, .016, .013)), .008); return smax(d, -ellipsoid(Q, (.013, .955, .984), (.0055, .010, .0050)), .003)
-def eye(P): return ellipsoid(P, (.050, .724, 1.0215), (.0155, .0135, .0098))
-def pupil(P): return ellipsoid(P, (.0535, .7365, 1.0215), (.0040, .0030, .0075))
+    Q=mirror(P)
+    d=smin(ellipsoid(P,(0,.926,.970),(.045,.030,.026)),
+           ellipsoid(Q,(.024,.933,.965),(.022,.023,.022)),.011)
+    return smax(d,-ellipsoid(Q,(.024,.954,.965),(.012,.014,.008)),.004)
+
+def eye(P):
+    return ellipsoid(P,(.067,.740,1.024),(.020,.016,.014))
+
 def claws(P):
-    Q = mirror(P); d = None
-    for py in (.315, -.435):
-        for t in (-.026, 0, .026):
-            c = cone(Q, (.112 + t, py + .072 - abs(t) * .35, .024), (.112 + t * 1.1, py + .100 - abs(t) * .35, .006), .0068); d = c if d is None else np.minimum(d, c)
+    Q=mirror(P)
+    d=1
+    for py in (.310,-.441):
+        for t in (-.036,-.012,.012,.036):
+            b=py+.073-abs(t)*.51
+            d=np.minimum(d,tube(Q,[(.112+t,b,.025,.0055),(.112+t*1.14,b+.019,.009,.001)]))
     return d
-AX = np.array([0, .72, .69]); AX /= np.linalg.norm(AX); C0 = np.array([0, .462, .888])
-def _ring(P):
-    q = P - C0.astype(np.float32); t = q @ AX.astype(np.float32); u = q[..., 0]; v = q @ np.cross(AX, [1, 0, 0]).astype(np.float32); return np.sqrt(u * u + (v * .93) ** 2), t, np.arctan2(v, u)
+
+def ring(P):
+    x,y,z = P[...,0],P[...,1]-.462,P[...,2]-.888
+    v=.69*y-.724*z
+    return np.sqrt(x*x+((.953+.046*smooth(.02,-.08,v))*v)**2),.724*y+.69*z,np.arctan2(v,x)
+
 def collar(P):
-    r, t, _ = _ring(P); return smax(np.abs(r - .150) - .0085, np.abs(t) - .024, .005)
+    r,t,_=ring(P)
+    return smax(abs(r-.151)-.009,abs(t)-.023,.004)
+
 def studs(P):
-    n = 14; r, t, a = _ring(P); a = (np.round(a / (2 * np.pi / n)) * (2 * np.pi / n) - a); q = np.stack([r * np.cos(a), r * np.sin(a), t], -1)
-    s = tube(q, [(.154, 0, 0, .0125), (.218, 0, 0, .001)]); return s
+    r,t,a=ring(P)
+    a -= np.round(a*12/(2*np.pi))*(2*np.pi/12)
+    return ellipsoid(np.stack([r*np.cos(a),r*np.sin(a),t],-1),(.159,0,0),(.006,.009,.009))
 
-parts = [("Kurk", "KopekKurk", coat, (-.24, -.92, -.01), (.24, .99, 1.22), .0085, 8200, "deri", False), ("Kulak", "KopekMaske", ear, (.05, .49, .91), (.23, .72, 1.13), .0045, 300, "Kulak", True),
-         ("CeneKurk", "KopekKurk", jaw, (-.08, .63, .86), (.08, .94, .97), .005, 500, "Cene", False), ("DisEtiUst", "KopekEt", lambda P: box(P, (0, .820, .945), (.034, .100, .006), .005), (-.05, .70, .93), (.05, .96, .96), .004, 120, "Kafa", False),
-         ("DisEtiAlt", "KopekEt", lambda P: box(P, (0, .81, .909), (.029, .098, .006), .005), (-.05, .69, .895), (.05, .93, .925), .004, 120, "Cene", False), ("Dil", "KopekEt", tongue, (-.04, .70, .90), (.04, .93, .94), .0035, 200, "Cene", False),
-         ("DisUst", "KopekDis", upper_teeth, (-.055, .74, .88), (.055, .95, .96), .0022, 620, "Kafa", False), ("DisAlt", "KopekDis", lower_teeth, (-.045, .75, .89), (.045, .925, .96), .0022, 460, "Cene", False),
-         ("Burun", "KopekBurun", nose, (-.04, .90, .96), (.04, .97, 1.02), .003, 260, "Kafa", False), ("Goz", "KopekGoz", eye, (.025, .70, 1.0), (.075, .75, 1.04), .002, 120, "Kafa", True), ("Bebek", "KopekBurun", pupil, (.045, .73, 1.01), (.062, .743, 1.033), .001, 60, "Kafa", True),
-         ("Tirnak", "KopekBurun", claws, (-.17, -.42, -.005), (.17, .43, .04), .003, 420, "deri", False), ("Tasma", "KopekTasma", collar, (-.19, .26, .68), (.19, .66, 1.09), .005, 420, "Boyun", False), ("Civi", "KopekMetal", studs, (-.25, .21, .63), (.25, .72, 1.15), .0045, 480, "Boyun", False)]
-objs = sculpt(parts, mats, args[0], globals(), job=opt.get("is"))
-if "is" in opt: sys.exit()
+parts=[
+    ("Kurk","KopekKurk",coat,(-.24,-.79,-.018),(.24,.99,1.17),.007,9650,"deri",False),
+    ("Kulak","KopekMaske",ear,(.055,.53,.90),(.23,.742,1.14),.0038,364,"Kulak",True),
+    ("CeneKurk","KopekKrem",jaw,(-.10,.59,.83),(.10,.95,.995),.004,660,"Cene",False),
+    ("Ust","KopekEt",lambda p:box(p,(0,.824,.937),(.044,.09,.010),.01),(-.065,.70,.91),(.065,.95,.964),.004,140,"Kafa",False),
+    ("Dil","KopekEt",tongue,(-.06,.68,.87),(.06,.96,.96),.003,220,"Cene",False),
+    ("Dis","KopekDis",teeth,(-.062,.75,.881),(.062,.921,.96),.002,344,"Kafa",False),
+    ("DisAlt","KopekDis",alt_dis,(-.056,.75,.87),(.056,.90,.94),.002,220,"Cene",False),
+    ("Burun","KopekBurun",nose,(-.065,.87,.929),(.065,.98,1.016),.002,528,"Kafa",False),
+    ("Goz","KopekGoz",eye,(.03,.696,.99),(.10,.78,1.065),.0015,220,"Kafa",True),
+    ("Tirnak","KopekBurun",claws,(-.18,-.42,-.005),(.18,.43,.04),.003,288,"deri",False),
+    ("Tasma","KopekTasma",collar,(-.19,.26,.68),(.19,.66,1.09),.004,444,"Boyun",False),
+    ("Perçin","KopekMetal",studs,(-.2,.26,.68),(.20,.67,1.1),.0035,296,"Boyun",False)]
+objs=sculpt(parts,deri.malzemeler(parts),str(klasor/'kopek'),globals())
 
-# kara maske, krem göğüs, karın ve patiler: yüzler yerine göre boyanır
-for o in objs:
-    if o.name not in ("Kurk", "CeneKurk"): continue
-    o.data.materials.append(mats["KopekMaske"]); o.data.materials.append(mats["KopekKrem"])
-    for p in o.data.polygons:
-        x, y, z = p.center; x = abs(x); j = .007 * math.sin(y * 90 + z * 70 + x * 50)
-        mask = y > .665 + j + max(0, z - 1.00) * .75 and z > .80; tip = y < -.30 and z > .90 and y > -.52 + j
-        cream = z < .13 + j or (y > .33 + j and z < .74 + j and x < .075 + j and z > .48) or (x < .10 and z < .60 + j and abs(y) < .30 and p.normal.z < -.45)
-        p.material_index = 1 if mask or tip else 2 if cream else 0
-
-# ---------------------------------------------------------------- iskelet ve ağırlıklar
-arm = bpy.data.armatures.new("Iskelet"); rig = bpy.data.objects.new("Kopek", arm); bpy.context.collection.objects.link(rig); bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode="EDIT")
-for n, (a, b) in BONES.items(): e = arm.edit_bones.new(n); e.head, e.tail = a, b
-for n, p in PAR.items():
-    if p: arm.edit_bones[n].parent = arm.edit_bones[p]
-bpy.ops.object.mode_set(mode="OBJECT")
 def seg(P, a, b): ab = b - a; t = np.clip(((P - a) @ ab) / (ab @ ab), 0, 1); return np.linalg.norm(P - a - t[:, None] * ab, axis=1)
 THICK = {"Kalca": .10, "Bel": .10, "Gogus": .17, "Boyun": .13, "Kafa": .10, "OnUst": .06, "ArkaUst": .085, "OnAlt": .035, "ArkaAlt": .035, "OnPati": .03, "ArkaPati": .03, "Kuyruk1": .045, "Kuyruk2": .055, "Kuyruk3": .05}
 def skin(P):
@@ -140,46 +159,27 @@ def skin(P):
             if "Ust" in n: d = d + smooth(.60, .74, P[:, 2]) * .10
         D.append(d)
     D = np.stack(D, 1); W = np.exp(-(D - D.min(1, keepdims=True)) / .017); return {n: W[:, i] for i, n in enumerate(names)}
-for o in objs:
-    P = np.array([v.co for v in o.data.vertices]); b = o["bag"]; left = P[:, 0].mean() < 0
-    if b == "deri": W = skin(P)
-    elif b == "Kulak": k = smooth(1.085, 1.045, P[:, 2]); W = {"Kulak" + ("_l" if left else "_r"): k, "Kafa": 1 - k}
-    elif o.name == "CeneKurk": k = smooth(.655, .69, P[:, 1]); W = {"Cene": k, "Kafa": 1 - k}
-    else: W = {b: np.ones(len(P))}
-    names = list(W); M = np.stack([W[n] for n in names], 1); order = np.argsort(-M, 1)[:, 4:]
-    if order.shape[1]: np.put_along_axis(M, order, 0, 1)
-    M[M < .01] = 0; M /= M.sum(1, keepdims=True)
-    for i, n in enumerate(names):
-        nz = np.nonzero(M[:, i])[0]
-        if len(nz) == 0: continue
-        g = o.vertex_groups.new(name=n)
-        for v in nz: g.add([int(v)], float(M[v, i]), "REPLACE")
-for x in bpy.context.selected_objects: x.select_set(False)
-for o in objs: o.select_set(True)
-bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); body = bpy.context.object; body.name = body.data.name = "KopekGovde"; body.parent = rig; m = body.modifiers.new("Iskelet", "ARMATURE"); m.object = rig
-print("TOPLAM ucgen", sum(len(p.vertices) - 2 for p in body.data.polygons), "malzeme", [s.material.name for s in body.material_slots])
 
-if "resim" in opt:
-    from mathutils import Vector, Euler
-    pose = opt.get("poz") == "1"
-    if pose:
-        for n, a in {"Cene": -26, "Kafa": 8, "Boyun": -10}.items(): pb = rig.pose.bones[n]; pb.rotation_mode = "XYZ"; ax = pb.bone.matrix_local.to_3x3().inverted() @ Vector((1, 0, 0)); from mathutils import Matrix; pb.rotation_mode = "QUATERNION"; pb.rotation_quaternion = Matrix.Rotation(math.radians(a), 3, ax).to_quaternion()
-    sc = bpy.context.scene; sc.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in [i.identifier for i in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE_NEXT"
-    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.45, .52, .6, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .9
-    s = bpy.data.lights.new("g", "SUN"); s.energy = 4.5; so = bpy.data.objects.new("g", s); so.rotation_euler = Euler((.7, .25, 2.4)); sc.collection.objects.link(so)
-    bpy.ops.mesh.primitive_plane_add(size=8); bpy.context.object.data.materials.append(bpy.data.materials.new("z"))
-    c = bpy.data.cameras.new("k"); co = bpy.data.objects.new("k", c); sc.collection.objects.link(co); sc.camera = co; sc.render.resolution_x, sc.render.resolution_y = 800, 620
-    for i, (p, t, f) in enumerate([((3.0, .05, .8), (0, .08, .62), 50), ((1.35, 2.3, .95), (0, .15, .65), 50), ((.55, 1.75, .92), (0, .72, .97), 60), ((-1.6, -2.1, 1.3), (0, 0, .6), 50)]):
-        co.location = p; co.rotation_euler = (Vector(t) - Vector(p)).to_track_quat("-Z", "Y").to_euler(); c.lens = f; sc.render.filepath = opt["resim"].replace(".png", f"{i}.png"); bpy.ops.render.render(write_still=True)
+def agirlik(ad,bag,P):
+    if bag=="deri":
+        W=skin(P)
+        # Kafadaki tüyler göz ve burunla aynı kemiğe kilitlenir.
+        k=smooth(.58,.697,P[:,1])
+        for n in W:
+            W[n]=W[n]*(1-k)+k*(n=="Kafa")
+        return W
+    if bag=="Kulak":
+        k=smooth(1.090,1.045,P[:,2])
+        return {"Kulak"+("_l" if P[:,0].mean()<0 else "_r"):k,"Kafa":1-k}
+    if ad=="CeneKurk":
+        k=smooth(.655,.712,P[:,1])
+        return {"Cene":k,"Kafa":1-k}
+    return {bag:np.ones(len(P))}
 
-if "fbx" in opt:
-    from mathutils import Matrix
-    far = body.copy(); far.data = body.data.copy(); far.name = far.data.name = "KopekUzak"; bpy.context.collection.objects.link(far)      # uzaktan çizilen sade hâli
-    d = far.modifiers.new("d", "DECIMATE"); d.ratio = 1500 / sum(len(p.vertices) - 2 for p in far.data.polygons)
-    for x in bpy.context.selected_objects: x.select_set(False)
-    far.select_set(True); bpy.context.view_layer.objects.active = far; bpy.ops.object.modifier_move_to_index(modifier="d", index=0); bpy.ops.object.modifier_apply(modifier="d")
-    t = Matrix.Rotation(math.pi, 4, "Z"); body.data.transform(t); far.data.transform(t); rig.data.transform(t)   # Unity'de ileri = Blender'da -y
-    for x in bpy.context.selected_objects: x.select_set(False)
-    rig.select_set(True); body.select_set(True); far.select_set(True); bpy.context.view_layer.objects.active = rig
-    bpy.ops.export_scene.fbx(filepath=opt["fbx"], use_selection=True, axis_forward="-Z", axis_up="Y", apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="OFF", bake_anim=False, add_leaf_bones=False, bake_space_transform=False)
-    print("AKTARILDI")
+hedef={"Kurk":(3060,804),"Kulak":(78,24),"CeneKurk":(210,64),
+       "Ust":(44,0),"Dil":(56,0),"Dis":(0,0),"DisAlt":(0,0),"Burun":(120,36),
+       "Goz":(54,0),"Tirnak":(0,0),"Tasma":(150,0),"Perçin":(0,0)}
+rig=deri.iskelet("Kopek",BONES,PAR)
+modeller=deri.modeller("Kopek",rig,objs,agirlik,hedef,(14000,4000,1000))
+deri.atlas(modeller,klasor/"Kopek.npz",[1,.39,.22],{"KopekGoz":3,"KopekBurun":1.45})
+deri.aktar("Kopek",klasor,modeller,rig)

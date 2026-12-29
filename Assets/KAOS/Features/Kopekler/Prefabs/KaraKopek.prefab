@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 12328305535764986, guid: 0a1339395c9d334408ffc8638935bb52, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b2ef2b65ebb34d4449736b884e762484, type: 2}
     - target: {fileID: 1412831656782872253, guid: 0a1339395c9d334408ffc8638935bb52, type: 3}
       propertyPath: max
       value: 600

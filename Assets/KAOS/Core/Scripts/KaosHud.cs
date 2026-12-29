@@ -50,7 +50,16 @@ namespace Kaos
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             var size = new Vector2(Screen.width, Screen.height) / scale;
 
-            if (Time.time < hurtUntil) Fill(new Rect(Vector2.zero, size), new Color(0.8f, 0f, 0f, (hurtUntil - Time.time) * 0.8f));
+            // darbe kenarlardan içeri kızarır, ortası açık kalır; can azken hafifçe atar
+            var az = Mathf.Clamp01(1f - player.Health.Current / (player.Health.Max * 0.35f)) * (0.32f + 0.12f * Mathf.Sin(Time.time * 5.5f));
+            var kan = Mathf.Max(Mathf.Clamp01((hurtUntil - Time.time) / 0.35f) * 0.85f, player.Health.IsDead ? 0f : az);
+            if (kan > 0.01f)
+            {
+                var eskiRenk = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, kan);
+                GUI.DrawTexture(new Rect(Vector2.zero, size), Kenar(), ScaleMode.StretchToFill, true);
+                GUI.color = eskiRenk;
+            }
             if (player.Health.IsDead)
             {
                 DrawDeath(size);
@@ -68,6 +77,21 @@ namespace Kaos
             Arayuz.Doldur(key, Arayuz.Vurgu, 7f);
             GUI.Label(key, "E", center);
             Label(prompt, key.xMax + 6f, size.y / 2f, false);
+        }
+
+        static Texture2D kenar;
+        static Texture2D Kenar()
+        {
+            if (kenar) return kenar;
+            kenar = new Texture2D(96, 54, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+            for (var y = 0; y < 54; y++)
+                for (var x = 0; x < 96; x++)
+                {
+                    float u = Mathf.Abs(x / 95f * 2f - 1f), v = Mathf.Abs(y / 53f * 2f - 1f), k = Mathf.Pow(Mathf.Pow(u, 3.2f) + Mathf.Pow(v, 3.2f), 1f / 3.2f) + (Mathf.PerlinNoise(x * 0.13f, y * 0.13f) - 0.5f) * 0.22f;
+                    kenar.SetPixel(x, y, new Color(0.42f, 0.015f, 0.01f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 1.12f, k))));
+                }
+            kenar.Apply();
+            return kenar;
         }
 
         void DrawDeath(Vector2 size)

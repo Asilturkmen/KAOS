@@ -38,20 +38,6 @@ namespace Kaos.Kopekler.Editor
         /// <summary>Tek başına gezen kara köpek: arabayı tutup havaya savurur.</summary>
         static readonly Vector3 KaraYuva = new(232f, 0f, 262f);
 
-        // renk, pürüzsüzlük, metal, ışıma
-        static readonly Dictionary<string, (Color renk, float puruzsuz, float metal, float isima)> Renkler = new()
-        {
-            ["KopekKurk"] = (new Color(0.71f, 0.61f, 0.46f), 0.16f, 0f, 0f),
-            ["KopekMaske"] = (new Color(0.12f, 0.105f, 0.10f), 0.25f, 0f, 0f),
-            ["KopekKrem"] = (new Color(0.87f, 0.81f, 0.70f), 0.16f, 0f, 0f),
-            ["KopekEt"] = (new Color(0.52f, 0.13f, 0.14f), 0.7f, 0f, 0f),
-            ["KopekDis"] = (new Color(0.88f, 0.82f, 0.68f), 0.65f, 0f, 0f),
-            ["KopekBurun"] = (new Color(0.05f, 0.05f, 0.055f), 0.8f, 0f, 0f),
-            ["KopekGoz"] = (new Color(1f, 0.42f, 0.05f), 0.8f, 0f, 1f),
-            ["KopekTasma"] = (new Color(0.30f, 0.29f, 0.28f), 0.5f, 0.7f, 0f),
-            ["KopekMetal"] = (new Color(0.68f, 0.68f, 0.7f), 0.7f, 0.85f, 0f),
-        };
-
         [MenuItem("KAOS/Köpekleri Kur")] public static void Menu() => Debug.Log(Kur());
 
         public static string Kur()
@@ -70,8 +56,7 @@ namespace Kaos.Kopekler.Editor
                 im.importBlendShapes = false;
                 im.SaveAndReimport();
             }
-            var adlar = Renkler.Keys.ToArray();
-            var malzeme = Malzeme(adlar);
+            var malzeme = Malzeme();
 
             var kok = new GameObject("Kopek");
             var model = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(fbx), kok.transform);
@@ -81,7 +66,7 @@ namespace Kaos.Kopekler.Editor
             var ciz = model.GetComponentsInChildren<SkinnedMeshRenderer>(true).ToDictionary(r => r.name);
             foreach (var r in ciz.Values)
             {
-                r.sharedMesh = TekMalzeme(r.sharedMesh, r.sharedMaterials.Select(m => System.Array.IndexOf(adlar, m.name.Split(' ')[0])).ToArray(), adlar.Length);
+                r.sharedMesh = TekMalzeme(r.sharedMesh);
                 r.sharedMaterials = new[] { malzeme };
                 r.updateWhenOffscreen = false;
                 r.quality = r.name == "KopekUzak" ? SkinQuality.Bone2 : SkinQuality.Bone4;
@@ -89,7 +74,7 @@ namespace Kaos.Kopekler.Editor
             }
             ciz["KopekUzak"].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var lod = kok.AddComponent<LODGroup>();
-            lod.SetLODs(new[] { new LOD(0.09f, new Renderer[] { ciz["KopekGovde"] }), new LOD(0.007f, new Renderer[] { ciz["KopekUzak"] }) });
+            lod.SetLODs(new[] { new LOD(0.09f, new Renderer[] { ciz["KopekGovde"] }), new LOD(0.032f, new Renderer[] { ciz["KopekOrta"] }), new LOD(0.007f, new Renderer[] { ciz["KopekUzak"] }) });
             lod.RecalculateBounds();
 
             var can = kok.AddComponent<Health>();
@@ -164,6 +149,8 @@ namespace Kaos.Kopekler.Editor
             var yol = K + "Materials/KopekKara.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(yol);
             if (m == null) AssetDatabase.CreateAsset(m = new Material(AssetDatabase.LoadAssetAtPath<Material>(K + "Materials/Kopek.mat")), yol);
+            m.CopyPropertiesFromMaterial(AssetDatabase.LoadAssetAtPath<Material>(K + "Materials/Kopek.mat"));
+            m.EnableKeyword("_EMISSION");
             m.SetColor("_BaseColor", new Color(0.13f, 0.13f, 0.15f));
             m.SetColor("_EmissionColor", new Color(3.2f, 0.7f, 0.5f));   // gözler kor gibi
             EditorUtility.SetDirty(m);
@@ -222,85 +209,67 @@ namespace Kaos.Kopekler.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>Alt mesh'leri birleştirir, her üçgenin rengini paletteki karesine bağlar.</summary>
-        static Mesh TekMalzeme(Mesh asil, int[] renk, int say)
+        /// <summary>Üç seviye de aynı atlası kullanır. FBX üzerindeki UV'ler ve deri ağırlıkları korunur.</summary>
+        static Mesh TekMalzeme(Mesh asil)
         {
-            var yer = asil.vertices;
-            var normal = asil.normals;
-            var agirlik = asil.boneWeights;
-            var yy = new List<Vector3>();
-            var nn = new List<Vector3>();
-            var bb = new List<BoneWeight>();
-            var uv = new List<Vector2>();
-            var uc = new List<int>();
-            for (var s = 0; s < asil.subMeshCount; s++)
-            {
-                var es = new Dictionary<int, int>();
-                foreach (var i in asil.GetTriangles(s))
-                {
-                    if (!es.TryGetValue(i, out var j))
-                    {
-                        es[i] = j = yy.Count;
-                        yy.Add(yer[i]);
-                        nn.Add(normal[i]);
-                        bb.Add(agirlik[i]);
-                        uv.Add(new Vector2((renk[s] + 0.5f) / say, 0.5f));
-                    }
-                    uc.Add(j);
-                }
-            }
             var yol = K + "Meshes/" + asil.name + ".asset";
             var m = AssetDatabase.LoadAssetAtPath<Mesh>(yol);
             var yeni = m == null;
             if (yeni) m = new Mesh();
             m.Clear();
             m.name = asil.name;
-            m.SetVertices(yy);
-            m.SetNormals(nn);
-            m.SetUVs(0, uv);
-            m.SetTriangles(uc, 0);
-            m.boneWeights = bb.ToArray();
+            m.vertices = asil.vertices;
+            m.normals = asil.normals;
+            m.uv = asil.uv;
+            m.triangles = asil.triangles;
+            m.boneWeights = asil.boneWeights;
             m.bindposes = asil.bindposes;
+            m.RecalculateTangents();
             m.RecalculateBounds();
             if (yeni) AssetDatabase.CreateAsset(m, yol);
             else EditorUtility.SetDirty(m);
             return m;
         }
 
-        static Material Malzeme(string[] adlar)
+        // ArtSource/yasam/atlas.py dokuları FBX ile birlikte üretir.
+        static Texture2D Doku(string ad, bool srgb, bool normal = false)
         {
-            Texture2D Doku(string ad, System.Func<string, Color> renk, bool srgb)
+            var yol = K + "Textures/" + ad + ".png";
+            var im = (TextureImporter)AssetImporter.GetAtPath(yol);
+            var tur = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            if (im.textureType != tur || im.sRGBTexture != srgb || im.filterMode != FilterMode.Trilinear ||
+                !im.mipmapEnabled || im.wrapMode != TextureWrapMode.Clamp || im.maxTextureSize != 2048 ||
+                im.textureCompression != TextureImporterCompression.Compressed ||
+                im.alphaSource != TextureImporterAlphaSource.FromInput)
             {
-                var t = new Texture2D(adlar.Length * 4, 4, TextureFormat.RGBA32, false);
-                for (var x = 0; x < t.width; x++) for (var y = 0; y < 4; y++) t.SetPixel(x, y, renk(adlar[x / 4]));
-                var yol = K + "Textures/" + ad + ".png";
-                File.WriteAllBytes(yol, t.EncodeToPNG());
-                Object.DestroyImmediate(t);
-                AssetDatabase.ImportAsset(yol, ImportAssetOptions.ForceSynchronousImport);
-                var im = (TextureImporter)AssetImporter.GetAtPath(yol);
-                if (im.filterMode != FilterMode.Point || im.sRGBTexture != srgb)
-                {
-                    im.sRGBTexture = srgb;
-                    im.filterMode = FilterMode.Point;
-                    im.mipmapEnabled = false;
-                    im.textureCompression = TextureImporterCompression.Uncompressed;
-                    im.alphaSource = TextureImporterAlphaSource.FromInput;
-                    im.npotScale = TextureImporterNPOTScale.None;
-                    im.SaveAndReimport();
-                }
-                return AssetDatabase.LoadAssetAtPath<Texture2D>(yol);
+                im.textureType = tur;
+                im.sRGBTexture = srgb;
+                im.filterMode = FilterMode.Trilinear;
+                im.mipmapEnabled = true;
+                im.wrapMode = TextureWrapMode.Clamp;
+                im.maxTextureSize = 2048;
+                im.textureCompression = TextureImporterCompression.Compressed;
+                im.alphaSource = TextureImporterAlphaSource.FromInput;
+                im.SaveAndReimport();
             }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(yol);
+        }
+
+        static Material Malzeme()
+        {
             var dosya = K + "Materials/Kopek.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(dosya);
             if (m == null) AssetDatabase.CreateAsset(m = new Material(Shader.Find("Universal Render Pipeline/Lit")), dosya);
-            m.SetTexture("_BaseMap", Doku("KopekRenk", a => Renkler[a].renk, true));
-            m.SetTexture("_MetallicGlossMap", Doku("KopekParlak", a => new Color(Renkler[a].metal, 0f, 0f, Renkler[a].puruzsuz), false));
+            m.SetTexture("_BaseMap", Doku("KopekRenk", true));
+            m.SetTexture("_MetallicGlossMap", Doku("KopekParlak", false));
             m.EnableKeyword("_METALLICSPECGLOSSMAP");
             m.SetFloat("_Smoothness", 1f);
-            m.SetTexture("_EmissionMap", Doku("KopekIsik", a => Renkler[a].renk * Renkler[a].isima, true));
-            m.SetColor("_EmissionColor", Color.white * 1.6f);
+            m.SetTexture("_BumpMap", Doku("KopekNormal", false, true));
+            m.EnableKeyword("_NORMALMAP");
+            m.SetTexture("_EmissionMap", Doku("KopekIsik", true));
+            m.SetColor("_EmissionColor", Color.black);
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-            m.EnableKeyword("_EMISSION");
+            m.DisableKeyword("_EMISSION");
             EditorUtility.SetDirty(m);
             return m;
         }
