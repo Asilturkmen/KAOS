@@ -29,6 +29,7 @@ public static class Kare
         ("19-gunbatimi",     560, -150, 1.7f, 236, -6, 18.9f, 70),
         ("20-kafe-ici",      0, 0, 1.9f, 50, 6, 11, 70),
         ("21-cadde-boyu",    775, -165, 1.7f, 158, 0, 10.5f, 65),
+        ("23-gunese",        540, -235, 1.7f, 143, -38, 12, 70),
         ("22-kafe-onu",      -14, 16, 1.7f, 135, 0, 9.5f, 65),
     };
     public static async Task<string> Cek(string cikti, string suzgec)

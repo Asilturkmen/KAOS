@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3253371210626281893
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1125460942742430143}
+  - component: {fileID: 3124105656323064029}
+  m_Layer: 0
+  m_Name: Yasam
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1125460942742430143
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3253371210626281893}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3124105656323064029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3253371210626281893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91fb5bd923142074d87129d40554c786, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Yasam.Yayalar
+  yedek: {fileID: 6303802663954541366, guid: af1b4ebe9eed8204989983bf8c04320c, type: 3}
+  oturma: {fileID: 7400000, guid: e8af5e5eb341fd84589fc1c043001a0d, type: 2}
+  oturmaKonusma: {fileID: 7400000, guid: c77be74d12be223439f486c97675572f, type: 2}
+  konusma: {fileID: 7400000, guid: 4a63ab4ab30750047a6e65a028f6eaec, type: 2}
+  kolBagli: {fileID: 7400000, guid: 2a2dbdeadb113f7489a338789501adb9, type: 2}
+  sayi: 18
+  hafifSayi: 7

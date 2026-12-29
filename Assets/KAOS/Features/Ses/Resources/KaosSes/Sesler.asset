@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 265bea4e60d535f4eb493e5d3cd8970b, type: 3}
+  m_Name: Sesler
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Ses.SesKutuphanesi
+  mikser: {fileID: 24100000, guid: 8f22b041925ff41429d979b1be8aaf1a, type: 2}
+  oyuncu: {fileID: 5216173247668814005, guid: 8f22b041925ff41429d979b1be8aaf1a, type: 2}
+  silah: {fileID: 2726647870688600982, guid: 8f22b041925ff41429d979b1be8aaf1a, type: 2}
+  arac: {fileID: -5547282385517564644, guid: 8f22b041925ff41429d979b1be8aaf1a, type: 2}
+  dunya: {fileID: 2221323181668455739, guid: 8f22b041925ff41429d979b1be8aaf1a, type: 2}
+  muzik: {fileID: 3395325041964738348, guid: 8f22b041925ff41429d979b1be8aaf1a, type: 2}
+  ortam: {fileID: 3283184073661581896, guid: 8f22b041925ff41429d979b1be8aaf1a, type: 2}
+  arayuz: {fileID: -8917291387152152217, guid: 8f22b041925ff41429d979b1be8aaf1a, type: 2}
+  adimlar:
+  - ad: cim
+    yuru: []
+    kos: []
+    inis: []
+  - ad: toprak
+    yuru: []
+    kos: []
+    inis: []
+  - ad: parke
+    yuru: []
+    kos: []
+    inis: []
+  - ad: asfalt
+    yuru: []
+    kos: []
+    inis: []
+  - ad: kort
+    yuru: []
+    kos: []
+    inis: []
+  - ad: kum
+    yuru: []
+    kos: []
+    inis: []
+  - ad: ahsap
+    yuru: []
+    kos: []
+    inis: []
+  - ad: karo
+    yuru: []
+    kos: []
+    inis: []
+  - ad: metal
+    yuru: []
+    kos: []
+    inis: []
+  - ad: hali
+    yuru: []
+    kos: []
+    inis: []
+  isabetler:
+  - ad: beton
+    klipler: []
+  - ad: metal
+    klipler: []
+  - ad: toprak
+    klipler: []
+  - ad: ahsap
+    klipler: []
+  - ad: cam
+    klipler: []
+  - ad: et
+    klipler: []
+  kayma: []
+  gunduz: {fileID: 0}
+  agaclik: {fileID: 0}
+  ruzgar: {fileID: 0}
+  yuksek: {fileID: 0}
+  gece: {fileID: 0}
+  sehir: {fileID: 0}
+  icMekan: {fileID: 0}
+  su: {fileID: 0}
+  kuslar: []
+  geceleyin: []
+  bocekler: []
+  yapraklar: []
+  kopekler: []
+  ustune: {fileID: 0}
+  tik: {fileID: 0}
+  geri: {fileID: 0}
+  ac: {fileID: 0}
+  bildirim: {fileID: 0}
+  menuMuzigi: {fileID: 0}

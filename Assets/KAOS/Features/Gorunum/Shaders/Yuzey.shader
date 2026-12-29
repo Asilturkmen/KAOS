@@ -5,7 +5,7 @@ Shader "Kaos/Yuzey"
     Properties
     {
         [MainTexture] _BaseMap("Doku", 2D) = "white" {} [MainColor] _BaseColor("Renk", Color) = (1,1,1,1)
-        [Normal] _BumpMap("Kabartma", 2D) = "bump" {} _BumpScale("Kabartma gucu", Float) = 1
+        _BumpMap("Kabartma (RG egim, B puruz; dogrusal)", 2D) = "gray" {} _BumpScale("Kabartma gucu", Float) = 1
         _Smoothness("Parlaklik", Range(0,1)) = .2 _Metallic("Metal", Range(0,1)) = 0
         _Tur("Tur", Float) = 0 _Eskime("Eskime", Range(0,2)) = 1
     }
@@ -49,8 +49,11 @@ Shader "Kaos/Yuzey"
                 }
                 half isikli = dot(a, half3(.3h, .59h, .11h));
                 float3 dx = ddx(i.ws), dy = ddy(i.ws); float2 ux = ddx(u), uy = ddy(u); float3 cx = cross(dy, n0), cy = cross(n0, dx), T = cx * ux.x + cy * uy.x, B = cx * ux.y + cy * uy.y; float m = max(dot(T, T), dot(B, B));
-                if (m > 1e-12 && _BumpScale > .001) { half3 t = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, u), _BumpScale); float s = rsqrt(m); n = normalize(T * s * t.x + B * s * t.y + n0 * t.z); }
+                half puruz = .5h; half3 nr = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, u).rgb;
+                if (tur == 1) { float2 u2 = float2(u.x * .43 - u.y * .31, u.x * .31 + u.y * .43) + .5; nr = lerp(nr, SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, u2).rgb, smoothstep(.35h, .65h, orta.r)); }
+                puruz = nr.b; if (m > 1e-12 && _BumpScale > .001) { half2 t = (nr.rg * 2 - 1) * _BumpScale; float s = rsqrt(m); n = normalize(T * s * t.x + B * s * t.y + n0); }
                 a *= _BaseColor.rgb;
+                parlak = saturate(parlak + (.62h - puruz) * .75h);   // taranmış pürüz parlaklığı noktadan noktaya değiştirir
                 half yakin = saturate(1.4 - length(i.ws - _WorldSpaceCameraPos) * .018);
                 if (tur == 1)
                 {

@@ -15,6 +15,18 @@ namespace Kaos
         public static GUIStyle AltBaslik { get; private set; }
         public static GUIStyle Kucuk { get; private set; }
 
+        /// <summary>Fare yeni bir menü düğmesinin üstüne geldi. Ses okuyunca indirir.</summary>
+        public static bool UstuneGelindi { get; set; }
+        static string ustundeki;
+
+        /// <summary>Düğme çizilirken çağrılır: fare üstüne ilk geldiğinde UstuneGelindi olur.</summary>
+        public static void Izle(Rect r, string ad)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (r.Contains(Event.current.mousePosition)) { if (ustundeki != ad) { ustundeki = ad; UstuneGelindi = true; } }
+            else if (ustundeki == ad) ustundeki = null;
+        }
+
         static Font font;
         static Texture2D dugme;
 

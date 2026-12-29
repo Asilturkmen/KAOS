@@ -27,16 +27,32 @@ Material:
         m_Texture: {fileID: 2800000, guid: f7f5d8f3712996741ade3ee5e2baecd2, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _AN:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _B:
         m_Texture: {fileID: 2800000, guid: 4440d4124e0065240994d65d1b35647e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BN:
+        m_Texture: {fileID: 2800000, guid: 7cff3b33a30a30c489e541d0c05fb130, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _C:
         m_Texture: {fileID: 2800000, guid: e3ea80be90127164c95a06312a2a1b87, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _CN:
+        m_Texture: {fileID: 2800000, guid: 52482ad220d86e545a66949cab8f122e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _D:
         m_Texture: {fileID: 2800000, guid: 5079c1fe8e357e842a58e4ae232133b5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DN:
+        m_Texture: {fileID: 2800000, guid: f9d27c82137b01c41b23c802cecbedff, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Kontrol:

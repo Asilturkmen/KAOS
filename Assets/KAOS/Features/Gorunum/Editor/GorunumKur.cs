@@ -19,6 +19,7 @@ namespace Kaos.Gorunum.EditorTools
 
         public static string Kur()
         {
+            Kampus.Editor.KampusKur.Dokular();
             Dokular();
             Bulut3B();
             var hava = Malzeme("Hava", "Hidden/Kaos/Hava");
@@ -120,7 +121,7 @@ namespace Kaos.Gorunum.EditorTools
             var t = Bilesen<Tonemapping>(p); t.mode.Override(TonemappingMode.AgX); t.agxContrast.Override(1.24f);
             var c = Bilesen<ColorAdjustments>(p); c.postExposure.Override(.16f); c.contrast.Override(9f); c.saturation.Override(16f); c.colorFilter.Override(Color.white); c.hueShift.Override(0);
             var s = Bilesen<SplitToning>(p); s.shadows.Override(new Color(.44f, .49f, .57f)); s.highlights.Override(new Color(.56f, .51f, .45f)); s.balance.Override(-8f);
-            var b = Bilesen<Bloom>(p); b.threshold.Override(1.15f); b.intensity.Override(.38f); b.scatter.Override(.68f); b.highQualityFiltering.Override(true);
+            var b = Bilesen<Bloom>(p); b.threshold.Override(1.35f); b.intensity.Override(.20f); b.scatter.Override(.60f); b.clamp.Override(12f); b.highQualityFiltering.Override(true);
             var v = Bilesen<Vignette>(p); v.intensity.Override(.20f); v.smoothness.Override(.45f);
             EditorUtility.SetDirty(p);
         }
@@ -193,9 +194,18 @@ namespace Kaos.Gorunum.EditorTools
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g));
                 if (!Tablo.TryGetValue(m.name, out var d)) continue;
-                m.shader = s; m.shaderKeywords = System.Array.Empty<string>(); m.SetFloat("_Tur", d.tur); m.SetFloat("_Eskime", d.eskime); if (d.parlak >= 0) m.SetFloat("_Smoothness", d.parlak); if (boya.TryGetValue(m.name, out var r)) m.SetColor("_BaseColor", r); m.enableInstancing = true;
+                m.shader = s; m.shaderKeywords = System.Array.Empty<string>(); m.SetFloat("_Tur", d.tur);
+                var nr = m.GetTexture("_BaseMap") is { } b ? AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/KAOS/Features/Kampus/Textures/" + b.name + "_NR.jpg") : null; m.SetTexture("_BumpMap", nr); m.SetFloat("_BumpScale", nr ? 1f : 0f); m.SetFloat("_Eskime", d.eskime); if (d.parlak >= 0) m.SetFloat("_Smoothness", d.parlak); if (boya.TryGetValue(m.name, out var r)) m.SetColor("_BaseColor", r); m.enableInstancing = true;
                 EditorUtility.SetDirty(m); n++;
             }
+            // toprağın ve ağaç kabuğunun kabartması
+            Texture2D T(string ad) => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/KAOS/Features/Kampus/Textures/" + ad + ".jpg");
+            foreach (var y in new[] { "Kampus/Materials/Zemin", "Kampus/Materials/ZeminDis", "SalamisYolu/Materials/KuruOt" })
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/KAOS/Features/" + y + ".mat"); if (!m) continue;
+                foreach (var (p, t) in new[] { ("_AN", "Cim"), ("_BN", "KuruOt"), ("_CN", "KirmiziToprak"), ("_DN", "AcikToprak") }) m.SetTexture(p, T(t + "_NR")); EditorUtility.SetDirty(m);
+            }
+            foreach (var ad in new[] { "Kabuk", "PalmiyeGovde" }) { var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/KAOS/Features/Kampus/Materials/" + ad + ".mat"); if (!m) continue; m.SetTexture("_NR", T(ad + "_NR")); m.SetFloat("_Kabartma", 1.1f); EditorUtility.SetDirty(m); }
             return n;
         }
     }

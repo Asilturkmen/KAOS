@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace Kaos
 {
+    public enum AdimTuru { Yuru, Kos, Inis, Kay }
+
     /// <summary>Oyuncunun sesleri. Dışarıdan: KaosPlayer.Local.Sounds.Play(clip)</summary>
     [RequireComponent(typeof(AudioSource))]
     public class PlayerSounds : MonoBehaviour
@@ -10,6 +12,11 @@ namespace Kaos
         [SerializeField] AudioClip slide;
         [SerializeField] AudioClip land;
         [SerializeField] AudioClip hit;
+
+        /// <summary>Basılan yüzeye göre adım sesi. Features/Ses doldurur; boşsa ya da null dönerse eldeki tek ses çalar.</summary>
+        public static System.Func<Vector3, AdimTuru, AudioClip> AdimSec;
+        /// <summary>Sesin mikserdeki grubu.</summary>
+        public static System.Func<AudioClip, UnityEngine.Audio.AudioMixerGroup> GrupSec;
 
         // Perde kaynağın tamamını değiştirir: her ses sıradaki kaynaktan çalar ki süren silah yankısı bozulmasın
         readonly AudioSource[] voices = new AudioSource[12];
@@ -24,10 +31,16 @@ namespace Kaos
                 (v.playOnAwake, v.volume, v.spatialBlend, v.priority, v.outputAudioMixerGroup) = (false, source.volume, source.spatialBlend, source.priority, source.outputAudioMixerGroup);
             }
             var motor = GetComponent<PlayerMotor>();
-            motor.SlideStarted += () => Play(slide, 0.5f, 0.05f);
-            motor.Landed += fallSpeed => { if (fallSpeed > 4f) Play(land, Mathf.Clamp01(fallSpeed / 20f), 0.08f); };
-            motor.Stepped += () => Play(step, 0.28f * Mathf.Clamp01(motor.Speed / motor.RunSpeed), 0.1f);
+            motor.SlideStarted += () => Play(Adim(AdimTuru.Kay, slide), 0.5f, 0.05f);
+            motor.Landed += fallSpeed => { if (fallSpeed > 4f) Play(Adim(AdimTuru.Inis, land), Mathf.Clamp01(fallSpeed / 20f), 0.08f); };
+            motor.Stepped += () => Play(Adim(motor.Speed > 6f ? AdimTuru.Kos : AdimTuru.Yuru, step), 0.34f * Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(motor.Speed / motor.RunSpeed)), 0.07f);
             GetComponent<PlayerWeapons>().HitConfirmed += killed => Play(hit, killed ? 0.8f : 0.45f);
+        }
+
+        AudioClip Adim(AdimTuru tur, AudioClip yedek)
+        {
+            var c = AdimSec?.Invoke(transform.position, tur);
+            return c ? c : yedek;
         }
 
         public void Play(AudioClip clip, float volume = 1f, float pitchVariation = 0f)
@@ -35,6 +48,8 @@ namespace Kaos
             if (clip == null) return;
             var source = voices[next];
             next = (next + 1) % voices.Length;
+            var grup = GrupSec?.Invoke(clip);
+            if (grup) source.outputAudioMixerGroup = grup;
             source.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
             source.PlayOneShot(clip, volume);
         }

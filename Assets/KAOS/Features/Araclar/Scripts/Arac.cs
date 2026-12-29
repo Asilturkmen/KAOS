@@ -109,7 +109,8 @@ namespace Kaos.Araclar
             TryGetComponent(out hasar);
             kapiAcisi = new float[kapilar.Length];
             foreach (var k in kapilar) if (k.ayna != null) k.aynaYeri = k.ayna.localPosition;
-            Can.Died += Patla;
+            Can.Damaged += (m, _) => sonHasar = m;
+            Can.Died += Tutus;
             farIsigi.SetActive(false);
             stopIsigi.SetActive(false);
         }
@@ -126,6 +127,7 @@ namespace Kaos.Araclar
                 for (var i = 0; i < m.Length; i++) if (m[i].name.StartsWith("Boya")) m[i] = boya;
                 r.sharedMaterials = m;
             }
+            Yaniyor = false;
             Calindi = Yandi = Farlar = KornaCaliyor = MotorAcik = kapiAcik = false;
             AlarmBitis = 0f;
             farIsigi.SetActive(false);
@@ -348,9 +350,33 @@ namespace Kaos.Araclar
             Can.TakeDamage(Can.Max * pay, kaynak);
         }
 
+        const float YanmaSuresi = 4.5f;
+        float sonHasar;
+
+        /// <summary>Canı bitti, alev aldı ama henüz patlamadı.</summary>
+        public bool Yaniyor { get; private set; }
+        /// <summary>Patlamaya kalan süre (sn), yalnızca yanarken.</summary>
+        public float PatlamayaKalan => Mathf.Max(0f, patlamaAni - Time.time);
+        float patlamaAni;
+
+        /// <summary>Can bitince araç önce alev alır: içindeki atlayabilsin, yanındaki kaçabilsin. Roket ve bomba gibi tek büyük darbede hemen patlar.</summary>
+        void Tutus()
+        {
+            if (Yandi || Yaniyor) return;
+            if (sonHasar > Can.Max * 0.4f) { Patla(); return; }
+            Yaniyor = true;
+            patlamaAni = Time.time + YanmaSuresi;
+            Fizik.MotorSagligi = 0.2f;
+            AracDunya.Instance.Efekt.Izle(this);
+            CancelInvoke(nameof(Patla));
+            Invoke(nameof(Patla), YanmaSuresi);
+        }
+
         void Patla()
         {
             if (Yandi) return;
+            CancelInvoke(nameof(Patla));
+            Yaniyor = false;
             Yandi = true;
             var icinde = Surulen == this;
             if (icinde)

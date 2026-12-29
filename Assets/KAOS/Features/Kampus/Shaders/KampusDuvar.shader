@@ -49,7 +49,7 @@ Shader "Kaos/KampusDuvar"
                 half t = 1 + (s.b - .5h) * .20h * g; t *= 1 - .13h * g * saturate((iri - .38h) * 2.2h); t *= lerp(1, lerp(.86h, 1.07h, buyuk), g);
                 if (dik)
                 {
-                    t *= 1 - .27h * g * saturate((iz - .44h) * 3.0h) * (.45h + .55h * buyuk);   // yağmur izi
+                    t *= 1 - .20h * g * saturate((iz - .44h) * 3.0h) * (.45h + .55h * buyuk);   // yağmur izi
                     half sicra = saturate(1 - yuk / (.55 + iri * 1.5)), nem = saturate(1 - yuk / 3.2); a = lerp(a, a * half3(.60h, .53h, .43h), sicra * (.35h + iri * .75h) * g); a *= 1 - .10h * nem * g;
                     // kat derzi ve genleşme derzi: geniş duvara ölçek verir. Uzakta incelip kaybolur, titremez.
                     float ky = abs(frac((yuk - .42) / 3.3) - .5) * 3.3 - (1.65 - .016), kx = abs(frac(m.x / 6.4) - .5) * 6.4 - (3.2 - .014); float2 en = max(fwidth(m) * .75, .004);

@@ -27,7 +27,7 @@ namespace Kaos
                 }
 
                 Owner.Fx.Tracer(muzzle.position, hit.point);
-                Owner.Fx.Impact(hit.point, hit.normal);
+                Owner.Fx.Impact(hit.point, hit.normal, 8, hit.collider, direction);
                 if (hit.rigidbody != null) hit.rigidbody.AddForceAtPosition(direction * hitForce, hit.point, ForceMode.Impulse);
 
                 var health = hit.collider.GetComponentInParent<Health>();

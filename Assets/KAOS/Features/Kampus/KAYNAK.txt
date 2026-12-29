@@ -20,3 +20,7 @@ https://www.openstreetmap.org/copyright
 YayaGecitleri.csv içindeki CMPE satırı özel oyun yerleşimidir. Kaynakları ve
 yaklaşık ölçüleri ArtSource/kampus/KAYNAK.txt ve BENIOKU.md açıklar.
 Yeni modelin tamamı KAOS betikleri ve malzemeleriyle üretildi.
+
+Taranmış yüzeyler (Textures/*.jpg), hepsi CC0 1.0. ArtSource/gorsel/dokular.py indirir, rengini kampüse uydurur ve <Ad>_NR içine kabartma ile pürüzü paketler.
+Poly Haven (https://polyhaven.com/a/<ad>): asphalt_02 (Asfalt), concrete_floor_worn_001 (DuzCati, Parke ve ParkeNotr taş yüzü), clay_roof_tiles (KoyuKiremitCati), dirt (KirmiziToprak), sandy_gravel_02 (Kum), bark_brown_02 (Kabuk), palm_tree_bark (PalmiyeGovde), red_brick (Tugla)
+ambientCG (https://ambientcg.com/view?id=<ad>): PavingStones128 (TasDoseme), RoofingTiles014A (KiremitCati), PaintedPlaster017 (Siva), Grass004 (Cim), Ground037 (KuruOt), Ground106 (AcikToprak)

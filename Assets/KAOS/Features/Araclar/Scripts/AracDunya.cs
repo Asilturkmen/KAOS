@@ -270,7 +270,7 @@ namespace Kaos.Araclar
                     if (Time.time > yananlar[a] + (u > 900f ? 15f : 60f)) Kaldir(a);
                     continue;
                 }
-                if (a.Can.Current < a.Can.Max * 0.45f) efekt.Izle(a);
+                if (a.Can.Current < a.Can.Max * 0.6f) efekt.Izle(a);
                 var yerinde = !a.Calindi && (a.transform.position - p.yer).sqrMagnitude < 0.25f;
                 if (yerinde) { if (u > uzaklik * uzaklik) Kaldir(a); continue; }
                 serbest++;

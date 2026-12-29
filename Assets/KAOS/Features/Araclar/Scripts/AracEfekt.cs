@@ -15,7 +15,8 @@ namespace Kaos.Araclar
         readonly List<Arac> hasarli = new();
         Arac sonArac;
         float dumanSaati;
-        float parlamaBitis;
+        float parlamaBitis, yanginGucu;
+        bool yanginIsigi;
 
         void Awake()
         {
@@ -47,18 +48,36 @@ namespace Kaos.Araclar
                     if (tik && kayiyor && t.kayma > 3f) Puskurt(duman, t.temas + Vector3.up * 0.15f, hiz * 0.18f + Vector3.up * 0.5f + Random.insideUnitSphere * 0.5f, Random.Range(0.7f, 1.2f), new Color(0.86f, 0.86f, 0.88f, Mathf.Clamp01(t.kayma / 14f) * 0.5f), 1.1f);
                 }
             }
-            if (parlama.enabled) { parlama.intensity = Mathf.Max(0f, parlamaBitis - Time.time) * 900f; if (Time.time > parlamaBitis) parlama.enabled = false; }
+            if (parlama.enabled) { parlama.intensity = yanginIsigi ? yanginGucu : Mathf.Max(0f, parlamaBitis - Time.time) * 900f; if (Time.time > parlamaBitis) parlama.enabled = yanginIsigi = false; }
             if (!tik) return;
             for (var i = hasarli.Count - 1; i >= 0; i--)
             {
                 var h = hasarli[i];
-                if (h == null || !h.gameObject.activeInHierarchy || h.Can.Current > h.Can.Max * 0.45f) { hasarli.RemoveAt(i); continue; }
+                if (h == null || !h.gameObject.activeInHierarchy || h.Yandi || h.Can.Current > h.Can.Max * 0.6f) { hasarli.RemoveAt(i); continue; }
                 var oran = h.Can.Current / h.Can.Max;
+                if (h.Yaniyor)
+                {
+                    // alev kaputtan başlar, süre bittikçe gövdeyi sarar
+                    var sar = 1f - h.PatlamayaKalan / 4.5f; var tk = h.Fizik.Tekerler; var yuk = h.Goz.localPosition.y;
+                    for (var j = 0; j < 2 + (int)(sar * 5f); j++)
+                    {
+                        var yk = h.transform.TransformPoint(tk[0].nokta.x * Random.Range(-1f, 1f), yuk * Random.Range(0.3f, 0.85f), Mathf.Lerp(tk[0].nokta.z, tk[^1].nokta.z, Random.value * sar));
+                        Puskurt(alev, yk, Vector3.up * Random.Range(1.6f, 3.4f) + h.Fizik.Govde.linearVelocity * 0.7f + Random.insideUnitSphere * 0.7f, Random.Range(0.6f, 1.2f + sar), Color.white, Random.Range(0.4f, 0.75f));
+                    }
+                    Puskurt(duman, h.transform.TransformPoint(0f, yuk * 1.1f, tk[0].nokta.z * 0.7f), Vector3.up * 3.2f + Random.insideUnitSphere * 0.6f, Random.Range(1.2f, 2.2f), new Color(0.06f, 0.055f, 0.05f, 0.72f), 3.4f);
+                    if (!parlama.enabled || yanginIsigi)
+                    {
+                        yanginIsigi = true; parlama.enabled = true; parlamaBitis = Time.time + 0.1f;
+                        parlama.transform.position = h.transform.position + Vector3.up * 2f;
+                        yanginGucu = Random.Range(45f, 85f) * (0.5f + sar);
+                    }
+                    continue;
+                }
                 if (Random.value > 0.55f) continue;
                 var kaput = h.transform.TransformPoint(h.Fizik.Tekerler[0].nokta.x * Random.Range(-0.5f, 0.5f), h.Goz.localPosition.y * 0.78f, h.Fizik.Tekerler[0].nokta.z);
-                var ton = Mathf.Lerp(0.05f, 0.6f, oran / 0.45f);
+                var ton = Mathf.Lerp(0.05f, 0.8f, oran / 0.6f);
                 Puskurt(duman, kaput, Vector3.up * 1.7f + h.Fizik.Govde.linearVelocity * 0.3f + Random.insideUnitSphere * 0.4f, Random.Range(0.6f, 1.1f), new Color(ton, ton, ton, 0.55f), 2f);
-                if (oran < 0.2f) Puskurt(alev, kaput, Vector3.up * 1.6f + h.Fizik.Govde.linearVelocity * 0.6f + Random.insideUnitSphere * 0.5f, Random.Range(0.5f, 1f), Color.white, 0.5f);
+                if (oran < 0.25f) Puskurt(alev, kaput, Vector3.up * 1.6f + h.Fizik.Govde.linearVelocity * 0.6f + Random.insideUnitSphere * 0.5f, Random.Range(0.5f, 1f), Color.white, 0.5f);
             }
         }
 
@@ -78,6 +97,10 @@ namespace Kaos.Araclar
         {
             for (var i = 0; i < 34; i++) Puskurt(alev, yer + Random.insideUnitSphere * boy * 0.4f, Random.onUnitSphere * Random.Range(2f, 9f) + Vector3.up * 3f, Random.Range(1.4f, 3.2f), Color.white, 0.6f);
             for (var i = 0; i < 26; i++) Puskurt(duman, yer + Random.insideUnitSphere * boy * 0.5f, Random.onUnitSphere * Random.Range(1f, 5f) + Vector3.up * 4f, Random.Range(2f, 4.2f), new Color(0.09f, 0.08f, 0.08f, 0.8f), 3f);
+            for (var i = 0; i < 22; i++) Puskurt(alev, yer, Random.onUnitSphere * Random.Range(9f, 19f) + Vector3.up * 5f, Random.Range(0.25f, 0.6f), new Color(1f, 0.85f, 0.6f), 0.9f);   // saçılan kor
+            for (var i = 0; i < 14; i++) Puskurt(duman, yer + Vector3.up * i * 0.5f, Vector3.up * Random.Range(3f, 7f) + Random.insideUnitSphere, Random.Range(2.6f, 4.6f), new Color(0.05f, 0.045f, 0.045f, 0.85f), Random.Range(4f, 6f));   // yükselen sütun
+            if (Gorunum.KursunIzleri.Ornek && Physics.Raycast(yer, Vector3.down, out var z, 4f, ~0, QueryTriggerInteraction.Ignore) && !z.rigidbody) Gorunum.KursunIzleri.Ornek.Koy(Gorunum.IzTuru.Yanik, z.point, z.normal, boy * 3.2f);
+            yanginIsigi = false;
             parlama.transform.position = yer + Vector3.up * 2f;
             parlama.enabled = true;
             parlamaBitis = Time.time + 0.35f;

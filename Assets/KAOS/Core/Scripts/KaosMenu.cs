@@ -122,6 +122,7 @@ namespace Kaos
         static void SayfaDugmesi(string ad)
         {
             var r = GUILayoutUtility.GetRect(new GUIContent(ad), Arayuz.MenuDugmesi);
+            Arayuz.Izle(r, ad);
             if (GUI.Button(r, ad, Arayuz.MenuDugmesi)) { sayfa = sayfa == ad ? null : ad; kaydirma = default; }
             if (sayfa == ad) Arayuz.Doldur(new Rect(r.x, r.y + 8f, 5f, r.height - 16f), Arayuz.Vurgu, 2f);
         }

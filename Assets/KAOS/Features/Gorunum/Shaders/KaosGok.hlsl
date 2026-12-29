@@ -9,7 +9,7 @@ float3 KaosGokRengi(float3 d)
     float yan = dot(normalize(d.xz + 1e-5), normalize(gun.xz + 1e-5)) * .5 + .5, alcak = exp(-abs(d.y) * 5.5);
     r += _KaosGokAlaca.rgb * _KaosGokAlaca.a * (yan * yan * yan * alcak * .62 + pow(yan, 12) * exp(-abs(d.y) * 11) * .8);
     r += float3(.42, .16, .34) * _KaosGokAlaca.a * exp(-abs(d.y - .22) * 6) * (.35 + .65 * yan) * .28;
-    float gk = saturate(dot(d, gun)); r += _KaosGokGun.rgb * (pow(gk, 6) * .10 + pow(gk, 40) * .16) * _KaosGokGun.a * (.35 + .65 * alcak);
+    float gk = saturate(dot(d, gun)); r += _KaosGokGun.rgb * (pow(gk, 6) * .05 + pow(gk, 40) * .07) * (1 + 1.6 * _KaosGokAlaca.a) * _KaosGokGun.a * (.35 + .65 * alcak);
     return r;
 }
 #endif

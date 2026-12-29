@@ -6,6 +6,7 @@ Shader "Kaos/KampusZemin"
         _Kontrol("Kontrol (R cim, G kuru ot, B kirmizi toprak, A acik toprak)", 2D) = "red" {}
         _Alan("Kontrol alani (x0, z0, genislik, yukseklik)", Vector) = (0, 0, 1, 1)
         _A("Cim", 2D) = "white" {} _B("Kuru ot", 2D) = "white" {} _C("Kirmizi toprak", 2D) = "white" {} _D("Acik toprak", 2D) = "white" {}
+        _AN("Cim kabartma", 2D) = "gray" {} _BN("Kuru ot kabartma", 2D) = "gray" {} _CN("Kirmizi toprak kabartma", 2D) = "gray" {} _DN("Acik toprak kabartma", 2D) = "gray" {}
         _Olcek("Doseme (1/m)", Float) = 0.25
     }
     SubShader
@@ -31,6 +32,7 @@ Shader "Kaos/KampusZemin"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
             #include "../../Gorunum/Shaders/KaosZemin.hlsl"
+            TEXTURE2D(_AN); TEXTURE2D(_BN); TEXTURE2D(_CN); TEXTURE2D(_DN);
             struct G { float4 p : POSITION; }; struct Y { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; };
             Y v(G i) { Y o; o.ws = TransformObjectToWorld(i.p.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); return o; }
             half4 f(Y i) : SV_Target
@@ -45,7 +47,14 @@ Shader "Kaos/KampusZemin"
                 half ac = KaosDunya(w).r; r *= lerp(.72h, 1, ac);
                 float2 e = float2(.021, 0); half3 n = KaosAraziNormali(w); half y0 = g3.a; float2 uh = w * .77;
                 n = normalize(n + half3(y0 - SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, uh + e.xy).a, 0, y0 - SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, uh + e.yx).a) * .55h * saturate(1.2 - length(i.ws - _WorldSpaceCameraPos) * .04));
-                half3 isik = KaosIsikla(i.ws, i.cs, n, r, .06h + .05h * h.z, 0, 1, ac, 0);
+                float yk = length(i.ws - _WorldSpaceCameraPos); half parlak = .10h;
+                [branch] if (yk < 70)
+                {   // yalnız baskın yüzeyin kabartması okunur
+                    float2 dx = ddx(u), dy = ddy(u); half3 nr; half en = max(max(h.x, h.y), max(h.z, h.w));
+                    if (en == h.x) nr = SAMPLE_TEXTURE2D_GRAD(_AN, sampler_A, u, dx, dy).rgb; else if (en == h.y) nr = SAMPLE_TEXTURE2D_GRAD(_BN, sampler_A, u, dx, dy).rgb; else if (en == h.z) nr = SAMPLE_TEXTURE2D_GRAD(_CN, sampler_A, u, dx, dy).rgb; else nr = SAMPLE_TEXTURE2D_GRAD(_DN, sampler_A, u, dx, dy).rgb;
+                    half guc = saturate(1.3 - yk / 55) * 1.1h; n = normalize(n + half3(nr.r * 2 - 1, 0, nr.g * 2 - 1) * guc); parlak = lerp(.10h, saturate(1 - nr.b) * .5h, guc);
+                }
+                half3 isik = KaosIsikla(i.ws, i.cs, n, r, parlak, 0, 1, ac, 0);
                 return half4(MixFog(isik, i.fog), 1);
             }
             ENDHLSL

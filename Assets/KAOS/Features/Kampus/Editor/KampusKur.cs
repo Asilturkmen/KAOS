@@ -19,6 +19,7 @@ namespace Kaos.Kampus.Editor
         static readonly Vector3 Kaydir = new(303f, 0f, 120f);
         static readonly Vector4 KontrolAlani = new(-720 + 303, -860 + 120, 1360, 1680), Dunya = new(-1000, -1000, 2000, 2000);   // kampüs / dağlara kadar bütün dünya (kampus_cevre.py)
 
+        public static void Dokular() => DokuAyarla();
         [MenuItem("KAOS/Kampüsü Kur")] public static void Menu() => Debug.Log(Kur());
 
         public static string Kur()
@@ -31,7 +32,7 @@ namespace Kaos.Kampus.Editor
         {
             foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { K + "Textures" }))
             {
-                var y = AssetDatabase.GUIDToAssetPath(g); var i = (TextureImporter)AssetImporter.GetAtPath(y); var ad = Path.GetFileNameWithoutExtension(y); bool yaprak = ad is "Yaprak" or "AgacUzak", n = ad.EndsWith("_N"), veri = ad is "Zemin_Kontrol" or "Cevre_Kontrol" or "Siva";
+                var y = AssetDatabase.GUIDToAssetPath(g); var i = (TextureImporter)AssetImporter.GetAtPath(y); var ad = Path.GetFileNameWithoutExtension(y); bool yaprak = ad is "Yaprak" or "AgacUzak", n = ad.EndsWith("_N"), veri = ad is "Zemin_Kontrol" or "Cevre_Kontrol" or "Siva" || ad.EndsWith("_NR");
                 var once = EditorJsonUtility.ToJson(i); i.textureType = n ? TextureImporterType.NormalMap : TextureImporterType.Default; i.sRGBTexture = !n && !veri; i.mipmapEnabled = true; i.streamingMipmaps = false; i.maxTextureSize = 2048; i.anisoLevel = yaprak || ad == "Zemin_Kontrol" ? 1 : 6; i.wrapMode = yaprak || ad is "Zemin_Kontrol" or "Duvar" or "Pencere" or "Harita" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; i.filterMode = FilterMode.Trilinear;
                 i.alphaSource = yaprak || veri || ad == "Pencere" ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; i.alphaIsTransparency = yaprak; i.mipMapsPreserveCoverage = yaprak; i.alphaTestReferenceValue = .4f; i.textureCompression = veri ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed;
                 if (once != EditorJsonUtility.ToJson(i)) i.SaveAndReimport();
@@ -48,7 +49,7 @@ namespace Kaos.Kampus.Editor
         }
 
         // ------------------------------------------------ malzemeler
-        static Texture2D Doku(string ad) => AssetDatabase.LoadAssetAtPath<Texture2D>(K + "Textures/" + ad + ".png");
+        static Texture2D Doku(string ad) { var j = AssetDatabase.LoadAssetAtPath<Texture2D>(K + "Textures/" + ad + ".jpg"); return j ? j : AssetDatabase.LoadAssetAtPath<Texture2D>(K + "Textures/" + ad + ".png"); }   // taranmış yüzeyler jpg (ArtSource/gorsel/dokular.py)
         static Material Yap(string ad, string golgelendirici)
         {
             var y = K + "Materials/" + ad + ".mat"; var s = Shader.Find(golgelendirici); var m = AssetDatabase.LoadAssetAtPath<Material>(y);
@@ -66,7 +67,7 @@ namespace Kaos.Kampus.Editor
             foreach (var (ad, guc) in new[] { ("Duvar", 1f), ("DuvarEsya", .3f) }) { var m = Yap(ad, "Kaos/KampusDuvar"); m.SetTexture("_BaseMap", Doku("Duvar")); m.SetTextureScale("_BaseMap", Vector2.one); m.SetTexture("_Siva", Doku("Siva")); m.SetFloat("_Ayrinti", guc); m.SetFloat("_Ortam", 1.5f); EditorUtility.SetDirty(m); E(m); }
             { var m = Yap("Pencere", "Kaos/KampusCam"); m.SetTexture("_BaseMap", Doku("Pencere")); m.SetFloat("_Ic", 1); m.SetFloat("_Yansima", 1); EditorUtility.SetDirty(m); E(m); }
             E(Lit("DuvarParlak", "Duvar", 1, .72f)); E(Lit("Kiremit_Cati", "KiremitCati", .5f, .1f)); E(Lit("KoyuKiremit_Cati", "KoyuKiremitCati", .5f, .1f)); E(Lit("DuzCati", "DuzCati", .125f, .05f)); E(Lit("TasKaplama", "TasKaplama", .3f, .1f)); E(Lit("Tugla", "Tugla", .5f, .1f)); E(Lit("Trapez", "Trapez", .5f, .45f)); E(Lit("Su", "Su", .25f, .93f)); E(Lit("Harita", "Harita", 1, .3f));
-            E(Lit("Asfalt", "Asfalt", .25f, .12f, null, "Asfalt_N", 0, .5f)); E(Lit("Parke", "Parke", .5f, .14f, null, "Parke_N", 0, .8f)); E(Lit("ParkeKirmizi", "ParkeNotr", .5f, .14f, R(172, 112, 98), "Parke_N", 0, .8f)); E(Lit("ParkeSari", "ParkeNotr", .5f, .14f, R(208, 182, 118), "Parke_N", 0, .8f)); E(Lit("ParkeBordo", "ParkeNotr", .5f, .14f, R(152, 96, 86), "Parke_N", 0, .8f)); E(Lit("TasDoseme", "TasDoseme", .4166f, .2f));
+            E(Lit("Asfalt", "Asfalt", .25f, .12f, null, null, 0, .5f)); E(Lit("Parke", "Parke", .5f, .14f, null, null, 0, .8f)); E(Lit("ParkeKirmizi", "ParkeNotr", .5f, .14f, R(172, 112, 98), null, 0, .8f)); E(Lit("ParkeSari", "ParkeNotr", .5f, .14f, R(208, 182, 118), null, 0, .8f)); E(Lit("ParkeBordo", "ParkeNotr", .5f, .14f, R(152, 96, 86), null, 0, .8f)); E(Lit("TasDoseme", "TasDoseme", .4166f, .2f));
             E(Lit("Kum", "Kum", .25f, 0)); E(Lit("SahaCim", "SahaCim", .1f, 0)); E(Lit("SentetikCim", "SahaNotr", .25f, 0, R(58, 128, 66))); E(Lit("KortYesil", "SahaNotr", .25f, .1f, R(70, 170, 152))); E(Lit("KortToprak", "SahaNotr", .25f, 0, R(214, 118, 72))); E(Lit("Pist", "SahaNotr", .25f, .05f, R(196, 88, 74))); E(Lit("KortKirmizi", "SahaNotr", .25f, .1f, R(196, 98, 86))); E(Lit("KortMavi", "SahaNotr", .25f, .1f, R(74, 128, 188))); E(Lit("KortGri", "SahaNotr", .25f, .1f, R(158, 162, 166)));
             E(Lit("Cizgi", null, 1, .1f, R(240, 240, 234))); E(Lit("CizgiSari", null, 1, .1f, R(238, 190, 48))); E(Lit("Bordur", "Bordur", 1, .15f)); E(Lit("BordurBeton", "BordurBeton", 1, .08f));
             foreach (var (ad, kontrol, alan) in new[] { ("Zemin", "Zemin_Kontrol", KontrolAlani), ("ZeminDis", "Cevre_Kontrol", Dunya) }) { var z = Yap(ad, "Kaos/KampusZemin"); z.SetTexture("_Kontrol", Doku(kontrol)); z.SetVector("_Alan", alan); foreach (var (p, t) in new[] { ("_A", "Cim"), ("_B", "KuruOt"), ("_C", "KirmiziToprak"), ("_D", "AcikToprak") }) z.SetTexture(p, Doku(t)); z.SetFloat("_Olcek", .25f); EditorUtility.SetDirty(z); E(z); }

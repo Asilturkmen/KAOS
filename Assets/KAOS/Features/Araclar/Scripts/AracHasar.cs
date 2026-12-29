@@ -362,6 +362,87 @@ namespace Kaos.Araclar
             lod.SetLODs(hasarliLod);
         }
 
+        // ------------------------------------------------------------ mermi
+        sealed class Ag { public Vector3[] v; public int[][] t; }
+        static readonly Dictionary<Mesh, Ag> aglar = new();
+
+        /// <summary>
+        /// Mermiyi aracın çizilen yüzeyinde bulur ve işler: cam ilk mermide çatlar, ikincide dökülür; sac hafifçe göçer.
+        /// Çarpışma kutusu gövdeden taşkın olduğu için iz doğrudan ona konursa havada dururdu. Yüzeyi ıskalarsa false.
+        /// </summary>
+        public bool Kursun(Vector3 yer, Vector3 yon, out Vector3 nokta, out Vector3 normal, out Transform parca, out bool cam, out bool kirildi)
+        {
+            Hazirla();
+            nokta = yer; normal = -yon; parca = transform; cam = kirildi = false;
+            Durum bulunan = null;
+            var en = 3.2f; var bas = yer - yon * 0.6f; var ucgen = 0;
+            foreach (var d in durumlar)
+            {
+                if (d.hal == Hal.Kopuk) continue;
+                var m = d.tanim.gorsel.sharedMesh;
+                if (!aglar.TryGetValue(m, out var a))
+                {
+                    a = new Ag { v = m.vertices, t = new int[m.subMeshCount][] };
+                    for (var s = 0; s < a.t.Length; s++) a.t[s] = m.GetTriangles(s);
+                    aglar[m] = a;
+                }
+                Vector3 o = d.t.InverseTransformPoint(bas), r = d.t.InverseTransformDirection(yon);
+                if (!d.icKutu.IntersectRay(new Ray(o, r), out var uk) && !d.icKutu.Contains(o) || uk > en) continue;
+                for (var s = 0; s < a.t.Length; s++)
+                {
+                    var t = a.t[s];
+                    var camMi = s == d.tanim.cam;
+                    for (var i = 0; i < t.Length; i += 3)
+                    {
+                        Vector3 p0 = a.v[t[i]], e1 = a.v[t[i + 1]] - p0, e2 = a.v[t[i + 2]] - p0, h = Vector3.Cross(r, e2);
+                        var b = Vector3.Dot(e1, h);
+                        if (b > -1e-9f && b < 1e-9f) continue;
+                        var f = 1f / b; var w = o - p0; var u = f * Vector3.Dot(w, h);
+                        if (u < 0f || u > 1f) continue;
+                        var q = Vector3.Cross(w, e1); var k = f * Vector3.Dot(r, q);
+                        if (k < 0f || u + k > 1f) continue;
+                        var uz = f * Vector3.Dot(e2, q);
+                        if (uz <= 0f || uz >= en) continue;
+                        if (camMi && KirikMi(d, t[i])) continue;   // dökülmüş camdan mermi geçer
+                        en = uz; bulunan = d; cam = camMi; ucgen = t[i];
+                        nokta = d.t.TransformPoint(o + r * uz);
+                        normal = d.t.TransformDirection(Vector3.Cross(e1, e2)).normalized;
+                    }
+                }
+            }
+            if (bulunan == null) return false;
+            if (Vector3.Dot(normal, yon) > 0f) normal = -normal;
+            parca = bulunan.t;
+            HasarliGorun();
+            if (cam)
+            {
+                CamHazirla(bulunan);
+                for (var i = 0; i < bulunan.camlar.Length; i++)
+                {
+                    if (Array.IndexOf(bulunan.camlar[i].ucgen, ucgen) < 0) continue;
+                    bulunan.camAsinma[i] += CamDirenci * 0.55f;
+                    if (bulunan.camAsinma[i] < CamDirenci) break;
+                    CamDok(bulunan, i, 0.8f);
+                    CamSil(bulunan);
+                    kirildi = true;
+                    foreach (Transform c in bulunan.t) if (c.name == "İz" && (c.position - nokta).sqrMagnitude < 2.2f) c.gameObject.SetActive(false);
+                    break;
+                }
+                return true;
+            }
+            ezilme.Ez(new Ezik { yer = transform.InverseTransformPoint(nokta), yon = transform.InverseTransformDirection(yon), siddet = 0.055f, tohum = Random.value * 90f });
+            ezilme.Basla();
+            enabled = true;
+            return true;
+        }
+
+        static bool KirikMi(Durum d, int kose)
+        {
+            if (d.camlar == null) return false;
+            for (var i = 0; i < d.camlar.Length; i++) if (d.camAsinma[i] >= CamDirenci && Array.IndexOf(d.camlar[i].ucgen, kose) >= 0) return true;
+            return false;
+        }
+
         // ------------------------------------------------------------ cam
         void CamlariYipra(Durum d, float siddet, Func<Bounds, float> uzaklik)
         {

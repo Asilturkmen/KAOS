@@ -66,7 +66,7 @@ Shader "Kaos/Gok"
                 if (d.y < .018 || _KaosBulutKat.w < .5) return float4(0, 0, 0, 1);
                 float3 o = float3(_WorldSpaceCameraPos.x, clamp(_WorldSpaceCameraPos.y, 0, _KaosBulutKat.x - 60), _WorldSpaceCameraPos.z); float t0 = (_KaosBulutKat.x - o.y) / d.y, t1 = min((_KaosBulutKat.y - o.y) / d.y, t0 + 4200);
                 int N = (int)_KaosBulutAdim; float kaba = (t1 - t0) / (N * .5), dt = kaba, lod = clamp(log2(t0 / 4200), 0, 4); float zar = frac(52.9829 * frac(dot(piksel, float2(.06711, .00584)))), t = t0 + kaba * .25 * zar; bool icinde = false; float3 L = _KaosGunYon.w > 0 ? _KaosGunYon.xyz : normalize(_AyYon.xyz); L.y = max(L.y, .12); L = normalize(L);
-                float T = 1; float3 r = 0; float c = dot(d, L), faz = .60 + .8 * pow(saturate(c), 5) + 2.0 * pow(saturate(c), 40); float ilk = t1;
+                float T = 1; float3 r = 0; float c = dot(d, L), faz = .66 + .55 * pow(saturate(c), 5) + .7 * pow(saturate(c), 40); float ilk = t1;
                 [loop] for (int j = 0; j < N * 2 && T > .03 && t < t1; j++, t += dt)
                 {
                     float3 p = o + d * t; float y = Yogun(p, lod, true);
@@ -86,7 +86,7 @@ Shader "Kaos/Gok"
                 float3 d = normalize(i.d), gun = _KaosGunYon.xyz, ay = normalize(_AyYon.xyz); float3 r = KaosGokRengi(d); float acik = smoothstep(-.02, .01, d.y);
                 // tül bulut: çok yüksekte, ince
                 if (d.y > .02) { float2 u = d.xz / (d.y + .12) * .22 + _KaosBulutAyar.xy * .4; float tul = tex2Dlod(_KaosBulut, float4(u, 0, 1)).b * smoothstep(.35, .8, tex2Dlod(_KaosBulut, float4(u * .27 + .2, 0, 0)).a); r = lerp(r, _KaosBulutIsik.rgb * .55 + _KaosBulutGolge.rgb * .9, tul * .34 * smoothstep(.04, .3, d.y) * (1 - _Gece * .8)); }
-                float4 bulut = Bulutlar(d, i.cs.xy); float3 gunes = _KaosGokGun.rgb * _KaosGokGun.a * (smoothstep(.0300, .0255, length(d - gun)) * 14 + pow(saturate(dot(d, gun)), 420) * .9) * acik;
+                float4 bulut = Bulutlar(d, i.cs.xy); float3 gunes = _KaosGokGun.rgb * _KaosGokGun.a * (smoothstep(.0175, .0150, length(d - gun)) * 5 + pow(saturate(dot(d, gun)), 900) * .30) * acik;
 
                 if (_Gece > .01)
                 {

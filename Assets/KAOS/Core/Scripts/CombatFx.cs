@@ -8,6 +8,9 @@ namespace Kaos
         const int TracerCount = 12;
         const float TracerTime = 0.06f;
 
+        /// <summary>Bir yüzeye mermi geldi: yer, yüzeyin yönü, merminin yönü, çarpılan. Ses, iz ve yayalar bunu dinler.</summary>
+        public static event System.Action<Vector3, Vector3, Vector3, Collider> Isabet;
+
         [SerializeField] ParticleSystem sparks;
         [SerializeField] LineRenderer tracerTemplate;
 
@@ -37,8 +40,9 @@ namespace Kaos
             next = (next + 1) % TracerCount;
         }
 
-        public void Impact(Vector3 point, Vector3 normal, int count = 8)
+        public void Impact(Vector3 point, Vector3 normal, int count = 8, Collider hit = null, Vector3 direction = default)
         {
+            if (hit) Isabet?.Invoke(point, normal, direction, hit);
             var emit = new ParticleSystem.EmitParams { position = point + normal * 0.02f };
             for (var i = 0; i < count; i++)
             {
