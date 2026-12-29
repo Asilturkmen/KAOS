@@ -41,6 +41,7 @@ namespace Kaos
             }
             // Park yerlerinin Start içindeki ilk ışınından önce, Ekor oluştuktan sonra.
             Kampus.KampusTaban.Kur();
+            StartCoroutine(ArayuzHizi.Uygula());
         }
 
         /// <summary>Merkezden en fazla radius uzakta, zemin üstünde rastgele nokta. Kafenin ve binaların içine düşmez.</summary>

@@ -312,9 +312,13 @@ namespace Kaos
             SetClip(actOnB ? Slot.ActB : Slot.ActA, clip);
         }
 
-        public void Pose(CharacterPose pose)
+        /// <summary>Açıkken karakter kendi hareketine bakıp yürür. Pose çağıran betik bunu kapatmalı, yoksa her kare iki kez canlandırılır.</summary>
+        public bool SelfDriven { get => selfDriven; set => selfDriven = value; }
+
+        /// <param name="sure">Son çağrıdan beri geçen süre. Uzaktaki karakter birkaç karede bir canlandırılırken verilir, 0 ise bu karenin süresi.</param>
+        public void Pose(CharacterPose pose, float sure = 0f)
         {
-            var dt = Time.deltaTime;
+            var dt = sure > 0f ? sure : Time.deltaTime;
             if (dt <= 0f) return;
 
             var local = transform.InverseTransformDirection(pose.Velocity);

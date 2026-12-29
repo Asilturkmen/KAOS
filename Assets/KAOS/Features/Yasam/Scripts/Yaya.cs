@@ -36,6 +36,7 @@ namespace Kaos.Yasam
             can.Died += Dustu;
             can.Damaged += (_, k) => { if (!can.IsDead) Kork(k ? k.transform.position : transform.position + transform.forward); };
             govde = Insanlar.Insanlar.Yarat(yedek, transform, numara);
+            govde.SelfDriven = false;
             yurume = Random.Range(1.25f, 1.75f);
             yan = Random.Range(-0.55f, 0.55f);
             gameObject.SetActive(false);
@@ -194,10 +195,17 @@ namespace Kaos.Yasam
             }
         }
 
-        public void Poz(bool ciz)
+        float birikme;
+
+        /// <param name="aralik">Kaç karede bir canlandırılacağı: uzaktaki kişide 2-3, göze çarpmaz.</param>
+        public void Poz(bool ciz, int aralik)
         {
             if (govde.gameObject.activeSelf != ciz) govde.gameObject.SetActive(ciz);
-            if (ciz) govde.Pose(new CharacterPose { Velocity = Durum == Hal.Dus ? Vector3.zero : hiz, Grounded = true });
+            if (!ciz) { birikme = 0f; return; }
+            birikme += Time.deltaTime;
+            if ((Time.frameCount + no) % aralik != 0) return;
+            govde.Pose(new CharacterPose { Velocity = Durum == Hal.Dus ? Vector3.zero : hiz, Grounded = true }, birikme);
+            birikme = 0f;
         }
     }
 }

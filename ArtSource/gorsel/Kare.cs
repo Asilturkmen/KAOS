@@ -32,7 +32,9 @@ public static class Kare
         ("24-havuz",         533, -168, 1.7f, 138, 5, 13, 60),
         ("25-bayrak",        838, -312, 3f, 350, -18, 14, 55),
         ("26-agac-alti",     560, -345, 1.6f, 20, 2, 16.5f, 60),
-        ("23-gunese",        540, -235, 1.7f, 143, -38, 12, 70),
+        ("27-huzme",         560, -345, 1.6f, 235, -8, 17.6f, 60),
+        ("28-huzme-sabah",   300, 170, 1.7f, 75, -4, 7.4f, 65),
+        ("23-gunese",        -300, -500, 1.7f, 143, -38, 12, 70),
         ("22-kafe-onu",      -14, 16, 1.7f, 135, 0, 9.5f, 65),
     };
     public static async Task<string> Cek(string cikti, string suzgec)

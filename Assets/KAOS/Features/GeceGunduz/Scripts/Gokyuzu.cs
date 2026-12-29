@@ -163,7 +163,7 @@ namespace Kaos.GeceGunduz
 
             // Hava: öğlen berrak, sabah ve akşam tozlu, gece sakin. Yeraltında kapalı.
             var pus = Mathf.Lerp(1f, 1.9f, kizil) * Mathf.Lerp(1f, 1.15f, gece);
-            Shader.SetGlobalVector(Hava_, yeraltinda ? Vector4.zero : new Vector4(HavaYogunlugu * pus, 1f / 420f, 25f, 0f));
+            Shader.SetGlobalVector(Hava_, yeraltinda ? Vector4.zero : new Vector4(HavaYogunlugu * pus, 1f / 420f, 25f, KaosSettings.LightGraphics || !gunduzMu ? 0f : Mathf.Lerp(0.0014f, 0.0100f, Mathf.Clamp01(1f - Gecis(0.12f, 0.50f, y) + kizil * 0.4f)) * Gecis(-0.02f, 0.10f, y)));
 
             Shader.SetGlobalFloat(GeceId, gece);
             // gece ilerledikçe odaların ışıkları birer birer söner, sabaha karşı geri gelir

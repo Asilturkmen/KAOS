@@ -25,7 +25,11 @@ namespace Kaos
             player.Health.Damaged += (_, _) => hurtUntil = Time.time + 0.35f;
         }
 
-        void LateUpdate() => KaosMenu.Guncelle(player);
+        void LateUpdate()
+        {
+            KaosMenu.Guncelle(player);
+            useGUILayout = player.MenuOpen;   // yerleşim turu yalnız menüde gerekir
+        }
 
         void OnGUI()
         {

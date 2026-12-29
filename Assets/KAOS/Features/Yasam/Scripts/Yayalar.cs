@@ -134,7 +134,8 @@ namespace Kaos.Yasam
                 var y = Hepsi[i];
                 if (y.Durum == Yaya.Hal.Kapali) continue;
                 // arkada kalan çizilmez; gölgesi görünebilecek kadar yakınsa çizilir
-                y.Poz((y.transform.position - goz).sqrMagnitude < 12f * 12f || Gorunur(y.transform.position, 0.15f));
+                var u = (y.transform.position - goz).magnitude;
+                y.Poz(u < 12f || Gorunur(y.transform.position, 0.12f), u < 18f ? 1 : u < 40f ? 2 : 4);
             }
         }
     }

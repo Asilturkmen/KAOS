@@ -13,6 +13,7 @@ Shader "Kaos/Cimen"
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
+            AlphaToMask On
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex v
@@ -44,7 +45,7 @@ Shader "Kaos/Cimen"
             }
             half4 f(Y i) : SV_Target
             {
-                half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv); clip(t.a - _Cutoff); half par = dot(t.rgb, half3(.3h, .59h, .11h));
+                half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv); half al = saturate((t.a - _Cutoff) / max(fwidth(t.a), .02h) + .5h); clip(al - .02h); half par = dot(t.rgb, half3(.3h, .59h, .11h));
                 half ac = KaosDunya(i.ws.xz).r, uc = i.renk.a; half3 a = i.renk.rgb * lerp(.50h, 1.45h, saturate(par * 3.6h)) * lerp(.52h, 1.25h, uc) * lerp(.72h, 1, ac); half3 n = normalize(i.n), V = GetWorldSpaceNormalizeViewDir(i.ws);
                 Light l = KaosGunes(i.ws); half nl = saturate(dot(n, l.direction)), ic = pow(saturate(dot(-V, l.direction)), 4) * .55h * uc;   // güneşe karşı ot ışır
                 half3 r = a * (l.color * l.shadowAttenuation * (nl + ic) + SampleSH(n) * ac * lerp(.8h, 1.15h, uc));
@@ -54,7 +55,7 @@ Shader "Kaos/Cimen"
                         Light e = GetAdditionalLight(lightIndex, i.ws, half4(1, 1, 1, 1)); r += a * e.color * ((saturate(dot(n, e.direction)) * .7h + .15h) * e.distanceAttenuation);
                     LIGHT_LOOP_END
                 #endif
-                return half4(r, 1);
+                return half4(r, al);
             }
             ENDHLSL
         }

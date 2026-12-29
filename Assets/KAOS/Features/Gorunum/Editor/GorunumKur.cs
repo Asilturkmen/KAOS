@@ -26,8 +26,8 @@ namespace Kaos.Gorunum.EditorTools
             foreach (var (ad, g) in new[] { ("Iz", "Kaos/Iz"), ("Cimen", "Kaos/Cimen"), ("Kivilcim", "Kaos/Kivilcim") }) { var m = Malzeme(ad, g, K + "Resources/KaosGorunum/"); if (m) m.enableInstancing = ad != "Kivilcim"; }
             var hava = Malzeme("Hava", "Hidden/Kaos/Hava");
             if (!hava) return "Görünüm kurulamadı: Hava gölgelendiricisi derlenmedi.";
-            Cizim("PC_RPAsset", 2f, 4, 130f, 4096, 3);
-            Cizim("Mobile_RPAsset", .8f, 2, 45f, 1024, 0);
+            Cizim("PC_RPAsset", 4, 4, 130f, 4096, 3);
+            Cizim("Mobile_RPAsset", 1, 2, 45f, 1024, 0);
             foreach (var r in new[] { "PC_Renderer", "Mobile_Renderer" }) HavaEkle(r, hava);
             Kapanma();
             Renkler();
@@ -65,11 +65,12 @@ namespace Kaos.Gorunum.EditorTools
             m.shader = s; return m;
         }
 
-        static void Cizim(string ad, float olcek, int kaskad, float golge, int cozunurluk, int yumusak)
+        static void Cizim(string ad, int ornek, int kaskad, float golge, int cozunurluk, int yumusak)
         {
             var so = new SerializedObject(AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(A + ad + ".asset"));
             so.FindProperty("m_RequireDepthTexture").boolValue = true;
             so.FindProperty("m_RequireOpaqueTexture").boolValue = false;   // hiçbir gölgelendirici okumuyor, kopyası boşa gidiyordu
+            so.FindProperty("m_MSAA").intValue = ornek;   // yaprak ve ot kenarları AlphaToMask ile bundan yumuşar
             so.FindProperty("m_ShadowDistance").floatValue = golge;
             so.FindProperty("m_ShadowCascadeCount").intValue = kaskad;
             so.FindProperty("m_Cascade4Split").vector3Value = new Vector3(.07f, .20f, .47f);

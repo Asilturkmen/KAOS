@@ -75,6 +75,7 @@ namespace Kaos.Bmw
                 Koy(b, serit, n);
                 SesKur(b, halk ? null : muzikler[i % muzikler.Length]);
                 b.surucu = Insanlar.Insanlar.Yarat(surucu, a.Surucu, Insanlar.Insanlar.Siradaki());
+                b.surucu.SelfDriven = false;
                 Arabalar.Add(b);
                 araclar.Add(a);
                 if (!halk) Minimap.Minimap.Ekle(a.transform, Minimap.Simge.Araba, "BMW", new Color(0.35f, 0.65f, 1f));
