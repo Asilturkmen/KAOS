@@ -141,7 +141,7 @@ namespace Kaos.Gorunum.EditorTools
             var m = AssetDatabase.LoadAssetAtPath<Material>(M + "Daglar.mat"); var s = Shader.Find("Kaos/Dag"); if (!m || !s) return;
             Texture2D D(string ad) => AssetDatabase.LoadAssetAtPath<Texture2D>(M + ad + ".png");
             m.shader = s; m.shaderKeywords = System.Array.Empty<string>();
-            m.SetTexture("_BaseMap", D("Daglar")); m.SetTexture("_Maske", D("DagMaske")); m.SetTexture("_BumpMap", D("DagNormal")); m.SetTexture("_Kaya", D("DagKaya")); m.SetTexture("_KayaN", D("DagKayaNormal")); m.SetTexture("_Detay", D("DagDetay"));
+            m.SetTexture("_BaseMap", D("Daglar")); m.SetTexture("_Maske", D("DagMaske")); m.SetTexture("_BumpMap", D("DagNormal")); m.SetTexture("_Kaya", D("DagKaya")); m.SetTexture("_KayaN", D("DagKayaNormal")); m.SetTexture("_Detay", D("DagDetay")); m.SetTexture("_Ot", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/KAOS/Features/Kampus/Textures/Cim.jpg")); m.SetTexture("_Toprak", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/KAOS/Features/Kampus/Textures/AcikToprak.jpg"));
             m.SetFloat("_KayaBoy", 24); m.SetFloat("_DetayBoy", 9); m.SetFloat("_Guc", 1); EditorUtility.SetDirty(m);
         }
 

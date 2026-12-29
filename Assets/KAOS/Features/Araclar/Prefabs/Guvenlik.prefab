@@ -513,7 +513,7 @@ Transform:
   m_GameObject: {fileID: 1774058477052683777}
   serializedVersion: 2
   m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
-  m_LocalPosition: {x: 0.38, y: 1.06689, z: 0.4634652}
+  m_LocalPosition: {x: 0.38, y: 1.0663549, z: 0.4650023}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -676,8 +676,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   - {fileID: 2100000, guid: be0a0c45ae3f69843a54f46086728ccd, type: 2}
+  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   - {fileID: 2100000, guid: 7cbd6901a8b52b0469c9e4cd203854cd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -867,13 +867,13 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3429909929481442734}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0, y: 0.9254411, z: 0.022705078}
-  m_Size: 4.3624163
+  m_LocalReferencePoint: {x: -0.000013768673, y: 0.9254411, z: 0.021825314}
+  m_Size: 4.378338
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.37892866
+  - screenRelativeHeight: 0.38031167
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 5383542523008306705}
@@ -884,12 +884,12 @@ LODGroup:
     - renderer: {fileID: 8211990003392240550}
     - renderer: {fileID: 4723169048915008537}
     - renderer: {fileID: 3932793553455064639}
-  - screenRelativeHeight: 0.094732165
+  - screenRelativeHeight: 0.09507792
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 1012299263215251461}
     - renderer: {fileID: 3932793553455064639}
-  - screenRelativeHeight: 0.014209826
+  - screenRelativeHeight: 0.014261687
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 6834127591777746134}
@@ -1018,7 +1018,7 @@ MonoBehaviour:
     cam: 2
   - gorsel: {fileID: 4539939864929286468}
     tur: 4
-    cam: 2
+    cam: 1
   - gorsel: {fileID: 5146271633082391082}
     tur: 0
     cam: -1
@@ -1308,8 +1308,8 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: be0a0c45ae3f69843a54f46086728ccd, type: 2}
-  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   - {fileID: 2100000, guid: 7cbd6901a8b52b0469c9e4cd203854cd, type: 2}
+  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1358,7 +1358,7 @@ Transform:
   m_GameObject: {fileID: 6921764507368667317}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.1, z: -3.0812082}
+  m_LocalPosition: {x: 0, y: 0.1, z: -3.089169}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

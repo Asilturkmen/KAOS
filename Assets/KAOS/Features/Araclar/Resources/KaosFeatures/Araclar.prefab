@@ -577,8 +577,8 @@ MonoBehaviour:
     orta: {fileID: 3145104114775250752, guid: 42ae03e2c0c926d43aab24d37b3191d0, type: 3}
     uzak: {fileID: -1421969256710134870, guid: 42ae03e2c0c926d43aab24d37b3191d0, type: 3}
     ek: {fileID: 0}
-    ortaBoya: 0
-    uzakBoya: 1
+    ortaBoya: 1
+    uzakBoya: 0
     boyut: {x: 1.76, y: 1.42, z: 4.42}
   - ad: Hatch
     prefab: {fileID: 560642009035341425, guid: 05b3527aef47393478a2a68745662b0c, type: 3}
@@ -586,7 +586,7 @@ MonoBehaviour:
     uzak: {fileID: 5330047691722958371, guid: 6806890b2b16f564e93856821deda2c2, type: 3}
     ek: {fileID: 0}
     ortaBoya: 0
-    uzakBoya: 1
+    uzakBoya: 0
     boyut: {x: 1.7, y: 1.49, z: 3.75}
   - ad: Suv
     prefab: {fileID: 4381411028967666241, guid: 12e3bc702cb23d94da6a3423774486dd, type: 3}
@@ -601,7 +601,7 @@ MonoBehaviour:
     orta: {fileID: 6838924688510284576, guid: b7ed9baffe13de445b5af897c4f4a84d, type: 3}
     uzak: {fileID: 4560536305515857837, guid: b7ed9baffe13de445b5af897c4f4a84d, type: 3}
     ek: {fileID: 0}
-    ortaBoya: 1
+    ortaBoya: 0
     uzakBoya: 0
     boyut: {x: 1.8, y: 1.24, z: 4.34}
   - ad: Pikap
@@ -609,7 +609,7 @@ MonoBehaviour:
     orta: {fileID: 6007216439025603032, guid: e3ced8c99ee96aa4b80257157d86d775, type: 3}
     uzak: {fileID: 1903146713390902681, guid: e3ced8c99ee96aa4b80257157d86d775, type: 3}
     ek: {fileID: 0}
-    ortaBoya: 1
+    ortaBoya: 0
     uzakBoya: 0
     boyut: {x: 1.82, y: 1.72, z: 5.0600004}
   - ad: Panelvan
@@ -617,7 +617,7 @@ MonoBehaviour:
     orta: {fileID: 4371889074674589466, guid: 5d05cdc4f51542e4ead2e5add5d5afc7, type: 3}
     uzak: {fileID: 7767250302787002452, guid: 5d05cdc4f51542e4ead2e5add5d5afc7, type: 3}
     ek: {fileID: 0}
-    ortaBoya: 1
+    ortaBoya: 0
     uzakBoya: 1
     boyut: {x: 1.76, y: 1.8, z: 4.16}
   - ad: Otobus
@@ -641,8 +641,8 @@ MonoBehaviour:
     orta: {fileID: 3145104114775250752, guid: 42ae03e2c0c926d43aab24d37b3191d0, type: 3}
     uzak: {fileID: -1421969256710134870, guid: 42ae03e2c0c926d43aab24d37b3191d0, type: 3}
     ek: {fileID: -3796547400576260924, guid: 42ae03e2c0c926d43aab24d37b3191d0, type: 3}
-    ortaBoya: 0
-    uzakBoya: 1
+    ortaBoya: 1
+    uzakBoya: 0
     boyut: {x: 1.76, y: 1.42, z: 4.42}
   - ad: Guvenlik
     prefab: {fileID: 7884265957245669107, guid: ec41c07bd291ad84aa1e705151786106, type: 3}
@@ -652,6 +652,14 @@ MonoBehaviour:
     ortaBoya: 1
     uzakBoya: 1
     boyut: {x: 1.8, y: 1.67, z: 4.2799997}
+  - ad: Bmw
+    prefab: {fileID: 1355390496696821496, guid: 333eea298bddc654c87662f1a67021ef, type: 3}
+    orta: {fileID: 8621070858496033088, guid: 3bae63351ace61b438b406ca76cad362, type: 3}
+    uzak: {fileID: -2029195701119007736, guid: 3bae63351ace61b438b406ca76cad362, type: 3}
+    ek: {fileID: 0}
+    ortaBoya: 0
+    uzakBoya: 0
+    boyut: {x: 1.8, y: 1.39, z: 4.52}
   boyalar:
   - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   - {fileID: 2100000, guid: 15bf382a9cd1aaf428a707523bf8448e, type: 2}

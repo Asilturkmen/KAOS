@@ -1,7 +1,7 @@
 """Otomobiller: tek kalıp, farklı ölçüler. Her araç TIPLER içinde eğrilerle tarif edilir (z: arkadan öne, metre; orijin iki dingilin ortası, yerde)."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kaporta import *
-import kaporta, sokum
+import kaporta, sokum, panel
 from contextlib import nullcontext
 P = kaporta.P; cikartma = kaporta.cikartma
 
@@ -69,24 +69,32 @@ TIPLER["Bmw"] = Tip(boy=4.62, dingil=1.36, r=.345, ark=.392, lw=.27, jant="m", s
 # ------------------------------------------------------------------ gövde
 def govde(ad, q=0):
     t = TIPLER[ad]; ince = q == 0; zl = [t.z0]
-    while zl[-1] < t.z1 - 1e-6: zl.append(min(t.z1, zl[-1] + (.085, .22, .5)[q]))
+    pres = ad in panel.MODELLER
+    while zl[-1] < t.z1 - 1e-6: zl.append(min(t.z1, zl[-1] + (.155 if pres else .085, .22, .5)[q]))
     ek = [z for e in (t.yc, t.yk) for z in e.x] if q < 2 else [t.on_cam[0], t.on_cam[1], (t.ar_cam or (t.z0, 0))[0], (t.ar_cam or (0, t.z0 + .1))[1]]; zl = sorted(set(zl) | set(ek)); zl = [z for i, z in enumerate(zl) if i == 0 or z - zl[i - 1] > .03 or z in ek]
     def sekil(v):
         for zc in (t.dingil, -t.dingil): d = np.hypot(v[:, 2] - zc, v[:, 1] - t.r); k = np.exp(-((d - t.ark - .015) / .075) ** 2) * (np.abs(v[:, 0]) > .55) * np.clip((t.r + t.ark + .22 - v[:, 1]) / .1, 0, 1); v[:, 0] += t.sis * k * np.sign(v[:, 0])
         return v
-    on, ar = t.on, t.arka; g = Govde.kesitten(zl, t.kesit, on=(on[0], on[1], on[2], (9, 4, 2)[q], on[3]), arka=(ar[0], ar[1], ar[2], (7, 3, 2)[q], ar[3]), sekil=sekil, yay=(4, 2, 1)[q], ara=[(3, 1, 1)[q], 1, (4, 2, 1)[q], (4, 2, 1)[q], (4, 1, 1)[q], (6, 3, 1)[q]])
+    on, ar = t.on, t.arka
+    if pres:
+        kesit = lambda z: panel.kesit(t, z, ad == "Spor")
+        g = Govde.kesitten(zl, kesit, on=(*on[:3], (6, 4, 2)[q], on[3]),
+                           arka=(*ar[:3], (5, 3, 2)[q], ar[3]), sekil=sekil,
+                           yay=(2, 1, 1)[q], ara=([1,1,1,1,1,2,1,1] if ince else [1]*8))
+    else:
+        g = Govde.kesitten(zl, t.kesit, on=(on[0], on[1], on[2], (9, 4, 2)[q], on[3]), arka=(ar[0], ar[1], ar[2], (7, 3, 2)[q], ar[3]), sekil=sekil, yay=(4, 2, 1)[q], ara=[(3, 1, 1)[q], 1, (4, 2, 1)[q], (4, 2, 1)[q], (4, 1, 1)[q], (6, 3, 1)[q]])
     if ince and ad in sokum.PLAN: g.temizle()
-    Z1, Z0 = t.z1 + on[0], t.z0 - ar[0]; dg = t.dingil; n = 36 if ince else 14
+    Z1, Z0 = t.z1 + on[0], t.z0 - ar[0]; dg = t.dingil; n = (24 if pres else 36) if ince else 14
     # tekerlek boşlukları ve alt plastik
     alt = [(Z0 - .1, -.1), (Z1 + .1, -.1), (Z1 + .1, t.yb(2) + .085), (Z0 - .1, t.yb(-2) + .085)]; g.kes(alt, "yan", mat="Plastik", esik=.0); g.boya("Siyah", lambda m, nn: nn[:, 1] < -.6)
     for zc in (dg, -dg):
         if t.siyah: g.kes(daire(zc, t.r, t.ark + .05, n), "yan", mat="Plastik", alan=(0, .5, 9), esik=.05)
-        elif ince: g.kes(daire(zc, t.r, t.ark + .008, n), "yan", mat="Derz", alan=(0, .5, 9), esik=.05)
+        elif ince and ad not in panel.MERKEZ: g.kes(daire(zc, t.r, t.ark + .008, n), "yan", mat="Derz", alan=(0, .5, 9), esik=.05)
         g.kes(daire(zc, t.r, t.ark, n), "yan", mat="Bosluk", alan=(0, .45, 9), esik=.02)
     # ---- camlar
     altc, ustc = (lambda z: t.yk(z) + .022), (lambda z: t.yr(z) - .040)
     def yancam(z0, z1, pay=0., r=.05):
-        zz = [z for z in np.linspace(z0 + pay, z1 - pay, 14 if ince else 5) if ustc(z) - altc(z) > 2 * pay + .015]
+        zz = [z for z in np.linspace(z0 + pay, z1 - pay, (8 if pres else 14) if ince else 5) if ustc(z) - altc(z) > 2 * pay + .015]
         if len(zz) < 2: return None
         return yuvarla([(z, altc(z) + pay) for z in zz] + [(z, ustc(z) - pay) for z in zz[::-1]], [r if i in (0, len(zz) - 1, len(zz), 2 * len(zz) - 1) else 0 for i in range(2 * len(zz))], 3)
     zs = [z for c in t.camlar for z in c]; dis = yancam(min(zs) - .03, max(zs) + .035, -.012); g.kes(dis, "yan", mat="SiyahParlak", yalniz="Boya", esik=.15)
@@ -94,7 +102,7 @@ def govde(ad, q=0):
         k = yancam(*c, .010)
         if k: g.kes(k, "yan", mat="Cam", yalniz=("SiyahParlak", "Boya"), esik=.15)
     def ustcam(z0, z1, pay):
-        zz = np.linspace(z0 + pay, z1 - pay, 8 if ince else 3); w = [t.wr(z) - .025 - pay for z in zz]; return [(0, zz[0])] + list(zip(w, zz)) + [(0, zz[-1])]
+        zz = np.linspace(z0 + pay, z1 - pay, (5 if pres else 8) if ince else 3); w = [t.wr(z) - .025 - pay for z in zz]; return [(0, zz[0])] + list(zip(w, zz)) + [(0, zz[-1])]
     cm = lambda z0, z1: dict(esik=.12)
     a, b = t.on_cam[1], t.on_cam[0]; g.kes(ustcam(a, b, 0), "ust", mat="SiyahParlak", yalniz="Boya", **cm(a, b)); g.kes(ustcam(a, b, .035), "ust", mat="Cam", **cm(a, b))
     if t.ar_cam:
@@ -102,7 +110,10 @@ def govde(ad, q=0):
         if ad == "Pikap": g.kes(yuvarla([(0, 1.24), (.56, 1.24), (.53, 1.55), (0, 1.55)], [0, .05, .05, 0], 3), "arka", mat="Cam", esik=.2, alan=(2, -1.05, -.6))
         else: g.kes(ustcam(a, b, 0), "ust", mat="SiyahParlak", yalniz="Boya", **cm(a, b)); g.kes(ustcam(a, b, .035), "ust", mat="Cam", **cm(a, b))
     AYDIN[ad](g, t, q, Z0, Z1)
-    if ince:   # panel aralıkları
+    if ince and ad in panel.MERKEZ:
+        g.dik()
+        g.ada(["FarIc", "FarKoyu", "Stop"])
+    elif ince:   # panel aralıkları
         for z0, z1 in t.kapilar:
             y0 = t.yb(0) + .11; us = [(z, ustc(z) + .018) for z in np.linspace(z0, z1, 12)]; us = [(z, max(y, t.yk(z) + .03)) for z, y in us]; d = [(z0, y0 + .02), (z0 + .03, y0), (z1 - .04, y0), (z1, y0 + .06)] + us[::-1]
             if z0 < -dg + t.ark + .1: ye = [(-dg + (t.ark + .035) * math.cos(math.radians(a)), t.r + (t.ark + .035) * math.sin(math.radians(a))) for a in range(0, 91, 15)]; ye = [p for p in ye if p[0] > z0 and p[1] > y0]; d = [(z0, ye[-1][1])] + ye[::-1] + [(ye[0][0] if ye else z0, y0), (z1 - .04, y0), (z1, y0 + .06)] + us[::-1]
@@ -115,15 +126,20 @@ def govde(ad, q=0):
 # ------------------------------------------------------------------ ışıklar, ızgara, bagaj: araca özel çizgiler
 AYDIN = {}
 def on_yuz(g, t, q, Z1, far, izgara, alt, aci=38, faryuk=.03):
-    A = dict(alan=(2, .8, 9)); f = yuvarla(iz(aci, far), faryuk, 3); g.kes(f, aci, mat="FarKoyu", esik=.05); 
-    if q == 0: g.derz(f, aci, .010, "Derz", esik=.05); g.kes(genislet(f, -.022), aci, mat="FarIc", esik=.05)
+    detay = t in (TIPLER["Sedan"], TIPLER["Spor"])
+    A = dict(alan=(2, .8, 9)); f = yuvarla(iz(aci, far), faryuk, 2 if detay else 3); g.kes(f, aci, mat="FarKoyu", esik=.05)
+    if q == 0:
+        if not detay:
+            g.derz(f, aci, .010, "Derz", esik=.05)
+        g.kes(genislet(f, -.014 if detay else -.022), aci, mat="FarIc", esik=.05)
     if izgara: g.kes(yuvarla(izgara, [0] + [.03] * (len(izgara) - 2) + [0], 3), "on", mat="Siyah", esik=.05, **A)
     if alt: g.kes(yuvarla(alt, [0] + [.03] * (len(alt) - 2) + [0], 3), "on", mat="Siyah", esik=.05, **A)
 def arka_yuz(g, t, q, stop, aci=142, bagaj=None, yuk=.03):
-    f = yuvarla(iz(aci, stop), yuk, 3); g.kes(f, aci, mat="Stop", esik=.03)
+    detay = t in (TIPLER["Sedan"], TIPLER["Spor"])
+    f = yuvarla(iz(aci, stop), yuk, 2 if detay else 3); g.kes(f, aci, mat="Stop", esik=.03)
     if q == 0:
         g.derz(f, aci, .009, "Derz", esik=.03)
-        if bagaj: g.cizgi(bagaj, "arka", .009, yalniz="Boya", esik=.03, alan=(2, -9, -.6))
+        if bagaj and not detay: g.cizgi(bagaj, "arka", .009, yalniz="Boya", esik=.03, alan=(2, -9, -.6))
 def sedan(g, t, q, Z0, Z1):
     on_yuz(g, t, q, Z1, [(.37, .70, 2.16), (.38, .765, 2.12), (.80, .835, 1.66), (.83, .765, 1.68), (.74, .675, 2.02)], [(0, .765), (.35, .76), (.31, .62), (0, .605)], [(0, .42), (.56, .42), (.64, .27), (0, .25)])
     arka_yuz(g, t, q, [(.32, .90, -2.28), (.80, .96, -1.86), (.86, .86, -1.88), (.78, .76, -2.14), (.34, .80, -2.31)], bagaj=[(.0, .62), (.52, .62), (.60, .78), (.66, 1.02)])
@@ -192,7 +208,17 @@ def direksiyon(R=.185):
 
 def ekler(ad, g, t, q, ayir=None):
     """ayir(parça adı): içinde eklenenler sökülen parçaya gider (sokum.py), verilmezse gövdede kalır."""
+    if q and ad == "Spor":
+        kutu((0,1.119,-2.02), (1.46,.025,.21), "SiyahParlak", r=0)
+        for s in (-1,1):
+            kutu((s*.52,1.05,-2),(.03,.14,.1),"Siyah",r=0)
     if q > 1: return
+    if ad in panel.MODELLER and q == 1:
+        panel.ekler(ad, g, t, None, FARX[ad], orta=True)
+    if ad in panel.MODELLER and q == 0:
+        panel.ekler(ad, g, t, ayir, FARX[ad])
+        if ad in panel.MERKEZ:
+            return
     sokuk = ayir is not None; ayir = ayir or (lambda a: nullcontext())
     Z1, Z0 = t.z1 + t.on[0], t.z0 - t.arka[0]; yuz = lambda x, y, s=1: g.isin((x, y, 9 * s), (0, 0, -s))
     # tekerlek yuvası
@@ -200,7 +226,7 @@ def ekler(ad, g, t, q, ayir=None):
         for s in (-1, 1): kutu((s * .50, t.r + .10, zc), (.10, t.r * 1.7, t.r * 2.3), "Siyah", r=0)
     kutu((0, t.yb(0) + .06, 0), (1.3, .08, t.dingil * 2 - .2), "Siyah", r=0)
     az = t.on_cam[0] - .14
-    for s in (-1, 1):   # aynalar
+    for s in () if ad in panel.MODELLER else (-1, 1):   # aynalar
         y = t.yk(az) + .055; x = t.wb(az)
         with ayir("AynaSag" if s > 0 else "AynaSol"): kutu((s * (x + .03), y - .012, az), (.09, .03, .05), "Siyah", r=.008); kutu((s * (x + .130), y + .05, az + .01), (.205, .135, .105), "Boya", r=.045, seg=3, rot=(0, s * 12, 0)); kutu((s * (x + .118), y + .05, az - .044), (.165, .098, .012), "Ayna", r=.004, rot=(0, s * 12, 0))
         for i, (z0, z1) in enumerate(t.kapilar):
@@ -212,23 +238,11 @@ def ekler(ad, g, t, q, ayir=None):
     with ayir("Bagaj" if ad == "Sedan" else "TamponArka"): cikartma(f"plaka{pl}a", (0, ya, h[2] - .008), .48, 180, boy=.11)
     if q: return
     if ad == "Bmw": bmw_yuzu(g, t, yuz, ayir)
-    for s in () if ad == "Bmw" else (-1, 1): h, n_ = yuz(s * FARX[ad][0], FARX[ad][1]); d = math.degrees(math.atan2(n_[0], n_[2])); r = FARX[ad][2]; top(h, (r, r, .008), "Krom", n=16, rot=(0, d, 0)); top(h + n_ * .002, (r * .76, r * .76, .012), "FarMercek", n=14, rot=(0, d, 0)); h2, n2 = yuz(s * FARX[ad][3], FARX[ad][4]); top(h2, (r * .8, r * .8, .010), "FarMercek", n=14, rot=(0, math.degrees(math.atan2(n2[0], n2[2])), 0))
-    iy = dict(Sedan=(.62, .755, .31), Hatch=(.61, .69, .27), Suv=(.78, .95, .35), Pikap=(.82, 1.03, .42), Panelvan=(.70, .80, .32)).get(ad)
-    if iy:
-        k = max(2, int((iy[1] - iy[0]) / .038))
-        for i in range(k): y = iy[0] + (i + .5) / k * (iy[1] - iy[0]); h, n_ = yuz(.02, y); h2, _ = yuz(iy[2], y); boru([(-iy[2], y, h2[2] + .003), (0, y, h[2] + .005), (iy[2], y, h2[2] + .003)], .0075, "Krom" if ad in ("Sedan", "Pikap") else "Plastik", n=6, ara=4)
-        h, _ = yuz(.0, (iy[0] + iy[1]) / 2); torna([(0, 0), (.052, 0), (.048, .012), (0, .016)], "Krom", c=(0, (iy[0] + iy[1]) / 2, h[2]), n=20, rot=(90, 0, 0))
-    h, _ = yuz(0, ya + .16, -1)
-    with ayir("Bagaj"): ad not in ("Panelvan", "Bmw") and torna([(0, 0), (.042, 0), (.038, .010), (0, .013)], "Krom", c=(0, ya + .17, yuz(0, ya + .17, -1)[0][2]), n=18, rot=(-90, 0, 0))
     # silecek, egzoz, anten
     zb = t.on_cam[0] - .02
     for x in (-.52, .10): h, n_ = g.isin((x, 3, zb - .02), (0, -1, 0)); h2, n2 = g.isin((x + .46, 3, zb - .14), (0, -1, 0)); boru([h + n_ * .012, (h + h2) / 2 + n_ * .03, h2 + n2 * .014], .007, "Siyah", n=5, ara=2)
-    ez = .45 if sokuk else .12; ad != "Bmw" and silindir((-.48, t.yb(-2) + .035, Z0 + ez), (-.48, t.yb(-2) + .035, Z0 + .005), .030, "Krom", n=12)
-    if ad == "Spor":
-        silindir((-.40, t.yb(-2) + .05, Z0 + ez), (-.40, t.yb(-2) + .05, Z0 + .005), .036, "Krom", n=12); [silindir((x, t.yb(-2) + .05, Z0 + ez), (x, t.yb(-2) + .05, Z0 + .005), .036, "Krom", n=12) for x in (.40, .49)]
-        with ayir("Bagaj"): levha([(-.74, 0), (-.62, .035), (.62, .035), (.74, 0), (.62, .012), (-.62, .012)], .22, "Boya", c=(0, 1.10, -2.02), rot=(8, 0, 0), r=.006); [kutu((s * .52, 1.05, -2.00), (.03, .14, .10), "Siyah", r=.008, rot=(-14, 0, 0)) for s in (-1, 1)]
-        with ayir("TamponArka"): [kutu((s * .40, .20, Z0 + .03), (.02, .12, .16), "Siyah", r=.004) for s in (-.4, 0, .4)]
     if ad == "Bmw":
+        ez = .45 if sokuk else .12
         for x in (-.52, -.405, .405, .52):   # dört egzoz ağzı
             silindir((x, t.yb(-2) + .055, Z0 + ez), (x, t.yb(-2) + .055, Z0 - .012), .048, "Krom", n=14); silindir((x, t.yb(-2) + .055, Z0 - .006), (x, t.yb(-2) + .055, Z0 - .016), .033, "Derz", n=14)
         with ayir("Bagaj"):   # bagaj dudağındaki küçük rüzgârlık
@@ -237,7 +251,7 @@ def ekler(ad, g, t, q, ayir=None):
         for s in (-1, 1): boru([(s * .60, 1.67, .10), (s * .60, 1.735, -.05), (s * .60, 1.75, -.7), (s * .59, 1.72, -1.4), (s * .585, 1.65, -1.52)], .017, "Krom", n=7, ara=3)
     if ad == "Pikap":
         boru([(-.70, 1.10, -1.16), (-.66, 1.55, -1.18), (-.50, 1.70, -1.18), (.50, 1.70, -1.18), (.66, 1.55, -1.18), (.70, 1.10, -1.16)], .032, "Siyah", n=9, ara=3); [boru([(s * .60, 1.64, -1.18), (s * .72, 1.12, -1.75)], .025, "Siyah", n=8, ara=1) for s in (-1, 1)]; [kutu((s * .90, .42, 0), (.12, .045, 1.75), "Siyah", r=.015) for s in (-1, 1)]
-    if ad in ("Sedan", "Hatch"): top((0, t.yc(-1.0) + .012, -1.02 if ad == "Sedan" else -1.12), (.022, .035, .075), "Boya", n=10)
+    if ad == "Hatch": top((0, t.yc(-1.0) + .012, -1.12), (.022, .035, .075), "Boya", n=10)
 
 
 FARX = dict(Bmw=(.655, .710, .046, .50, .692), Sedan=(.64, .745, .036, .52, .728), Hatch=(.59, .765, .048, .47, .72), Suv=(.68, .945, .050, .54, .915), Spor=(.64, .605, .036, .53, .575), Pikap=(.74, .985, .056, .60, .975), Panelvan=(.61, .845, .054, .49, .80))
@@ -263,6 +277,8 @@ def bmw_yuzu(g, t, yuz, ayir):
 
 def ic(ad, t, sokuk=False):
     """Sade kabin: camdan bakınca dolu dursun yeter."""
+    def kutu(*args, **kw):
+        kaporta.kutu(*args, seg=1 if ad in panel.MODELLER else 2, **kw)
     sx, sy, sz = t.koltuk; tb = t.yb(0) + .10; w = t.wk(0) - .10; z1 = t.on_cam[0] - .02; z0 = (t.ar_cam or (-2.0, 0))[0] + .12 if ad != "Pikap" else -.80; kutu((0, tb, (z1 + z0) / 2), (w * 2, .04, z1 - z0), "IcKaplama", r=0)
     if sokuk: a, b = z0 + .13, min(z for k in t.kapilar for z in k); [kutu((s * (w - .012), (tb + t.yk(0)) / 2, (a + b) / 2), (.03, t.yk(0) - tb - .05, b - a), "IcKaplama", r=0) for s in (-1, 1)]   # kapı yeri açık
     else: [kutu((s * (w - .012), (tb + t.yk(0)) / 2, (z1 + z0) / 2 - .02), (.03, t.yk(0) - tb - .05, z1 - z0 - .30), "IcKaplama", r=0) for s in (-1, 1)]
@@ -285,45 +301,87 @@ BOL = .14   # ezilen sacda en uzun kenar
 
 def uret(ad):
     t = TIPLER[ad]
+    pres = ad in panel.MODELLER
+    bol = .22 if pres else BOL
     for q in (0, 1, 2):
         KAL[0] = q; g = govde(ad, q); T = Toplayici()
         if q == 0:   # ışık kopyaları
+            if pres:
+                # Önden ışınla yerleşen mercekler için XY izdüşümü kapalı kalsın.
+                g.gom("FarIc", .017, "SiyahParlak", yon=(0, 0, -1))
             for i, (mt, o_) in enumerate((("StopIsik", "Stop"),)): V, N = g.parilti(["Stop"]); k = Toplayici(mt); k.ucgen(V, N, ["Stop"] * len(V)); V[:, :, 0] *= 1; e = np.array([-1, 1, 1]); k.ucgen((V * e)[:, ::-1], (N * e)[:, ::-1], ["Stop"] * len(V)); k.bitir(f"{ad}_{o_}")
         g.gom("Cam", .006) if q == 0 else None; sok = q == 0 and ad in sokum.PLAN
         if sok: sokum.isaretle(ad, g, t)
         g.aynala(); ayir = {}
         if sok:   # kopabilen parçalar ayrı nesne
-            sokum.yanlar(g); sokum.kalinlik(g, t); A = sokum.adlar(g); K = {a: Toplayici().govde(g, a) for a in A} | dict(AynaSag=Toplayici(), AynaSol=Toplayici()); ayir = dict(ayir=lambda a: ayri(K[a]))
+            sokum.yanlar(g)
+            if pres:
+                g.mat[g.mat == "FarKoyu"] = "SiyahParlak"
+                g.mat[g.mat == "FarIc"] = "FarKoyu"
+                panel.aralik(g)
+            sokum.kalinlik(g, t, pres)
+            A = sokum.adlar(g); K = {a: Toplayici().govde(g, a) for a in A} | dict(AynaSag=Toplayici(), AynaSol=Toplayici()); ayir = dict(ayir=lambda a: ayri(K[a]))
             for i, (z0, z1) in enumerate(t.kapilar):
                 for a, s in zip(sokum.KAPILAR[i], (1, -1)):
-                    with ayri(K[a]): kutu((s * (t.wk(z1) - .11), t.yk(0) - .10, (z0 + z1) / 2 - .02), (.06, .05, min(.55, z1 - z0 - .3)), "Plastik", r=.015)
+                    with ayri(K[a]): kutu((s * (t.wk(z1) - .11), t.yk(0) - .10, (z0 + z1) / 2 - .02), (.06, .05, min(.55, z1 - z0 - .3)), "Plastik", r=0 if pres else .015)
         elif q == 0:   # şoför kapısı (sağda) ayrı parça
             z0, z1 = t.kapilar[0]; y0 = t.yb(0) + .11; us = [(z, max(t.yr(z) - .022, t.yk(z) + .03)) for z in np.linspace(z0, z1, 12)]; d = [(z0, y0 + .02), (z0 + .03, y0), (z1 - .04, y0), (z1, y0 + .06)] + us[::-1]
             g.kes(d, "sag", parca="Kapi", esik=.02, alan=(0, .3, 9))   # alan: öbür yandaki ters üçgenleri alma
             for i, w_ in enumerate(g.duvar):
                 m = w_[0].mean(0)
                 if m[0] > .3 and kaporta._icinde(np.array(d), np.array([[m[2], m[1]]]))[0]: g.duvar[i] = (w_[0], w_[1], w_[2], "Kapi")
-            g.dudak("Kapi", .06); g.kalinlastir("Kapi", .05); piv = (t.wk(z1) - .04, 0, z1 - .02); k = Toplayici().govde(g, "Kapi", piv); az = t.on_cam[0] - .14; kutu((-.07, t.yk(0) - .10 - .0, (z0 - z1) / 2), (.06, .05, .55), "Plastik", r=.015); k.parcalar().bitir(f"{ad}_Kapi"); nokta("Kapi", *piv)
+            g.dudak("Kapi", .06)
+            g.kalinlastir("Kapi", .05)
+            piv = (t.wk(z1) - .04, 0, z1 - .02)
+            k = Toplayici().govde(g, "Kapi")
+            if ad in panel.STANDART:
+                with ayri(k):
+                    panel.kapi(g, t, 1, 0, False)
+                    panel.ayna(t, 1, False)
+            k.tasi(piv)
+            kutu((-.07, t.yk(0) - .10, (z0 - z1) / 2), (.06, .05, .55), "Plastik", r=.015)
+            k.parcalar().bitir(f"{ad}_Kapi")
+            nokta("Kapi", *piv)
+        if (ad in panel.STANDART and q == 0) or (pres and q == 1):
+            g.mat[g.mat == "FarKoyu"] = "SiyahParlak"
+            g.mat[g.mat == "FarIc"] = "FarKoyu"
         T.govde(g); ekler(ad, g, t, q, **ayir)
         if sok:
-            piv = sokum.pivotlar(ad, t, g, {a: k.orta() for a, k in K.items()}); [k.tasi(piv[a]).bitir(f"{ad}_{a}", bol=BOL) for a, k in K.items()]; nokta("Kapi", *piv["Kapi"])
+            piv = sokum.pivotlar(ad, t, g, {a: k.orta() for a, k in K.items()})
+            if pres:
+                piv.update(panel.MERKEZ[ad])
+            for a, k in K.items():
+                k.tasi(piv[a]).bitir(f"{ad}_{a}", bol=bol, sade=2.1 if pres else .9)
+            nokta("Kapi", *piv["Kapi"])
         if q == 0:
-            sokum.dolgu(ad, g, t, T, govde) if sok else astar(ad, t, T); ic(ad, t, sok); T.parcalar(); fi = Toplayici("FarIsik")
+            sokum.dolgu(ad, g, t, T, govde) if sok else astar(ad, t, T)
+            ic(ad, t, sok)
+            T.parcalar()
+            fi = Toplayici("FarIsik")
             for s in (-1, 1):
-                for x, y in (FARX[ad][:2], FARX[ad][3:]): h, n_ = g.isin((s * x, y, 9), (0, 0, -1)); r = FARX[ad][2] * .82; top(h + n_ * .010, (r, r, .020), "FarCam", n=12, rot=(0, math.degrees(math.atan2(n_[0], n_[2])), 0))
+                for x, y in (FARX[ad][:2], FARX[ad][3:]): h, n_ = g.isin((s * x, y, 9), (0, 0, -1)); r = FARX[ad][2] * .82; top(h + n_ * .010, (r, r, .020), "FarCam", n=7 if pres else 12, rot=(0, math.degrees(math.atan2(n_[0], n_[2])), 0))
             fi.parcalar().bitir(f"{ad}_Far")
         else:
             for s in (-1, 1):
                 for z in (t.dingil, -t.dingil):
-                    with yer(s * (t.wk(z) - t.lw / 2 - .005), t.r, z, don=0 if s > 0 else 180): tekerlek(t, q)
+                    if pres and q == 1:
+                        panel.orta_teker(t, s, z, ad == "Spor")
+                    else:
+                        with yer(s * (t.wk(z) - t.lw / 2 - .005), t.r, z, don=0 if s > 0 else 180): tekerlek(t, q)
             T.parcalar()
-        T.bitir(ad + ("", "_L1", "_L2")[q], opak=q > 0, sade=(.9, 3, 8)[q], bol=BOL if sok else None)
+        T.bitir(ad + ("", "_L1", "_L2")[q], opak=q > 0, sade=(2.1 if pres else .9, 3, 8)[q], bol=bol if sok else None)
     KAL[0] = 0
     if ad == "Sedan":   # taksi eki
         g = govde(ad, 1); g.aynala(); T = Toplayici(); y = t.yc(-.25); kutu((0, y + .02, -.25), (.52, .03, .15), "Siyah", r=.008); kutu((0, y + .095, -.25), (.46, .125, .12), "Sari", r=.03); cikartma("taksi", (0, y + .095, -.187), .38, 0, boy=.10); cikartma("taksi", (0, y + .095, -.313), .38, 180, boy=.10); T.parcalar(); [sar(T, g, "taksi", (-.05, .60), .62, k) for k in ("sag", "sol")]; T.bitir("Sedan_Taksi")
     if ad == "Suv":   # DAÜ Güvenlik eki
         g = govde(ad, 1); g.aynala(); T = Toplayici(); y = t.yc(-.2); kutu((0, y + .035, -.2), (1.08, .03, .20), "Siyah", r=.01); [kutu((s_ * .35, y + .095, -.2), (.38, .095, .22), "Mavi" if s_ < 0 else "Kirmizi", r=.03) for s_ in (-1, 1)]; kutu((0, y + .085, -.2), (.30, .08, .18), "Metal", r=.015); T.parcalar(); [sar(T, g, "guvenlik", (-.05, .72), 1.55, k, nx=14) for k in ("sag", "sol")]; sar(T, g, "guvenlikb", (0, 1.085), .70, "arka", nx=18, ny=8, pay=.012); [sar(T, g, "logo", (-1.62, .98), .26, k, nx=4) for k in ("sag", "sol")]; T.bitir("Suv_Guvenlik")
-    tekerlek(t); Toplayici().parcalar().bitir(ad + "_Teker"); direksiyon(); Toplayici().parcalar().bitir(ad + "_Direksiyon")
+    if pres:
+        panel.jant(t, ad == "Spor")
+    else:
+        tekerlek(t)
+    Toplayici().parcalar().bitir(ad + "_Teker")
+    panel.direksiyon() if pres else direksiyon()
+    Toplayici().parcalar().bitir(ad + "_Direksiyon")
     for i, (sx, z) in enumerate(((-1, t.dingil), (1, t.dingil), (-1, -t.dingil), (1, -t.dingil))): nokta(f"Teker{i}", sx * (t.wk(z) - t.lw / 2 - .005), t.r, z)
     x, y, z = t.koltuk; dz = z + .44; nokta("Direksiyon", x, y + .53, dz); nokta("Surucu", x, y, z); nokta("Goz", x, y + .80, z - .02); w = t.wk(0); nokta("Inis", w + .55, .1, z + .1); nokta("InisSag", -w - .55, .1, z + .1); nokta("Egzoz", -.48, t.yb(-2) + .035, t.z0 - t.arka[0]); fx, fy = FARX[ad][:2]; nokta("FarSol", -fx, fy, t.z1 + .15); nokta("FarSag", fx, fy, t.z1 + .15)
     if ad in sokum.PLAN: [nokta("Parca_" + a, *p) for a, p in piv.items() if a != "Kapi"]

@@ -6,6 +6,7 @@ Shader "Kaos/Dag"
     {
         _BaseMap("Halka rengi", 2D) = "gray" {} _Maske("Maske", 2D) = "black" {} [Normal] _BumpMap("Halka normali", 2D) = "bump" {}
         _Kaya("Kaya", 2D) = "gray" {} [Normal] _KayaN("Kaya normali", 2D) = "bump" {} _Detay("Kar, moloz, maki", 2D) = "gray" {}
+        _Ot("Etek otu", 2D) = "gray" {} _Toprak("Etek topragi", 2D) = "gray" {}
         _KayaBoy("Kaya dosemesi (m)", Float) = 24 _DetayBoy("Ayrinti dosemesi (m)", Float) = 9 _Guc("Halka normali gucu", Range(0,2)) = 1
     }
     SubShader
@@ -28,7 +29,7 @@ Shader "Kaos/Dag"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
             #include "KaosOrtak.hlsl"
-            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_Maske); TEXTURE2D(_BumpMap); TEXTURE2D(_Kaya); SAMPLER(sampler_Kaya); TEXTURE2D(_KayaN); TEXTURE2D(_Detay);
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_Maske); TEXTURE2D(_BumpMap); TEXTURE2D(_Kaya); SAMPLER(sampler_Kaya); TEXTURE2D(_KayaN); TEXTURE2D(_Detay); TEXTURE2D(_Ot); TEXTURE2D(_Toprak);
             struct G { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
             struct Y { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; half3 n : TEXCOORD2; half fog : TEXCOORD3; };
             Y v(G i) { Y o; o.ws = TransformObjectToWorld(i.p.xyz); o.cs = TransformWorldToHClip(o.ws); o.uv = i.uv; o.n = TransformObjectToWorldNormal(i.n); o.fog = ComputeFogFactor(o.cs.z); return o; }
@@ -43,6 +44,12 @@ Shader "Kaos/Dag"
                 half3 k1 = Uc(TEXTURE2D_ARGS(_Kaya, sampler_Kaya), p, b).rgb, k2 = Uc(TEXTURE2D_ARGS(_Kaya, sampler_Kaya), p * .19 + .3, b).rgb; half l1 = dot(k1, half3(.3h, .59h, .11h)), l2 = dot(k2, half3(.3h, .59h, .11h));
                 half ton = lerp(1, l2 / .42h, .75h * ort) * lerp(1, l1 / .42h, .65h * yk); a *= lerp(1, clamp(ton, .45h, 1.8h), kaya * .9h + .1h);
                 half3 de = Uc(TEXTURE2D_ARGS(_Detay, sampler_Kaya), i.ws / _DetayBoy, b).rgb; half dt = dot(de - .5h, half3(m.r * .35h, m.b, m.g * 1.2h)); a *= 1 + dt * 1.3h * yk;
+                half dip = saturate(1.35 - uz / 260);   // yakında halkanın yayvan dokusu yetmez: ot, toprak ve kaya kendi çözünürlüğünde gelir
+                [branch] if (dip > .01h)
+                {
+                    half3 ot = SAMPLE_TEXTURE2D(_Ot, sampler_Kaya, i.ws.xz * .21).rgb * half3(.70h, .80h, .60h), to = Uc(TEXTURE2D_ARGS(_Toprak, sampler_Kaya), i.ws * .19, b).rgb; half4 gu = SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, i.ws.xz * .021);
+                    half yes = smoothstep(.25h, .6h, m.g + (gu.r - .5h) * .7h) * saturate(n0.y * 2.2h - .7h); half3 yk2 = lerp(lerp(k1 * .85h, to, saturate(m.b + m.g * .8h + (gu.b - .2h) * .4h)), ot, yes); a = lerp(a, yk2 * lerp(.8h, 1.15h, gu.r), dip * .85h);
+                }
                 half3 nk = UnpackNormalScale(SAMPLE_TEXTURE2D(_KayaN, sampler_Kaya, b.y > .5h ? p.xz : b.x > b.z ? p.zy : p.xy), 1.0h * yk + .001h); half3 tk = b.y > .5h ? half3(nk.x, 0, nk.y) : b.x > b.z ? half3(0, nk.y, nk.x) : half3(nk.x, nk.y, 0); n = normalize(n + tk * kaya * yk);
                 half3 r = KaosIsikla(i.ws, i.cs, n, a, .08h + .12h * m.r, 0, 1, m.a, _MainLightColor.rgb * a * .05h * m.a);
                 return half4(MixFog(r, i.fog), 1);

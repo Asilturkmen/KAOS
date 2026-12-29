@@ -63,7 +63,7 @@ def yanlar(g):
 def adlar(g): return [a for a in ("Kaput", "Bagaj", "TamponOn", "TamponArka", "Kapi", "KapiYolcu", "KapiArkaSag", "KapiArkaSol", "CamOn", "CamArka", "CamSag", "CamSol") if (g.parca == a).any()]
 
 
-def kalinlik(g, t):
+def kalinlik(g, t, sade=False):
     """Kopan sacların iç yüzü ve kenarı, gövdede kalan deliğin dudağı. Kapı ve kapak kasası gerçekteki gibi boyalıdır."""
     A = adlar(g); g.yumusat(.09)
     for a in A: c, k, tm = a.startswith("Cam"), a.startswith("Kapi"), a.startswith("Tampon"); g.dudak(a, .028 if c else .085 if tm else .05 if k else .06, "Derz" if c else "Boya", komsu=None if c else "Govde", flans=.045 if c or k else 0)
@@ -72,7 +72,10 @@ def kalinlik(g, t):
         if not a.startswith("Cam"): g.kalinlastir(a, .05 if k else .028 if tm else .022, "IcKaplama" if k else "Siyah" if tm else "Boya", camsiz=True, kenar="Boya")
     ag = lambda q: min(math.hypot(q[:2, 2].mean() - z, q[:2, 1].mean() - t.r) for z in (t.dingil, -t.dingil)) < t.ark + .045
     g.duvar = [(q, n, "Siyah" if m == "Boya" and ag(q) else m, p) for q, n, m, p in g.duvar]   # çamurluk ağzından görünen kenar koyu kalsın
-    g.duvar_sade()
+    if sade:
+        g.duvar_sade(e=.0016, boy=.18)
+    else:
+        g.duvar_sade()
 
 
 # ------------------------------------------------------------------ parçaların altında kalan yer
@@ -126,7 +129,7 @@ def motor(ad, t, y0, y1, zm, zr, yu):
 def dolgu(ad, g, t, T, govde):
     p = PLAN[ad]; dg = t.dingil; alt = t.yb(1.6) + .07; kabuk = lambda y, z, s=1: g.isin((s * 3, y, z), (-s, 0, 0))[0][0] * s
     # iç astar: sade gövdenin içe alınmış, ters çevrilmiş kopyası; parçaların yeri açık kalır
-    KAL[0] = 1; h = govde(ad, 1); isaretle(ad, h, t); h.aynala(); yanlar(h); KAL[0] = 0; m = h.v[h.f].mean(1); on, arka = m[:, 2] > t.on_cam[0] + .02, m[:, 2] < t.ar_cam[0]; k = (h.parca == "Govde") & ~np.isin(h.mat, ["Cam", "Bosluk"]) & (on | arka | (m[:, 1] > t.yb(0) + .12))
+    KAL[0] = 1; h = govde(ad, 1); isaretle(ad, h, t); h.aynala(); yanlar(h); KAL[0] = int(ad in ("Sedan", "Spor")); m = h.v[h.f].mean(1); on, arka = m[:, 2] > t.on_cam[0] + .02, m[:, 2] < t.ar_cam[0]; k = (h.parca == "Govde") & ~np.isin(h.mat, ["Cam", "Bosluk"]) & (on | arka | (m[:, 1] > t.yb(0) + .12))
     f = h.f[k]; V = h.v[f] - h.n[f] * .028; T.ucgen(V[:, ::-1], -h.n[f][:, ::-1], np.where(on, "Siyah", np.where(arka, "DosemeKoyu", "IcKaplama")).astype(object)[k])
     # tampon arkası: tamponun içe alınmış kopyası, önünde yuvarlak köşeli taşıyıcı kiriş ve ayakları
     for a, y, s in (("TamponOn", p["on_y"] - .13, 1), ("TamponArka", p["arka_y"] - .13, -1)):
@@ -149,6 +152,7 @@ def dolgu(ad, g, t, T, govde):
     if ad == "Sedan":   # amortisör kuleleri
         for s in (-1, 1): torna([(0, .795), (.045, .795), (.055, .782), (.075, .778), (.098, .765), (.115, .66)], "Plastik", c=(s * .585, 0, dg - .02), n=16); torna([(0, .81), (.022, .81), (.028, .79)], "Metal", c=(s * .585, 0, dg - .02), n=8)
     else: boru([(-.60, y1 + .045, dg - .10), (-.42, y1 + .052, dg - .10), (.42, y1 + .052, dg - .10), (.60, y1 + .045, dg - .10)], .015, "Metal", n=7, ara=2)
+    KAL[0] = 0
     # eşikler, kapı arasındaki orta direk
     zs = [z for c in t.kapilar for z in c]; y = t.yb(0) + .11; a, b = min(zs), max(zs)
     for s in (-1, 1):

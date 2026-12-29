@@ -69,7 +69,7 @@ Shader "Kaos/Yuzey"
                 }
                 else if (tur == 3)
                 {
-                    half iz = G4(float2(w.x * .9, w.y * .05) * .35).r; a *= lerp(1, lerp(.70h, 1.18h, leke), .85h * e); a = lerp(a, half3(.17h, .17h, .14h), smoothstep(.60h, .86h, orta.r) * .45h * e); a = lerp(a, a * half3(1.1h, 1.0h, .86h), iz * .4h * e); parlak *= .8h + leke * .4h;
+                    half iz = G4(float2(w.x * .9, w.y * .05) * .35).r; a *= lerp(1, lerp(.80h, 1.12h, leke), .85h * e); a *= 1 - .22h * smoothstep(.55h, .95h, orta.r) * e; a = lerp(a, a * half3(1.1h, 1.0h, .86h), iz * .4h * e); parlak *= .8h + leke * .4h;
                 }
                 else if (tur == 4) { a *= lerp(1, lerp(.80h, 1.14h, leke), .8h * e) * (1 + (G4(w * .9).a - .5h) * .22h * yakin); }
                 else if (tur == 5) { half as = smoothstep(.52h, .74h, G4(w * .37).a * .55h + orta.r * .55h) * e; a = lerp(a, a * .52h, as * .75h); a *= lerp(1, lerp(.80h, 1.06h, leke), e); }

@@ -1227,6 +1227,7 @@ MonoBehaviour:
   - {fileID: 3324857570159422101}
   kameraUzakligi: 4.4
   kameraYuksekligi: 1.25
+  motorKatmanlari: {fileID: 0}
   motorSesi: {fileID: 8300000, guid: c99e3f29965f94c4f8f895fed113be9b, type: 3}
   motorPerdesi: {x: 0.35, y: 2.3}
   korna: {fileID: 8300000, guid: 1cdb6170330eb7f44895b075836b0fcf, type: 3}

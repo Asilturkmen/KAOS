@@ -45,11 +45,12 @@ Shader "Kaos/KampusDuvar"
                 float2 m = float2(dot(i.ws, (float3)T), dot(i.ws, (float3)B)); half4 s = SAMPLE_TEXTURE2D(_Siva, sampler_Siva, m * .55);
                 half iri = SAMPLE_TEXTURE2D(_Siva, sampler_Siva, m * .043).a, iz = SAMPLE_TEXTURE2D(_Siva, sampler_Siva, float2(m.x * .21, m.y * .017)).a, buyuk = G4(m * .021).r;
                 float yer = KaosArazi(i.ws.xz), yuk = i.ws.y - yer; half ac = KaosAciklik(i.ws, n, yer), beyaz = smoothstep(.55h, .85h, min(a.r, min(a.g, a.b)));
-                a = lerp(a, a * a * half3(.93h, .905h, .86h), beyaz * .75h * g);   // yıllanmış boya: saf beyaz kalmaz, leke ve gölge okunur
-                half t = 1 + (s.b - .5h) * .20h * g; t *= 1 - .13h * g * saturate((iri - .38h) * 2.2h); t *= lerp(1, lerp(.86h, 1.07h, buyuk), g);
+                a = lerp(a, a * a * half3(.93h, .905h, .86h), beyaz * .42h * g); half uzak = saturate(1.25 - length(i.ws - _WorldSpaceCameraPos) * .006);   // kir yakında okunur, uzaktan bina kendi renginde kalır
+   // yıllanmış boya: saf beyaz kalmaz, leke ve gölge okunur
+                half t = 1 + (s.b - .5h) * .20h * g; t *= 1 - .07h * g * saturate((iri - .38h) * 2.2h); t *= lerp(1, lerp(.93h, 1.05h, buyuk), g);
                 if (dik)
                 {
-                    t *= 1 - .20h * g * saturate((iz - .44h) * 3.0h) * (.45h + .55h * buyuk);   // yağmur izi
+                    t *= 1 - .15h * uzak * g * saturate((iz - .44h) * 3.0h) * (.45h + .55h * buyuk);   // yağmur izi
                     half sicra = saturate(1 - yuk / (.55 + iri * 1.5)), nem = saturate(1 - yuk / 3.2); a = lerp(a, a * half3(.60h, .53h, .43h), sicra * (.35h + iri * .75h) * g); a *= 1 - .10h * nem * g;
                     // kat derzi ve genleşme derzi: geniş duvara ölçek verir. Uzakta incelip kaybolur, titremez.
                     float ky = abs(frac((yuk - .42) / 3.3) - .5) * 3.3 - (1.65 - .016), kx = abs(frac(m.x / 6.4) - .5) * 6.4 - (3.2 - .014); float2 en = max(fwidth(m) * .75, .004);
@@ -57,7 +58,7 @@ Shader "Kaos/KampusDuvar"
                     a *= 1 - .30h * g * G4(m * .19).g * smoothstep(.60h, .8h, buyuk);   // sıva çatlağı
                 }
                 else if (n.y > .6h) { a = lerp(a, half3(.33h, .31h, .27h), smoothstep(.45h, .8h, buyuk * .6h + iri * .5h) * .45h * g); }   // üst yüzde toz ve is
-                a *= t; a *= lerp(.80h, 1, ac); half3 ns = normalize(n + (T * (s.r - .5h) + B * (s.g - .5h)) * .34h * g);
+                a *= t; a *= lerp(.88h, 1, ac); half3 ns = normalize(n + (T * (s.r - .5h) + B * (s.g - .5h)) * .34h * g);
                 half3 r = KaosIsikla(i.ws, i.cs, ns, a, .14h + .10h * s.b, 0, 1, ac, KaosSeken(ns, yuk, ac));
                 return half4(MixFog(r, i.fog), 1);
             }
