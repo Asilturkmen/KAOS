@@ -30,30 +30,23 @@ Shader "Kaos/KampusZemin"
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            TEXTURE2D(_Kontrol); SAMPLER(sampler_Kontrol); TEXTURE2D(_A); SAMPLER(sampler_A); TEXTURE2D(_B); TEXTURE2D(_C); TEXTURE2D(_D);
+            #include "../../Gorunum/Shaders/KaosZemin.hlsl"
             struct G { float4 p : POSITION; }; struct Y { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; };
             Y v(G i) { Y o; o.ws = TransformObjectToWorld(i.p.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); return o; }
             half4 f(Y i) : SV_Target
             {
                 float2 w = i.ws.xz, u = w * _Olcek; half4 k = SAMPLE_TEXTURE2D(_Kontrol, sampler_Kontrol, (w - _Alan.xy) / _Alan.zw);
-                half3 a = SAMPLE_TEXTURE2D(_A, sampler_A, u).rgb, b = SAMPLE_TEXTURE2D(_B, sampler_A, u).rgb, c = SAMPLE_TEXTURE2D(_C, sampler_A, u).rgb, d = SAMPLE_TEXTURE2D(_D, sampler_A, u).rgb;
+                half4 g1 = SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, w * .0093), g2 = SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, w * .052 + .4), g3 = SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, w * .77);
+                half sec = smoothstep(.36h, .64h, g2.r); half3 a = KaosDoku(TEXTURE2D_ARGS(_A, sampler_A), u, sec), b = KaosDoku(TEXTURE2D_ARGS(_B, sampler_A), u, sec), c = KaosDoku(TEXTURE2D_ARGS(_C, sampler_A), u, sec), d = KaosDoku(TEXTURE2D_ARGS(_D, sampler_A), u, sec);
+                a = KaosCimRengi(a, g1, g2); k = KaosPay(k, g1, g2);
                 // doku parlaklığıyla sertleştirilmiş geçiş: ot toprağın içine tek tek girer
                 half4 h = half4(a.g, b.g, c.r, d.r) * .5 + k * 1.6; h = saturate(h - max(max(h.x, h.y), max(h.z, h.w)) + .32) * step(.02, k); h /= max(dot(h, 1), 1e-3);
-                half3 r = a * h.x + b * h.y + c * h.z + d * h.w;
-                half iri = SAMPLE_TEXTURE2D(_B, sampler_A, w * .013).g; r *= .82 + iri * .34;   // büyük lekeler, döşeme izi görünmesin
-                Light l = GetMainLight(TransformWorldToShadowCoord(i.ws)); half ao = 1;
-                #if defined(_SCREEN_SPACE_OCCLUSION)
-                    AmbientOcclusionFactor q = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.cs)); ao = q.indirectAmbientOcclusion;
-                #endif
-                half3 n = half3(0, 1, 0), isik = l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation + SampleSH(n) * ao * 1.3;
-                #if defined(_ADDITIONAL_LIGHTS)
-                    InputData inputData = (InputData)0; inputData.positionWS = i.ws; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); uint say = GetAdditionalLightsCount();
-                    LIGHT_LOOP_BEGIN(say)
-                        Light e = GetAdditionalLight(lightIndex, i.ws, half4(1, 1, 1, 1)); isik += e.color * saturate(e.direction.y) * e.distanceAttenuation * e.shadowAttenuation;
-                    LIGHT_LOOP_END
-                #endif
-                return half4(MixFog(r * isik, i.fog), 1);
+                half3 r = a * h.x + b * h.y + c * h.z + d * h.w; r *= lerp(.80h, 1.14h, g1.r); r *= 1 + (g3.a - .5h) * .16h;
+                half ac = KaosDunya(w).r; r *= lerp(.72h, 1, ac);
+                float2 e = float2(.021, 0); half3 n = KaosAraziNormali(w); half y0 = g3.a; float2 uh = w * .77;
+                n = normalize(n + half3(y0 - SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, uh + e.xy).a, 0, y0 - SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, uh + e.yx).a) * .55h * saturate(1.2 - length(i.ws - _WorldSpaceCameraPos) * .04));
+                half3 isik = KaosIsikla(i.ws, i.cs, n, r, .06h + .05h * h.z, 0, 1, ac, 0);
+                return half4(MixFog(isik, i.fog), 1);
             }
             ENDHLSL
         }
@@ -73,8 +66,10 @@ Shader "Kaos/KampusZemin"
             HLSLPROGRAM
             #pragma vertex v
             #pragma fragment f
-            float4 v(float4 p : POSITION) : SV_POSITION { return TransformObjectToHClip(p.xyz); }
-            half4 f() : SV_Target { return half4(0, 1, 0, 0); }
+            #include "../../Gorunum/Shaders/KaosOrtak.hlsl"
+            struct Y { float4 cs : SV_POSITION; float2 w : TEXCOORD0; };
+            Y v(float4 p : POSITION) { Y o; float3 ws = TransformObjectToWorld(p.xyz); o.w = ws.xz; o.cs = TransformWorldToHClip(ws); return o; }
+            half4 f(Y i) : SV_Target { return half4(KaosAraziNormali(i.w), 0); }
             ENDHLSL
         }
     }

@@ -12218,10 +12218,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.Kampus.CimCizer
   harita: {fileID: 4900000, guid: 50afa8438eb0c474b85b0eb23722fc58, type: 3}
   malzeme: {fileID: 2100000, guid: 5867876f706a6f546811ede7d0efec98, type: 2}
+  zemin: {fileID: 2100000, guid: 6e70c2af5d1491f48980ca85b03be8ec, type: 2}
   alan: {x: -417, y: -740, z: 1360, w: 1680}
-  uzaklik: 17
-  uzaklikHafif: 7
-  aralik: 0.36
+  uzaklik: 42
+  uzaklikHafif: 13
+  aralik: 0.34
 --- !u!114 &3536582858428029583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12236,10 +12237,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Kaos.Kampus.CimCizer
   harita: {fileID: 4900000, guid: 2502fffbcffa355479527c6fff5bf20e, type: 3}
   malzeme: {fileID: 2100000, guid: 5867876f706a6f546811ede7d0efec98, type: 2}
+  zemin: {fileID: 2100000, guid: 3e2bb3796969848479d0b32b06a38ec0, type: 2}
   alan: {x: -1000, y: -1000, z: 2000, w: 2000}
-  uzaklik: 17
-  uzaklikHafif: 7
-  aralik: 0.36
+  uzaklik: 42
+  uzaklikHafif: 13
+  aralik: 0.34
 --- !u!1 &1258682375695844792
 GameObject:
   m_ObjectHideFlags: 0

@@ -28,12 +28,15 @@ namespace Kaos.GeceGunduz
         }
 
         static readonly Color Sicak = new(1f, .80f, .52f), Sodyum = new(1f, .70f, .40f), Beyaz = new(.90f, .95f, 1f);
+        // Dükkân camından kaldırıma dökülen ışık. Yerleri GorunumKur çıkarır (Resources/KaosGorunum/Vitrinler.txt)
+        static readonly Cins VitrinCinsi = new() { ad = "vitrin", uclar = Array.Empty<Vector3>(), renk = new Color(1f, .84f, .62f), siddet = 20f, menzil = 9.5f, havuz = 4.6f, kafa = 0f };
         static readonly Cins[] Cinsler =
         {
             new() { ad = "lamba", uclar = new[] { new Vector3(1.81f, 8.08f, 0f) }, renk = Sicak, siddet = 150f, menzil = 21f, aci = 140f, havuz = 10.5f, kafa = .24f },
             new() { ad = "direk", uclar = new[] { new Vector3(0f, 3.64f, 0f) }, renk = Sicak, siddet = 24f, menzil = 13f, havuz = 6f, kafa = .17f },
             new() { ad = "kobra1", uclar = new[] { new Vector3(2.1f, 9.15f, 0f) }, renk = Sodyum, siddet = 180f, menzil = 24f, aci = 140f, havuz = 12f, kafa = .24f },
             new() { ad = "kobra2", uclar = new[] { new Vector3(2.1f, 9.15f, 0f), new Vector3(-2.1f, 9.15f, 0f) }, renk = Sodyum, siddet = 150f, menzil = 24f, aci = 140f, havuz = 12f, kafa = .24f },
+            VitrinCinsi,
             new() { ad = "projektor", uclar = new[] { new Vector3(0f, 20.8f, 0f) }, renk = Beyaz, siddet = 800f, menzil = 58f, aci = 150f, havuz = 30f, kafa = 1.1f },
         };
 
@@ -61,6 +64,7 @@ namespace Kaos.GeceGunduz
             Kapat();
             yield return null;   // öteki özellikler de dünyaya gelsin
             Topla();
+            Vitrinler();
             if (lambalar.Count == 0) yield break;
             pariltiAgi = Ag(false, out _);
             havuzAgi = Ag(true, out havuzRenk);
@@ -100,6 +104,21 @@ namespace Kaos.GeceGunduz
                         foreach (var u in c.uclar)
                             lambalar.Add(new Lamba { uc = d.MultiplyPoint3x4(new Vector3(u.x * yon, u.y, u.z)), zemin = d.m13, zar = (float)rastgele.NextDouble(), cins = c });
                 }
+        }
+
+        void Vitrinler()
+        {
+            var metin = Resources.Load<TextAsset>("KaosGorunum/Vitrinler");
+            if (!metin) return;
+            var rastgele = new System.Random(11);
+            foreach (var satir in metin.text.Split('\n'))
+            {
+                var p = satir.Split(';');
+                if (p.Length < 4) continue;
+                float S(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);
+                float x = S(0) + S(2) * 1.3f, z = S(1) + S(3) * 1.3f, y = KampusKotu.Yukseklik(x, z) + 0.12f;
+                lambalar.Add(new Lamba { uc = new Vector3(x, y + 2.3f, z), zemin = y, zar = (float)rastgele.NextDouble() * 0.6f, cins = VitrinCinsi });
+            }
         }
 
         Renderer Ciz(string ad, Mesh ag, Material mal)

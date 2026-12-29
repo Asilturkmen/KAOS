@@ -1,5 +1,106 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-9168341053462004735
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70afe9e12c7a7ed47911bb608a23a8ff, type: 3}
+  m_Name: SplitToning
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.SplitToning
+  active: 1
+  shadows:
+    m_OverrideState: 1
+    m_Value: {r: 0.44, g: 0.49, b: 0.57, a: 1}
+  highlights:
+    m_OverrideState: 1
+    m_Value: {r: 0.56, g: 0.51, b: 0.45, a: 1}
+  balance:
+    m_OverrideState: 1
+    m_Value: -8
+--- !u!114 &-7924669081901572773
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5182da28fcdc1ac41a47126f0d404cf8, type: 3}
+  m_Name: ScreenSpaceAmbientOcclusionVolumeOverride
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusionVolumeOverride
+  active: 1
+  m_Mode:
+    m_OverrideState: 0
+    m_Value: 1
+  m_Quality:
+    m_OverrideState: 0
+    m_Value: 1
+  m_Intensity:
+    m_OverrideState: 0
+    m_Value: 0.4
+  m_Radius:
+    m_OverrideState: 0
+    m_Value: 0.3
+  m_DirectLightingStrength:
+    m_OverrideState: 0
+    m_Value: 0.25
+  m_FalloffDistance:
+    m_OverrideState: 0
+    m_Value: 100
+  m_SampleCount:
+    m_OverrideState: 0
+    m_Value: 1
+  m_Downsample:
+    m_OverrideState: 0
+    m_Value: 0
+  m_AfterOpaque:
+    m_OverrideState: 0
+    m_Value: 0
+  m_BlurQuality:
+    m_OverrideState: 0
+    m_Value: 2
+  m_Method:
+    m_OverrideState: 0
+    m_Value: 1
+  m_DepthSource:
+    m_OverrideState: 0
+    m_Value: 1
+  m_NormalQuality:
+    m_OverrideState: 0
+    m_Value: 1
+  m_MinimumRadiusInPixels:
+    m_OverrideState: 0
+    m_Value: 40
+  m_UseComputeShader:
+    m_OverrideState: 0
+    m_Value: 0
+  m_SpatialFilter:
+    m_OverrideState: 0
+    m_Value: 0
+  m_DepthSampling:
+    m_OverrideState: 0
+    m_Value: 0
+  m_TemporalFilter:
+    m_OverrideState: 0
+    m_Value: 0
+  m_GhostingMitigation:
+    m_OverrideState: 0
+    m_Value: 0.5
+  m_HistoryLength:
+    m_OverrideState: 0
+    m_Value: 0.9
+  m_DirectionCount:
+    m_OverrideState: 0
+    m_Value: 2
+  m_StepCount:
+    m_OverrideState: 0
+    m_Value: 4
 --- !u!114 &-570916233044781127
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -18,13 +119,13 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 1.15
   intensity:
     m_OverrideState: 1
-    m_Value: 0.45
+    m_Value: 0.38
   scatter:
     m_OverrideState: 1
-    m_Value: 0.6
+    m_Value: 0.68
   clamp:
     m_OverrideState: 0
     m_Value: 65472
@@ -32,8 +133,8 @@ MonoBehaviour:
     m_OverrideState: 0
     m_Value: {r: 1, g: 1, b: 1, a: 1}
   highQualityFiltering:
-    m_OverrideState: 0
-    m_Value: 0
+    m_OverrideState: 1
+    m_Value: 1
   filter:
     m_OverrideState: 0
     m_Value: 0
@@ -67,6 +168,8 @@ MonoBehaviour:
   - {fileID: 1821944252242064530}
   - {fileID: 6279236093540788580}
   - {fileID: 1863844714915408766}
+  - {fileID: -7924669081901572773}
+  - {fileID: -9168341053462004735}
 --- !u!114 &1821944252242064530
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -82,7 +185,7 @@ MonoBehaviour:
   active: 1
   mode:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 3
   neutralHDRRangeReductionMode:
     m_OverrideState: 0
     m_Value: 2
@@ -90,8 +193,8 @@ MonoBehaviour:
     m_OverrideState: 0
     m_Value: 3
   agxContrast:
-    m_OverrideState: 0
-    m_Value: 1.193
+    m_OverrideState: 1
+    m_Value: 1.24
   agxMidGrey:
     m_OverrideState: 0
     m_Value: 0.18
@@ -134,10 +237,10 @@ MonoBehaviour:
     m_Value: {x: 0.5, y: 0.5}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.18
-  smoothness:
-    m_OverrideState: 0
     m_Value: 0.2
+  smoothness:
+    m_OverrideState: 1
+    m_Value: 0.45
   rounded:
     m_OverrideState: 0
     m_Value: 0
@@ -155,17 +258,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.ColorAdjustments
   active: 1
   postExposure:
-    m_OverrideState: 0
-    m_Value: 0
+    m_OverrideState: 1
+    m_Value: 0.16
   contrast:
     m_OverrideState: 1
-    m_Value: 8
+    m_Value: 9
   colorFilter:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: {r: 1, g: 1, b: 1, a: 1}
   hueShift:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 0
   saturation:
     m_OverrideState: 1
-    m_Value: 10
+    m_Value: 16

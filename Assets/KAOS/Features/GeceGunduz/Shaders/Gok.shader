@@ -1,14 +1,8 @@
-// Gökyüzü: ufuktan tepeye geçen renk, güneş, alacakaranlık kızıllığı, ay ve yıldızlar. Değerleri Gokyuzu.cs verir.
+// Gökyüzü: renk (Gorunum/KaosGok.hlsl), güneş, ay, yıldızlar ve kalınlığı olan bulutlar. Değerleri Gokyuzu.cs verir.
 Shader "Kaos/Gok"
 {
     Properties
     {
-        _Tepe("Tepe", Color) = (.27, .50, .82, 1)
-        _Ufuk("Ufuk (sis rengiyle ayni)", Color) = (.68, .77, .86, 1)
-        _Alt("Ufkun alti", Color) = (.60, .70, .80, 1)
-        _GunRenk("Gunes", Color) = (1, .94, .82, 1)
-        _Alaca("Kizillik (A: guc)", Color) = (1, .45, .18, 0)
-        _GunYon("Gunes yonu", Vector) = (.3, .7, -.5, 0)
         _AyYon("Ay yonu", Vector) = (-.3, .7, .5, 0)
         _Gece("Gece", Range(0, 1)) = 0
     }
@@ -23,7 +17,9 @@ Shader "Kaos/Gok"
             #pragma fragment f
             #pragma target 3.0
             #include "UnityCG.cginc"
-            float4 _Tepe, _Ufuk, _Alt, _GunRenk, _Alaca, _GunYon, _AyYon; float _Gece;
+            float4 _AyYon; float _Gece;
+            #include "../../Gorunum/Shaders/KaosGok.hlsl"
+            sampler2D _KaosBulut; float4 _KaosBulutAyar, _KaosBulutKat, _KaosBulutIsik, _KaosBulutGolge; float _KaosBulutAdim;   // Gorunum.cs ve Gokyuzu.cs
             struct Y { float4 cs : SV_POSITION; float3 d : TEXCOORD0; };
             Y v(float4 p : POSITION) { Y o; o.cs = UnityObjectToClipPos(p); o.d = p.xyz; return o; }
 
@@ -53,20 +49,44 @@ Shader "Kaos/Gok"
                 return r + float3(.40, .46, .72) * kusak * leke * leke * .055;
             }
 
+            sampler3D _KaosBulut3B;
+            // Bulutun p noktasındaki yoğunluğu: tabanı düz, tepesi kümenin kalınlığına göre kabarık, kenarı üç boyutlu kabarcıkla oyulmuş.
+            float Yogun(float3 p, float lod, bool ince)
+            {
+                float h = saturate((p.y - _KaosBulutKat.x) / (_KaosBulutKat.y - _KaosBulutKat.x)); float2 u = p.xz * _KaosBulutAyar.z + _KaosBulutAyar.xy;
+                float ortu = (tex2Dlod(_KaosBulut, float4(u, 0, lod)).r * .72 + tex2Dlod(_KaosBulut, float4(u * .31 + .37, 0, 0)).a * .42 - _KaosBulutAyar.w) * 3.2;
+                float y = ortu - h * h * 1.05 - saturate(1 - h * 7) * .30; if (y <= -.15) return 0;
+                float3 q = float3(u.x, p.y * _KaosBulutAyar.z, u.y); y -= (1 - tex3Dlod(_KaosBulut3B, float4(q * 7.0, lod * .5)).r) * .62;
+                if (ince && y > 0) y -= (1 - tex3Dlod(_KaosBulut3B, float4(q * 23.0 + .31, lod)).g) * .24 * saturate(1.3 - y);
+                return saturate(y * 1.6);
+            }
+            // rgb: ışık, a: arkasını gösterme payı
+            float4 Bulutlar(float3 d, float2 piksel)
+            {
+                if (d.y < .018 || _KaosBulutKat.w < .5) return float4(0, 0, 0, 1);
+                float3 o = float3(_WorldSpaceCameraPos.x, clamp(_WorldSpaceCameraPos.y, 0, _KaosBulutKat.x - 60), _WorldSpaceCameraPos.z); float t0 = (_KaosBulutKat.x - o.y) / d.y, t1 = min((_KaosBulutKat.y - o.y) / d.y, t0 + 4200);
+                int N = (int)_KaosBulutAdim; float kaba = (t1 - t0) / (N * .5), dt = kaba, lod = clamp(log2(t0 / 4200), 0, 4); float zar = frac(52.9829 * frac(dot(piksel, float2(.06711, .00584)))), t = t0 + kaba * .25 * zar; bool icinde = false; float3 L = _KaosGunYon.w > 0 ? _KaosGunYon.xyz : normalize(_AyYon.xyz); L.y = max(L.y, .12); L = normalize(L);
+                float T = 1; float3 r = 0; float c = dot(d, L), faz = .60 + .8 * pow(saturate(c), 5) + 2.0 * pow(saturate(c), 40); float ilk = t1;
+                [loop] for (int j = 0; j < N * 2 && T > .03 && t < t1; j++, t += dt)
+                {
+                    float3 p = o + d * t; float y = Yogun(p, lod, true);
+                    if (y <= .003) { if (icinde) { icinde = false; dt = kaba * .5; } else dt = kaba * .5; continue; }
+                    if (!icinde) { icinde = true; t = max(t - dt * .75, t0); dt = kaba * .25; continue; }   // bulutun kenarı küçük adımla aranır
+                    ilk = min(ilk, t);
+                    float g = Yogun(p + L * 45, lod, false) * 60 + Yogun(p + L * 130, lod + .5, false) * 110 + Yogun(p + L * 330, lod + 1, false) * 220;
+                    float h = saturate((p.y - _KaosBulutKat.x) / (_KaosBulutKat.y - _KaosBulutKat.x)), isik = exp(-g * .016) * .86 + exp(-g * .0032) * .24, toz = 1 - exp(-y * 6);
+                    float3 s = _KaosBulutIsik.rgb * isik * faz * (.35 + .65 * toz) + _KaosBulutGolge.rgb * (.42 + .62 * h); float e = exp(-y * dt * .030); r += s * T * (1 - e); T *= e;
+                }
+                float uzak = exp(-max(ilk - 2500, 0) / 9500); r = lerp(KaosGokRengi(d) * (1 - T), r, uzak);
+                float solma = smoothstep(.018, .085, d.y); return float4(r * solma, lerp(1, T, solma));
+            }
+
             float4 f(Y i) : SV_Target
             {
-                float3 d = normalize(i.d), gun = normalize(_GunYon.xyz), ay = normalize(_AyYon.xyz); float y = saturate(d.y);
-                float3 r = lerp(_Ufuk.rgb, _Tepe.rgb, 1 - pow(1 - y, 2.6));
-                r = lerp(r, _Alt.rgb, saturate(-d.y * 6));
-
-                // batan güneşin çevresindeki kızıllık: ufka yakın geniş, tepeye doğru morarır
-                float yan = dot(normalize(d.xz + 1e-5), normalize(gun.xz + 1e-5)) * .5 + .5, alcak = exp(-abs(d.y) * 5.5);
-                r += _Alaca.rgb * _Alaca.a * (yan * yan * yan * alcak * .6 + pow(yan, 12) * exp(-abs(d.y) * 11) * .7);
-                r += float3(.42, .16, .34) * _Alaca.a * exp(-abs(d.y - .22) * 6) * (.35 + .65 * yan) * .28;
-
-                float gk = saturate(dot(d, gun)), acik = smoothstep(-.02, .01, d.y);
-                r += _GunRenk.rgb * (pow(gk, 14) * .07 + pow(gk, 220) * .35) * _GunRenk.a * acik;
-                r += _GunRenk.rgb * _GunRenk.a * smoothstep(.0300, .0255, length(d - gun)) * 9 * acik;
+                float3 d = normalize(i.d), gun = _KaosGunYon.xyz, ay = normalize(_AyYon.xyz); float3 r = KaosGokRengi(d); float acik = smoothstep(-.02, .01, d.y);
+                // tül bulut: çok yüksekte, ince
+                if (d.y > .02) { float2 u = d.xz / (d.y + .12) * .22 + _KaosBulutAyar.xy * .4; float tul = tex2Dlod(_KaosBulut, float4(u, 0, 1)).b * smoothstep(.35, .8, tex2Dlod(_KaosBulut, float4(u * .27 + .2, 0, 0)).a); r = lerp(r, _KaosBulutIsik.rgb * .55 + _KaosBulutGolge.rgb * .9, tul * .34 * smoothstep(.04, .3, d.y) * (1 - _Gece * .8)); }
+                float4 bulut = Bulutlar(d, i.cs.xy); float3 gunes = _KaosGokGun.rgb * _KaosGokGun.a * (smoothstep(.0300, .0255, length(d - gun)) * 14 + pow(saturate(dot(d, gun)), 420) * .9) * acik;
 
                 if (_Gece > .01)
                 {
@@ -81,6 +101,7 @@ Shader "Kaos/Gok"
                     r += gok * smoothstep(.15, .8, _Gece) * acik;
                 }
                 // koyu gökte renk basamakları görünmesin
+                r = (r + gunes) * bulut.a + bulut.rgb;
                 r += (frac(52.9829 * frac(dot(i.cs.xy, float2(.06711, .00584)))) - .5) * .0022;
                 return float4(max(r, 0), 1);
             }

@@ -26,7 +26,7 @@ Shader "Kaos/GeceHavuz"
                 float3 w = TransformObjectToWorld(i.p.xyz) + float3(i.u.x, 0, i.u.y) * i.u.z * step(.001, guc), b = GetCameraPositionWS() - w; float u = max(length(b), .01);
                 o.cs = TransformWorldToHClip(w);
                 float4 on = TransformWorldToHClip(w + b / u * min(.7, u * .25)); o.cs.z = on.z / on.w * o.cs.w;   // kaldırım ve ot dairenin üstünü kesmesin: derinlikte biraz öne alınır
-                o.u = i.u.xy; o.c = i.c.rgb * guc * _Guc * saturate(u * unity_FogParams.z + unity_FogParams.w); return o;
+                o.u = i.u.xy; o.c = i.c.rgb * guc * _Guc * exp(-u * .00055); return o;
             }
             half4 f(Y i) : SV_Target
             {

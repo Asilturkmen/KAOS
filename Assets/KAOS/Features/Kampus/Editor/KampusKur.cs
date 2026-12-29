@@ -23,7 +23,7 @@ namespace Kaos.Kampus.Editor
 
         public static string Kur()
         {
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); var b = new StringBuilder(); DokuAyarla(); ModelAyarla(); var m = Malzemeler(); b.Append(PrefabKur(m)); AssetDatabase.SaveAssets(); return b.ToString();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); var b = new StringBuilder(); DokuAyarla(); ModelAyarla(); var m = Malzemeler(); b.Append(PrefabKur(m)); AssetDatabase.SaveAssets(); b.Append(" " + Gorunum.EditorTools.GorunumKur.Kur()); return b.ToString();
         }
 
         // ------------------------------------------------ içe aktarma
@@ -165,7 +165,7 @@ namespace Kaos.Kampus.Editor
             foreach (var (harita, alan) in new[] { ("Ot", KontrolAlani), ("OtCevre", Dunya) })
             {
                 var ot = new SerializedObject(g.AddComponent<CimCizer>()); ot.FindProperty("harita").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(K + "Data/" + harita + ".bytes");
-                ot.FindProperty("malzeme").objectReferenceValue = mal["Yaprak"]; ot.FindProperty("alan").vector4Value = alan; ot.ApplyModifiedPropertiesWithoutUndo();
+                ot.FindProperty("malzeme").objectReferenceValue = mal["Yaprak"]; ot.FindProperty("zemin").objectReferenceValue = mal[harita == "Ot" ? "Zemin" : "ZeminDis"]; ot.FindProperty("alan").vector4Value = alan; ot.ApplyModifiedPropertiesWithoutUndo();
             }
         }
     }

@@ -25,7 +25,7 @@ Shader "Kaos/GeceLamba"
                 half yanik = saturate(_KaosFener * 1.6 - i.u.w * .6);
                 float r = max(i.u.z * 5, u * .009) * step(.001, yanik);   // uzaktaki lamba tek noktaya inip titremesin
                 float3 w = m + (UNITY_MATRIX_V[0].xyz * i.u.x + UNITY_MATRIX_V[1].xyz * i.u.y) * r + b / u * min(.45, u * .5);
-                o.cs = TransformWorldToHClip(w); o.u = i.u.xy; o.c = i.c.rgb * yanik * _Guc * saturate(u * unity_FogParams.z + unity_FogParams.w); return o;
+                o.cs = TransformWorldToHClip(w); o.u = i.u.xy; o.c = i.c.rgb * yanik * _Guc * exp(-u * .00055); return o;
             }
             half4 f(Y i) : SV_Target
             {
