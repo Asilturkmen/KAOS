@@ -8,6 +8,7 @@ Shader "Kaos/KampusDuvar"
         _Siva("Siva", 2D) = "gray" {}
         _Ayrinti("Siva gucu", Range(0,1)) = 1
         _Ortam("Golge aydinligi", Range(0.5,2)) = 1.25
+        _Bayrak("Bayrak: ruzgarda dalgalan", Float) = 0
     }
     SubShader
     {
@@ -17,7 +18,7 @@ Shader "Kaos/KampusDuvar"
         #pragma multi_compile_instancing
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST, _Siva_ST; half _Ayrinti, _Ortam;
+        float4 _BaseMap_ST, _Siva_ST; half _Ayrinti, _Ortam, _Bayrak;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -36,7 +37,11 @@ Shader "Kaos/KampusDuvar"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_Siva); SAMPLER(sampler_Siva);
             struct G { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Y { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; half3 n : TEXCOORD2; half fog : TEXCOORD3; };
-            Y v(G i) { UNITY_SETUP_INSTANCE_ID(i); Y o; o.ws = TransformObjectToWorld(i.p.xyz); o.cs = TransformWorldToHClip(o.ws); o.uv = i.uv; o.n = TransformObjectToWorldNormal(i.n); o.fog = ComputeFogFactor(o.cs.z); return o; }
+            Y v(G i)
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                if (_Bayrak > .5h && i.p.y > 6.7 && i.p.z > .09) { float t = saturate(i.p.z / 2.4), z = _Time.y + dot(UNITY_MATRIX_M._m03_m23, float2(.37, .21)); i.p.x += (sin(t * 7 - z * 5.2) * .17 + sin(t * 13 - z * 8.1 + i.p.y * 1.7) * .05) * pow(t, .7); i.p.y -= t * t * .12 * (1 + sin(z * 1.7)); }
+                Y o; o.ws = TransformObjectToWorld(i.p.xyz); o.cs = TransformWorldToHClip(o.ws); o.uv = i.uv; o.n = TransformObjectToWorldNormal(i.n); o.fog = ComputeFogFactor(o.cs.z); return o; }
             half4 G4(float2 u) { return SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, u); }
             half4 f(Y i) : SV_Target
             {

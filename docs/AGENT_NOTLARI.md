@@ -173,3 +173,16 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 ### Dış geçitlerde kot kontrolü
 
 CMPE önündeki yaya geçidi ve avlu iki ayrı kotta. Bina girişindeki üç rıhtın üst ucu kapı eşiğinde biter. Araziyi değiştirirken yalnız görsele bakmak, asfaltın altından çıkan zemini veya havada kalan çarpışmayı kaçırabilir. YayaGecitleri.csv değiştiğinde Blender modeliyle birlikte dört zemin modelinin içe aktarımını da yenile. Uygulama sırası ve deneme rotası [kampüs rehberinde](../ArtSource/kampus/BENIOKU.md). Batı yolunu hem Ot.bytes hem OtCevre.bytes etkiler.
+
+## Ortak görünüm, ses ve yaşam (30 Aralık 2026)
+
+- Dünya yüzeyleri `Kaos/Yuzey` kullanır (`Features/Gorunum/Shaders`). Yeni yüzey eklerken `GorunumKur.Tablo`'ya ad, tür ve parlaklık yaz, **KAOS > Görünümü Kur** çalıştır. Kampüs ya da Salamis malzemeleri yeniden kurulunca bunu da çalıştır.
+- Ortak hesaplar `KaosOrtak.hlsl` içinde: `KaosArazi` (yerin kotu), `KaosAciklik` (göğün ne kadar göründüğü), `KaosGunes` (bulut gölgesiyle güneş), `KaosIsikla`. Kendi gölgelendiricin dış dünyada duracaksa `GetMainLight` yerine `KaosGunes` çağır.
+- Unity'nin sisi kapalıdır; uzaklık rengini `Hava.shader` tek geçişte verir. Saydam gölgelendirici uzaklaştıkça kendini söndürmeli.
+- Taranmış yüzeyler `ArtSource/gorsel/dokular.py` ile gelir (CC0). Dosya `<Ad>.jpg` renk, `<Ad>_NR.jpg` kabartma (RG) ve pürüz (B).
+- Bina yerleşimi değişince Play'deyken `ArtSource/gorsel/dunya.cs` ve `agaclar.cs`, ardından `dunya_ao.py` ve `ot_yasak.py`; Play kapalıyken **Zemin haritasını çıkar** ve **Vitrin yerlerini çıkar**.
+- Önce/sonra karesi: `sh ArtSource/gorsel/dongu.sh <klasör> [süzgeç]` derler, oyunu açar, sabit açılardan çeker. Bütün binalar: `Binalar.cs`, eşya ve insanlar: `Yakin.cs`.
+- Çalışırken yüklenen malzeme `Resources` altında durmalı. `Shader.Find` editörde çalışır, paketlenen oyunda null döner.
+- Sesler: dosyayı `Features/Ses/Audio/<Kategori>/` içine koy, **KAOS > Ortak Sesi Kur**. Kaynağın mikser grubunu `SesSistemi` kendisi bağlar.
+- Köşe gölgelendiricisinde `SAMPLE_TEXTURE2D` derlenmez, `_LOD` kullan.
+- Yayalar (`Features/Yasam`) yol ağını zemin haritasından okur: kaldırım ucuz, yol pahalı, çim yasak.

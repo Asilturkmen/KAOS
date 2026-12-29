@@ -11248,16 +11248,16 @@ MonoBehaviour:
     duzey:
     - mesh: {fileID: -3295655247753484790, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
       malzeme:
-      - {fileID: 2100000, guid: 5b844b345ef97c84ebba61806a0a7cdd, type: 2}
+      - {fileID: 2100000, guid: b7de55e7e0c97d149b7df24fccf71fe2, type: 2}
       uzaklik: 45
     - mesh: {fileID: 9067312259182087806, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
       malzeme:
-      - {fileID: 2100000, guid: 5b844b345ef97c84ebba61806a0a7cdd, type: 2}
+      - {fileID: 2100000, guid: b7de55e7e0c97d149b7df24fccf71fe2, type: 2}
       uzaklik: 420
     golge:
       mesh: {fileID: 9067312259182087806, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
       malzeme:
-      - {fileID: 2100000, guid: 5b844b345ef97c84ebba61806a0a7cdd, type: 2}
+      - {fileID: 2100000, guid: b7de55e7e0c97d149b7df24fccf71fe2, type: 2}
       uzaklik: 54
     carpisma: {fileID: 3211577679100748252, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
     govde: {x: 0, y: 0, z: 0}
@@ -11265,16 +11265,16 @@ MonoBehaviour:
     duzey:
     - mesh: {fileID: 1132330574910588204, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
       malzeme:
-      - {fileID: 2100000, guid: 5b844b345ef97c84ebba61806a0a7cdd, type: 2}
+      - {fileID: 2100000, guid: b7de55e7e0c97d149b7df24fccf71fe2, type: 2}
       uzaklik: 45
     - mesh: {fileID: -6222417039460407745, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
       malzeme:
-      - {fileID: 2100000, guid: 5b844b345ef97c84ebba61806a0a7cdd, type: 2}
+      - {fileID: 2100000, guid: b7de55e7e0c97d149b7df24fccf71fe2, type: 2}
       uzaklik: 420
     golge:
       mesh: {fileID: -6222417039460407745, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
       malzeme:
-      - {fileID: 2100000, guid: 5b844b345ef97c84ebba61806a0a7cdd, type: 2}
+      - {fileID: 2100000, guid: b7de55e7e0c97d149b7df24fccf71fe2, type: 2}
       uzaklik: 54
     carpisma: {fileID: -128262288170299259, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
     govde: {x: 0, y: 0, z: 0}
@@ -11282,16 +11282,16 @@ MonoBehaviour:
     duzey:
     - mesh: {fileID: 4869176328974624748, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
       malzeme:
-      - {fileID: 2100000, guid: 5b844b345ef97c84ebba61806a0a7cdd, type: 2}
+      - {fileID: 2100000, guid: b7de55e7e0c97d149b7df24fccf71fe2, type: 2}
       uzaklik: 45
     - mesh: {fileID: 3110333424660583952, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
       malzeme:
-      - {fileID: 2100000, guid: 5b844b345ef97c84ebba61806a0a7cdd, type: 2}
+      - {fileID: 2100000, guid: b7de55e7e0c97d149b7df24fccf71fe2, type: 2}
       uzaklik: 420
     golge:
       mesh: {fileID: 3110333424660583952, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
       malzeme:
-      - {fileID: 2100000, guid: 5b844b345ef97c84ebba61806a0a7cdd, type: 2}
+      - {fileID: 2100000, guid: b7de55e7e0c97d149b7df24fccf71fe2, type: 2}
       uzaklik: 54
     carpisma: {fileID: 3641815163898900003, guid: 99b4cb58a2374ca479be92c1cce16fb9, type: 3}
     govde: {x: 0, y: 0, z: 0}

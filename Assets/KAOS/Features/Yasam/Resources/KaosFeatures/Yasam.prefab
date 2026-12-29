@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1125460942742430143}
   - component: {fileID: 3124105656323064029}
+  - component: {fileID: 1577188814447707785}
   m_Layer: 0
   m_Name: Yasam
   m_TagString: Untagged
@@ -51,3 +52,18 @@ MonoBehaviour:
   kolBagli: {fileID: 7400000, guid: 2a2dbdeadb113f7489a338789501adb9, type: 2}
   sayi: 18
   hafifSayi: 7
+--- !u!114 &1577188814447707785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3253371210626281893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc6b03d89539bb545a3f15de685616d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Yasam.Ucusanlar
+  malzeme: {fileID: 2100000, guid: 4e75ee50a6485a5489ef74f8851c3db9, type: 2}
+  yaprak: 260
+  toz: 340

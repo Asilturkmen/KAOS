@@ -186,6 +186,29 @@ namespace Kaos.Gorunum.EditorTools
             ["Cizgi"] = (5, 1f, .22f), ["CizgiSari"] = (5, 1f, .22f), ["Bordur"] = (5, .9f, .18f), ["BordurBeton"] = (0, 1.1f, .12f), ["Toprak"] = (0, 1f, .06f), ["KirmiziToprak"] = (0, 1f, .06f), ["Cimen"] = (4, 1f, .06f),
         };
 
+        /// <summary>Bayraklar eşyayla aynı malzemedeydi; dalgalanması için kendi kopyasını alır, iki kampüs çizicisinde de.</summary>
+        static void Bayraklar()
+        {
+            const string M = "Assets/KAOS/Features/Kampus/Materials/"; var asil = AssetDatabase.LoadAssetAtPath<Material>(M + "DuvarEsya.mat"); var b = AssetDatabase.LoadAssetAtPath<Material>(M + "Bayrak.mat");
+            if (!b) AssetDatabase.CreateAsset(b = new Material(asil), M + "Bayrak.mat"); b.shader = asil.shader; b.CopyPropertiesFromMaterial(asil); b.SetFloat("_Bayrak", 1); b.enableInstancing = true; EditorUtility.SetDirty(b);
+            foreach (var yol in new[] { "Kampus/Resources/KaosFeatures/Kampus", "SalamisYolu/Resources/KaosFeatures/SalamisYolu" })
+            {
+                var g = PrefabUtility.LoadPrefabContents("Assets/KAOS/Features/" + yol + ".prefab"); var degisti = false;
+                foreach (var c in g.GetComponentsInChildren<Kampus.KampusCizer>(true))
+                {
+                    var so = new SerializedObject(c); var l = so.FindProperty("turler");
+                    for (var i = 0; i < l.arraySize; i++)
+                    {
+                        var t = l.GetArrayElementAtIndex(i); if (!t.FindPropertyRelative("ad").stringValue.StartsWith("bayrak")) continue;
+                        void Ver(SerializedProperty d) { var m = d.FindPropertyRelative("malzeme"); for (var j = 0; j < m.arraySize; j++) if (m.GetArrayElementAtIndex(j).objectReferenceValue != b) { m.GetArrayElementAtIndex(j).objectReferenceValue = b; degisti = true; } }
+                        var dz = t.FindPropertyRelative("duzey"); for (var j = 0; j < dz.arraySize; j++) Ver(dz.GetArrayElementAtIndex(j)); Ver(t.FindPropertyRelative("golge"));
+                    }
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                if (degisti) PrefabUtility.SaveAsPrefabAsset(g, "Assets/KAOS/Features/" + yol + ".prefab"); PrefabUtility.UnloadPrefabContents(g);
+            }
+        }
+
         static Color R(byte r, byte g, byte b) => new Color32(r, g, b, 255);
 
         static int Yuzeyler()
@@ -200,6 +223,9 @@ namespace Kaos.Gorunum.EditorTools
                 var nr = m.GetTexture("_BaseMap") is { } b ? AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/KAOS/Features/Kampus/Textures/" + b.name + "_NR.jpg") : null; m.SetTexture("_BumpMap", nr); m.SetFloat("_BumpScale", nr ? 1f : 0f); m.SetFloat("_Eskime", d.eskime); if (d.parlak >= 0) m.SetFloat("_Smoothness", d.parlak); if (boya.TryGetValue(m.name, out var r)) m.SetColor("_BaseColor", r); m.enableInstancing = true;
                 EditorUtility.SetDirty(m); n++;
             }
+            var su = AssetDatabase.LoadAssetAtPath<Material>("Assets/KAOS/Features/Kampus/Materials/Su.mat");
+            if (su && Shader.Find("Kaos/Su") is { } ss) { su.shader = ss; su.shaderKeywords = System.Array.Empty<string>(); su.SetColor("_BaseColor", new Color(.10f, .42f, .52f)); su.SetFloat("_Derin", .8f); su.SetFloat("_Dalga", 1f); EditorUtility.SetDirty(su); }
+            Bayraklar();
             // toprağın ve ağaç kabuğunun kabartması
             Texture2D T(string ad) => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/KAOS/Features/Kampus/Textures/" + ad + ".jpg");
             foreach (var y in new[] { "Kampus/Materials/Zemin", "Kampus/Materials/ZeminDis", "SalamisYolu/Materials/KuruOt" })
