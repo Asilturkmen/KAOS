@@ -22,6 +22,8 @@ namespace Kaos.Gorunum.EditorTools
             Kampus.Editor.KampusKur.Dokular();
             Dokular();
             Bulut3B();
+            // oyun çalışırken yüklenenler Resources altında durur, yoksa paketlenen oyunda gölgelendiricileri olmaz
+            foreach (var (ad, g) in new[] { ("Iz", "Kaos/Iz"), ("Cimen", "Kaos/Cimen"), ("Kivilcim", "Kaos/Kivilcim") }) { var m = Malzeme(ad, g, K + "Resources/KaosGorunum/"); if (m) m.enableInstancing = ad != "Kivilcim"; }
             var hava = Malzeme("Hava", "Hidden/Kaos/Hava");
             if (!hava) return "Görünüm kurulamadı: Hava gölgelendiricisi derlenmedi.";
             Cizim("PC_RPAsset", 2f, 4, 130f, 4096, 3);
@@ -54,12 +56,12 @@ namespace Kaos.Gorunum.EditorTools
             i.SetTextureSettings(a); i.maxTextureSize = 512; i.textureCompression = TextureImporterCompression.Uncompressed; i.SaveAndReimport();
         }
 
-        static Material Malzeme(string ad, string golgelendirici)
+        static Material Malzeme(string ad, string golgelendirici, string klasor = K + "Materials/")
         {
             var s = Shader.Find(golgelendirici); if (!s) return null;
-            System.IO.Directory.CreateDirectory(K + "Materials");
-            var m = AssetDatabase.LoadAssetAtPath<Material>(K + "Materials/" + ad + ".mat");
-            if (!m) AssetDatabase.CreateAsset(m = new Material(s), K + "Materials/" + ad + ".mat");
+            System.IO.Directory.CreateDirectory(klasor);
+            var m = AssetDatabase.LoadAssetAtPath<Material>(klasor + ad + ".mat");
+            if (!m) AssetDatabase.CreateAsset(m = new Material(s), klasor + ad + ".mat");
             m.shader = s; return m;
         }
 

@@ -59,6 +59,26 @@ MonoBehaviour:
   surucu: {fileID: 6117158191710875232}
   surusKlibi: {fileID: 7400000, guid: f227acb97d42c214a8ce3735bc80f2ed, type: 2}
   motor: {fileID: 11400000, guid: 4c6a08b40366a834886d36b019c08906, type: 2}
+  sivil:
+  - {fileID: 7493770217927449203, guid: b05b7ef711b34cf45ab0fe7d35e43f61, type: 3}
+  - {fileID: 560642009035341425, guid: 05b3527aef47393478a2a68745662b0c, type: 3}
+  - {fileID: 4381411028967666241, guid: 12e3bc702cb23d94da6a3423774486dd, type: 3}
+  - {fileID: 1367968079825562371, guid: 371a8fed7a8b4f041bc286efc1edf860, type: 3}
+  - {fileID: 331388494101683393, guid: 76af4b372fa07124ca966d3e4e4b7b9b, type: 3}
+  - {fileID: 560642009035341425, guid: 05b3527aef47393478a2a68745662b0c, type: 3}
+  - {fileID: 7252302675941890264, guid: 8d15d92f97557fe47a86fd49d1e47b91, type: 3}
+  - {fileID: 7493770217927449203, guid: b05b7ef711b34cf45ab0fe7d35e43f61, type: 3}
+  sivilBoya:
+  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
+  - {fileID: 2100000, guid: 15bf382a9cd1aaf428a707523bf8448e, type: 2}
+  - {fileID: 2100000, guid: 272a939f2f2a60748ae069a1e1307a9a, type: 2}
+  - {fileID: 2100000, guid: bb3494e014d1fe44db6619b9212350d4, type: 2}
+  - {fileID: 2100000, guid: adfcd2fc1eb81bd449b6a5dad874381c, type: 2}
+  - {fileID: 2100000, guid: a274a346a60e0b243a7f3f020b1b930d, type: 2}
+  - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
+  - {fileID: 2100000, guid: 7cf530ef796d3534381d70c1407543c1, type: 2}
+  sivilMotor: {fileID: 11400000, guid: 395be3a065eff2e4ebadc9a87bf06795, type: 2}
+  sivilSayi: 10
 --- !u!1001 &260955790534755670
 PrefabInstance:
   m_ObjectHideFlags: 0

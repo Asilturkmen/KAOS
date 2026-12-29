@@ -20,6 +20,14 @@ namespace Kaos
 
         void Awake()
         {
+            var kivilcim = Resources.Load<Material>("KaosGorunum/Kivilcim");
+            if (kivilcim)
+            {
+                var r = sparks.GetComponent<ParticleSystemRenderer>();
+                (r.sharedMaterial, r.renderMode, r.lengthScale, r.velocityScale, r.maxParticleSize) = (kivilcim, ParticleSystemRenderMode.Stretch, 1.2f, 0.035f, 0.05f);
+                var m = sparks.main;
+                (m.startSize, m.startLifetime, m.startColor) = (new ParticleSystem.MinMaxCurve(0.012f, 0.024f), new ParticleSystem.MinMaxCurve(0.12f, 0.42f), Color.white);
+            }
             tracers[0] = tracerTemplate;
             for (var i = 1; i < TracerCount; i++) tracers[i] = Instantiate(tracerTemplate, tracerTemplate.transform.parent);
             foreach (var tracer in tracers) tracer.enabled = false;

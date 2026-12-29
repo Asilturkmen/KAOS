@@ -24,6 +24,11 @@ namespace Kaos.Bmw
         [SerializeField] KaosCharacter surucu;
         [SerializeField] AnimationClip surusKlibi;
         [SerializeField] MotorKatmanlari motor;
+        [Header("Sıradan trafik")]
+        [SerializeField] Arac[] sivil;
+        [SerializeField] Material[] sivilBoya;
+        [SerializeField] MotorKatmanlari sivilMotor;
+        [SerializeField, Tooltip("Oda kuranla katılanda aynı olmalı: araçlar sıra numarasıyla eşitlenir.")] int sivilSayi = 10;
 
         public class Araba
         {
@@ -37,7 +42,8 @@ namespace Kaos.Bmw
             public readonly List<Vector3> rota = new();
             public YolAgi.Serit serit;
             public int sira, deneme, patlak;
-            public bool alinmis, uzak;
+            public bool alinmis, uzak, sivil;
+            public MotorKatmanlari motor;
             public int kornaSayisi;
             public float gezinti, hiz, engel = 100f, taramaSaati, sikisma, geri, gidilen, bekleme, devrik;
             public float terk, yanma = -1f, gazlama, gazlamaSaati, devir = 900f, gaz, patlakSaati, kornaBitis, kornaSaati;
@@ -55,24 +61,26 @@ namespace Kaos.Bmw
         {
             if (AracDunya.Instance == null) { enabled = false; return; }
             yol = new YolAgi(yollar.text);
-            for (var i = 0; i < Sayi; i++)
+            var toplam = Sayi + (sivil != null && sivil.Length > 0 ? sivilSayi : 0);
+            for (var i = 0; i < toplam; i++)
             {
+                var halk = i >= Sayi;
                 // ilki oyuncunun yakınından geçsin ki hemen görülsün
                 Yer(i == 0 ? 45f : 120f, i == 0 ? 130f : 2000f, out var serit, out var n);
                 var yer = serit.n[n];
-                var a = Instantiate(prefab, yer, Yon(serit, n), transform);
-                a.name = "BMW " + (i + 1);
+                var a = Instantiate(halk ? sivil[i % sivil.Length] : prefab, yer, Yon(serit, n), transform);
+                a.name = halk ? "Trafik " + (i - Sayi + 1) : "BMW " + (i + 1);
                 a.ParkYeri = TrafikAraclari.Ilk - i;
-                var b = new Araba { arac = a, boya = boyalar[i % boyalar.Length], gezinti = Random.Range(9f, 13f) };
+                var b = new Araba { arac = a, sivil = halk, motor = halk ? sivilMotor : motor, boya = halk ? sivilBoya[(i * 7 + 3) % sivilBoya.Length] : boyalar[i % boyalar.Length], gezinti = halk ? Random.Range(7.5f, 11f) : Random.Range(9f, 13f) };
                 Koy(b, serit, n);
-                SesKur(b, muzikler[i % muzikler.Length]);
+                SesKur(b, halk ? null : muzikler[i % muzikler.Length]);
                 b.surucu = Insanlar.Insanlar.Yarat(surucu, a.Surucu, Insanlar.Insanlar.Siradaki());
                 Arabalar.Add(b);
                 araclar.Add(a);
-                Minimap.Minimap.Ekle(a.transform, Minimap.Simge.Araba, "BMW", new Color(0.35f, 0.65f, 1f));
+                if (!halk) Minimap.Minimap.Ekle(a.transform, Minimap.Simge.Araba, "BMW", new Color(0.35f, 0.65f, 1f));
             }
             TrafikAraclari.Hepsi = araclar;
-            TrafikAraclari.Bul = no => TrafikAraclari.Ilk - no is >= 0 and < Sayi ? araclar[TrafikAraclari.Ilk - no] : null;
+            TrafikAraclari.Bul = no => TrafikAraclari.Ilk - no >= 0 && TrafikAraclari.Ilk - no < araclar.Count ? araclar[TrafikAraclari.Ilk - no] : null;
             TrafikAraclari.Kur = (a, yer, yon) => { var b = Arabalar.Find(x => x.arac == a); if (b == null) return; a.Kur(b.boya, yer, yon); b.alinmis = false; };
         }
 
@@ -382,14 +390,18 @@ namespace Kaos.Bmw
                 return s;
             }
             var kabin = new Vector3(0f, 0.9f, 0f);
-            b.muzik = Kaynak("Muzik", kabin, 5f, 140f, true);
-            b.muzik.clip = sarki;
-            b.muzik.priority = 80;
-            b.suzgec = b.muzik.gameObject.AddComponent<AudioLowPassFilter>();
+            if (sarki)
+            {
+                b.muzik = Kaynak("Muzik", kabin, 5f, 140f, true);
+                b.muzik.clip = sarki;
+                b.muzik.priority = 80;
+                b.suzgec = b.muzik.gameObject.AddComponent<AudioLowPassFilter>();
+            }
             b.korna = Kaynak("BmwKorna", kabin, 6f, 150f, true);
             b.korna.clip = b.arac.Korna;
             b.tek = Kaynak("Patlak", new Vector3(0f, 0.3f, -2.3f), 6f, 150f, false);
-            var katman = new[] { motor.rolanti, motor.gazli[Mathf.Min(1, motor.gazli.Length - 1)], motor.gazli[Mathf.Max(0, motor.gazli.Length - 2)] };
+            var mk = b.motor;
+            var katman = new[] { mk.rolanti, mk.gazli[Mathf.Min(1, mk.gazli.Length - 1)], mk.gazli[Mathf.Max(0, mk.gazli.Length - 2)] };
             for (var i = 0; i < 3; i++)
             {
                 b.egzoz[i] = Kaynak("Egzoz", new Vector3(0f, 0.3f, -2.3f), 6f, SesUzak, true);
@@ -417,12 +429,15 @@ namespace Kaos.Bmw
             var icinde = a == Arac.Surulen;
 
             // müzik dışarıdan boğuk (camlar kapalı), uzaklaştıkça yalnız bas kalır
-            Ayarla(b.muzik, duyulur ? icinde ? 0.45f : 0.95f : 0f);
-            b.suzgec.cutoffFrequency = icinde ? 22000f : Mathf.Lerp(1500f, 350f, Mathf.InverseLerp(4f, 90f, u));
+            if (b.muzik)
+            {
+                Ayarla(b.muzik, duyulur ? icinde ? 0.45f : 0.95f : 0f);
+                b.suzgec.cutoffFrequency = icinde ? 22000f : Mathf.Lerp(1500f, 350f, Mathf.InverseLerp(4f, 90f, u));
+            }
 
             // motor: sürücüsü yapay zekâysa burada, oyuncuysa araç sistemi çalar
             var yapay = duyulur && !b.alinmis;
-            if (yapay && Time.time > b.gazlamaSaati && u < 80f)
+            if (yapay && !b.sivil && Time.time > b.gazlamaSaati && u < 80f)
             {
                 b.gazlamaSaati = Time.time + Random.Range(5f, 13f);
                 b.gazlama = Random.Range(0.7f, 1.3f);
@@ -433,7 +448,7 @@ namespace Kaos.Bmw
             var devir = 900f + (surat < 0.5f ? 0f : 900f + Mathf.Repeat(surat, 7f) * 380f + Mathf.Min(surat, 20f) * 40f);
             if (b.gazlama > 0f) devir = 5200f + Mathf.Sin(b.gazlama * 14f) * 600f;
             b.devir = Mathf.Lerp(b.devir, devir, 1f - Mathf.Exp(-(devir > b.devir ? 9f : 3.5f) * dt));
-            var ana = yapay ? (b.gazlama > 0f ? 1f : 0.5f + 0.3f * b.gaz) : 0f;
+            var ana = (yapay ? (b.gazlama > 0f ? 1f : 0.5f + 0.3f * b.gaz) : 0f) * (b.sivil ? 0.34f : 1f);
             var alt = b.devir < b.devirler[1] ? 0 : 1;
             var gecis = Mathf.Clamp01(Mathf.Log(b.devir / b.devirler[alt]) / Mathf.Log(b.devirler[alt + 1] / b.devirler[alt]));
             for (var i = 0; i < 3; i++)
@@ -442,7 +457,7 @@ namespace Kaos.Bmw
                 Ayarla(b.egzoz[i], ana * (i == alt ? Mathf.Sqrt(1f - gecis) : i == alt + 1 ? Mathf.Sqrt(gecis) : 0f));
             }
 
-            if (yapay && b.patlak > 0 && Time.time > b.patlakSaati && motor.patlaklar.Length > 0)
+            if (yapay && !b.sivil && b.patlak > 0 && Time.time > b.patlakSaati && motor.patlaklar.Length > 0)
             {
                 b.patlak--;
                 b.patlakSaati = Time.time + Random.Range(0.06f, 0.2f);
@@ -450,7 +465,7 @@ namespace Kaos.Bmw
                 b.tek.PlayOneShot(motor.patlaklar[Random.Range(0, motor.patlaklar.Length)], 0.8f);
             }
 
-            if (yapay && Time.time > b.kornaSaati)
+            if (yapay && !b.sivil && Time.time > b.kornaSaati)
             {
                 b.kornaSaati = Time.time + Random.Range(20f, 60f);
                 if (u < 60f) Korna(b, 0.55f);

@@ -59,6 +59,10 @@ namespace Kaos.Bmw.Editor
             Ata("surucu", surucu);
             Ata("surusKlibi", AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/KAOS/Core/Animations/Driving_Loop.anim"));
             Ata("motor", AssetDatabase.LoadAssetAtPath<MotorKatmanlari>(A + "Audio/Katman_Spor.asset"));
+            Arac P(string ad) => AssetDatabase.LoadAssetAtPath<GameObject>(A + "Prefabs/" + ad + ".prefab").GetComponent<Arac>();
+            Dizi("sivil", new Object[] { P("Sedan"), P("Hatch"), P("Suv"), P("Taksi"), P("Panelvan"), P("Hatch"), P("Pikap"), P("Sedan") });
+            Dizi("sivilBoya", new Object[] { Boya("Beyaz"), Boya("Gumus"), Boya("Fume"), Boya("Siyah"), Boya("Bordo"), Boya("Lacivert"), Boya("Beyaz"), Boya("Kirmizi") });
+            Ata("sivilMotor", AssetDatabase.LoadAssetAtPath<MotorKatmanlari>(A + "Audio/Katman_Motor.asset"));
             so.ApplyModifiedPropertiesWithoutUndo();
 
             Directory.CreateDirectory(K + "Resources/KaosFeatures");

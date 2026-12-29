@@ -29,7 +29,7 @@ namespace Kaos.Kampus
 
         void Awake()
         {
-            var s = Shader.Find("Kaos/Cimen");
+            var s = Resources.Load<Material>("KaosGorunum/Cimen");
             if (!harita || !malzeme || !zemin || !s) { enabled = false; return; }
             veri = harita.bytes;
             model = new[] { Kume(3, 3, .62f, .19f), Kume(3, 2, .40f, .24f) };
@@ -61,6 +61,22 @@ namespace Kaos.Kampus
         {
             int i = (int)((x - alan.x) / alan.z * N), j = (int)((1f - (z - alan.y) / alan.w) * N); if (i < 0 || j < 0 || i >= N || j >= N) return 0;
             int k = j * N + i; return (veri[k >> 2] >> ((k & 3) * 2)) & 3;
+        }
+
+        // Bina, basamak ve kaldırım üstünde ot bitmez (ArtSource/gorsel/ot_yasak.py)
+        static byte[] yasak;
+        static bool Yasak(float x, float z)
+        {
+            if (yasak == null)
+            {
+                yasak = new byte[2048 * 2048 / 8];
+                var t = Resources.Load<TextAsset>("OtYasak");
+                if (t) using (var g = new System.IO.Compression.GZipStream(new System.IO.MemoryStream(t.bytes), System.IO.Compression.CompressionMode.Decompress)) for (int i = 0, k; i < yasak.Length && (k = g.Read(yasak, i, yasak.Length - i)) > 0; i += k) { }
+            }
+            int a = (int)((x + 1000f) * 1.024f), b = (int)((z + 1000f) * 1.024f);
+            if (a < 0 || b < 0 || a > 2047 || b > 2047) return false;
+            var n = b * 2048 + a;
+            return (yasak[n >> 3] >> (n & 7) & 1) != 0;
         }
 
         static uint Karma(int x, int y) { uint h = (uint)(x * 374761393 + y * 668265263); h = (h ^ (h >> 13)) * 1274126177u; return h ^ (h >> 16); }
@@ -101,7 +117,7 @@ namespace Kaos.Kampus
             for (int i = 0; i < adet; i++) for (int j = 0; j < adet; j++)
             {
                 uint h = Karma(kx * adet + i, kz * adet + j); float x = kx * Kare + (i + (h & 255) / 255f) * a, z = kz * Kare + (j + ((h >> 8) & 255) / 255f) * a;
-                int t = Tur(x, z); if (t == 0) continue; float r = ((h >> 16) & 255) / 255f; if (t == 2 && r > .40f || t == 3 && r > .05f) continue;
+                int t = Tur(x, z); if (t == 0 || Yasak(x, z)) continue; float r = ((h >> 16) & 255) / 255f; if (t == 2 && r > .40f || t == 3 && r > .05f) continue;
                 float s = .7f + .55f * ((h >> 24) & 255) / 255f, k = KampusKotu.Yukseklik(x, z); alt = Mathf.Min(alt, k); ust = Mathf.Max(ust, k);
                 gecici[t == 1 ? 0 : 1].Add(Matrix4x4.TRS(new Vector3(x, k + .02f, z), Quaternion.Euler(0, r * 720f, 0), new Vector3(s, s, s)));
             }

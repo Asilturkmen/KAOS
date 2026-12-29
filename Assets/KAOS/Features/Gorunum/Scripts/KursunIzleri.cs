@@ -30,7 +30,7 @@ namespace Kaos.Gorunum
         void Awake()
         {
             Ornek = this;
-            var s = Shader.Find("Kaos/Iz");
+            var s = Resources.Load<Material>("KaosGorunum/Iz");
             if (!s) { enabled = false; return; }
             mal = new Material(s) { enableInstancing = true };
             mal.SetTexture("_BaseMap", Resources.Load<Texture2D>("KaosGorunum/KursunIzi"));
