@@ -49,7 +49,7 @@ namespace Kaos.Araclar.Editor
             d["Guvenlik"] = Kopya("Suv", "DAÜ Güvenlik", "Suv_Guvenlik");
             // kampüste piyasa yapan BMW (Features/Bmw); sona eklenir ki ötekilerin sırası değişmesin
             d["Bmw"] = new() { motorC = 1.08f, tutunmaC = 1.04f, model = "Bmw", gorunenAd = "BMW", motor = "MotorSpor", kutle = 1550, guc = 300, ivme = 8.2f, azamiHiz = 72, arkaPay = 1f, vites = 7, yay = 0.07f, agirlik = 0.42f, surucuBoyu = 0.82f, tutunma = 1.25f, fren = 12, denge = 0.8f, kameraY = 1.3f, perde = new(.45f, 2.4f), minder = new(0.36f, 0.45f, -0.1f), kutular = new[] { Kutu(1.8f, 0.24f, 0.95f, -2.3f, 2.22f), Kutu(1.26f, 0.95f, 1.39f, -1.35f, 0.62f) } };
-            d["Ambulans"] = new() { motorC = .92f, tutunmaC = .94f, model = "Ambulans", gorunenAd = "DAÜ Ambulansı", ek = "Ambulans_Tepe", kutle = 2600, guc = 110, ivme = 4.2f, azamiHiz = 42, arkaPay = 1f, yay = 0.12f, agirlik = 0.72f, tutunma = 0.98f,
+            d["Ambulans"] = new() { motorC = .92f, tutunmaC = .94f, model = "Ambulans", korna = "KornaAmbulans", gorunenAd = "DAÜ Ambulansı", ek = "Ambulans_Tepe", kutle = 2600, guc = 110, ivme = 4.2f, azamiHiz = 42, arkaPay = 1f, yay = 0.12f, agirlik = 0.72f, tutunma = 0.98f,
                 surucuBoyu = 1f, denge = 0.8f, can = 420, kameraU = 8f, kameraY = 2.5f, perde = new(0.48f, 2.3f), minder = new(0.42f, 0.99f, 0.56f), kutular = new[] { Kutu(1.92f, 0.42f, 1.30f, -2.80f, 2.78f), Kutu(1.72f, 1.30f, 2.38f, -2.68f, 0.95f) } };
             return d;
         }
@@ -455,7 +455,7 @@ namespace Kaos.Araclar.Editor
             AudioSource Kaynak(string ad, string klip) { var s = Bos(ad, ses.transform).gameObject.AddComponent<AudioSource>(); s.clip = klip != null ? Ses(klip) : null; s.loop = true; s.playOnAwake = false; s.volume = 0f; s.spatialBlend = .55f; s.minDistance = 9f; s.maxDistance = 160f; s.dopplerLevel = 0f; return s; }
             var motor = Kaynak("Motor", null);
             var suzgec = motor.gameObject.AddComponent<AudioLowPassFilter>();
-            Ata(ses, ("motor", motor), ("motorSuzgeci", suzgec), ("yol", Kaynak("Yol", "Lastik")), ("kayma", Kaynak("Kayma", "Kayma")), ("korna", Kaynak("Korna", "Korna")), ("alarm", Kaynak("Alarm", "Alarm")), ("mars", Ses("Mars")), ("patlama", Ses("Patlama")), ("carpmalar", new[] { Ses("Carpma1"), Ses("Carpma2"), Ses("Carpma3") }));
+            Ata(ses, ("motor", motor), ("motorSuzgeci", suzgec), ("yol", Kaynak("Yol", "Lastik")), ("kayma", Kaynak("Kayma", "Kayma")), ("korna", Kaynak("Korna", "Korna")), ("alarm", Kaynak("Alarm", "Alarm")), ("mars", Ses("Mars")), ("patlama", Ses("Patlama")), ("yangin", Ses("Yangin")), ("carpmalar", new[] { Ses("Carpma1"), Ses("Carpma2"), Ses("Carpma3") }));
 
             var efekt = Bos("Efekt").gameObject.AddComponent<AracEfekt>();
             ParticleSystem Parcacik(string ad, Material m, int enCok, float buyume, float yercekimi)

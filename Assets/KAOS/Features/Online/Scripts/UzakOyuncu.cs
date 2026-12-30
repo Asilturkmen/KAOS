@@ -85,6 +85,21 @@ namespace Kaos.Online
             Konusma = SesOynatici.Olustur(transform, true);
         }
 
+        /// <summary>Oyuncunun seçtiği karakteri giydirir (Kaos.Karakter).</summary>
+        public KaosCharacter KarakterDegistir(KaosCharacter prefab)
+        {
+            var eski = karakter;
+            karakter = Instantiate(prefab, transform);
+            karakter.transform.SetLocalPositionAndRotation(eski.transform.localPosition, eski.transform.localRotation);
+            karakter.enabled = false;
+            karakter.SelfDriven = false;
+            eski.MoveAttached(karakter);
+            eski.gameObject.SetActive(false);
+            Destroy(eski.gameObject);
+            SilahiTazele();
+            return karakter;
+        }
+
         void HasarAldi(float miktar, GameObject kaynak)
         {
             // Yalnızca benim verdiğim hasar gönderilir; patlama gibi ortak olayları herkes kendi oyuncusu için hesaplar

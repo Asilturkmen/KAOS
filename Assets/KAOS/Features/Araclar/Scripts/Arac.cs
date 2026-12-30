@@ -369,6 +369,7 @@ namespace Kaos.Araclar
             patlamaAni = Time.time + YanmaSuresi;
             Fizik.MotorSagligi = 0.2f;
             AracDunya.Instance.Efekt.Izle(this);
+            AracDunya.Instance.Ses.Yangin(this);
             CancelInvoke(nameof(Patla));
             Invoke(nameof(Patla), YanmaSuresi);
         }

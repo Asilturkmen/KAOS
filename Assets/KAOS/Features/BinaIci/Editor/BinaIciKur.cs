@@ -22,7 +22,7 @@ namespace Kaos.BinaIci.Editor
         [Serializable] class Plan { public string ad, kod; public float[] yer; public float f0, kh, uzaklik; public float[] kot; public int kat; public bool tasinir = true; public int[] kopru; public float[] alan; public ParcaV[] parca; public KapiV[] kapi; public AsansorV[] asansor; public DonerV[] doner; public OturV[] otur; }
         [Serializable] class ParcaV { public string parca, ad, grup, tur; public float x, y, z, don; public float[] alan; public int kat = -1; }
         [Serializable] class KapiV { public string model, grup, yazi; public float x, y, z, don, en, boy; public int oda = -1, kat = -1, es; }
-        [Serializable] class AsansorV { public float x, y; public string blok; }
+        [Serializable] class AsansorV { public float x, y, don; public string blok; }
         [Serializable] class DonerV { public float x, y, z, r; }
         [Serializable] class OturV { public string parca; public float[] n; }
 #pragma warning restore 0649
@@ -150,11 +150,13 @@ namespace Kaos.BinaIci.Editor
         static void AsansorKur(AsansorV a, Plan plan, Bina bina, GameObject sabit, GameObject kat, Dictionary<string, Mesh> model, Material ic)
         {
             var kabin = Alt(sabit, "Asansor " + a.blok);
-            kabin.transform.localPosition = new Vector3(a.x, plan.f0, a.y - .15f);
+            var don = Quaternion.Euler(0f, -a.don, 0f);   // 0: kapı kuzeye, 180: güneye bakar
+            var esik = new Vector3(a.x, 0f, a.y) + don * new Vector3(0f, 0f, -.15f);
+            kabin.transform.SetLocalPositionAndRotation(esik + Vector3.up * plan.f0, don);
             Ciz(kabin, model["IC_KABIN"], ic);
             kabin.AddComponent<MeshCollider>().sharedMesh = model["IC_KABIN_C"];
             var on = Alt(kat, "Asansor Onu " + a.blok);
-            on.transform.localPosition = new Vector3(a.x, 0f, a.y - .15f);
+            on.transform.SetLocalPositionAndRotation(esik, don);
             Transform Kanat(GameObject ust, float x, float z, float yon)
             {
                 var g = Alt(ust, "Kanat");

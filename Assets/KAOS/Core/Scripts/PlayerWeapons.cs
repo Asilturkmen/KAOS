@@ -115,6 +115,9 @@ namespace Kaos
             if (drawWeapon && drawAfterCarry) Draw();
         }
 
+        /// <summary>Gövde değişince eldeki ve sırttaki silahları yeni gövdeye verir.</summary>
+        public void RefreshBody() => ShowOnBody();
+
         void ShowOnBody()
         {
             player.Character.Hold(InHand != null ? InHand.BodyModel : null);

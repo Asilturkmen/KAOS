@@ -176,9 +176,40 @@ namespace Kaos.Kollar
             Boya(oyuncu, cizim, blok);
         }
 
+        static Material asilKumas, ciplak;
+        // Ten dokusu zaten açık tenlidir, karakterin rengi ona göre çarpan olur
+        static Color Ten(Color c) => new(Mathf.Min(1.1f, c.r / 0.80f), Mathf.Min(1.1f, c.g / 0.56f), Mathf.Min(1.1f, c.b / 0.43f), 1f);
+
         /// <summary>Kumaş, karakterin montuyla aynı renkte olur (kıyafet değişince de).</summary>
         internal static void Boya(KaosPlayer oyuncu, Renderer cizim, MaterialPropertyBlock blok)
         {
+            // Seçilen karakterin kolu ve teni (Kaos.Karakter). 0 kumaş, 1 ten.
+            var k = Karakter.Karakterler.Ornek ? Karakter.Karakterler.Ornek.Secili : null;
+            if (k != null)
+            {
+                if (cizim.sharedMaterials.Length > 1)
+                {
+                    asilKumas = asilKumas ? asilKumas : cizim.sharedMaterials[0];
+                    var m2 = cizim.sharedMaterials;
+                    if (k.kisaKol && !ciplak)
+                    {
+                        // Ten dokusunda kolun yeri boyalı değil: düz renk, hafif gözenek
+                        ciplak = new Material(m2[1]) { name = "KolCiplak" };
+                        ciplak.SetTexture("_BaseMap", null);
+                        ciplak.SetFloat("_BumpScale", 0.12f);
+                        ciplak.SetFloat("_Smoothness", 0.30f);
+                    }
+                    var yeni = k.kisaKol ? ciplak : asilKumas;
+                    if (m2[0] != yeni) { m2[0] = yeni; cizim.sharedMaterials = m2; }
+                    blok.Clear();
+                    blok.SetColor(BaseColor, Ten(k.ten));
+                    cizim.SetPropertyBlock(blok, 1);
+                }
+                blok.Clear();
+                blok.SetColor(BaseColor, k.kisaKol ? k.ten : k.kol);
+                cizim.SetPropertyBlock(blok, 0);
+                return;
+            }
             foreach (var r in oyuncu.Character.GetComponentsInChildren<Renderer>(true))
             {
                 var m = r.sharedMaterials;

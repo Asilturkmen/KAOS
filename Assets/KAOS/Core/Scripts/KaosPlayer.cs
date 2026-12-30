@@ -49,6 +49,27 @@ namespace Kaos
         public CombatFx Fx { get; private set; }
         /// <summary>Oyuncunun gövdesi. Kendi kamerandan yalnızca bacakları ve gölgesi görünür.</summary>
         public KaosCharacter Character => character;
+        /// <summary>Gövde değişti: ona bir şey takan ya da onu tutan özellik yenisini alsın.</summary>
+        public event System.Action CharacterChanged;
+
+        /// <summary>Oyuncunun gövdesini değiştirir (karakter seçimi). Eldeki, sırttaki ve takılı eşya yeni gövdeye geçer.</summary>
+        public void SetCharacter(KaosCharacter prefab)
+        {
+            var old = character;
+            var body = Instantiate(prefab, old.transform.parent);
+            body.name = old.name;
+            body.SelfDriven = false;
+            body.transform.SetLocalPositionAndRotation(old.transform.localPosition, old.transform.localRotation);
+            body.SetFirstPerson(old.FirstPerson);
+            old.MoveAttached(body);
+            character = body;
+            body.gameObject.SetActive(old.gameObject.activeSelf);
+            old.gameObject.SetActive(false);
+            Destroy(old.gameObject);
+            Weapons.RefreshBody();
+            CharacterChanged?.Invoke();
+        }
+
         /// <summary>Şu an bakılan ve E ile kullanılabilecek obje, yoksa null.</summary>
         public IInteractable Target { get; private set; }
 

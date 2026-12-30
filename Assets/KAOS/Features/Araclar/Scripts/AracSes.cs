@@ -17,7 +17,7 @@ namespace Kaos.Araclar
         [SerializeField] AudioSource korna;
         [SerializeField] AudioSource alarm;
         [SerializeField] AudioClip mars;
-        [SerializeField] AudioClip patlama;
+        [SerializeField] AudioClip patlama, yangin;
         [SerializeField] AudioClip[] carpmalar;
 
         readonly AudioSource[] tekler = new AudioSource[8];
@@ -67,6 +67,28 @@ namespace Kaos.Araclar
         /// <summary>Sert çarpmada son klip (uzun, parçalı kaza sesi), hafifte ötekilerden biri.</summary>
         public void Carpma(Vector3 yer, float guc) => Cal(carpmalar[guc > 0.55f ? carpmalar.Length - 1 : Random.Range(0, Mathf.Max(1, carpmalar.Length - 1))], yer, Mathf.Lerp(0.15f, 1f, guc), Mathf.Lerp(1.25f, 0.9f, guc));
         public void Patlama(Vector3 yer) => Cal(patlama, yer, 1f);
+
+        /// <summary>Alev alan aracın sesi. Patlamaya yaklaştıkça yükselir ve incelir: yanındaki tehlikeyi duyar.</summary>
+        public void Yangin(Arac a)
+        {
+            if (yangin) StartCoroutine(YanginCal(a));
+        }
+
+        System.Collections.IEnumerator YanginCal(Arac a)
+        {
+            var s = new GameObject("Yangın").AddComponent<AudioSource>();
+            s.transform.SetParent(a.transform, false);
+            (s.clip, s.loop, s.spatialBlend, s.minDistance, s.maxDistance, s.dopplerLevel, s.volume) = (yangin, true, 1f, 4f, 60f, 0f, 0f);
+            s.time = Random.value * yangin.length;
+            s.Play();
+            while (a && a.Yaniyor && s)
+            {
+                var t = 1f - Mathf.Clamp01(a.PatlamayaKalan / 4.5f);
+                (s.volume, s.pitch) = (Mathf.Lerp(0.35f, 1f, t), Mathf.Lerp(0.92f, 1.22f, t * t));
+                yield return null;
+            }
+            if (s) Destroy(s.gameObject);
+        }
 
         void LateUpdate()
         {

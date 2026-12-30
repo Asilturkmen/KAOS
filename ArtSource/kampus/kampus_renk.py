@@ -5,6 +5,7 @@ RENK = dict(
     MaviAcik=(126, 174, 208), Kirmizi=(192, 46, 42), Bordo=(122, 42, 46), Kiremit=(180, 86, 64), Pembe=(226, 174, 162), Seftali=(216, 152, 128), SariYesil=(208, 207, 152), YesilAcik=(150, 186, 128),
     Yesil=(56, 112, 72), Kahve=(112, 80, 58), Ahsap=(154, 108, 70), Turkuaz=(64, 162, 170), Beton=(180, 176, 168), BetonKoyu=(140, 136, 130), Metal=(152, 156, 161), Altin=(200, 164, 84),
     KahveKoyu=(74, 54, 44), Lacivert=(20, 34, 74), SariAcik=(240, 224, 160), Mor=(120, 70, 140), ZeytinYesil=(142, 150, 94), MaviGri=(116, 133, 156), MaviOkul=(24, 80, 158), TuruncuAcik=(228, 160, 98), PanelKahve=(186, 157, 130), Bakir=(196, 150, 122), BordoCati=(138, 84, 82), YesilKoyu=(30, 58, 44), Kil=(204, 142, 114), GriMavi=(138, 146, 156), AhsapAcik=(176, 128, 84), TuglaMor=(150, 96, 86), MorMavi=(66, 74, 176), LeylakGri=(152, 150, 160), TuruncuKoyu=(194, 86, 54), GriOrta=(118, 121, 127), MaviSoluk=(170, 194, 212), SeftaliAcik=(214, 176, 148), NovelKahve=(132, 76, 52),
+    KoyuArduvaz=(84, 99, 114), BuzMavi=(200, 220, 234), CatiYesil=(110, 156, 96), TuruncuKil=(212, 126, 76), SeftaliSoluk=(232, 198, 168), YesilBej=(212, 210, 180),  # yurtlar, fotoğraftan ölçüldü (30 Aralık 2026)
 )
 SUTUN = 8  # palet 8 x 8 kutu
 # Pencere dokusu 4 x 4 kutu, sıra: soldan sağa, yukarıdan aşağıya

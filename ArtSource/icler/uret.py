@@ -7,12 +7,28 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [D]; A = sys.argv
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import bina_kit as B
 I = B.I; bina = importlib.import_module(A[0]); ARA = os.path.join(al("--ara"), A[0]); os.makedirs(ARA, exist_ok=True); I._ORNEK["say"] = int(al("--say", "128"))
+def onar(o, q, yakin):
+    """Duvara asılı resmin, dolabın, havlunun hemen arkasında kalan köşe simsiyah pişer ve gölgesi yüzün görünen yanına yayılır. Önü yakin metreden kısa mesafede kapalı köşelerin ışığını açıktaki komşularından tamamlar.
+    Yalnız modülünde ISIK_ONAR olan binada (Prime) çalışır."""
+    from mathutils.bvhtree import BVHTree
+    V = np.array(o.v); F = o.f; ag = BVHTree.FromPolygons([tuple(p) for p in o.v], F); N = np.array([n for f in o.n for n in f]); idx = np.array([i for f in F for i in f]); say = np.array([len(f) for f in F]); ilk = np.cumsum(np.r_[0, say[:-1]]); yn = np.repeat(np.arange(len(F)), say)
+    c = np.add.reduceat(V[idx], ilk) / say[:, None]; P = V[idx] + (c[yn] - V[idx]) * .06; P += N * .012; kapali = np.fromiter((ag.ray_cast(B.Vector(p), B.Vector(n), yakin)[0] is not None for p, n in zip(P, N)), bool, len(P))
+    k = np.concatenate([np.round(V[idx] / .004), np.round(N * 4)], 1).astype(np.int64); _, t = np.unique(k, axis=0, return_inverse=True); t = t.ravel(); n = t.max() + 1; L = np.concatenate([q["uv1"], q["uv2"][:, :1]], 1).astype(float); kp = np.bincount(t, kapali) > 0; top = np.stack([np.bincount(t, L[:, j]) for j in range(3)], 1) / np.bincount(t)[:, None]
+    e = [(t[a + i], t[a + (i + 1) % m]) for a, m in zip(ilk, say) for i in range(m)] + [(t[a], t[a + 2]) for a, m in zip(ilk, say) if m == 4]; e = np.array(e); e = np.r_[e, e[:, ::-1]]; dolu = ~kp
+    for _ in range(12):
+        g = dolu[e[:, 1]] & ~dolu[e[:, 0]]
+        if not g.any(): break
+        w = np.bincount(e[g, 0], minlength=n); y = w > 0; top[y] = np.stack([np.bincount(e[g, 0], top[e[g, 1], j], n) for j in range(3)], 1)[y] / w[y, None]; dolu |= y
+    L = top[t].astype(np.float32); q["uv1"], q["uv2"][:, 0] = L[:, :2], L[:, 2]
+
+
 for kod in (al("--parca").split(",") if al("--parca") else []):
     try:
         yap, kw = bina.PARCA[kod]; o = B.Parca(kod, **kw); yap(o)
         if o.sabit is not None: I.isik_hesapla, asil = (lambda q: np.full((sum(map(len, q.f)), 3), q.sabit, np.float32)), I.isik_hesapla
         q = I.hesapla(o)
         if o.sabit is not None: I.isik_hesapla = asil
+        if o.sabit is None and getattr(bina, "ISIK_ONAR", 0): onar(o, q, bina.ISIK_ONAR)
         q["cv"], q["cf"] = o.cv, o.cf; q["otur"] = []
         for P in o.kyuz: k = len(q["kv"]); q["kv"] += P; q["kf"].append(tuple(range(k, k + len(P))))
         for M, c, b, yon in o.otur: a = math.degrees(math.atan2(M[1][0], M[0][0])) + yon; q["otur"].append([*(round(v, 3) for v in M @ B.Vector(c)), round(a, 1)])

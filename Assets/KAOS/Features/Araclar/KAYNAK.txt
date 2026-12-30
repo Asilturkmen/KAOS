@@ -17,3 +17,9 @@ Carpma3: "Car Crash (with Glass)", magnuswaker, https://freesound.org/people/mag
 
 Öteki sesler (korna, alarm, kapı, cam, lastik uğultusu, elektrikli motor, patlama) ArtSource/arac/sesler.py ile kodla üretildi.
 F1 arabasının motor sesi: Features/F1/KAYNAK.txt
+
+--- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
+Freesound'un üyelik istemeyen yüksek kaliteli önizleme dosyalarından kesilip işlendi. Lisans her kaydın kendi sayfasından doğrulandı: Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/)
+
+Audio/KornaAmbulans.wav: "Sirens.wav", deleted_user_2104797, https://freesound.org/people/deleted_user_2104797/sounds/325280/, CC0 1.0
+--- gerçek ses kayıtları sonu ---

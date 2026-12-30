@@ -22,75 +22,275 @@ MonoBehaviour:
   arayuz: {fileID: -8917291387152152217, guid: 8f22b041925ff41429d979b1be8aaf1a, type: 2}
   adimlar:
   - ad: cim
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: 6aceea118a497a04fab149c40f7a3e89, type: 3}
+    - {fileID: 8300000, guid: eae76baf39dfb6045998d1c2b83e360b, type: 3}
+    - {fileID: 8300000, guid: 225b574001ba86f41aa9795afda2625e, type: 3}
+    - {fileID: 8300000, guid: f933c73c2d3b6034a8695676539c9297, type: 3}
+    - {fileID: 8300000, guid: cea42885254f3b74995a4e06e94f5779, type: 3}
+    - {fileID: 8300000, guid: c8e64480c22750346a9396490a03b81e, type: 3}
+    kos:
+    - {fileID: 8300000, guid: 2a430bb99b722bd46bc7977424629a81, type: 3}
+    - {fileID: 8300000, guid: 11a9e5aa9ad51ec4e82975b4c1b5f580, type: 3}
+    - {fileID: 8300000, guid: b299c547866e1204abb12eb462d34d1c, type: 3}
+    - {fileID: 8300000, guid: 7220fcfd6f3918347b0ea2eb9fd4cfea, type: 3}
+    - {fileID: 8300000, guid: 5b4e1b96e4e0d2f4e93d4c91ea97d1a8, type: 3}
+    - {fileID: 8300000, guid: 65a49637807a7914bb99cb8ade26a678, type: 3}
+    inis:
+    - {fileID: 8300000, guid: 8d8ae4904132db64ab1153d657410125, type: 3}
+    - {fileID: 8300000, guid: fb9773ec7c6ad9049b88d85724649706, type: 3}
   - ad: toprak
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: 6747baab0fe7f2e4ab3eabd658268d4b, type: 3}
+    - {fileID: 8300000, guid: 3011355db1674d44b91c69649d10a384, type: 3}
+    - {fileID: 8300000, guid: a12514575dddb574c8d5ec62097adf2b, type: 3}
+    - {fileID: 8300000, guid: b6c6afe0044bf4644a6acb81a871ea71, type: 3}
+    - {fileID: 8300000, guid: f54a8e7f35a1a5f4ebf12467dad596d0, type: 3}
+    - {fileID: 8300000, guid: c5d5cadda3883904fbfe8f98b5ed1a16, type: 3}
+    kos:
+    - {fileID: 8300000, guid: 4be277ef460e64a41b42b202dbb371a0, type: 3}
+    - {fileID: 8300000, guid: 7098dbbb338f6a043a28312d0e1a8582, type: 3}
+    - {fileID: 8300000, guid: e19b06cfee854a447a52c96ab1e99ed7, type: 3}
+    - {fileID: 8300000, guid: 57bf4e4748caf5f43aa5d2a48df3b5d1, type: 3}
+    - {fileID: 8300000, guid: 6f4942ecfdf2d1f4fa32ad6f4bb31f45, type: 3}
+    - {fileID: 8300000, guid: d01f0cd4e33bae8448089d4fa8fe78aa, type: 3}
+    inis:
+    - {fileID: 8300000, guid: 8ed5986474fd1fb47bfa63e09b86fae9, type: 3}
+    - {fileID: 8300000, guid: 3fe8ad71b0e32394ca8d5a707872c6b7, type: 3}
   - ad: parke
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: 2c31f5e196b250749bef43c073d0b16b, type: 3}
+    - {fileID: 8300000, guid: a921149f37e2f1247b2df48e4967c6de, type: 3}
+    - {fileID: 8300000, guid: 26dc3d90e33772c4da258aef914a618e, type: 3}
+    - {fileID: 8300000, guid: 3b860a4b4787caa43a78c477f68686de, type: 3}
+    - {fileID: 8300000, guid: 58371c2e845e2564c98f984ada10d56f, type: 3}
+    - {fileID: 8300000, guid: 24afd13c893b8f14aa00a60a47fad585, type: 3}
+    kos:
+    - {fileID: 8300000, guid: 5cf8d2f13894dfd4fa9c8e8543f644e2, type: 3}
+    - {fileID: 8300000, guid: 1c91f10db5dce9b40bb3b7913f0fd0b5, type: 3}
+    - {fileID: 8300000, guid: d47063257c1e2fc44ad015e9c56ec366, type: 3}
+    - {fileID: 8300000, guid: 983982edf558b4c4d90bc611a60f3fc6, type: 3}
+    - {fileID: 8300000, guid: 2c051fc865feb2940b49ecad798cbbdd, type: 3}
+    - {fileID: 8300000, guid: 358ca5217c5ff1a46ac04f403b4f214d, type: 3}
+    inis:
+    - {fileID: 8300000, guid: eaa941feb60d1754d917cf8dcaaf2371, type: 3}
+    - {fileID: 8300000, guid: 72fa03674f9d5ba4ba1077f95ff74f63, type: 3}
   - ad: asfalt
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: 01c53567d33d5de479133488fdc85bcb, type: 3}
+    - {fileID: 8300000, guid: ee0b3fbf956c6484181f95c39df57b58, type: 3}
+    - {fileID: 8300000, guid: 587a067d40398b94f97f2e8934c33c9b, type: 3}
+    - {fileID: 8300000, guid: 594cc856cd34a1d4490ea3a03216ea4c, type: 3}
+    - {fileID: 8300000, guid: ef76dee99803dc945b05a9ec9b11ec78, type: 3}
+    - {fileID: 8300000, guid: d504a583485ec57488441c1c47143f2b, type: 3}
+    kos:
+    - {fileID: 8300000, guid: db4d56320f5debb43af1b46b4722c2a1, type: 3}
+    - {fileID: 8300000, guid: 77f37390fbc90ed408b570558f2773dd, type: 3}
+    - {fileID: 8300000, guid: c76b4cf10fd644643b649a63ddaf7787, type: 3}
+    - {fileID: 8300000, guid: 1ffc7ef79fca2c243bd3ec15b3430b3d, type: 3}
+    - {fileID: 8300000, guid: 02584166a23bb384aa7728cfd61ce5d4, type: 3}
+    - {fileID: 8300000, guid: 4a48391e1cce908499d83b1526c6dfc6, type: 3}
+    inis:
+    - {fileID: 8300000, guid: 1ef6bf8df0e58a64c98fdc8e47ef7a78, type: 3}
+    - {fileID: 8300000, guid: ccd44b3e9b6e25e46884d891598c4728, type: 3}
   - ad: kort
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: 01c53567d33d5de479133488fdc85bcb, type: 3}
+    - {fileID: 8300000, guid: ee0b3fbf956c6484181f95c39df57b58, type: 3}
+    - {fileID: 8300000, guid: 587a067d40398b94f97f2e8934c33c9b, type: 3}
+    - {fileID: 8300000, guid: 594cc856cd34a1d4490ea3a03216ea4c, type: 3}
+    - {fileID: 8300000, guid: ef76dee99803dc945b05a9ec9b11ec78, type: 3}
+    - {fileID: 8300000, guid: d504a583485ec57488441c1c47143f2b, type: 3}
+    kos:
+    - {fileID: 8300000, guid: db4d56320f5debb43af1b46b4722c2a1, type: 3}
+    - {fileID: 8300000, guid: 77f37390fbc90ed408b570558f2773dd, type: 3}
+    - {fileID: 8300000, guid: c76b4cf10fd644643b649a63ddaf7787, type: 3}
+    - {fileID: 8300000, guid: 1ffc7ef79fca2c243bd3ec15b3430b3d, type: 3}
+    - {fileID: 8300000, guid: 02584166a23bb384aa7728cfd61ce5d4, type: 3}
+    - {fileID: 8300000, guid: 4a48391e1cce908499d83b1526c6dfc6, type: 3}
+    inis:
+    - {fileID: 8300000, guid: 1ef6bf8df0e58a64c98fdc8e47ef7a78, type: 3}
+    - {fileID: 8300000, guid: ccd44b3e9b6e25e46884d891598c4728, type: 3}
   - ad: kum
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: 74871ac98c40b034ab72aae4a2174156, type: 3}
+    - {fileID: 8300000, guid: 967800c5128ae1445bcc9ebeee951425, type: 3}
+    - {fileID: 8300000, guid: 9656d280dd0dc694e8aa5909b50c9022, type: 3}
+    - {fileID: 8300000, guid: 2f62cc31f040f84469d9fb6e77ad36f5, type: 3}
+    - {fileID: 8300000, guid: cbfdbf419f2370d40aa4d7cb28fd7ce1, type: 3}
+    - {fileID: 8300000, guid: e318d06f0cfc60f499527bb9ae8c03d7, type: 3}
+    kos:
+    - {fileID: 8300000, guid: cb887bdccaa80d94f987b10d97c895f4, type: 3}
+    - {fileID: 8300000, guid: 873450d2c67d29b498c4ad62f8c09cef, type: 3}
+    - {fileID: 8300000, guid: 9216f6daba8a3ca4c8930fa43a601c42, type: 3}
+    - {fileID: 8300000, guid: 945c8d8b1011b534fa3719bb1d178f51, type: 3}
+    - {fileID: 8300000, guid: 69ff520b35ed0994c846aaadb0f187ff, type: 3}
+    - {fileID: 8300000, guid: 52368d6f2768d58409fa83dec9f50037, type: 3}
+    inis:
+    - {fileID: 8300000, guid: 82b1230ed6c6b3741ac0f15b499c9e97, type: 3}
+    - {fileID: 8300000, guid: 7289b1cbd7a52c64291357749fa17f36, type: 3}
   - ad: ahsap
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: 964bd0c3394bdba4cbc128f1e280d0bd, type: 3}
+    - {fileID: 8300000, guid: 4c93e908d54c60840828d432751f7edd, type: 3}
+    - {fileID: 8300000, guid: 34ea9e57176ff2e479083f718ef59f58, type: 3}
+    - {fileID: 8300000, guid: 1e867e7f367524749b6ca88478584844, type: 3}
+    - {fileID: 8300000, guid: 7d751405cb7f15a4092946bbe057b009, type: 3}
+    - {fileID: 8300000, guid: fb9e74e13b68fc64f8abeddd73135906, type: 3}
+    kos:
+    - {fileID: 8300000, guid: 161ad945f820b594e96d73f93ea685ac, type: 3}
+    - {fileID: 8300000, guid: ae691a7c80af0af40b76c4f9c16f5e86, type: 3}
+    - {fileID: 8300000, guid: 312a241a340e7d540be682fde29fb9fc, type: 3}
+    - {fileID: 8300000, guid: 31ef2abc554d3364aa0e9eba4edf30ec, type: 3}
+    - {fileID: 8300000, guid: 6ffef2cf03bbcca49a7576ddfc9cd164, type: 3}
+    - {fileID: 8300000, guid: 4da30472b9c308b4fa29a357f854239d, type: 3}
+    inis:
+    - {fileID: 8300000, guid: 84c4637b785c47a42be5514eccde82b3, type: 3}
+    - {fileID: 8300000, guid: 528fee07ec4db474f85b7f5450cd0a89, type: 3}
   - ad: karo
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: aa1feed7aa429ee4997f9e24a41e4dbc, type: 3}
+    - {fileID: 8300000, guid: 7e8b29752e075534dac293f26d772fab, type: 3}
+    - {fileID: 8300000, guid: 81a91bd63727e9c4ca59f0acd5f215d1, type: 3}
+    - {fileID: 8300000, guid: 5d41abc1f7d5cfe488920b18bc08204e, type: 3}
+    - {fileID: 8300000, guid: 2dc2be51732e06c4da3c024135d74bb1, type: 3}
+    - {fileID: 8300000, guid: d1c4634d4ac04544ea65e700a48c6c4e, type: 3}
+    kos:
+    - {fileID: 8300000, guid: 30a8ed1c856f13c4b82ace60fd5133a3, type: 3}
+    - {fileID: 8300000, guid: ac56aaeca05afcc42a228f1e953faded, type: 3}
+    - {fileID: 8300000, guid: f754df41a9b8b634391a226b39831800, type: 3}
+    - {fileID: 8300000, guid: b1933ed3be2fc954790de71953d98b63, type: 3}
+    - {fileID: 8300000, guid: 383c92da4f7d9894291e31d2d3dea3f2, type: 3}
+    - {fileID: 8300000, guid: 7ece32206c5f558498fa2446a26705e1, type: 3}
+    inis:
+    - {fileID: 8300000, guid: b6c0fc3aceb3e474cbaa90bc44aebbd3, type: 3}
+    - {fileID: 8300000, guid: 023ca49ef5cbb89448fbdf907e8da1a7, type: 3}
   - ad: metal
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: fc4bd1054228fd44aa02e49c2565a0ff, type: 3}
+    - {fileID: 8300000, guid: 10f2feed9a4e9cb4aa6647e0099a96f1, type: 3}
+    - {fileID: 8300000, guid: 1395ce9af65c14141a9e621cffb76c4e, type: 3}
+    - {fileID: 8300000, guid: 0be6850b20d634246ac1416734522936, type: 3}
+    - {fileID: 8300000, guid: 7d3b1de0c90c63e4cb29197065d3159a, type: 3}
+    - {fileID: 8300000, guid: a09aedfceecd2e144a3a48191f8cbe4a, type: 3}
+    kos:
+    - {fileID: 8300000, guid: 1a5a3378c1ea3224ab5b5f517455a1ce, type: 3}
+    - {fileID: 8300000, guid: 7b1acb84b1ee927428ed80ab5d973d64, type: 3}
+    - {fileID: 8300000, guid: 1606a11df4302d54fb066e7ecf2b74d5, type: 3}
+    - {fileID: 8300000, guid: e4434b8d7fbd59d419982d3800c5b848, type: 3}
+    - {fileID: 8300000, guid: 5cf4755b2e4e3194fb342ab2a920ba91, type: 3}
+    - {fileID: 8300000, guid: ef87deda2bbacbe4e9b2c5a264e0440a, type: 3}
+    inis:
+    - {fileID: 8300000, guid: 9b2a9ddc9f237db49b3e5468a93bd74a, type: 3}
+    - {fileID: 8300000, guid: 8d1ff3b855d33814c9a0cfb746c1bc5d, type: 3}
   - ad: hali
-    yuru: []
-    kos: []
-    inis: []
+    yuru:
+    - {fileID: 8300000, guid: aedd46a8e3a7cf742ba2b9e7dc0f72f6, type: 3}
+    - {fileID: 8300000, guid: e8de4c310b1bf244bb8b73455f8382c7, type: 3}
+    - {fileID: 8300000, guid: 6c8117b0c51fb80488d8e716b77c23d2, type: 3}
+    - {fileID: 8300000, guid: 07a943ba149c5b542b39b8933451833d, type: 3}
+    - {fileID: 8300000, guid: 3f387ad77e4a8064dbda4bf1920fc8bd, type: 3}
+    - {fileID: 8300000, guid: 495c0667805c40043be855d94983ac34, type: 3}
+    kos:
+    - {fileID: 8300000, guid: 1ea07e9a3eb08fe40b14c53c1b47e24d, type: 3}
+    - {fileID: 8300000, guid: e080c387788c75e4bba77c84e509bc7e, type: 3}
+    - {fileID: 8300000, guid: 90f6f6d5ba38ba5498164133203501b7, type: 3}
+    - {fileID: 8300000, guid: 4183090b8c396af4788a5ed54e72d601, type: 3}
+    - {fileID: 8300000, guid: 8d6d4c7a4ad0c5a48a18dbb651f41237, type: 3}
+    - {fileID: 8300000, guid: c1c4da9b0aa580940a449c1183a0b90b, type: 3}
+    inis:
+    - {fileID: 8300000, guid: f3b8490f2aeac204b9451ae6ac9eb33f, type: 3}
+    - {fileID: 8300000, guid: 6bd852eb5da3f0640b5b43582ff5feaa, type: 3}
   isabetler:
   - ad: beton
-    klipler: []
+    klipler:
+    - {fileID: 8300000, guid: 1ad25ad7f474a414c99064456c270d69, type: 3}
+    - {fileID: 8300000, guid: 68c4883c0e06a5e48906e27453cfa091, type: 3}
+    - {fileID: 8300000, guid: 3aa4e5ab21c680b4aaacf82498f1bb21, type: 3}
+    - {fileID: 8300000, guid: 632788b665dede644a7d1e968735a05e, type: 3}
   - ad: metal
-    klipler: []
+    klipler:
+    - {fileID: 8300000, guid: 95966f7c7dc3b2247a2156a7696f9ce5, type: 3}
+    - {fileID: 8300000, guid: 4938d1c91c296ba4695cf95941fdc580, type: 3}
+    - {fileID: 8300000, guid: 1f5cf126813b0d34c93fe5d2e64ae3bb, type: 3}
+    - {fileID: 8300000, guid: 7877616719ab6f340b8f1acfe574c189, type: 3}
   - ad: toprak
-    klipler: []
+    klipler:
+    - {fileID: 8300000, guid: 61a7ba76c9e94214abc78d9297c11b01, type: 3}
+    - {fileID: 8300000, guid: 100a823959ae7e74e89be875e94b6d11, type: 3}
+    - {fileID: 8300000, guid: 82d9da03d4773e641a1165da26c7b111, type: 3}
+    - {fileID: 8300000, guid: 119b3ad985c33a348a7e853219e335ba, type: 3}
   - ad: ahsap
-    klipler: []
+    klipler:
+    - {fileID: 8300000, guid: 902ac2e2b4f837d4496a35a7280a4b8a, type: 3}
+    - {fileID: 8300000, guid: 1fb082fb21368d94c9fa5a5c0d8b0e4d, type: 3}
+    - {fileID: 8300000, guid: ee932f8a9034a8e43b24a5e42bbf2b02, type: 3}
+    - {fileID: 8300000, guid: 07260a09842c27f49aa2697e6d20616d, type: 3}
   - ad: cam
-    klipler: []
+    klipler:
+    - {fileID: 8300000, guid: dffbd534a1ecfe94c90c6c1d98818055, type: 3}
+    - {fileID: 8300000, guid: 8eb3c59e326139c4a8eaa9451b90b0ec, type: 3}
+    - {fileID: 8300000, guid: 80481e92f25eb7c47a10ede159b369f5, type: 3}
+    - {fileID: 8300000, guid: 46ef862e5963669469c4eef55e9285fe, type: 3}
   - ad: et
-    klipler: []
-  kayma: []
-  gunduz: {fileID: 0}
-  agaclik: {fileID: 0}
-  ruzgar: {fileID: 0}
-  yuksek: {fileID: 0}
-  gece: {fileID: 0}
-  sehir: {fileID: 0}
-  icMekan: {fileID: 0}
-  su: {fileID: 0}
-  kuslar: []
-  geceleyin: []
-  bocekler: []
-  yapraklar: []
-  kopekler: []
-  ustune: {fileID: 0}
-  tik: {fileID: 0}
-  geri: {fileID: 0}
-  ac: {fileID: 0}
-  bildirim: {fileID: 0}
+    klipler:
+    - {fileID: 8300000, guid: 1ad25ad7f474a414c99064456c270d69, type: 3}
+    - {fileID: 8300000, guid: 68c4883c0e06a5e48906e27453cfa091, type: 3}
+    - {fileID: 8300000, guid: 3aa4e5ab21c680b4aaacf82498f1bb21, type: 3}
+    - {fileID: 8300000, guid: 632788b665dede644a7d1e968735a05e, type: 3}
+    - {fileID: 8300000, guid: e720ae3921b3df54781ad3211145d772, type: 3}
+    - {fileID: 8300000, guid: a15be059a74393d45bf5b40964f41254, type: 3}
+    - {fileID: 8300000, guid: cd18c68494f312a47844d00496504f26, type: 3}
+    - {fileID: 8300000, guid: dfda5a024e0660842906f234ca6938d0, type: 3}
+    - {fileID: 8300000, guid: 95966f7c7dc3b2247a2156a7696f9ce5, type: 3}
+    - {fileID: 8300000, guid: 4938d1c91c296ba4695cf95941fdc580, type: 3}
+    - {fileID: 8300000, guid: 1f5cf126813b0d34c93fe5d2e64ae3bb, type: 3}
+    - {fileID: 8300000, guid: 7877616719ab6f340b8f1acfe574c189, type: 3}
+  kayma:
+  - {fileID: 8300000, guid: afeb86100c6ebed42ab269a0637cc3a4, type: 3}
+  - {fileID: 8300000, guid: f956e6746f1f320458657271269c9673, type: 3}
+  - {fileID: 8300000, guid: fdb22e62f48657c4dbc016669930046a, type: 3}
+  gunduz: {fileID: 8300000, guid: ecff9c31217f65f4cbc328510eb6f217, type: 3}
+  agaclik: {fileID: 8300000, guid: d95e39587106833499c1a57baaae8721, type: 3}
+  ruzgar: {fileID: 8300000, guid: fe8790ae3ef58024a92fcdff38adf4f5, type: 3}
+  yuksek: {fileID: 8300000, guid: d9272e6ee9fb76548afc8f07dbffa576, type: 3}
+  gece: {fileID: 8300000, guid: 83f6d52f552377f4cb68f0f8f08269e5, type: 3}
+  sehir: {fileID: 8300000, guid: 2bb7badc36a8c0243bf8e20b2e567971, type: 3}
+  icMekan: {fileID: 8300000, guid: cfd1d1eba7b50d6468da6683ce0d6296, type: 3}
+  su: {fileID: 8300000, guid: 972726415300b4e4f970418b991329b9, type: 3}
+  kuslar:
+  - {fileID: 8300000, guid: ec76a19591e5e7841b14a67cf8260068, type: 3}
+  - {fileID: 8300000, guid: 7a169e00c24855241b13c4931236f5e5, type: 3}
+  - {fileID: 8300000, guid: 19bfd12dcb92fb64c8386122cd53028e, type: 3}
+  - {fileID: 8300000, guid: 9c8ea44e1d397a24cb8a55b940d45e94, type: 3}
+  - {fileID: 8300000, guid: dde3362bdf39c9d449f1d00ce809af65, type: 3}
+  - {fileID: 8300000, guid: 8d65786cea232aa478c4117cc1fb82a9, type: 3}
+  - {fileID: 8300000, guid: 9bf6e656dd451c24db46080a6c5399b3, type: 3}
+  - {fileID: 8300000, guid: 5313cbcf95bda35448c5a941b18e6908, type: 3}
+  - {fileID: 8300000, guid: f103478038151134eb4409a14d9d28cc, type: 3}
+  - {fileID: 8300000, guid: 2154ef39e868f3e4988665cdd2fa97d6, type: 3}
+  geceleyin:
+  - {fileID: 8300000, guid: a96a12d29720bb048822ab7cff316756, type: 3}
+  - {fileID: 8300000, guid: fbfa467847929c044bcb69139a2d6b8b, type: 3}
+  - {fileID: 8300000, guid: 72619801eebd7a24ebf6ee58a709dd29, type: 3}
+  - {fileID: 8300000, guid: 66f12a55e06f4c540801654f6befe7fd, type: 3}
+  - {fileID: 8300000, guid: 2f8f75b887c4e1844895cc9cc7fe0cb6, type: 3}
+  bocekler:
+  - {fileID: 8300000, guid: d16a479fca431734e95a1ecc074448e6, type: 3}
+  - {fileID: 8300000, guid: 5dd2e291f22a0bd448d4b79fdd1f8994, type: 3}
+  - {fileID: 8300000, guid: 948f47e9e36bb314a840459ead71cf83, type: 3}
+  yapraklar:
+  - {fileID: 8300000, guid: 06a3b664c406412448808f8842f320d2, type: 3}
+  - {fileID: 8300000, guid: d2ce6235c6590e440a62211de4a4edfc, type: 3}
+  - {fileID: 8300000, guid: fd6f7ded898f26e42829ab781d8ea53a, type: 3}
+  - {fileID: 8300000, guid: 6292851b15cef694e8baadec4f7d5f19, type: 3}
+  kopekler:
+  - {fileID: 8300000, guid: def94a62500e8e140b9abea275cc9761, type: 3}
+  - {fileID: 8300000, guid: de14eae068e16ca47b649cdeee1512d4, type: 3}
+  - {fileID: 8300000, guid: 0186b7c377c22ac409ebb456a094e430, type: 3}
+  ustune: {fileID: 8300000, guid: 128ae8ddabb51444a90c9a0fa7a7ae12, type: 3}
+  tik: {fileID: 8300000, guid: 26d572a43ac34194a92110299b1008ed, type: 3}
+  geri: {fileID: 8300000, guid: 3e1d0ba8210ea1c4a858a0761a78cdea, type: 3}
+  ac: {fileID: 8300000, guid: 70207f8fca5031c41a2dd736075c8da3, type: 3}
+  bildirim: {fileID: 8300000, guid: f5b77c405fce4d24e86b5ae92b4c6020, type: 3}
   menuMuzigi: {fileID: 0}

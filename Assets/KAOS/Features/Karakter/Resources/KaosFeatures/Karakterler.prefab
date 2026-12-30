@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8868142723273848412
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9108801792324922170}
+  - component: {fileID: 5500112985496800606}
+  m_Layer: 0
+  m_Name: Karakterler
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9108801792324922170
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8868142723273848412}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5500112985496800606
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8868142723273848412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e230a8cda7b1ed429696565f9c836a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Karakter.Karakterler
+  kisiler:
+  - ad: "R\u0131za Kaptan"
+    unvan: "Eski tekne kaptan\u0131"
+    tanim: "Ma\u011Fusa liman\u0131nda herkesin bir borcu vard\u0131r, \xE7o\u011Fu da ona."
+    prefab: {fileID: 38680289378378163, guid: f56a33d3178ff5144b8eed0766889b89, type: 3}
+    resim: {fileID: 2800000, guid: d93093c8fbd16024fac163c8c53491f6, type: 3}
+    kol: {r: 0.47843137, g: 0.105882354, b: 0.18039216, a: 1}
+    ten: {r: 0.7921569, g: 0.5058824, b: 0.36078432, a: 1}
+    kisaKol: 1
+  - ad: Deniz
+    unvan: "Kaykayc\u0131"
+    tanim: "Yoku\u015F varsa iner, duvar varsa \xFCst\xFCnden ge\xE7er."
+    prefab: {fileID: 1249920424526596914, guid: 22c352acba2b03b43b5c2c7d9033c1d5, type: 3}
+    resim: {fileID: 2800000, guid: 0e0652f13c70ff343b1f0c52b8bce870, type: 3}
+    kol: {r: 0.7882353, g: 0.6039216, b: 0.18039216, a: 1}
+    ten: {r: 0.8509804, g: 0.6392157, b: 0.49411765, a: 1}
+    kisaKol: 0
+  - ad: Baran
+    unvan: "Mahalle basket\xE7isi"
+    tanim: "Potaya da adama da yukar\u0131dan bakar."
+    prefab: {fileID: 2150518334802393933, guid: a95f2ea9cf1ac9a41a3a288494b69f3d, type: 3}
+    resim: {fileID: 2800000, guid: 61ae363ef98f9f6489da3a9bff2b6daa, type: 3}
+    kol: {r: 0.5411765, g: 0.5529412, b: 0.5764706, a: 1}
+    ten: {r: 0.5411765, g: 0.3529412, b: 0.23529412, a: 1}
+    kisaKol: 0
+  - ad: "Kaos\xE7u"
+    unvan: "\u0130lk g\xFCnden beri burada"
+    tanim: "Kask\u0131n\u0131 hi\xE7 \xE7\u0131karmaz, nedenini s\xF6ylemez."
+    prefab: {fileID: 6303802663954541366, guid: af1b4ebe9eed8204989983bf8c04320c, type: 3}
+    resim: {fileID: 2800000, guid: ad6a646b082cbc4449e844255e65b095, type: 3}
+    kol: {r: 0.83137256, g: 0.34117648, b: 0.11764706, a: 1}
+    ten: {r: 0.7921569, g: 0.5411765, b: 0.4, a: 1}
+    kisaKol: 0

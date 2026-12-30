@@ -1747,7 +1747,7 @@ MonoBehaviour:
   motorKatmanlari: {fileID: 11400000, guid: 395be3a065eff2e4ebadc9a87bf06795, type: 2}
   motorSesi: {fileID: 8300000, guid: 92e410c7b7b0ed347be9f53c10c349e5, type: 3}
   motorPerdesi: {x: 0.48, y: 2.3}
-  korna: {fileID: 8300000, guid: b4801a21f982105478d0faa514357d03, type: 3}
+  korna: {fileID: 8300000, guid: e493ec42cad1bcb42bcbd9f070003ffe, type: 3}
   kapiAcSesi: {fileID: 8300000, guid: 7965e3dad12685e418fca3fd0cd2fffd, type: 3}
   kapiSesi: {fileID: 8300000, guid: 1d5e86c915ee82740941c8292b73f057, type: 3}
 --- !u!114 &1111191994086048711

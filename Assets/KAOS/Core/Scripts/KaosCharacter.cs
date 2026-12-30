@@ -256,6 +256,16 @@ namespace Kaos
                 if (item != null) foreach (var part in item.GetComponentsInChildren<Renderer>()) part.shadowCastingMode = BodyShadow;
         }
 
+        /// <summary>Kendi kameramızdan mı bakılıyor? Öyleyse üst gövde yalnızca gölge düşürür.</summary>
+        public bool FirstPerson => firstPerson;
+
+        /// <summary>Sırta takılı şeyleri başka gövdeye geçirir.</summary>
+        public void MoveAttached(KaosCharacter other)
+        {
+            foreach (var item in attached) if (item != null) other.Attach(item, Vector3.zero, Quaternion.identity);
+            attached.Clear();
+        }
+
         /// <summary>Karakterin eline eşya modeli verir. null verince eli boşalır.</summary>
         public void Hold(HeldModel prefab)
         {
