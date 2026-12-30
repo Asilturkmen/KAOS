@@ -60,6 +60,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7538638019700514719, guid: f1987be16b03c0c4ebe991500e018906, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fbbea5032eef0d34bbbfd1682efa345d, type: 2}
     - target: {fileID: 7783871649048797876, guid: f1987be16b03c0c4ebe991500e018906, type: 3}
       propertyPath: m_Name
       value: AltinTufek_Dis

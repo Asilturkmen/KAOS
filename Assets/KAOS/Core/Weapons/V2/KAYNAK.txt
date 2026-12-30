@@ -1,0 +1,5 @@
+KAOS-41 tüfeği ve KAOS-9 tabancası (birinci şahıs, V2)
+Tasarım, model ve dokular bu depoda üretildi: ArtSource/silahlar_v2/
+Gerçek bir marka, model veya logo yoktur; üzerlerindeki yazılar uydurmadır.
+Dışarıdan tarama dokusu, hazır model veya yapay zekâ üretimi kullanılmadı. Çizik, parmak izi ve gürültü doku.py içinde üretilir.
+Doku yazıları Windows'taki Bahnschrift yazı tipiyle çizildi (yalnız resim olarak, yazı tipi dosyası dağıtılmaz).

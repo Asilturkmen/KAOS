@@ -142,6 +142,12 @@ namespace Kaos.Kollar
             foreach (var (eski, yeni) in new[] { ("Tufek_SagEl", "Tufek_Tetik_SagEl"), ("Tufek_SolEl", "Tufek_Yan_SolEl"), ("Tabanca_SagEl", "Tabanca_SagEl_V2"), ("Tabanca_SolEl", "Tabanca_SolEl_V2"), ("Tufek_Sarjor_SolEl", "Tufek_Sarjor_V2_SolEl"), ("Tabanca_Sarjor_SolEl", "Tabanca_Sarjor_V2_SolEl") })
                 for (var i = 0; i < bulunan.Count; i++)
                     if (bulunan[i].ad == eski || bulunan[i].ad.EndsWith("/" + eski)) { bulunan[i] = Kopya(verilen[yeni], bulunan[i].ad); rapor.AppendLine(bulunan[i].ad + " elle: " + yeni); }
+            // Şarjör tutuşu eski modelin sıfır noktasına göre verildi; yeni modelde parçanın ekseni kendi üstünde
+            foreach (var silah in new[] { "Tufek", "Tabanca" })
+            {
+                var eksen = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/KAOS/Core/Weapons/{silah}.prefab").GetComponentsInChildren<Transform>(true).First(t => t.name == silah + "_Sarjor").localPosition;
+                foreach (var k in bulunan.Where(k => k.ad == silah + "_Sarjor_SolEl")) k.bilek -= eksen;
+            }
             foreach (var ad in new[] { "Tufek_Duz_SagEl", "Tufek_Kurma_SolEl", "Tabanca_Surgu_SolEl" }) bulunan.Add(verilen[ad]);
         }
 

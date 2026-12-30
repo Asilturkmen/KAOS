@@ -106,4 +106,21 @@ public static class SilahDene
         }
         catch (Exception e) { r += e; } finally { Time.captureDeltaTime = 0; Bitir(); if (g) UnityEngine.Object.Destroy(g); if (d) UnityEngine.Object.Destroy(d); } return r;
     }
+
+    /// <summary>Altın sürüm elde, normal ve altın silah gövdede (üçüncü şahıstan) nasıl duruyor.</summary>
+    public static async Task<string> Altin(string klasor, string ad)
+    {
+        Klasor(klasor); var r = ""; var p = KaosPlayer.Local; p.SetMenu(false); Yer(155); Hazir(); GameObject g = null;
+        try
+        {
+            p.Weapons.Add(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/KAOS/Features/Kumarhane/Prefabs/Altin{ad}.prefab").GetComponent<Weapon>()); await Bekle(1.2f); await Resim("altin"); Fare(false, true); await Bekle(.6f); await Resim("altin-nisan"); Fare(false); r += $"{p.Weapons.Current.DisplayName} {p.Weapons.Current.Ammo}/{p.Weapons.Current.MagazineSize}, ";
+            foreach (var altin in new[] { false, true })
+            {
+                var y = p.transform.position + p.transform.forward * 2.3f + p.transform.right * (altin ? .8f : -.6f); y.y = Kaos.Kampus.KampusKotu.Yukseklik(y.x, y.z); g = new GameObject("Kukla"); g.transform.SetPositionAndRotation(y, p.transform.rotation * Quaternion.Euler(0, 125, 0)); var k = Kaos.Insanlar.Insanlar.Yarat(null, g.transform, altin ? 5 : 2);
+                k.Hold(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(altin ? $"Assets/KAOS/Features/Kumarhane/Prefabs/Altin{ad}_Dis.prefab" : $"Assets/KAOS/Core/Weapons/{ad}_Dis.prefab").GetComponent<HeldModel>()); UnityEngine.Object.Destroy(g, 4);
+            }
+            p.Weapons.Holster(); await Bekle(1f); await Resim("govde");
+        }
+        catch (Exception e) { r += e; } finally { Fare(false); await Awaitable.NextFrameAsync(); Bitir(); } return r;
+    }
 }

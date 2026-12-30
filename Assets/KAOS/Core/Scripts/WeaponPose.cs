@@ -25,8 +25,8 @@ namespace Kaos
         {
             new(0f, Vector3.zero, Vector3.zero), new(0.08f, new(-0.030f, 0.032f, -0.020f), new(-10f, 9f, -22f)), new(0.15f, new(-0.040f, 0.020f, -0.004f), new(4f, 13f, -34f)),
             new(0.21f, new(-0.030f, 0.026f, -0.012f), new(-7f, 10f, -22f)), new(0.34f, new(-0.034f, 0.032f, -0.016f), new(-9f, 9f, -20f)), new(0.43f, new(-0.034f, 0.030f, -0.012f), new(-8f, 10f, -23f)),
-            new(0.47f, new(-0.028f, 0.054f, -0.012f), new(-14f, 9f, -21f)), new(0.55f, new(-0.018f, 0.014f, 0.030f), new(-6f, 5f, -10f)), new(0.63f, new(-0.016f, -0.010f, 0.080f), new(-5f, -4f, 4f)),
-            new(0.70f, new(-0.016f, -0.012f, 0.055f), new(-8f, -5f, 6f)), new(0.735f, new(-0.014f, -0.010f, 0.095f), new(1f, -3f, 3f)), new(0.90f, new(0.004f, -0.010f, 0.020f), new(3f, -2f, 2f)), new(1f, Vector3.zero, Vector3.zero),
+            new(0.47f, new(-0.028f, 0.054f, -0.012f), new(-14f, 9f, -21f)), new(0.55f, new(-0.018f, 0.014f, 0.030f), new(-6f, 5f, -10f)), new(0.63f, new(-0.020f, -0.022f, 0.115f), new(-3f, -3f, 3f)),
+            new(0.70f, new(-0.020f, -0.026f, 0.110f), new(-5f, -4f, 5f)), new(0.735f, new(-0.018f, -0.020f, 0.135f), new(2f, -2f, 2f)), new(0.90f, new(0.004f, -0.010f, 0.020f), new(3f, -2f, 2f)), new(1f, Vector3.zero, Vector3.zero),
         };
         static readonly Frame[] PistolTactical =
         {
@@ -64,7 +64,9 @@ namespace Kaos
         float drawStarted = -9f, sprint, wall, slideBack, aimDip;
         Vector3 magazineRest, slideRest;
         Quaternion magazineRot;
-        bool partsKnown;
+        bool partsKnown, portOpen;
+        float triggerPull, triggerNow, portNow;
+        Vector3 handleRest;
 
         /// <summary>Koşu duruşunda ne kadar: 1 silah aşağıda, 0 ateşe hazır.</summary>
         public float Sprint01 => sprint;
@@ -239,6 +241,7 @@ namespace Kaos
             partsKnown = true;
             if (magazine != null) (magazineRest, magazineRot) = (magazine.localPosition, magazine.localRotation);
             if (slide != null) slideRest = slide.localPosition;
+            if (chargingHandle != null) handleRest = chargingHandle.localPosition;
             if (!HasMagazineReload) return;
             RackPoint = new GameObject("Kurma noktası").transform;
             RackPoint.SetParent(transform, false);
@@ -249,6 +252,7 @@ namespace Kaos
             if (!partsKnown) return;
             if (magazine != null) { magazine.SetLocalPositionAndRotation(magazineRest, magazineRot); magazine.gameObject.SetActive(true); }
             if (slide != null) slide.localPosition = slideRest;
+            if (chargingHandle != null) chargingHandle.localPosition = handleRest;
         }
 
         /// <summary>Şarjör yuvadan aşağı iner, ekranın altında yenisiyle değişir, eğik gelip yuvaya hizalanır. Sürgü atışta geri gider, boşta açık kalır.</summary>
@@ -283,6 +287,15 @@ namespace Kaos
             slideBack = PlayerView.Damp(slideBack, open, 34f, dt);
             if (RackPoint != null) RackPoint.localPosition = Vector3.back * (Style == ReloadStyle.Pistol ? 0.012f * RackPull : 0.075f * RackPull);
             if (slide != null) slide.localPosition = slideRest + Vector3.back * (slideTravel * Mathf.Clamp01(slideBack));
+            if (chargingHandle != null) chargingHandle.localPosition = handleRest + Vector3.back * (0.075f * RackPull);
+            triggerNow = Mathf.MoveTowards(triggerNow, triggerPull, dt * 14f);
+            if (trigger != null) trigger.localRotation = Quaternion.Euler(13f * triggerNow, 0f, 0f);
+            // Kovan kapağı ilk atışta ya da kurmada açılır, açık kalır
+            if (RackPull > 0.2f) portOpen = true;
+            portNow = Mathf.MoveTowards(portNow, portOpen ? 1f : 0f, dt * 16f);
+            if (portCover != null) portCover.localRotation = Quaternion.Euler(0f, 0f, -118f * portNow);
+            if (hammer != null) hammer.localRotation = Quaternion.Euler(-32f * Mathf.Clamp01(slideBack), 0f, 0f);
+            if (topRound != null) topRound.gameObject.SetActive(Ammo > 1 || IsReloading && ReloadProgress > Mathf.Lerp(OutAt, InsertAt, 0.45f));
         }
     }
 }

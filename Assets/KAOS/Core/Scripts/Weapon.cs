@@ -47,6 +47,12 @@ namespace Kaos
         [SerializeField] Transform supportHand;
         [SerializeField] Transform slide;
         [SerializeField] float slideTravel = 0.045f;
+        [Tooltip("İsteğe bağlı hareketli parçalar: kurma kolu, tetik, kovan kapağı, horoz, şarjörün üstündeki fişek.")]
+        [SerializeField] Transform chargingHandle;
+        [SerializeField] Transform trigger;
+        [SerializeField] Transform portCover;
+        [SerializeField] Transform hammer;
+        [SerializeField] Transform topRound;
         [SerializeField] AudioClip shotSound;
         [Tooltip("Aynı silahın başka atış kayıtları; seri atış tekdüze duyulmasın diye sırayla çalınır")]
         [SerializeField] AudioClip[] shotVariations;
@@ -134,6 +140,7 @@ namespace Kaos
                 StartReload();
                 if (!IsReloading) BeginInspect();   // şarjör zaten doluysa silahına bakar
             }
+            triggerPull = input.FireHeld && !IsReloading ? 1f : 0f;
             if (input.FirePressed) buffered = Time.time + 0.16f + sprint * sprintToFire;
             // Tetiğe koşarken ya da atışlar arasında basıldıysa unutulmaz, silah hazır olunca ateş eder
             if (automatic && input.FireHeld || Time.time < buffered) TryFire(input.FirePressed);
@@ -189,6 +196,7 @@ namespace Kaos
             Recoil();
             streak++;
             lastShot = Time.time;
+            portOpen = true;
             FireFx();
         }
 
