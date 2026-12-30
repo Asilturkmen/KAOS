@@ -8,6 +8,7 @@ namespace Kaos.Silahlar
     /// </summary>
     public class Savurus
     {
+        /// <summary>Balyozun yer dövme vuruşu.</summary>
         public const int Ozel = 3;
 
         public float Sure, VurusAni;
@@ -17,12 +18,18 @@ namespace Kaos.Silahlar
         static readonly Vector3 KatanaYer = new(0.15f, -0.27f, 0.50f), BalyozYer = new(0.20f, -0.30f, 0.50f);
         static readonly Quaternion KatanaYon = Bak(new Vector3(-0.30f, 0.80f, 0.52f), new Vector3(-0.75f, -0.2f, 0.6f)), BalyozYon = Bak(new Vector3(-0.32f, 0.84f, 0.42f), Vector3.forward);
 
-        static readonly Savurus[] Katana =
+        /// <summary>Katana: 0-5 kombo (sonuncusu bitirici), 6 iaido, 7 saplama, 8 savuşturma sonrası karşılık.</summary>
+        public static readonly Savurus[] Kombo =
         {
-            new() { Sure = 0.46f, VurusAni = 0.20f, basYer = new(0.30f, 0.02f, 0.42f), basUc = new(0.62f, 0.75f, 0.10f), sonYer = new(-0.24f, -0.30f, 0.52f), sonUc = new(-0.80f, -0.32f, 0.50f) },
-            new() { Sure = 0.44f, VurusAni = 0.19f, basYer = new(-0.26f, -0.10f, 0.46f), basUc = new(-0.92f, 0.22f, 0.20f), sonYer = new(0.30f, -0.16f, 0.48f), sonUc = new(0.90f, -0.05f, 0.42f) },
-            new() { Sure = 0.56f, VurusAni = 0.25f, basYer = new(0.04f, 0.16f, 0.36f), basUc = new(0.10f, 0.95f, -0.25f), sonYer = new(-0.02f, -0.34f, 0.56f), sonUc = new(-0.05f, -0.30f, 0.95f) },
-            new() { Sure = 0.62f, VurusAni = 0.22f, sapla = true, basYer = new(0.20f, -0.16f, 0.24f), basUc = new(-0.10f, 0.08f, 0.98f), sonYer = new(0.02f, -0.12f, 0.80f), sonUc = new(-0.03f, 0.05f, 1f) },
+            new() { Sure = 0.44f, VurusAni = 0.17f, basYer = new(0.30f, 0.02f, 0.42f), basUc = new(0.66f, 0.72f, 0.12f), sonYer = new(-0.24f, -0.30f, 0.52f), sonUc = new(-0.80f, -0.34f, 0.48f) },
+            new() { Sure = 0.42f, VurusAni = 0.16f, basYer = new(-0.27f, -0.12f, 0.46f), basUc = new(-0.94f, 0.16f, 0.20f), sonYer = new(0.31f, -0.14f, 0.48f), sonUc = new(0.92f, -0.02f, 0.40f) },
+            new() { Sure = 0.42f, VurusAni = 0.16f, basYer = new(0.22f, -0.34f, 0.44f), basUc = new(0.74f, -0.52f, 0.40f), sonYer = new(-0.12f, 0.05f, 0.46f), sonUc = new(-0.56f, 0.82f, 0.16f) },
+            new() { Sure = 0.38f, VurusAni = 0.14f, basYer = new(-0.24f, 0.02f, 0.42f), basUc = new(-0.70f, 0.66f, 0.18f), sonYer = new(0.26f, -0.30f, 0.50f), sonUc = new(0.78f, -0.40f, 0.46f) },
+            new() { Sure = 0.52f, VurusAni = 0.21f, basYer = new(0.04f, 0.16f, 0.36f), basUc = new(0.10f, 0.95f, -0.25f), sonYer = new(-0.02f, -0.34f, 0.56f), sonUc = new(-0.05f, -0.34f, 0.94f) },
+            new() { Sure = 0.66f, VurusAni = 0.24f, basYer = new(0.34f, -0.06f, 0.40f), basUc = new(0.97f, 0.14f, 0.04f), sonYer = new(-0.34f, -0.10f, 0.48f), sonUc = new(-0.96f, 0.02f, 0.22f) },
+            new() { Sure = 0.60f, VurusAni = 0.18f, basYer = new(-0.24f, -0.26f, 0.38f), basUc = new(-0.92f, -0.12f, 0.16f), sonYer = new(0.36f, 0.02f, 0.50f), sonUc = new(0.90f, 0.30f, 0.34f) },
+            new() { Sure = 3.00f, VurusAni = 0.10f, sapla = true, basYer = new(0.03f, 0.04f, 0.40f), basUc = new(0f, -0.94f, 0.34f), sonYer = new(0.03f, -0.10f, 0.50f), sonUc = new(0f, -0.94f, 0.34f) },
+            new() { Sure = 0.50f, VurusAni = 0.13f, sapla = true, basYer = new(0.20f, -0.16f, 0.24f), basUc = new(-0.10f, 0.08f, 0.98f), sonYer = new(0.02f, -0.12f, 0.82f), sonUc = new(-0.03f, 0.05f, 1f) },
         };
         static readonly Savurus[] Balyoz =
         {
@@ -32,7 +39,7 @@ namespace Kaos.Silahlar
             new() { Sure = 1.25f, VurusAni = 0.62f, basYer = new(0.02f, 0.26f, 0.30f), basUc = new(0f, 0.80f, -0.60f), sonYer = new(0f, -0.44f, 0.58f), sonUc = new(0f, -0.72f, 0.70f) },
         };
 
-        public static Savurus Al(bool balyoz, int no) => (balyoz ? Balyoz : Katana)[Mathf.Clamp(no, 0, Ozel)];
+        public static Savurus Al(bool balyoz, int no) { var l = balyoz ? Balyoz : Kombo; return l[Mathf.Clamp(no, 0, l.Length - 1)]; }
 
         /// <summary>Uç +Z, keskin taraf -Y.</summary>
         public static Quaternion Bak(Vector3 uc, Vector3 keskin) => Quaternion.LookRotation(uc, -keskin);

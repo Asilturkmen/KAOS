@@ -14,7 +14,7 @@ namespace Kaos.Silahlar
         {
             public bool balyoz;
             public Savurus savurus;
-            public float basladi;
+            public float basladi, tempo = 1f;
         }
 
         [SerializeField] Weapon[] silahlar;
@@ -68,7 +68,7 @@ namespace Kaos.Silahlar
                 var ad = u.Karakter.Held.name;
                 var balyoz = ad.StartsWith("Balyoz");
                 if (!balyoz && !ad.StartsWith("Katana")) continue;
-                if (hareketler.TryGetValue(kim, out var h) && h.balyoz == balyoz) Savurus.GovdeyeUygula(u.Karakter.Held, balyoz, h.savurus, Time.time - h.basladi);
+                if (hareketler.TryGetValue(kim, out var h) && h.balyoz == balyoz) Savurus.GovdeyeUygula(u.Karakter.Held, balyoz, h.savurus, (Time.time - h.basladi) * h.tempo);
                 else Savurus.GovdeyeUygula(u.Karakter.Held, balyoz, null, 0f);
             }
         }
@@ -79,7 +79,7 @@ namespace Kaos.Silahlar
             if (ornek != null && ornek.ag != null && ornek.ag.Bagli) ornek.ag.OzelGonder(OnlineSistemi.Hepsi, veri);
         }
 
-        public static void SavurusBildir(bool balyoz, int no) => Gonder(new[] { (byte)Tur.Savurma, (byte)(balyoz ? 1 : 0), (byte)no });
+        public static void SavurusBildir(bool balyoz, int no, float tempo = 1f) => Gonder(new[] { (byte)Tur.Savurma, (byte)(balyoz ? 1 : 0), (byte)no, (byte)Mathf.Clamp(tempo * 50f, 1f, 255f) });
         public static void BombaBildir(Vector3 yer, Vector3 hiz) => Gonder(Paket(Tur.Bomba, yer, hiz));
         public static void PatlamaBildir(Vector3 yer) => Gonder(Paket(Tur.Patlama, yer));
 
@@ -103,8 +103,8 @@ namespace Kaos.Silahlar
             if (b.Length == 0) return;
             switch ((Tur)b[0])
             {
-                case Tur.Savurma when b.Length == 3:
-                    hareketler[kim] = new Hareket { balyoz = b[1] == 1, savurus = Savurus.Al(b[1] == 1, b[2]), basladi = Time.time };
+                case Tur.Savurma when b.Length == 4:
+                    hareketler[kim] = new Hareket { balyoz = b[1] == 1, savurus = Savurus.Al(b[1] == 1, b[2]), basladi = Time.time, tempo = Mathf.Max(0.5f, b[3] / 50f) };
                     if (ag.Digerleri.TryGetValue(kim, out var u) && u != null) AudioSource.PlayClipAtPoint(b[1] == 1 ? balyozSavurma : katanaSavurma, u.transform.position + Vector3.up * 1.3f, 0.8f);
                     break;
                 case Tur.Bomba when b.Length == 25 && Oku(b, 1, out var yer) && Oku(b, 13, out var hiz):

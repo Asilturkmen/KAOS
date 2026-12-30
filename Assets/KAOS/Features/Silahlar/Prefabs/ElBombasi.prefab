@@ -316,6 +316,7 @@ MonoBehaviour:
   slide: {fileID: 0}
   slideTravel: 0.045
   shotSound: {fileID: 8300000, guid: 3b0c6bb7e24ecff4987c0bc44957a9aa, type: 3}
+  shotVariations: []
   reloadSound: {fileID: 0}
   emptySound: {fileID: 8300000, guid: 1f8dac933c595d7488b422e7ed8ca856, type: 3}
   bombaPrefab: {fileID: 720833679180218117, guid: a85b8a6fcc8fa5d46a09e9a8729e006d, type: 3}

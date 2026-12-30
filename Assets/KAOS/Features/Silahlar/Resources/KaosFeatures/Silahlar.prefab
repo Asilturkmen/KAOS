@@ -47,7 +47,7 @@ MonoBehaviour:
   silahlar:
   - {fileID: 8962157137967334751, guid: 8b0968299d574a24f96e54b0455931bb, type: 3}
   - {fileID: 4807811749567689219, guid: 10dc14f868490b8429310b4b870c2131, type: 3}
-  - {fileID: 4972765896779268213, guid: 74fd3f2c0f6641d42866f43e34fe6226, type: 3}
+  - {fileID: 8140071053090777109, guid: 74fd3f2c0f6641d42866f43e34fe6226, type: 3}
   - {fileID: 6363094858087094285, guid: 5684cf91ebc88f44c839234e1dc5fd1f, type: 3}
   - {fileID: 4088568930450325526, guid: 8cb70fdc8b69d0e44afb12c4ea7c5fbd, type: 3}
   atisSesleri:

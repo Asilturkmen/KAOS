@@ -131,6 +131,18 @@ namespace Kaos.Silahlar
             Parca(g.transform, ad);
             El(g.transform, "Kabza_SagEl", Vector3.zero);
             El(g.transform, "Kabza_SolEl", solYer);
+            if (!balyoz)
+            {
+                KatanaMalzemeleri();
+                Yaz(g.AddComponent<Katana>(), s =>
+                {
+                    Temel(s, ad, dis, yer);
+                    Atis(s, false, 2f, 1, 0, 1f, 0f, 0f, 0f, 0f, Vector3.zero, 0f);
+                    Koy(s, "savurma", Ses("KatanaSavur"));
+                    Koy(s, "vurus", Ses("KatanaVurus"));
+                });
+                return Kaydet(g, "Prefabs/" + ad).GetComponent<Weapon>();
+            }
             Yaz(g.AddComponent<YakinSilah>(), s =>
             {
                 Temel(s, ad, dis, yer);
@@ -144,6 +156,24 @@ namespace Kaos.Silahlar
                 Koy(s, "vurus", Ses(ad + "Vurus"));
             });
             return Kaydet(g, "Prefabs/" + ad).GetComponent<Weapon>();
+        }
+
+        /// <summary>Oyunda koddan yüklenen malzemeler: kan, kesik eti, kılıç izi.</summary>
+        static void KatanaMalzemeleri()
+        {
+            const string R = K + "Resources/KaosKatana/";
+            var i = (TextureImporter)AssetImporter.GetAtPath(R + "KanDokusu.png");
+            if (i.wrapMode != TextureWrapMode.Clamp || !i.alphaIsTransparency) { i.wrapMode = TextureWrapMode.Clamp; i.alphaIsTransparency = true; i.mipmapEnabled = true; i.SaveAndReimport(); }
+            var doku = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "KanDokusu.png");
+            foreach (var (ad, golge) in new[] { ("Et", "Kaos/Et"), ("Kan", "Kaos/Kan"), ("KanIzi", "Kaos/Iz"), ("Iz", "Kaos/KatanaIz") })
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(R + ad + ".mat");
+                if (!m) AssetDatabase.CreateAsset(m = new Material(Shader.Find(golge)), R + ad + ".mat");
+                m.shader = Shader.Find(golge);
+                if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", doku);
+                if (m.HasProperty("_Parlak")) m.SetFloat("_Parlak", 1f);
+                EditorUtility.SetDirty(m);
+            }
         }
 
         static Weapon ElBombasiKur(Bomba bomba)

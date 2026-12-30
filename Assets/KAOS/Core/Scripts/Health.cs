@@ -17,8 +17,12 @@ namespace Kaos
 
         void Awake() => Current = max;
 
+        /// <summary>Hasarı can azalmadan değiştirir (savuşturma, zırh). Gelen miktarı ve kaynağı alır, uygulanacak miktarı döner.</summary>
+        public Func<float, GameObject, float> Filter { get; set; }
+
         public void TakeDamage(float amount, GameObject source = null)
         {
+            if (!IsDead && Filter != null) amount = Filter(amount, source);
             if (IsDead || amount <= 0f) return;
             Current = Mathf.Max(0f, Current - amount);
             Damaged?.Invoke(amount, source);

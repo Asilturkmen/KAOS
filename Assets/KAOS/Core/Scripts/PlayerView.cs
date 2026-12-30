@@ -43,6 +43,14 @@ namespace Kaos
             lastY = transform.position.y;
         }
 
+        float shake;
+
+        /// <summary>Kamerayı sarsar, 1 güçlü bir darbedir. Kendiliğinden söner.</summary>
+        public void Shake(float amount) => shake = Mathf.Max(shake, amount);
+        /// <summary>Kameraya eklenen yana yatma (derece) ve görüş açısı. Veren, işi bitince sıfırlar.</summary>
+        public float ExtraTilt { get; set; }
+        public float ExtraFov { get; set; }
+
         public void AddRecoil(float up, float side) => recoilTarget += new Vector2(up, side);
 
         /// <summary>Işınlanınca birikmiş kamera yumuşatmasını sıfırlar.</summary>
@@ -78,19 +86,23 @@ namespace Kaos
             landing.Step(Vector3.zero, 15f, 0.7f, dt);
 
             var strafe = transform.InverseTransformDirection(motor.Velocity).x / motor.RunSpeed;
-            tilt = Damp(tilt, (motor.IsSliding ? slideTilt : 0f) - Mathf.Clamp(strafe, -1f, 1f) * strafeTilt, 9f, dt);
+            tilt = Damp(tilt, (motor.IsSliding ? slideTilt : 0f) - Mathf.Clamp(strafe, -1f, 1f) * strafeTilt + ExtraTilt, 9f, dt);
 
             recoilTarget = Vector2.Lerp(recoilTarget, Vector2.zero, 1f - Mathf.Exp(-recoilRecovery * dt));
             recoil = Vector2.Lerp(recoil, recoilTarget, 1f - Mathf.Exp(-35f * dt));
 
-            var fov = aimFov > 0f ? aimFov : KaosSettings.Fov + (motor.IsSliding ? slideFovBoost : 0f);
+            var fov = aimFov > 0f ? aimFov : KaosSettings.Fov + ExtraFov + (motor.IsSliding ? slideFovBoost : 0f);
             cam.fieldOfView = Damp(cam.fieldOfView, fov, aimFov > 0f ? 18f : 11f, dt);
 
             var amount = bobAmount * BobWeight * (aimFov > 0f ? 0.35f : 1f);
             var bobX = Mathf.Sin(motor.StridePhase * Mathf.PI) * amount * 0.6f;
             var bobY = -Mathf.Cos(motor.StridePhase * Mathf.PI * 2f) * amount * 0.7f;
             cam.transform.localPosition = new Vector3(bobX, eyeHeight + bobY + landing.Value.y - stepSmooth, 0f);
-            cam.transform.localRotation = Quaternion.Euler(Mathf.Clamp(pitch - recoil.x - landing.Value.y * 14f, -89f, 89f), recoil.y, tilt);
+            shake = Mathf.Max(0f, shake - Time.unscaledDeltaTime * (1.2f + shake * 4f));
+            var s = shake * shake * 3.2f;
+            var n = Time.unscaledTime * 24f;
+            var jolt = new Vector3(Mathf.PerlinNoise(n, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, n) - 0.5f, Mathf.PerlinNoise(n, n) - 0.5f) * (2f * s);
+            cam.transform.localRotation = Quaternion.Euler(Mathf.Clamp(pitch - recoil.x - landing.Value.y * 14f + jolt.x, -89f, 89f), recoil.y + jolt.y, tilt + jolt.z * 1.5f);
         }
 
         /// <summary>Basamakta karakter bir karede yükselir, kamera onu yumuşak takip eder.</summary>

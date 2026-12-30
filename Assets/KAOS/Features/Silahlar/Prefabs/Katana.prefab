@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &660442845369804293
+--- !u!1 &1310849890845602570
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,73 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2292416986820424741}
-  - component: {fileID: 5411949118705470308}
-  - component: {fileID: 2830716592352661742}
+  - component: {fileID: 7111134436576707204}
+  m_Layer: 0
+  m_Name: Kabza_SagEl
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7111134436576707204
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1310849890845602570}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8782640495734104199}
+  m_Father: {fileID: 185241644746568594}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6115453912535152194
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5179731433789601136}
+  m_Layer: 0
+  m_Name: Kabza_SolEl
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5179731433789601136
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6115453912535152194}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5267410442498472469}
+  m_Father: {fileID: 185241644746568594}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6380230152267199065
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5267410442498472469}
+  - component: {fileID: 3948357732817322826}
+  - component: {fileID: 5471062103708715973}
   m_Layer: 0
   m_Name: El
   m_TagString: Untagged
@@ -18,36 +82,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2292416986820424741
+--- !u!4 &5267410442498472469
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660442845369804293}
+  m_GameObject: {fileID: 6380230152267199065}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.004, z: -0.125}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7111134436576707204}
+  m_Father: {fileID: 5179731433789601136}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &5411949118705470308
+--- !u!33 &3948357732817322826
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660442845369804293}
-  m_Mesh: {fileID: 4345562936854718240, guid: 4fad9b5b79dbc8445845ff634be457ca, type: 3}
---- !u!23 &2830716592352661742
+  m_GameObject: {fileID: 6380230152267199065}
+  m_Mesh: {fileID: -5972728157088503069, guid: 4fad9b5b79dbc8445845ff634be457ca, type: 3}
+--- !u!23 &5471062103708715973
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660442845369804293}
+  m_GameObject: {fileID: 6380230152267199065}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 1
@@ -95,70 +159,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &1310849890845602570
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7111134436576707204}
-  m_Layer: 0
-  m_Name: Kabza_SagEl
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7111134436576707204
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1310849890845602570}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2292416986820424741}
-  m_Father: {fileID: 185241644746568594}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &6115453912535152194
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5179731433789601136}
-  m_Layer: 0
-  m_Name: Kabza_SolEl
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5179731433789601136
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6115453912535152194}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 8782640495734104199}
-  m_Father: {fileID: 185241644746568594}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7510084997530947014
 GameObject:
   m_ObjectHideFlags: 0
@@ -186,11 +186,11 @@ Transform:
   m_GameObject: {fileID: 7510084997530947014}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.004, z: -0.125}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5179731433789601136}
+  m_Father: {fileID: 7111134436576707204}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4313683683042872948
 MeshFilter:
@@ -199,7 +199,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7510084997530947014}
-  m_Mesh: {fileID: -5972728157088503069, guid: 4fad9b5b79dbc8445845ff634be457ca, type: 3}
+  m_Mesh: {fileID: 4345562936854718240, guid: 4fad9b5b79dbc8445845ff634be457ca, type: 3}
 --- !u!23 &1803350123722368989
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -353,7 +353,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 185241644746568594}
-  - component: {fileID: 4972765896779268213}
+  - component: {fileID: 8140071053090777109}
   m_Layer: 0
   m_Name: Katana
   m_TagString: Untagged
@@ -379,7 +379,7 @@ Transform:
   - {fileID: 5179731433789601136}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4972765896779268213
+--- !u!114 &8140071053090777109
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -388,9 +388,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7983028962017552190}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aace1cb8675a5894787307c4314905a5, type: 3}
+  m_Script: {fileID: 11500000, guid: 310d88dcefd6d2b47bea986fd55c96c7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Silahlar.YakinSilah
+  m_EditorClassIdentifier: Assembly-CSharp::Kaos.Silahlar.Katana
   displayName: Katana
   bodyModel: {fileID: 324406022654896233, guid: f5f6044e08c1c8945b024a690c53f640, type: 3}
   hipPosition: {x: 0.15, y: -0.27, z: 0.5}
@@ -412,12 +412,10 @@ MonoBehaviour:
   slide: {fileID: 0}
   slideTravel: 0.045
   shotSound: {fileID: 0}
+  shotVariations: []
   reloadSound: {fileID: 0}
   emptySound: {fileID: 0}
-  balyoz: 0
-  hasar: 48
-  menzil: 2.3
-  itme: 4
-  ozelBekleme: 1.4
+  hasar: 38
+  menzil: 2.6
   savurma: {fileID: 8300000, guid: 9569e7417866d514da5a128e44b2e307, type: 3}
   vurus: {fileID: 8300000, guid: 19c79d0aad096d6459b62266149b7219, type: 3}

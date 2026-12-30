@@ -89,6 +89,17 @@ namespace Kaos
             IsSliding = false;
         }
 
+        /// <summary>Hızı doğrudan verir: atılma, duvardan sekme, yere çakılma.</summary>
+        public void SetVelocity(Vector3 velocity)
+        {
+            horizontal = new Vector3(velocity.x, 0f, velocity.z);
+            verticalSpeed = velocity.y;
+            IsSliding = false;
+        }
+
+        /// <summary>Yerçekimi çarpanı. Duvarda koşarken küçülür; kullanan, işi bitince 1'e döndürür.</summary>
+        public float GravityScale { get; set; } = 1f;
+
         public void Stop()
         {
             horizontal = Vector3.zero;
@@ -118,7 +129,7 @@ namespace Kaos
             // Hızın kare başı ve sonu ortalaması: zıplama boyu kare hızına bağlı olmaz
             wallNormal = Vector3.zero;
             var before = verticalSpeed;
-            verticalSpeed += gravity * dt;
+            verticalSpeed += gravity * GravityScale * dt;
             var flags = body.Move((horizontal + Vector3.up * ((before + verticalSpeed) * 0.5f)) * dt);
             if ((flags & CollisionFlags.Above) != 0) verticalSpeed = Mathf.Min(0f, verticalSpeed);
             if (wallNormal != Vector3.zero) LoseSpeedAgainstWall();

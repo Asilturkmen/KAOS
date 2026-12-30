@@ -19,7 +19,7 @@ namespace Kaos.Yasam
         Rigidbody cisim;
         Health can;
         readonly List<Vector3> yol = new();
-        Vector3 hiz, kacis;
+        Vector3 hiz, kacis, darbe;
         float biter, yan, yurume, tarama, kot, kotSaati, dusus;
         int sira, no;
         Yayalar u;
@@ -34,7 +34,11 @@ namespace Kaos.Yasam
             (kapsul.center, kapsul.radius, kapsul.height) = (new Vector3(0f, 0.9f, 0f), 0.28f, 1.78f);
             can = gameObject.AddComponent<Health>();
             can.Died += Dustu;
-            can.Damaged += (_, k) => { if (!can.IsDead) Kork(k ? k.transform.position : transform.position + transform.forward); };
+            can.Damaged += (m, k) =>
+            {
+                darbe = k ? Vector3.ProjectOnPlane(transform.position - k.transform.position, Vector3.up).normalized * Mathf.Min(5f, 1.2f + m * 0.03f) : Vector3.zero;
+                if (!can.IsDead) Kork(k ? k.transform.position : transform.position + transform.forward);
+            };
             govde = Insanlar.Insanlar.Yarat(yedek, transform, numara);
             govde.SelfDriven = false;
             yurume = Random.Range(1.25f, 1.75f);
@@ -49,6 +53,8 @@ namespace Kaos.Yasam
             cisim.isKinematic = true;
             transform.SetPositionAndRotation(yer, Quaternion.Euler(0f, yon, 0f));
             can.ResetHealth();
+            if (govde.TryGetComponent<Silahlar.Yigilma>(out var yigilma)) yigilma.Kaldir();
+            if (govde.TryGetComponent<Silahlar.Kesme>(out var kesme)) kesme.Butunle();
             kapsul.enabled = true;
             govde.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             gameObject.SetActive(true);
@@ -103,11 +109,8 @@ namespace Kaos.Yasam
             Durum = Hal.Dus;
             dusus = Time.time;
             govde.Act(null);
-            cisim.isKinematic = false;
-            cisim.linearDamping = 0.4f;
-            cisim.angularDamping = 1.2f;
-            cisim.AddForce((-transform.forward + Vector3.up * 0.4f) * 2.2f, ForceMode.VelocityChange);
-            cisim.AddTorque(transform.right * -3.5f, ForceMode.VelocityChange);
+            kapsul.enabled = false;
+            Silahlar.Yigilma.Baslat(govde, hiz + Vector3.up * 0.3f, transform.position + Vector3.up * 1.2f, darbe);
         }
 
         void OnCollisionEnter(Collision c)
@@ -117,9 +120,8 @@ namespace Kaos.Yasam
             if (!a) return;
             var v = c.rigidbody.linearVelocity;
             if (v.magnitude < 3.5f) { Kork(a.transform.position); return; }
+            hiz = v * 0.75f + Vector3.up * Mathf.Min(6f, v.magnitude * 0.3f);   // gövde arabanın hızıyla savrulur
             can.TakeDamage(200f, a == Arac.Surulen && KaosPlayer.Local ? KaosPlayer.Local.gameObject : a.gameObject);
-            cisim.linearVelocity = v * 0.75f + Vector3.up * Mathf.Min(6f, v.magnitude * 0.3f);
-            cisim.angularVelocity = Random.insideUnitSphere * 7f;
         }
 
         /// <summary>Yayalar her kare çağırır. uzak: göze olan uzaklık, gorunur: kamera bu yöne bakıyor mu.</summary>
@@ -204,7 +206,8 @@ namespace Kaos.Yasam
             if (!ciz) { birikme = 0f; return; }
             birikme += Time.deltaTime;
             if ((Time.frameCount + no) % aralik != 0) return;
-            govde.Pose(new CharacterPose { Velocity = Durum == Hal.Dus ? Vector3.zero : hiz, Grounded = true }, birikme);
+            if (Durum == Hal.Dus) return;   // gövde fizikte
+            govde.Pose(new CharacterPose { Velocity = hiz, Grounded = true }, birikme);
             birikme = 0f;
         }
     }

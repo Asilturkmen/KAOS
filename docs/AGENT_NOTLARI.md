@@ -138,6 +138,13 @@ Oyun zayıf bilgisayarda da akmalı. Kendi özelliğini eklerken:
 
 - Birinci şahıs kolları `Features/Kollar`: eşya prefab'ındaki `_SagEl` / `_SolEl` mesh'leri artık yalnız "el burada" işaretidir, oyunda gizlenir ve yerine bükülen gerçek kollar gelir. Yeni eşya ekleyince menüden "KAOS/Kolları kur": avucu yüzeye oturtur, parmakları değene kadar kapatır. Yeni el adı `KolKur.Tablo`'ya eklenir. Eli oynarken başka yere götürmek için `Kollar.Kavra(...)`.
 
+### Katana
+
+- Mantık `Silahlar/Scripts/Katana/`: `Katana.cs` (kombo, iaido, savuşturma, ekran), `KatanaParkur.cs` (duvar, atılma, saplama), `Kesme.cs`, `Yigilma.cs`, `Kan.cs`, `KatanaIzi.cs`. Hareketler `Savurus.Kombo` tablosunda; sıra değişirse `Katana` içindeki numaralar da değişir.
+- Kesilecek insanın ağı okunur olmalı (`isReadable`), iskeleti insansı olmalı. Kesik kemik ağırlığına göre ayrılır, ağırlığı dağınık modelde kenar yırtılır.
+- Sesler `Silahlar/Resources/KaosKatana` altından ada göre yüklenir (`savur_1`, `savur_2`...). Dosya yoksa eski savurma sesi çalar.
+- Deneme: `KatanaDene.Kombo`, `.Duvar`, `.Kosu` gerçek fare ve tuş girdisiyle oynar.
+
 ### Silah sesleri
 
 - Atış, şarjör ve patlama sesleri CC0 gerçek kayıtlardır; `ArtSource/silahlar/gercek_sesler.py` keser, sıkıştırır ve animasyonun anlarına oturtur. Kaynaklar `Features/Silahlar/KAYNAK.txt` içinde.

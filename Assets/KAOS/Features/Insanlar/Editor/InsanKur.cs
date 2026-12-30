@@ -75,7 +75,12 @@ namespace Kaos.Insanlar
         static void Model(string yol)
         {
             var im = (ModelImporter)AssetImporter.GetAtPath(yol);
-            if (im.animationType == ModelImporterAnimationType.Human && im.userData == "kuruldu") return;
+            if (im.animationType == ModelImporterAnimationType.Human && im.userData == "kuruldu")
+            {
+                if (!im.isReadable) { im.isReadable = true; im.SaveAndReimport(); }   // katana ağı çalışırken keser (Silahlar/Kesme)
+                return;
+            }
+            im.isReadable = true;
             im.animationType = ModelImporterAnimationType.Human;
             im.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             im.importAnimation = false;
