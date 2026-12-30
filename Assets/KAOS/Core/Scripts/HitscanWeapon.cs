@@ -48,6 +48,7 @@ namespace Kaos
                 if (health == null || health.IsDead || health == Owner.Health) continue;
                 var head = Head(health, aim.origin, direction);
                 health.TakeDamage(damage * (head ? headMultiplier : 1f), Owner.gameObject);
+                if (!health.IsDead && health.GetComponentInChildren<KaosCharacter>() is { } body) body.Flinch(direction, damage / 20f, head);
                 Owner.Weapons.ReportHit(health.IsDead, head);
             }
         }

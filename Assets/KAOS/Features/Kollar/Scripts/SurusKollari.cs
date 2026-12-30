@@ -11,12 +11,13 @@ namespace Kaos.Kollar
 
         [SerializeField] GameObject model;
         [SerializeField] KavramaListesi kavramalar;
+        [SerializeField] Material eldiven;
         [SerializeField, Tooltip("Omzun sürücünün gözüne göre yeri (sağ).")] Vector3 omuz = new(0.20f, -0.29f, 0f);
 
         readonly Kol[] kollar = new Kol[2];
         readonly Kavrama[] tutus = new Kavrama[2];
         Transform kok;
-        SkinnedMeshRenderer cizim;
+        KolGorunus gorunus;
         Renderer eskiKollar;
         Arac arac;
         bool uygun;
@@ -30,9 +31,7 @@ namespace Kaos.Kollar
                 kollar[i] = new Kol(kok, i == 1);
                 tutus[i] = kavramalar.Bul("", i == 1 ? "Direksiyon_SolEl" : "Direksiyon_SagEl");
             }
-            cizim = kok.GetComponentInChildren<SkinnedMeshRenderer>();
-            cizim.updateWhenOffscreen = true;
-            cizim.enabled = false;
+            gorunus = new KolGorunus(kok, eldiven);
         }
 
         void LateUpdate()
@@ -41,7 +40,7 @@ namespace Kaos.Kollar
             if (a != arac) Degis(a);
             if (uygun && eskiKollar == null) KolBul();
             var acik = uygun && eskiKollar != null && eskiKollar.gameObject.activeInHierarchy && AracDunya.Instance.Kamera.Icerden;
-            if (cizim.enabled != acik) cizim.enabled = acik;
+            gorunus.Acik = acik;
             if (eskiKollar != null && eskiKollar.forceRenderingOff != acik) eskiKollar.forceRenderingOff = acik;
             if (!acik) return;
 
@@ -68,7 +67,7 @@ namespace Kaos.Kollar
             uygun = a != null && !a.YolcuKapisi && a.TryGetComponent<AracHasar>(out _) && tutus[0] != null && tutus[1] != null;
             if (!uygun) return;
             for (var i = 0; i < 2; i++) kollar[i].Buk(tutus[i].parmak, 1f);
-            if (KaosPlayer.Local != null) Kollar.Boya(KaosPlayer.Local, cizim, new MaterialPropertyBlock());
+            gorunus.Giydir();
         }
 
         void KolBul()

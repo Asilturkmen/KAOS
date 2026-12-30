@@ -92,4 +92,18 @@ public static class SilahDene
         }
         catch (Exception e) { r += e; } finally { Fare(false); await Awaitable.NextFrameAsync(); Bitir(); if (g) UnityEngine.Object.Destroy(g); } return r + "\n";
     }
+
+    /// <summary>Vurulanın irkilmesi ve hasar yönü: sağdan, arkadan, soldan gelen vuruş.</summary>
+    public static async Task<string> Irkil(string klasor)
+    {
+        Klasor(klasor); var r = ""; var p = KaosPlayer.Local; p.SetMenu(false); Yer(); Hazir(); GameObject g = null, d = null;
+        try
+        {
+            Time.captureDeltaTime = 1 / 60f; Al("Tufek"); p.SetMenu(false); await Bekle(.8f); var y = p.transform.position + p.transform.forward * 3.2f; y.y = Kaos.Kampus.KampusKotu.Yukseklik(y.x, y.z);
+            g = new GameObject("Kukla"); g.transform.SetPositionAndRotation(y, Quaternion.Euler(0, 155, 0)); var k = Kaos.Insanlar.Insanlar.Yarat(null, g.transform, 3); await Bekle(.4f); await Resim("duruyor");
+            foreach (var kafa in new[] { false, true }) { k.Flinch(p.transform.forward, 1f, kafa); for (int i = 0; i < 4; i++) { await Bekle(.05f); await Resim(kafa ? "kafa" : "govde"); } await Bekle(1f); }
+            d = new GameObject("Düşman"); foreach (var a in new[] { 90f, 180f, -45f }) { d.transform.position = p.transform.position + Quaternion.Euler(0, a, 0) * p.transform.forward * 10; p.Health.TakeDamage(5, d); await Bekle(.12f); await Resim($"yon{a:0}"); await Bekle(1.7f); } p.Health.ResetHealth(); r = no + " kare";
+        }
+        catch (Exception e) { r += e; } finally { Time.captureDeltaTime = 0; Bitir(); if (g) UnityEngine.Object.Destroy(g); if (d) UnityEngine.Object.Destroy(d); } return r;
+    }
 }

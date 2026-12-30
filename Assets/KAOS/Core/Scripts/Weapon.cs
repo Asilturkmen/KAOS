@@ -69,13 +69,15 @@ namespace Kaos
         public virtual bool ShowsAmmo => true;
         /// <summary>Şarjör değiştirmenin neresinde: 0-1, değiştirmiyorsa 0.</summary>
         public float ReloadProgress => IsReloading ? Mathf.Clamp01((Time.time - reloadStarted) / reloadLength) : 0f;
+        /// <summary>Son atıştan bu yana geçen saniye.</summary>
+        public float SinceShot => Time.time - lastShot;
         /// <summary>Nişana ne kadar girdi, 0-1.</summary>
         public float Aim01 { get; private set; }
         /// <summary>Kalçadan atışın dağılma çarpanı: hareket, zıplama ve seri atış açar, eğilmek toplar.</summary>
         public float SpreadScale { get; private set; } = 1f;
         /// <summary>Şu anki dağılma (derece); nişangâh buna göre açılır.</summary>
         public virtual float SpreadDegrees => SpreadScale;
-        protected bool HasMagazineReload => Style is ReloadStyle.Rifle or ReloadStyle.Pistol;
+        public bool HasMagazineReload => Style is ReloadStyle.Rifle or ReloadStyle.Pistol;
 
         protected override bool OwnRunPose => HasMagazineReload || FiresBullets;
 

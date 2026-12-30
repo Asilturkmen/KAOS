@@ -355,6 +355,7 @@ namespace Kaos
             var hipYaw = PoseBody(pose);
             PoseLegs(gait, hipYaw, dt);
             PoseHead(pose);
+            ApplyFlinch(dt);
             if (relaxed) Relax();
             PoseHeld(pose, dt);
             Blink();
@@ -467,6 +468,32 @@ namespace Kaos
         }
 
         /// <summary>Kalça gidilen yöne, göğüs bakılan yöne döner. Hızlanırken öne, dururken arkaya yatar.</summary>
+        Spring flinch, headFlinch;
+        bool flinching;
+
+        /// <summary>Vurulunca irkilme: gövde merminin gittiği yöne bükülür, omuz döner, baş arkadan gelir. yon dünyada, guc 1 tüfek mermisi.</summary>
+        public void Flinch(Vector3 yon, float guc = 1f, bool kafa = false)
+        {
+            var d = transform.InverseTransformDirection(yon);
+            var yan = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+            var it = new Vector3(d.z * 430f, yan * 260f, -d.x * 430f) * Mathf.Clamp(guc, 0.3f, 3f);
+            flinch.Push(it * (kafa ? 0.5f : 1f));
+            headFlinch.Push(it * (kafa ? 1.5f : -0.4f));
+            flinching = true;
+        }
+
+        void ApplyFlinch(float dt)
+        {
+            if (!flinching) return;
+            flinch.Step(Vector3.zero, 12f, 0.55f, dt);
+            headFlinch.Step(Vector3.zero, 14f, 0.45f, dt);
+            var f = Vector3.ClampMagnitude(flinch.Value, 32f);
+            var h = Vector3.ClampMagnitude(headFlinch.Value, 38f);
+            foreach (var bone in new[] { spine, chest, upperChest }) Turn(bone, f.x / 3f, f.y / 3f, f.z / 3f);
+            Turn(head, h.x, h.y * 0.6f, h.z);
+            flinching = f.sqrMagnitude + h.sqrMagnitude > 0.05f;
+        }
+
         float PoseBody(CharacterPose pose)
         {
             var free = 1f - act;

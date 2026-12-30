@@ -78,7 +78,7 @@ namespace Kaos.Kollar
 
         static void Ice()
         {
-            var m = (ModelImporter)AssetImporter.GetAtPath(K + "Models/Kollar.fbx");
+            var m = (ModelImporter)AssetImporter.GetAtPath(K + "Models/KollarV2.fbx");
             m.animationType = ModelImporterAnimationType.Generic;   // None deri bağını da atar
             m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             m.importAnimation = m.importCameras = m.importLights = m.importBlendShapes = false;
@@ -88,44 +88,61 @@ namespace Kaos.Kollar
             m.optimizeGameObjects = false;
             m.isReadable = true;
             m.SaveAndReimport();
-            foreach (var ad in new[] { "Ten.jpg", "Kumas.jpg", "Normal.png" })
+            foreach (var ad in new[] { "TenV2", "TenNormalV2", "TenMaskeV2", "DokumaV2", "DokumaNormalV2", "DokumaMaskeV2", "EldivenV2", "EldivenNormalV2" })
             {
-                var t = (TextureImporter)AssetImporter.GetAtPath(K + "Textures/" + ad);
-                t.textureType = ad == "Normal.png" ? TextureImporterType.NormalMap : TextureImporterType.Default;
-                t.maxTextureSize = 2048;
-                t.anisoLevel = 4;
-                t.mipmapEnabled = true;
+                var t = (TextureImporter)AssetImporter.GetAtPath(K + $"Textures/V2/{ad}.png");
+                t.textureType = ad.Contains("Normal") ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                t.sRGBTexture = !ad.Contains("Maske") && !ad.Contains("Normal");
+                t.maxTextureSize = ad is "TenV2" or "TenNormalV2" ? 4096 : 2048;
+                t.textureCompression = TextureImporterCompression.CompressedHQ;
+                t.anisoLevel = 8;
+                t.mipmapEnabled = t.streamingMipmaps = true;
                 t.SaveAndReimport();
             }
         }
 
-        static Material Malzeme(string ad, string doku, float parlaklik, float kabart)
+        static Material Malzeme(string ad, string doku, bool deri, float kabart, float puruz, bool maske = true)
         {
             var yol = K + $"Materials/{ad}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(yol);
-            if (m == null) AssetDatabase.CreateAsset(m = new Material(Shader.Find("Universal Render Pipeline/Lit")), yol);
-            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(K + "Textures/" + doku));
-            m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(K + "Textures/Normal.png"));
-            m.EnableKeyword("_NORMALMAP");
+            if (m == null) AssetDatabase.CreateAsset(m = new Material(Shader.Find("Kaos/Kol")), yol);
+            Texture2D T(string d) => AssetDatabase.LoadAssetAtPath<Texture2D>(K + $"Textures/V2/{doku}{d}V2.png");
+            m.SetTexture("_BaseMap", T(""));
+            m.SetTexture("_BumpMap", T("Normal"));
+            if (maske) m.SetTexture("_MaskMap", T("Maske"));
             m.SetFloat("_BumpScale", kabart);
-            m.SetFloat("_Smoothness", parlaklik);
-            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_Deri", deri ? 1f : 0f);
+            m.SetFloat("_Puruz", puruz);
             EditorUtility.SetDirty(m);
             return m;
         }
 
         static GameObject Prefab()
         {
-            var g = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(K + "Models/Kollar.fbx"));
+            var g = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(K + "Models/KollarV2.fbx"));
             g.name = "KolModeli";
-            var r = g.GetComponentInChildren<SkinnedMeshRenderer>();
-            r.sharedMaterials = r.sharedMaterials.Select(m => m.name.StartsWith("Ten") ? Malzeme("KolTen", "Ten.jpg", 0.34f, 1f) : Malzeme("KolKumas", "Kumas.jpg", 0.18f, 1f)).ToArray();
-            r.quality = SkinQuality.Bone4;
-            r.updateWhenOffscreen = true;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                r.sharedMaterials = r.sharedMaterials.Select(m => m.name.StartsWith("Ten") ? Malzeme("KolTenV2", "Ten", true, 0.8f, 1f) : Malzeme("KolDokumaV2", "Dokuma", false, 0.8f, 1f)).ToArray();
+                r.quality = SkinQuality.Bone4;
+                r.updateWhenOffscreen = true;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             var p = PrefabUtility.SaveAsPrefabAsset(g, K + "Models/KolModeli.prefab");
             Object.DestroyImmediate(g);
             return p;
+        }
+
+        [Serializable] class ElTutuslari { public Kavrama[] liste; }
+
+        /// <summary>Elle pozlanmış tutuşlar (ArtSource/kollar_v2/KavramalarV2.json) kendiliğinden kapanan parmakların yerine geçer.</summary>
+        static void ElleVerilen(List<Kavrama> bulunan, StringBuilder rapor)
+        {
+            var verilen = JsonUtility.FromJson<ElTutuslari>(File.ReadAllText("ArtSource/kollar_v2/KavramalarV2.json")).liste.ToDictionary(k => k.ad);
+            foreach (var (eski, yeni) in new[] { ("Tufek_SagEl", "Tufek_Tetik_SagEl"), ("Tufek_SolEl", "Tufek_Yan_SolEl"), ("Tabanca_SagEl", "Tabanca_SagEl_V2"), ("Tabanca_SolEl", "Tabanca_SolEl_V2"), ("Tufek_Sarjor_SolEl", "Tufek_Sarjor_V2_SolEl"), ("Tabanca_Sarjor_SolEl", "Tabanca_Sarjor_V2_SolEl") })
+                for (var i = 0; i < bulunan.Count; i++)
+                    if (bulunan[i].ad == eski || bulunan[i].ad.EndsWith("/" + eski)) { bulunan[i] = Kopya(verilen[yeni], bulunan[i].ad); rapor.AppendLine(bulunan[i].ad + " elle: " + yeni); }
+            foreach (var ad in new[] { "Tufek_Duz_SagEl", "Tufek_Kurma_SolEl", "Tabanca_Surgu_SolEl" }) bulunan.Add(verilen[ad]);
         }
 
         static void Baslangic(GameObject model, KavramaListesi liste)
@@ -137,6 +154,7 @@ namespace Kaos.Kollar
                 var so = new SerializedObject(b);
                 so.FindProperty("model").objectReferenceValue = model;
                 so.FindProperty("kavramalar").objectReferenceValue = liste;
+                so.FindProperty("eldiven").objectReferenceValue = Malzeme("KolEldivenV2", "Eldiven", false, 0.8f, 0.8f, false);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
             PrefabUtility.SaveAsPrefabAsset(g, yol);
@@ -176,6 +194,7 @@ namespace Kaos.Kollar
             var yol = K + "Models/Kavramalar.asset";
             var liste = AssetDatabase.LoadAssetAtPath<KavramaListesi>(yol);
             if (liste == null) AssetDatabase.CreateAsset(liste = ScriptableObject.CreateInstance<KavramaListesi>(), yol);
+            ElleVerilen(bulunan, rapor);
             liste.liste = bulunan.ToArray();
             EditorUtility.SetDirty(liste);
             AssetDatabase.SaveAssets();   // diske yazılmadan prefab onu boş görür
@@ -330,7 +349,7 @@ namespace Kaos.Kollar
 
         static Vector3 AvucYuzeyi(GameObject g, Kol kol, float sag)
         {
-            var r = g.GetComponentInChildren<SkinnedMeshRenderer>();
+            var r = g.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name == "TenV2");
             var m = new Mesh();
             r.BakeMesh(m, true);
             var orta = kol.DuraganBilek + new Vector3(0.066f * sag, 0f, 0.004f);

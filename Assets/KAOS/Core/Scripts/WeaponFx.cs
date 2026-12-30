@@ -63,8 +63,16 @@ namespace Kaos
         {
             LoadLibrary();
             if (muzzleFlash == null || !FiresBullets) return;
-            flashLight = muzzleFlash.GetComponent<Light>();
-            if (flashLight != null) lightPower = flashLight.intensity;
+            if (muzzleFlash.TryGetComponent<Light>(out var near))
+            {
+                // Işık namlunun ucunda değil biraz önündedir, yoksa elleri bembeyaz patlatır
+                near.enabled = false;
+                flashLight = new GameObject("Namlu ışığı").AddComponent<Light>();
+                flashLight.transform.SetParent(muzzleFlash.transform, false);
+                flashLight.transform.localPosition = new Vector3(0f, 0.05f, Style == ReloadStyle.Pistol ? 0.6f : 0.35f);
+                (flashLight.type, flashLight.color, flashLight.range, flashLight.shadows) = (LightType.Point, near.color, near.range, LightShadows.None);
+                lightPower = near.intensity;
+            }
             if (!flashMaterial) flashMaterial = Resources.Load<Material>("KaosSilah/NamluAlevi");
             if (!flashMaterial) return;
             foreach (var old in muzzleFlash.GetComponentsInChildren<MeshRenderer>(true)) old.enabled = false;

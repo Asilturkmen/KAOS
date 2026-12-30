@@ -11,6 +11,7 @@ namespace Kaos
         GUIStyle center;
         GUIStyle dead;
         float hitAt = -9f;
+        readonly System.Collections.Generic.List<(GameObject source, Vector3 at, float time)> threats = new();
         bool lastHitHead;
         float hurtUntil;
         bool lastHitKilled;
@@ -26,7 +27,15 @@ namespace Kaos
                 lastHitKilled = killed;
                 lastHitHead = player.Weapons.LastHitHead;
             };
-            player.Health.Damaged += (_, _) => hurtUntil = Time.time + 0.35f;
+            player.Health.Damaged += (_, source) =>
+            {
+                hurtUntil = Time.time + 0.35f;
+                if (source == null || source == player.gameObject) return;
+                // aynı kişiden gelen vuruşlar tek yayda birleşir
+                var i = threats.FindIndex(t => t.source == source);
+                var item = (source, source.transform.position, Time.time);
+                if (i >= 0) threats[i] = item; else threats.Add(item);
+            };
         }
 
         void LateUpdate()
@@ -69,6 +78,7 @@ namespace Kaos
                 DrawDeath(size);
                 return;
             }
+            DrawThreats(size / 2f);
             DrawHealth(size);
             if (!player.ControlEnabled) return;
             DrawWeapon(size);
@@ -96,6 +106,54 @@ namespace Kaos
                 }
             kenar.Apply();
             return kenar;
+        }
+
+        const float ThreatTime = 1.6f;
+        static Texture2D arc;
+
+        /// <summary>Hasarın geldiği yön: ortanın çevresinde, sana ateş edene bakan kırmızı yay.</summary>
+        void DrawThreats(Vector2 c)
+        {
+            threats.RemoveAll(t => Time.time > t.time + ThreatTime);
+            if (threats.Count == 0) return;
+            var view = player.View != null && player.View.isActiveAndEnabled ? player.View.transform : Camera.main != null ? Camera.main.transform : null;
+            if (view == null) return;
+            var matrix = GUI.matrix;
+            var color = GUI.color;
+            foreach (var (source, at, time) in threats)
+            {
+                var d = Vector3.ProjectOnPlane((source != null ? source.transform.position : at) - view.position, Vector3.up);
+                var ahead = Vector3.ProjectOnPlane(view.forward, Vector3.up);
+                if (d.sqrMagnitude < 0.01f || ahead.sqrMagnitude < 0.0001f) continue;
+                var age = (Time.time - time) / ThreatTime;
+                var size = 350f + 60f * Mathf.Exp(-age * 14f);
+                GUI.matrix = matrix * Matrix4x4.TRS(c, Quaternion.Euler(0f, 0f, Vector3.SignedAngle(ahead, d, Vector3.up)), Vector3.one);
+                GUI.color = new Color(1f, 1f, 1f, 1f - Mathf.SmoothStep(0.35f, 1f, age));
+                GUI.DrawTexture(new Rect(-size / 2f, -size / 2f, size, size), Arc(), ScaleMode.StretchToFill, true);
+            }
+            GUI.matrix = matrix;
+            GUI.color = color;
+        }
+
+        /// <summary>Tepede ince, uçları eriyen yay ve ortasında küçük ok.</summary>
+        static Texture2D Arc()
+        {
+            if (arc) return arc;
+            const int n = 256;
+            arc = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color[n * n];
+            for (var y = 0; y < n; y++)
+                for (var x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f, r = Mathf.Sqrt(u * u + v * v), a = Mathf.Abs(Mathf.Atan2(u, v)) * Mathf.Rad2Deg;
+                    var fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9f, 27f, a));
+                    var band = Mathf.Clamp01(1f - Mathf.Abs(r - 0.90f) / (0.018f + 0.055f * fade));
+                    var tip = v > 0f ? Mathf.Clamp01((0.055f - Mathf.Abs(u) - Mathf.Max(0f, r - 0.925f) * 0.9f) * 40f) * (r is > 0.90f and < 0.985f ? 1f : 0f) : 0f;
+                    pixels[y * n + x] = new Color(1f, 0.16f, 0.10f, Mathf.Clamp01(Mathf.Max(Mathf.SmoothStep(0f, 1f, band) * Mathf.Sqrt(fade), tip)));
+                }
+            arc.SetPixels(pixels);
+            arc.Apply();
+            return arc;
         }
 
         void DrawDeath(Vector2 size)

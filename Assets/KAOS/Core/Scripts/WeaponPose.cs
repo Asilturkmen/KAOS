@@ -25,8 +25,8 @@ namespace Kaos
         {
             new(0f, Vector3.zero, Vector3.zero), new(0.08f, new(-0.030f, 0.032f, -0.020f), new(-10f, 9f, -22f)), new(0.15f, new(-0.040f, 0.020f, -0.004f), new(4f, 13f, -34f)),
             new(0.21f, new(-0.030f, 0.026f, -0.012f), new(-7f, 10f, -22f)), new(0.34f, new(-0.034f, 0.032f, -0.016f), new(-9f, 9f, -20f)), new(0.43f, new(-0.034f, 0.030f, -0.012f), new(-8f, 10f, -23f)),
-            new(0.47f, new(-0.028f, 0.054f, -0.012f), new(-14f, 9f, -21f)), new(0.55f, new(-0.020f, 0.034f, -0.012f), new(-6f, 4f, -8f)), new(0.63f, new(-0.004f, 0.026f, -0.004f), new(-3f, -7f, 17f)),
-            new(0.70f, new(-0.006f, 0.022f, -0.040f), new(-5f, -8f, 20f)), new(0.735f, new(-0.004f, 0.022f, 0.012f), new(2f, -7f, 18f)), new(0.90f, new(0.004f, -0.012f, 0.010f), new(3f, -2f, -3f)), new(1f, Vector3.zero, Vector3.zero),
+            new(0.47f, new(-0.028f, 0.054f, -0.012f), new(-14f, 9f, -21f)), new(0.55f, new(-0.018f, 0.014f, 0.030f), new(-6f, 5f, -10f)), new(0.63f, new(-0.016f, -0.010f, 0.080f), new(-5f, -4f, 4f)),
+            new(0.70f, new(-0.016f, -0.012f, 0.055f), new(-8f, -5f, 6f)), new(0.735f, new(-0.014f, -0.010f, 0.095f), new(1f, -3f, 3f)), new(0.90f, new(0.004f, -0.010f, 0.020f), new(3f, -2f, 2f)), new(1f, Vector3.zero, Vector3.zero),
         };
         static readonly Frame[] PistolTactical =
         {
@@ -97,8 +97,12 @@ namespace Kaos
             }
         }
 
-        /// <summary>Kurma kolu ya da sürgü: sol elin gideceği nokta.</summary>
-        public Transform RackPoint => slide;
+        /// <summary>Kurma kolu ya da sürgüyle birlikte geri giden nokta; sol elin tutuşu buna göredir.</summary>
+        public Transform RackPoint { get; private set; }
+        /// <summary>Sol elin kurma tutuşu (Kollar listesindeki ad).</summary>
+        public string RackGrip => Style == ReloadStyle.Pistol ? "Tabanca_Surgu_SolEl" : "Tufek_Kurma_SolEl";
+        /// <summary>Kurma kolu ne kadar geride, 0-1. Yavaş çekilir, bırakınca bir anda döner.</summary>
+        float RackPull => IsReloading && emptyReload && HasMagazineReload ? Ease(ReloadProgress, RackAt - 0.045f, RackAt) - Mathf.InverseLerp(ReleaseAt, ReleaseAt + 0.012f, ReloadProgress) : 0f;
 
         protected static float Ease(float t, float a, float b) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, t));
 
@@ -235,6 +239,9 @@ namespace Kaos
             partsKnown = true;
             if (magazine != null) (magazineRest, magazineRot) = (magazine.localPosition, magazine.localRotation);
             if (slide != null) slideRest = slide.localPosition;
+            if (!HasMagazineReload) return;
+            RackPoint = new GameObject("Kurma noktası").transform;
+            RackPoint.SetParent(transform, false);
         }
 
         void RestoreParts()
@@ -274,6 +281,7 @@ namespace Kaos
             var open = Ammo == 0 && !(IsReloading && loaded) ? 1f : 0f;
             if (IsReloading && emptyReload && HasMagazineReload) open = ReloadProgress < ReleaseAt ? 1f : 0f;
             slideBack = PlayerView.Damp(slideBack, open, 34f, dt);
+            if (RackPoint != null) RackPoint.localPosition = Vector3.back * (Style == ReloadStyle.Pistol ? 0.012f * RackPull : 0.075f * RackPull);
             if (slide != null) slide.localPosition = slideRest + Vector3.back * (slideTravel * Mathf.Clamp01(slideBack));
         }
     }

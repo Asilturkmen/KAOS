@@ -24,19 +24,20 @@ namespace Kaos.Kollar
             public Quaternion SonYon = Quaternion.identity;
         }
 
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         public static Kollar Ornek { get; private set; }
 
         [SerializeField] GameObject model;
         [SerializeField] KavramaListesi kavramalar;
+        [SerializeField] Material eldiven;
         [Tooltip("Omzun kameraya göre yeri (sağ).")]
         [SerializeField] Vector3 omuz = new(0.19f, -0.25f, -0.15f);
 
         readonly Yan[] yanlar = new Yan[2];
         KaosPlayer oyuncu;
         Transform kok;
-        SkinnedMeshRenderer cizim;
-        MaterialPropertyBlock blok;
+        KolGorunus gorunus;
+        Kavrama duz;
+        float tetikte;
         HandItem eldeki;
         Renderer isaret;
         Weapon silah;
@@ -54,14 +55,16 @@ namespace Kaos.Kollar
             kok = Instantiate(model).transform;
             kok.name = "Kollar";
             for (var i = 0; i < 2; i++) yanlar[i] = new Yan { Kol = new Kol(kok, i == 1) };
-            cizim = kok.GetComponentInChildren<SkinnedMeshRenderer>();
-            blok = new MaterialPropertyBlock();
+            gorunus = new KolGorunus(kok, eldiven);
+            gorunus.Giydir();
+            duz = kavramalar.Bul("", "Tufek_Duz_SagEl");
+            oyuncu.CharacterChanged += gorunus.Giydir;
             kok.SetParent(oyuncu.View.transform, false);
-            cizim.enabled = false;
         }
 
         void OnDestroy()
         {
+            if (oyuncu != null && gorunus != null) oyuncu.CharacterChanged -= gorunus.Giydir;
             if (kok != null) Destroy(kok.gameObject);
         }
 
@@ -79,7 +82,7 @@ namespace Kaos.Kollar
             var e = oyuncu.Weapons.InHand;
             if (e != eldeki) Degis(e);
             var acik = eldeki != null && oyuncu.View.isActiveAndEnabled && (isaret == null || !isaret.forceRenderingOff);
-            if (cizim.enabled != acik) cizim.enabled = acik;
+            gorunus.Acik = acik;
             if (!acik) return;
 
             var dt = Time.deltaTime;
@@ -126,7 +129,12 @@ namespace Kaos.Kollar
             y.Kol.Uzan(omuzYeri, bilek, yon, dirsek.normalized * 0.6f + yercekimi + kam.rotation * salinim.Value * 6f);
             y.Kol.Buk(g != null && y.GeciciOran > 0.35f ? g.parmak : ana.parmak, 1f - Mathf.Exp(-22f * dt));
             if (!y.Kol.Sol && silah != null && silah.FiresBullets && y.GeciciOran < 0.3f)
-                for (var i = 0; i < 3; i++) y.Kol.BukTek(i, Quaternion.SlerpUnclamped(Quaternion.identity, y.Kol.Simdi(i), 1f + tetik * (i == 0 ? 0.12f : 0.3f)));
+                for (var i = 0; i < 3; i++)
+                {
+                    // Ateş etmeyecekken parmak tetikte değil, gövdeye yaslı durur; atışta tetiği çeker
+                    var q = Quaternion.SlerpUnclamped(Quaternion.identity, y.Kol.Simdi(i), 1f + tetik * (i == 0 ? 0.12f : 0.3f));
+                    y.Kol.BukTek(i, duz == null || !silah.HasMagazineReload ? q : Quaternion.Slerp(duz.parmak[i], q, tetikte));
+                }
             y.GeciciOran = 0f;
         }
 
@@ -136,13 +144,15 @@ namespace Kaos.Kollar
             if (silah.Ammo < mermi) tetik = 1f;
             mermi = silah.Ammo;
             tetik = Mathf.MoveTowards(tetik, 0f, dt * 7f);
+            var hazir = silah.IsAiming || silah.SinceShot < 1.4f || UnityEngine.InputSystem.Mouse.current is { leftButton: { isPressed: true } };
+            tetikte = Mathf.MoveTowards(tetikte, hazir ? 1f : 0f, dt * (hazir ? 16f : 4.5f));
         }
 
         /// <summary>Sol el şarjöre gider, onunla iner, yenisini getirip yerine oturtur.</summary>
         void SarjorDegistir()
         {
             var kur = silah.RackHand;
-            if (kur > 0.001f && silah.RackPoint != null) Kavra(true, silah.RackPoint.name + "_SolEl", silah.RackPoint, kur);
+            if (kur > 0.001f && silah.RackPoint != null) Kavra(true, silah.RackGrip, silah.RackPoint, kur);
             else Kavra(true, sarjor.name + "_SolEl", sarjor, silah.MagazineHand);
         }
 
@@ -171,61 +181,6 @@ namespace Kaos.Kollar
                 (y.Nokta, y.Tutus) = (r.transform, kavramalar.Bul(esya, ad));
                 if (y.Tutus == null) r.enabled = true;   // tanınmayan eşya eski eliyle görünür
                 else y.Kol.Buk(y.Tutus.parmak, 1f);
-            }
-            Boya(oyuncu, cizim, blok);
-        }
-
-        static Material asilKumas, ciplak;
-        // Ten dokusu zaten açık tenlidir, karakterin rengi ona göre çarpan olur
-        static Color Ten(Color c) => new(Mathf.Min(1.1f, c.r / 0.80f), Mathf.Min(1.1f, c.g / 0.56f), Mathf.Min(1.1f, c.b / 0.43f), 1f);
-
-        /// <summary>Kumaş, karakterin montuyla aynı renkte olur (kıyafet değişince de).</summary>
-        internal static void Boya(KaosPlayer oyuncu, Renderer cizim, MaterialPropertyBlock blok)
-        {
-            // Seçilen karakterin kolu ve teni (Kaos.Karakter). 0 kumaş, 1 ten.
-            var k = Karakter.Karakterler.Ornek ? Karakter.Karakterler.Ornek.Secili : null;
-            if (k != null)
-            {
-                if (cizim.sharedMaterials.Length > 1)
-                {
-                    asilKumas = asilKumas ? asilKumas : cizim.sharedMaterials[0];
-                    var m2 = cizim.sharedMaterials;
-                    if (k.kisaKol && !ciplak)
-                    {
-                        // Ten dokusunda kolun yeri boyalı değil: düz renk, hafif gözenek
-                        ciplak = new Material(m2[1]) { name = "KolCiplak" };
-                        ciplak.SetTexture("_BaseMap", null);
-                        ciplak.SetFloat("_BumpScale", 0.12f);
-                        ciplak.SetFloat("_Smoothness", 0.30f);
-                    }
-                    var yeni = k.kisaKol ? ciplak : asilKumas;
-                    if (m2[0] != yeni) { m2[0] = yeni; cizim.sharedMaterials = m2; }
-                    blok.Clear();
-                    blok.SetColor(BaseColor, Ten(k.ten));
-                    cizim.SetPropertyBlock(blok, 1);
-                }
-                blok.Clear();
-                blok.SetColor(BaseColor, k.kisaKol ? k.ten : k.kol);
-                cizim.SetPropertyBlock(blok, 0);
-                return;
-            }
-            foreach (var r in oyuncu.Character.GetComponentsInChildren<Renderer>(true))
-            {
-                var m = r.sharedMaterials;
-                for (var i = 0; i < m.Length; i++)
-                {
-                    if (m[i] == null || m[i].name != "Mont") continue;
-                    var renk = m[i].GetColor(BaseColor);
-                    if (r.HasPropertyBlock())
-                    {
-                        r.GetPropertyBlock(blok, i);
-                        if (blok.HasColor(BaseColor)) renk = blok.GetColor(BaseColor);
-                    }
-                    blok.Clear();
-                    blok.SetColor(BaseColor, renk);
-                    cizim.SetPropertyBlock(blok, 0);
-                    return;
-                }
             }
         }
     }
