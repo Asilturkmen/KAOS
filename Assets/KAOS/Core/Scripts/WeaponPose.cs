@@ -227,11 +227,17 @@ namespace Kaos
             var t = ReloadProgress;
             bool At(float when) => cue < when && t >= when;
             var f = Family;
+            var pistol = Style == ReloadStyle.Pistol;
+            // Kayıtların içinde darbe biraz sonra gelir: ses o kadar erken başlar ki görüntüyle aynı anda vursun
+            bool Lead(float when, float seconds) => At(when - seconds / reloadLength);
+            if (Lead(InsertAt, pistol ? 0.042f : 0.054f)) SoundLayer(f + "_sarjorgir", 0.85f);
+            if (Lead(RackAt, pistol ? 0.062f : 0.190f)) SoundLayer(f + "_kurma", 0.8f);
+            if (Lead(ReleaseAt, 0.018f)) SoundLayer(f + "_birak", 0.9f);
             if (At(OutAt)) { SoundLayer(f + "_sarjorcik", 0.75f); kickRotation.Push(new Vector3(26f, 0f, -20f)); if (emptyReload) DropMagazine(); }
-            if (At(InsertAt)) { SoundLayer(f + "_sarjorgir", 0.85f); kickPosition.Push(new Vector3(0f, 0.55f, 0f)); kickRotation.Push(new Vector3(-55f, 0f, 12f)); Owner.CameraRig.Kick(Vector2.zero, new Vector3(-5f, 0f, 3f), 0f); }
+            if (At(InsertAt)) { kickPosition.Push(new Vector3(0f, 0.55f, 0f)); kickRotation.Push(new Vector3(-55f, 0f, 12f)); Owner.CameraRig.Kick(Vector2.zero, new Vector3(-5f, 0f, 3f), 0f); }
             if (Style == ReloadStyle.Rifle && !emptyReload && At(0.715f)) { SoundLayer("tufek_vur", 0.7f); kickPosition.Push(new Vector3(0f, 0.35f, 0f)); }
-            if (At(RackAt)) { SoundLayer(f + "_kurma", 0.8f); kickPosition.Push(new Vector3(0f, 0f, -0.5f)); }
-            if (At(ReleaseAt)) { SoundLayer(f + "_birak", 0.9f); kickPosition.Push(new Vector3(0f, 0.1f, 0.7f)); kickRotation.Push(new Vector3(40f, 0f, 0f)); Owner.CameraRig.Kick(Vector2.zero, new Vector3(6f, 0f, -2f), 0f); }
+            if (At(RackAt)) { kickPosition.Push(new Vector3(0f, 0f, -0.5f)); }
+            if (At(ReleaseAt)) { kickPosition.Push(new Vector3(0f, 0.1f, 0.7f)); kickRotation.Push(new Vector3(40f, 0f, 0f)); Owner.CameraRig.Kick(Vector2.zero, new Vector3(6f, 0f, -2f), 0f); }
             cue = t;
         }
 
@@ -279,6 +285,7 @@ namespace Kaos
                         r = new Vector3(-16f, 6f, 20f) * b + new Vector3(-5f, 0f, 3f) * a;
                     }
                 }
+                if (Style == ReloadStyle.Pistol) p.z += p.y * 0.12f;   // tabancanın yuvası kabza gibi eğiktir
                 magazine.SetLocalPositionAndRotation(magazineRest + p, magazineRot * Quaternion.Euler(r));
             }
 
@@ -293,8 +300,9 @@ namespace Kaos
             // Kovan kapağı ilk atışta ya da kurmada açılır, açık kalır
             if (RackPull > 0.2f) portOpen = true;
             portNow = Mathf.MoveTowards(portNow, portOpen ? 1f : 0f, dt * 16f);
-            if (portCover != null) portCover.localRotation = Quaternion.Euler(0f, 0f, -118f * portNow);
-            if (hammer != null) hammer.localRotation = Quaternion.Euler(-32f * Mathf.Clamp01(slideBack), 0f, 0f);
+            if (portCover != null) portCover.localRotation = Quaternion.Euler(0f, 0f, -160f * portNow);
+            // Horoz kurulu bekler, atışta bir an düşer ve sürgü onu yeniden kurar
+            if (hammer != null) hammer.localRotation = Quaternion.Euler(flashAge < 0.02f ? 0f : -48f, 0f, 0f);
             if (topRound != null) topRound.gameObject.SetActive(Ammo > 1 || IsReloading && ReloadProgress > Mathf.Lerp(OutAt, InsertAt, 0.45f));
         }
     }

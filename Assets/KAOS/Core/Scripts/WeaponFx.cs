@@ -62,6 +62,7 @@ namespace Kaos
         void InitFx()
         {
             LoadLibrary();
+            if (OwnRunPose) Owner.Motor.Stepped += Rattle;
             if (muzzleFlash == null || !FiresBullets) return;
             if (muzzleFlash.TryGetComponent<Light>(out var near))
             {
@@ -82,6 +83,17 @@ namespace Kaos
             flash = o.GetComponent<MeshRenderer>();
             (flash.sharedMaterial, flash.shadowCastingMode, flash.receiveShadows) = (flashMaterial, ShadowCastingMode.Off, false);
             flashBlock = new MaterialPropertyBlock();
+        }
+
+        void OnDestroy()
+        {
+            if (Owner != null && Owner.Motor != null) Owner.Motor.Stepped -= Rattle;
+        }
+
+        /// <summary>Koşarken her adımda silah ve kayış tıkırdar.</summary>
+        void Rattle()
+        {
+            if (isActiveAndEnabled && sprint > 0.6f) SoundLayer("kos", 0.22f);
         }
 
         /// <summary>Namluya dik bir yıldız ve onu kesen iki uzun dil. uv2.x: 0 yıldız, 1 dil.</summary>
@@ -122,7 +134,7 @@ namespace Kaos
             }
             if (FiresBullets && muzzle != null) smokeDebt += 1.2f;
 
-            Owner.Sounds.Play(ShotSound, 0.72f, 0.035f);
+            Owner.Sounds.Play(ShotSound, 0.65f, 0.035f);
             if (!FiresBullets) return;
             SoundLayer(Family + "_mekanizma", 0.32f);
             var tail = Clip(Surroundings());
@@ -274,8 +286,12 @@ namespace Kaos
 
         static void Sound(RaycastHit h, float speed)
         {
-            var soft = PlayerSounds.AdimSec != null && Ses.SesZemini.Bul(h.point) is Ses.Yuzey.Cim or Ses.Yuzey.Toprak or Ses.Yuzey.Kum;
-            var clip = Weapon.Clip(soft ? "kovan_cim" : "kovan_beton");
+            var clip = Weapon.Clip(Ses.SesZemini.Bul(h.point) switch
+            {
+                Ses.Yuzey.Cim or Ses.Yuzey.Toprak or Ses.Yuzey.Kum or Ses.Yuzey.Hali => "kovan_cim",
+                Ses.Yuzey.Ahsap => "kovan_ahsap",
+                _ => "kovan_beton",
+            });
             if (clip != null) AudioSource.PlayClipAtPoint(clip, h.point, Mathf.Clamp01(speed * 0.10f));
         }
     }

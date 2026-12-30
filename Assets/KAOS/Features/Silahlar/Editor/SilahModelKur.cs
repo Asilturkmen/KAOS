@@ -67,6 +67,8 @@ namespace Kaos.Silahlar.Editor
                 Ver("hammer", P("Horoz"));
                 Ver("topRound", g.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == ad + "_Mermi"));
                 so.FindProperty("slideTravel").floatValue = ad == "Tufek" ? 0.07f : 0.045f;
+                // Nişanda silah göze yakın durur ki kırmızı nokta penceresi ve gez arpacık rahat okunsun
+                so.FindProperty("aimPosition").vector3Value = ad == "Tufek" ? new Vector3(0f, -0.101f, 0.155f) : new Vector3(0f, -0.038f, 0.340f);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 rapor.AppendLine($"{ad}: {g.GetComponentsInChildren<MeshFilter>(true).Where(f => f.name.StartsWith(ad + "_") && !f.name.EndsWith("El")).Sum(f => f.sharedMesh.triangles.Length / 3)} üçgen");
             });

@@ -55,3 +55,86 @@ Resources/KaosKatana/savustur_1.wav: "Sword Clash 5", Christopherderp, https://f
 Resources/KaosKatana/savustur_2.wav: "Sword Clash 3", Christopherderp, https://freesound.org/people/Christopherderp/sounds/342390/, CC0 1.0; "Swords Clash - High Quality #1", Christopherderp, https://freesound.org/people/Christopherderp/sounds/364529/, CC0 1.0
 Resources/KaosKatana/savustur_3.wav: "Swords Clash 2", Christopherderp, https://freesound.org/people/Christopherderp/sounds/342396/, CC0 1.0; "Swords Clash - High Quality #2", Christopherderp, https://freesound.org/people/Christopherderp/sounds/364530/, CC0 1.0
 --- gerçek ses kayıtları sonu ---
+
+--- Silah mekanik sesleri (Resources/KaosSilah, ArtSource/ses/silah.py, hepsi CC0 1.0) ---
+Silah adıyla yazılan parçalar The Free Firearm Sound Library'nin ham kayıtlarıdır (Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney; Still North Media).
+CC0 1.0, sayfasında yazıyor: https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media
+FSD50K parçaları https://huggingface.co/datasets/Fhrozen/FSD50k adresinden; lisansları veri kümesinin kendi künyesinden (https://zenodo.org/records/4060432).
+'sentez' yazanlar kendi üretimimiz.
+
+Resources/KaosSilah/cek_1.wav: "Jacket/Cloth Rustle 5", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494795/, CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: extend stock (D_17.wav), CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0
+Resources/KaosSilah/cek_2.wav: "Jacket/Cloth Rustle 1", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494791/, CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: extend stock (D_17.wav), CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0
+Resources/KaosSilah/cek_3.wav: "Jacket/Cloth Rustle 5", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494795/, CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: extend stock (D_17.wav), CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0
+Resources/KaosSilah/emniyet_1.wav: AR-15: safety on (D_19.wav), CC0 1.0
+Resources/KaosSilah/emniyet_2.wav: AR-15: safety off (D_20.wav), CC0 1.0
+Resources/KaosSilah/incele_1.wav: "Jacket/Cloth Rustle 5", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494795/, CC0 1.0; "Jacket/Cloth Rustle 1", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494791/, CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: extend stock (D_17.wav), CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; AR-15: insert empty mag (D_2.wav), CC0 1.0
+Resources/KaosSilah/incele_2.wav: "Bundeswehr Bag, Light, Heavy Movement, PROCESSED, 24bit96kHz_003.wav", Michael Klier, freesound 264653 (FSD50K), CC0 1.0; "Jacket/Cloth Rustle 1", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494791/, CC0 1.0; "Jacket/Cloth Rustle 5", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494795/, CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: extend stock (D_17.wav), CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; AR-15: insert empty mag (D_2.wav), CC0 1.0
+Resources/KaosSilah/isabet_1.wav: AR-15: trigger pull uncocked (D_21.wav), CC0 1.0; sentez
+Resources/KaosSilah/isabet_2.wav: AR-15: trigger pull uncocked (D_21.wav), CC0 1.0; sentez
+Resources/KaosSilah/isabet_3.wav: AR-15: trigger pull uncocked (D_21.wav), CC0 1.0; sentez
+Resources/KaosSilah/kafa_1.wav: "OWI_Carrot Snap.wav", matthewHoldenSound, https://freesound.org/people/matthewHoldenSound/sounds/542556/, CC0 1.0; sentez
+Resources/KaosSilah/kafa_2.wav: "OWI_Carrot Snap.wav", matthewHoldenSound, https://freesound.org/people/matthewHoldenSound/sounds/542556/, CC0 1.0; sentez
+Resources/KaosSilah/kos_1.wav: "Bundeswehr Bag, Light, Heavy Movement, PROCESSED, 24bit96kHz_003.wav", Michael Klier, freesound 264653 (FSD50K), CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: insert empty mag (D_2.wav), CC0 1.0
+Resources/KaosSilah/kos_2.wav: "Bundeswehr Bag, Light, Heavy Movement, PROCESSED, 24bit96kHz_003.wav", Michael Klier, freesound 264653 (FSD50K), CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: insert empty mag (D_2.wav), CC0 1.0
+Resources/KaosSilah/kos_3.wav: "Bundeswehr Bag, Light, Heavy Movement, PROCESSED, 24bit96kHz_003.wav", Michael Klier, freesound 264653 (FSD50K), CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: insert empty mag (D_2.wav), CC0 1.0
+Resources/KaosSilah/kos_4.wav: "Bundeswehr Bag, Light, Heavy Movement, PROCESSED, 24bit96kHz_003.wav", Michael Klier, freesound 264653 (FSD50K), CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: insert empty mag (D_2.wav), CC0 1.0
+Resources/KaosSilah/kovan_ahsap_1.wav: "metal bottle cap wood floor.wav", itinerantmonk108, https://freesound.org/people/itinerantmonk108/sounds/578870/, CC0 1.0; "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0; "Impact: Wood 4 - Small Blocks", Sheyvan, https://freesound.org/people/Sheyvan/sounds/475273/, CC0 1.0
+Resources/KaosSilah/kovan_ahsap_2.wav: "metal bottle cap wood floor.wav", itinerantmonk108, https://freesound.org/people/itinerantmonk108/sounds/578870/, CC0 1.0; "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0; "Impact: Wood 4 - Small Blocks", Sheyvan, https://freesound.org/people/Sheyvan/sounds/475273/, CC0 1.0
+Resources/KaosSilah/kovan_ahsap_3.wav: "metal bottle cap wood floor.wav", itinerantmonk108, https://freesound.org/people/itinerantmonk108/sounds/578870/, CC0 1.0; "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0; "Impact: Wood 4 - Small Blocks", Sheyvan, https://freesound.org/people/Sheyvan/sounds/475273/, CC0 1.0
+Resources/KaosSilah/kovan_beton_1.wav: "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0
+Resources/KaosSilah/kovan_beton_2.wav: "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0
+Resources/KaosSilah/kovan_beton_3.wav: "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0
+Resources/KaosSilah/kovan_beton_4.wav: "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0
+Resources/KaosSilah/kovan_beton_5.wav: "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0
+Resources/KaosSilah/kovan_cim_1.wav: "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0; "Stick into soft dirt.wav", worthahep88, https://freesound.org/people/worthahep88/sounds/319216/, CC0 1.0; "Footsteps_Mountain_Boots_Grass_Mono.wav", Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/556042/, CC0 1.0
+Resources/KaosSilah/kovan_cim_2.wav: "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0; "Stick into soft dirt.wav", worthahep88, https://freesound.org/people/worthahep88/sounds/319216/, CC0 1.0
+Resources/KaosSilah/kovan_cim_3.wav: "bullet shells - single - consolidated.wav", Anthousai, freesound 337233 (FSD50K), CC0 1.0; "Stick into soft dirt.wav", worthahep88, https://freesound.org/people/worthahep88/sounds/319216/, CC0 1.0; "Footsteps_Mountain_Boots_Grass_Mono.wav", Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/556042/, CC0 1.0
+Resources/KaosSilah/kuyruk_acik_1.wav: Tikka: tek atış (W_24P.wav), CC0 1.0
+Resources/KaosSilah/kuyruk_acik_2.wav: Arisaka: tek atış (E_18P.wav), CC0 1.0
+Resources/KaosSilah/kuyruk_acik_3.wav: AR-15: tek atış (D_24P.wav), CC0 1.0
+Resources/KaosSilah/kuyruk_ic_1.wav: AR-15: tek atış (D_32P.wav), CC0 1.0; "hand clap bedroom 3.wav", toiletrolltube, freesound 180780 (FSD50K), CC0 1.0; sentez
+Resources/KaosSilah/kuyruk_ic_2.wav: AR-15: tek atış (D_32P.wav), CC0 1.0; "hand clap bedroom 1.wav", toiletrolltube, freesound 180760 (FSD50K), CC0 1.0; sentez
+Resources/KaosSilah/kuyruk_ic_3.wav: AR-15: tek atış (D_32P.wav), CC0 1.0; "hand clap bathroom 1.wav", toiletrolltube, freesound 180754 (FSD50K), CC0 1.0; sentez
+Resources/KaosSilah/kuyruk_sokak_1.wav: AR-15: tek atış (D_32P.wav), CC0 1.0; Tikka: tek atış (W_24P.wav), CC0 1.0; sentez
+Resources/KaosSilah/kuyruk_sokak_2.wav: AR-15: tek atış (D_32P.wav), CC0 1.0; Arisaka: tek atış (E_18P.wav), CC0 1.0; sentez
+Resources/KaosSilah/kuyruk_sokak_3.wav: AR-15: tek atış (D_32P.wav), CC0 1.0; AR-15: tek atış (D_24P.wav), CC0 1.0; sentez
+Resources/KaosSilah/nisan_ac_1.wav: "Jacket/Cloth Rustle 1", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494791/, CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0
+Resources/KaosSilah/nisan_ac_2.wav: "Bundeswehr Bag, Light, Heavy Movement, PROCESSED, 24bit96kHz_003.wav", Michael Klier, freesound 264653 (FSD50K), CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0
+Resources/KaosSilah/nisan_ac_3.wav: "Jacket/Cloth Rustle 1", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494791/, CC0 1.0; "Carabiner Attach to Harness", Kinoton, https://freesound.org/people/Kinoton/sounds/399926/, CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0
+Resources/KaosSilah/nisan_kapa_1.wav: "Jacket/Cloth Rustle 1", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494791/, CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0
+Resources/KaosSilah/nisan_kapa_2.wav: "Bundeswehr Bag, Light, Heavy Movement, PROCESSED, 24bit96kHz_003.wav", Michael Klier, freesound 264653 (FSD50K), CC0 1.0; AR-15: insert empty mag (D_2.wav), CC0 1.0; "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0
+Resources/KaosSilah/nisan_kapa_3.wav: "Jacket/Cloth Rustle 1", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494791/, CC0 1.0; "Bundeswehr Bag, Light, Heavy Movement, PROCESSED, 24bit96kHz_003.wav", Michael Klier, freesound 264653 (FSD50K), CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0
+Resources/KaosSilah/oldurme_1.wav: AR-15: drop bolt no mag (D_12.wav), CC0 1.0; AR-15: dry fire (D_16.wav), CC0 1.0; "OWI_Carrot Snap.wav", matthewHoldenSound, https://freesound.org/people/matthewHoldenSound/sounds/542556/, CC0 1.0; sentez
+Resources/KaosSilah/oldurme_2.wav: AR-15: drop bolt no mag (D_12.wav), CC0 1.0; AR-15: dry fire (D_16.wav), CC0 1.0; "OWI_Carrot Snap.wav", matthewHoldenSound, https://freesound.org/people/matthewHoldenSound/sounds/542556/, CC0 1.0; sentez
+Resources/KaosSilah/sarjordus_1.wav: "phonedrop.mp3", Gear-Richie, freesound 197472 (FSD50K), CC0 1.0; "Rubber mallet, claw hammer, concrete floor.wav", This_Is_A_Hoax, https://freesound.org/people/This_Is_A_Hoax/sounds/354111/, CC0 1.0; AR-15: detach loaded mag (D_5.wav), CC0 1.0; "small metal object fall ", nicktermer, freesound 259553 (FSD50K), CC0 1.0
+Resources/KaosSilah/sarjordus_2.wav: "phonedrop.mp3", Gear-Richie, freesound 197472 (FSD50K), CC0 1.0; "small metal object fall ", nicktermer, freesound 259553 (FSD50K), CC0 1.0; "Rubber mallet, claw hammer, concrete floor.wav", This_Is_A_Hoax, https://freesound.org/people/This_Is_A_Hoax/sounds/354111/, CC0 1.0; AR-15: detach loaded mag (D_5.wav), CC0 1.0
+Resources/KaosSilah/sarjordus_3.wav: "Rubber mallet, claw hammer, concrete floor.wav", This_Is_A_Hoax, https://freesound.org/people/This_Is_A_Hoax/sounds/354111/, CC0 1.0; "phonedrop.mp3", Gear-Richie, freesound 197472 (FSD50K), CC0 1.0; "small metal object fall ", nicktermer, freesound 259553 (FSD50K), CC0 1.0; AR-15: detach loaded mag (D_5.wav), CC0 1.0
+Resources/KaosSilah/tabanca_birak_1.wav: Walther PPQ: Drop slide empty mag (X_16.wav), CC0 1.0
+Resources/KaosSilah/tabanca_birak_2.wav: Walther PPQ: Drop slide loaded mag (X_17.wav), CC0 1.0
+Resources/KaosSilah/tabanca_bos_1.wav: Walther PPQ: Dry fire from reset trigger position (X_19.wav), CC0 1.0
+Resources/KaosSilah/tabanca_kurma_1.wav: Walther PPQ: Pull back slide empty mag (X_7.wav), CC0 1.0
+Resources/KaosSilah/tabanca_kurma_2.wav: Walther PPQ: Pull back slide loaded mag (X_8.wav), CC0 1.0
+Resources/KaosSilah/tabanca_mekanizma_1.wav: Walther PPQ: Pull back slide empty mag (X_7.wav), CC0 1.0; Walther PPQ: Release slide empty mag (X_10.wav), CC0 1.0
+Resources/KaosSilah/tabanca_mekanizma_2.wav: Walther PPQ: Pull back slide (X_6.wav), CC0 1.0; Walther PPQ: Release slide (X_9.wav), CC0 1.0
+Resources/KaosSilah/tabanca_mekanizma_3.wav: Walther PPQ: Pull back slide loaded mag (X_8.wav), CC0 1.0; Walther PPQ: Release slide empty mag (X_10.wav), CC0 1.0
+Resources/KaosSilah/tabanca_sarjorcik_1.wav: Walther PPQ: Detach mag (X_3.wav), CC0 1.0
+Resources/KaosSilah/tabanca_sarjorcik_2.wav: Walther PPQ: Detach loaded mag (X_5.wav), CC0 1.0
+Resources/KaosSilah/tabanca_sarjorgir_1.wav: Walther PPQ: Insert mag (X_2.wav), CC0 1.0
+Resources/KaosSilah/tabanca_sarjorgir_2.wav: Walther PPQ: Insert loaded mag (X_4.wav), CC0 1.0
+Resources/KaosSilah/tufek_birak_1.wav: AR-15: drop bolt no mag (D_12.wav), CC0 1.0
+Resources/KaosSilah/tufek_birak_2.wav: AR-15: release bolt no mag (D_7.wav), CC0 1.0
+Resources/KaosSilah/tufek_bos_1.wav: AR-15: dry fire (D_16.wav), CC0 1.0
+Resources/KaosSilah/tufek_bos_2.wav: AK-47: dry fire (C_7.wav), CC0 1.0
+Resources/KaosSilah/tufek_kurma_1.wav: AR-15: pull back bolt no mag (D_6.wav), CC0 1.0
+Resources/KaosSilah/tufek_kurma_2.wav: AR-15: pull back bolt empty mag (D_9.wav), CC0 1.0
+Resources/KaosSilah/tufek_mekanizma_1.wav: AR-15: pull back bolt no mag (D_6.wav), CC0 1.0; AR-15: drop bolt no mag (D_12.wav), CC0 1.0
+Resources/KaosSilah/tufek_mekanizma_2.wav: AK-47: pull slide no mag (C_0.wav), CC0 1.0; AR-15: release bolt no mag (D_7.wav), CC0 1.0
+Resources/KaosSilah/tufek_mekanizma_3.wav: AR-15: pull back bolt no mag (D_6.wav), CC0 1.0; AR-15: drop bolt empty mag (D_11.wav), CC0 1.0
+Resources/KaosSilah/tufek_mekanizma_4.wav: AK-47: pull slide empty mag (C_12.wav), CC0 1.0; AR-15: drop bolt loaded (D_13.wav), CC0 1.0
+Resources/KaosSilah/tufek_sarjorcik_1.wav: AR-15: detach empty mag (D_3.wav), CC0 1.0; "Jacket/Cloth Rustle 1", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494791/, CC0 1.0
+Resources/KaosSilah/tufek_sarjorcik_2.wav: AR-15: detach empty mag (D_3.wav), CC0 1.0; "Jacket/Cloth Rustle 5", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494795/, CC0 1.0
+Resources/KaosSilah/tufek_sarjorgir_1.wav: AR-15: insert loaded mag (D_4.wav), CC0 1.0; "Jacket/Cloth Rustle 1", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494791/, CC0 1.0
+Resources/KaosSilah/tufek_sarjorgir_2.wav: AR-15: insert empty mag (D_2.wav), CC0 1.0; "Jacket/Cloth Rustle 5", brandondelehoy, https://freesound.org/people/brandondelehoy/sounds/494795/, CC0 1.0
+Resources/KaosSilah/tufek_vur_1.wav: "OWI Meat slap.wav", matthewHoldenSound, https://freesound.org/people/matthewHoldenSound/sounds/542506/, CC0 1.0; AR-15: insert loaded mag (D_4.wav), CC0 1.0; AR-15: insert empty mag (D_2.wav), CC0 1.0
+Resources/KaosSilah/tufek_vur_2.wav: "Meat Slap 1", magnuswaker, https://freesound.org/people/magnuswaker/sounds/540077/, CC0 1.0; AK-47: insert empty mag (C_10.wav), CC0 1.0; AR-15: detach empty mag (D_3.wav), CC0 1.0; AR-15: insert empty mag (D_2.wav), CC0 1.0
+--- silah mekanik sesleri sonu ---

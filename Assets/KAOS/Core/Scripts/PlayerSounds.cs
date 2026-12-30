@@ -38,8 +38,15 @@ namespace Kaos
             weapons.HitConfirmed += killed =>
             {
                 var clip = Weapon.Clip(killed ? "oldurme" : weapons.LastHitHead ? "kafa" : "isabet");
-                Play(clip ? clip : hit, killed ? 0.85f : 0.55f, 0.03f);
+                // Atışın tam üstüne binmesin: 35 ms sonra çalınca hem duyulur hem ses taşmaz
+                StartCoroutine(Later(clip ? clip : hit, killed ? 0.85f : 0.55f));
             };
+        }
+
+        System.Collections.IEnumerator Later(AudioClip clip, float volume)
+        {
+            yield return new WaitForSecondsRealtime(0.035f);
+            Play(clip, volume, 0.03f);
         }
 
         AudioClip Adim(AdimTuru tur, AudioClip yedek)
