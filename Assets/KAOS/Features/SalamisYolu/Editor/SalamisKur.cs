@@ -77,19 +77,21 @@ namespace Kaos.SalamisYolu.Editor
             var t = AssetDatabase.LoadAssetAtPath<Material>(y);
             if (!t) { t = new Material(d["Kum"]); AssetDatabase.CreateAsset(t, y); }
             t.CopyPropertiesFromMaterial(d["Kum"]);
-            t.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Kampus + "Textures/AcikToprak.png"));
+            Zemin(t, "AcikToprak", 0, .06f);
             t.SetColor("_BaseColor", new Color(.8f, .82f, .88f));   // uydudaki gibi griye çalan toprak
             EditorUtility.SetDirty(t);
             d["Toprak"] = t;
             var kt = d["KirmiziToprak"] = Yeni("KirmiziToprak", d["Kum"].shader.name);   // çit dibi ve çiçeklik
             kt.CopyPropertiesFromMaterial(d["Kum"]);
-            kt.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Kampus + "Textures/KirmiziToprak.png"));
+            Zemin(kt, "KirmiziToprak", 0, .06f);
+            kt.SetColor("_BaseColor", Color.white);
             EditorUtility.SetDirty(kt);
             foreach (var (ad, doku) in new[] { ("KuruOt", "KuruOt"), ("Cimen", "Cim") })   // şehrin dışındaki arazi, göbeğin çimi
             {
                 var z = d[ad] = Yeni(ad, d["Kum"].shader.name);
                 z.CopyPropertiesFromMaterial(d["Kum"]);
-                z.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Kampus + $"Textures/{doku}.png"));
+                Zemin(z, doku, 4, .06f);
+                z.SetColor("_BaseColor", Color.white);
                 EditorUtility.SetDirty(z);
             }
             // şehrin dışındaki boş arazi: kampüs zeminiyle aynı dokular, kendi karışım haritası (salamis_zemin.py'deki kir_dokusu)
@@ -120,6 +122,16 @@ namespace Kaos.SalamisYolu.Editor
             cam.SetVector("_Aralik", new Vector4(23f, 33f, 0, 0));
             EditorUtility.SetDirty(cam);
             return d;
+        }
+
+        // Taranmış zemin dokusu, pürüz ve yüzey türü (Gorunum/Shaders/Yuzey)
+        static void Zemin(Material m, string doku, int tur, float parlaklik)
+        {
+            Texture2D T(string ad) { var j = AssetDatabase.LoadAssetAtPath<Texture2D>(Kampus + "Textures/" + ad + ".jpg"); return j ? j : AssetDatabase.LoadAssetAtPath<Texture2D>(Kampus + "Textures/" + ad + ".png"); }
+            m.SetTexture("_BaseMap", T(doku));
+            if (m.HasProperty("_BumpMap")) m.SetTexture("_BumpMap", T(doku + "_NR"));
+            m.SetFloat("_Tur", tur);
+            m.SetFloat("_Smoothness", parlaklik);
         }
 
         static Material Yeni(string ad, string golgelendirici)

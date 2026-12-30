@@ -653,6 +653,7 @@ def tepe(no, P, H, renk="Beyaz", parapet=.9):
         for _ in range(40):
             x, y = r.uniform(min(xs), max(xs)), r.uniform(min(ys), max(ys))
             if K._icinde(x, y, ic) and all(math.hypot(x - a, y - b) > c + pay for a, b, c in dolu): dolu.append((x, y, pay)); return x, y
+    depo = False
     for i in range(say):
         q = yer_(1.25)
         if not q: break
@@ -660,7 +661,21 @@ def tepe(no, P, H, renk="Beyaz", parapet=.9):
             if i % 3 < 2:
                 kutu((0, -.35, .62 + H), (1.9, 1.75, .07), "Lacivert", egim=38, uzak=False); [kutu((a, -.35, .6 + H), (.05, 1.8, .1), "Metal", egim=38, uzak=False) for a in (-.96, 0, .96)]
                 kutu((0, .5, H + 1.42), (1.7, .5, .5), "GriAcik", uzak=False); [kutu((a, b, H + .58), (.05, .05, 1.16), "Metal", uzak=False) for a in (-.8, .8) for b in (.35, .65)]
-            else: [kutu((a, b, H + .45), (.07, .07, .9), "GriKoyu", uzak=False) for a in (-.4, .4) for b in (-.4, .4)]; silindir(0, 0, H + .9, H + 2.15, .58, "Beyaz", n=14); silindir(0, 0, H + 2.15, H + 2.3, .58, "GriAcik", n=14, r2=.2, uzak=False)
+                if no in ARKA:
+                    for ax in (-.85, .85):
+                        _parca(ax, .5, H + 1.42, .07, .54, .54, "Metal")
+                    for v in (-.57, .57):
+                        kutu((0, -.35 + .788 * v, H + .66 + .616 * v),
+                             (1.93, .046, .055), "GriAcik", egim=38, uzak=False)
+            else:
+                depo = True
+                [kutu((a, b, H + .45), (.07, .07, .9), "GriKoyu", uzak=False) for a in (-.4, .4) for b in (-.4, .4)]; silindir(0, 0, H + .9, H + 2.15, .58, "Beyaz", n=14); silindir(0, 0, H + 2.15, H + 2.3, .58, "GriAcik", n=14, r2=.2, uzak=False)
+    if no in ARKA and not depo and (q := yer_(.89)):
+        with yerel(*q, kuzey):
+            silindir(0, 0, H, H + .32, .69, "BetonKoyu", n=10, uzak=False)
+            silindir(0, 0, H + .32, H + 1.76, .615, "BeyazKirli", n=12, uzak=False)
+            silindir(0, 0, H + 1.76, H + 1.97, .62, "GriAcik", n=12, r2=.22, uzak=False)
+            _parca(.64, 0, H + .78, .064, .064, 1.56, "GriKoyu")
     if q := yer_(.6):
         kutu((*q, H + 1.5), (.05, .05, 3.0), "Metal", uzak=False); [kutu((q[0], q[1], H + 2.2 + .2 * i), (.03, 1.1 - .2 * i, .03), "Metal", uzak=False) for i in range(4)]
     if r.random() < .6 and (q := yer_(1.7)):
@@ -673,24 +688,271 @@ def giris(no, y, vurgu, ad=True):
     kutu((.95, y, .08), (1.5, 2.4, .16), "Beton", kati=True); kutu((.42, y + 1.03, 1.4), (.05, .2, .32), "Metal", uzak=False); [silindir(1.75, y + a, .0, 2.69, .05, "Metal", n=8, uzak=False) for a in (-1.35, 1.35)]
     if ad: yazi(APT_AD[no % len(APT_AD)] + " APT.", .41, y, 2.45, .17, "Beyaz" if vurgu not in ("Beyaz", "BeyazKirli", "Krem") else "Antrasit", yon=0)
 DUKKAN = (("MARKET", "Kirmizi", "Beyaz", "Kirmizi"), ("KUAFÖR", "Siyah", "Altin", None), ("FIRIN", "Kahve", "SariAcik", "Bordo"), ("KIRTASİYE", "Mavi", "Beyaz", "Mavi"), ("EMLAK", "Lacivert", "Beyaz", None), ("TERZİ", "Yesil", "Beyaz", "Yesil"), ("ECZANE", "Beyaz", "Kirmizi", None), ("ÇİÇEKÇİ", "Mor", "Beyaz", "Pembe"), ("BÜFE", "Sari", "Siyah", "Sari"), ("BERBER", "Antrasit", "Beyaz", "Kirmizi"))
+# Arka sokakların modülleri. Her cephede +x dışarı bakar. Uzak kabuk, balkon
+# tabanı ve korkuluğun çarpışma yüzeyleri apt() tarafından aynı yerde üretilir.
+_TIPLER = (
+    # yan pencere, doğrama, söve, panjur
+    ("uclu",        "Antrasit", "Beyaz",      "GriMavi"),      # geniş tablalı modern
+    ("ikili",       "Beyaz",    "Krem",       "YesilKoyu"),    # Akdeniz panjurlu
+    ("dortlu",      "GriKoyu",  "BeyazKirli", "Kahve"),        # taş söveli kır evleri
+    ("ikili_perde", "Antrasit", "BejTas",     "AhsapAcik"),    # düşey ahşap güneş kırıcı
+    ("uclu",        "Antrasit", "GriAcik",    "MaviGri"),      # koyu köşe cumbası
+    ("dortlu",      "KahveKoyu","Beyaz",      "Kiremit"),      # kiremit renkli gölgelik
+    ("ikili",       "GriKoyu",  "Beyaz",      "MaviOkul"),     # çizgili tente
+)
+
+
+def _dagilim():
+    # Parsel numarası tek başına komşuluğu vermiyor. İki en yakın komşu ve
+    # aynı sokaktaki bir sonraki bina farklı tip alsın. Sıralama tekrarlanabilir.
+    merkez = {n: _merkez(PLAN[n]) for n in ARKA}
+    komsu = {n: set() for n in ARKA}
+    for i, n in enumerate(ARKA):
+        yakin = sorted((a for a in ARKA if a != n), key=lambda a: math.dist(merkez[a], merkez[n]))
+        for a in yakin[:2] + ARKA[i + 1:i + 2]:
+            komsu[n].add(a)
+            komsu[a].add(n)
+    sonuc = {}
+    for n in sorted(ARKA, key=lambda n: -len(komsu[n])):
+        bos = set(range(len(_TIPLER))) - {sonuc.get(a) for a in komsu[n]}
+        sonuc[n] = min(sorted(bos or range(len(_TIPLER))),
+                       key=lambda i: (list(sonuc.values()).count(i), (n * 3 + i) % len(_TIPLER)))
+    return sonuc
+
+
+_SOKAK = _dagilim()
+
+
+def _parca(x, y, z, der, en, h, renk):
+    kutu((x, y, z), (der, en, h), renk, uzak=False)
+
+
+def _lamel(y, z, en, h, renk, x=.12):
+    # Panjurun arka perdesi ve çıkıntılı yatay kasetleri.
+    _parca(x, y, z + h / 2, .06, en, h, renk)
+    # Kısa yatay lameller sadece önden görülür. Her biri için üst ve ön yüz yeter.
+    a, b = y - en / 2, y + en / 2
+    for i in range(1, 5):
+        alt = z + h * i / 5
+        A, B = K._g((x + .063, a)), K._g((x + .063, b))
+        t, u = K._z(alt), K._z(alt + .038)
+        K._dortgen(K._S["L0"], renk, [(*A, t), (*B, t), (*B, u), (*A, u)], [(.3, .22)] * 4)
+        K._dortgen(K._S["L0"], renk, [(*A, u), (*B, u), (*K._g((x + .03, b)), u),
+                                      (*K._g((x + .03, a)), u)], [(.3, .95)] * 4)
+
+
+def _guneslik(y, z, en, der, renk, cizgili):
+    # Tente yukarıdaki balkonun alnına değmeden aşağı iner.
+    w = en / 2
+    P = [(0, y - w, z), (der, y - w, z - .36), (der, y + w, z - .36), (0, y + w, z)]
+    for p in (P, P[::-1]):
+        K._dortgen(K._S["L0"], renk, [(*K._g(q[:2]), K._z(q[2])) for q in p])
+    _parca(der, y, z - .46, .045, en, .20, renk)
+    if cizgili:
+        for i in range(1, 10, 2):
+            a, b = y - w + i * en / 11, y - w + (i + 1) * en / 11
+            K._dortgen(K._S["L0"], "Krem", [(*K._g(q), K._z(h)) for q, h in (
+                ((0, a), z + .008), ((der, a), z - .352), ((der, b), z - .352), ((0, b), z + .008))])
+            _parca(der + .027, (a + b) / 2, z - .46, .012, b - a, .198, "Krem")
+
+
+def _balkon_dizisi(y, en, der, kat, zh, tip, vurgu, demir, yon, arka=False):
+    """Taşıyıcı yanaklar ve parapet arası boşluklar balkon boyunca aynı aksta."""
+    _, metal, cer, panjur = _TIPLER[tip]
+    tavan = zh + (kat - 1) * 3.05
+    # Gerçek döşeme kalınlığı ve derin gölgeli son kat saçağı.
+    _parca(der * .52, y, tavan - .025, der * 1.04, en + .13, .215, cer)
+    _parca(der + .057, y, tavan + .078, .105, en + .17, .16, vurgu if tip in (2, 4) else metal)
+    yan = (yon,) if tip in (1, 3, 6) else (-1, 1)
+    for k in yan:
+        w = .16 if tip != 4 else .30
+        _parca(der * .47, y + k * (en / 2 - .07), (tavan + zh) / 2,
+               der * .94, w, tavan - zh, cer if tip in (0, 1, 5) else vurgu)
+        if tip in (2, 4):
+            _parca(der + .02, y + k * (en / 2 - .05), (tavan + zh) / 2, .18, w + .055, tavan - zh + .22, cer)
+    if tip == 3:
+        for i in range(4):
+            _parca(der + .116, y + yon * (en / 2 - .11 - .155 * i), (tavan + zh) / 2,
+                   .155, .074, tavan - zh + .23, panjur)
+    for k in range(kat - 1):
+        z = zh + k * 3.05
+        _parca(der + .028, y, z - .075, .084, en + .065, .21, cer)
+        # Küpeşte ve altındaki renkli dolgu, mevcut korkuluğun önünde.
+        _parca(der - .025, y, z + 1.045, .115, en + .005, .07, metal)
+        if demir:
+            if tip in (0, 4, 6) or arka:
+                cam = "MaviGri" if tip in (0, 6) else "GriMavi" if tip == 4 else cer
+                _parca(der - .097, y, z + .462, .048, en - .19, .717, cam)
+                aralik = max(2, math.ceil(en / 1.55))
+                for j in range(aralik + 1):
+                    a = j / aralik
+                    _parca(der + .007, y + (a - .5) * (en - .205), z + .52, .045, .045, 1, metal)
+        else:
+            _parca(der + .014, y, z + .50, .043, en - .12, .64,
+                   vurgu if tip in (0, 2, 5) else "GriMavi" if tip == 4 else cer)
+        if tip == 5:
+            for i in range(3):
+                _parca(der * (.28 + .30 * i), y, z + 2.79, .098, en - .13, .115, "Kahve")
+
+
+def _cumba(y, en, zh, kat, tip, renk):
+    """Tek pencere aksını saran iki yan duvarlı cam çıkma. Yalnız mevcut pencere atlası."""
+    _, metal, cer, _ = _TIPLER[tip]
+    d = .79 if tip in (0, 4) else .53
+    H = (kat - 1) * 3.05
+    _parca(d / 2, y, zh + H + .02, d + .22, en + .17, .20, cer)
+    for k in range(kat - 1):
+        z = zh + 3.05 * k
+        _parca(d / 2, y, z + .29, d, en, .74, renk)
+        _parca(d / 2, y, z + 2.705, d, en, .53, cer)
+        _parca(d + .035, y, z + .635, .13, en + .08, .09, metal)
+        p = [(*K._g((d - .10, y + j * (en / 2 - .14))), K._z(z + h))
+             for j, h in [(-1, .66), (1, .66), (1, 2.44), (-1, 2.44)]]
+        K._pencere(K._S["L0"], "uclu" if tip != 4 else "camduvar", p)
+        for s in (-1, 1):
+            _parca(d / 2, y + s * (en / 2 - .075), z + 1.55, d, .15, 1.78, renk)
+            _parca(d - .03, y + s * (en / 2 - .117), z + 1.55, .08, .082, 1.79, metal)
+
+def _sokak_yanlari(no, Q, kat, zh, tip, vurgu, ev=False):
+    """Her kenardaki pencere aksını kitteki cephe ölçülerinden bul."""
+    penc, metal, cer, panjur = _TIPLER[tip]
+    r = random.Random(213 * no)
+    bina = K._S["kutle"][-1]
+    H = bina["H"]
+    for j, (a, b) in enumerate(zip(Q, Q[1:] + Q[:1])):
+        if not ev and j == 0:
+            continue
+        boy = math.dist(a, b)
+        c = bina["kenar"].get(j, bina["cephe"])
+        if isinstance(c, list):
+            c = c[-1]
+        arka = bool(c["balkon"])
+        say = int((boy - 2 * c["bos"] - c["en"]) / c["ara"] + 1.001)
+        if say < 1:
+            if not ev and boy > 1.4:
+                with yerel(*ara_nokta(a, b, .5), yonu(a, b)):
+                    _parca(.083, 0, (zh + H) / 2, .196, min(.82, boy * .28), H - zh + .22, vurgu)
+                    for k in range(kat - 1):
+                        _lamel(0, zh + 3.05 * k + 1.46, .61, .55, metal, .22)
+            continue
+        # Ön sırayı, zemindeki pencereleri ve balkon kapılarını değiştirme.
+        if not arka and not ev:
+            bina["kenar"][j] = [bina["zemin"], dict(c, p=penc, gir=.215 if tip in (2, 3, 4) else .16)]
+        with yerel(*ara_nokta(a, b, .5), yonu(a, b)):
+            aks = [(i - .5 * (say - 1)) * c["ara"] for i in range(say)]
+            sec = (0 if (no + j) % 2 else say - 1) if tip in (0, 4, 5) else say // 2
+            for i, y in enumerate(aks):
+                if ev:
+                    if j == 0:
+                        continue
+                    for yon in (-1, 1):
+                        _lamel(y + yon * .925, .95, .395, 1.35, panjur)
+                    _parca(.12, y, 2.41, .36, 2.35, .15, cer)
+                    continue
+                if arka:
+                    if i == sec or (tip in (2, 4, 6) and i % 2):
+                        _balkon_dizisi(y, 2.9, 1.1, kat, zh, tip, vurgu, True, 1 if i % 2 else -1, True)
+                    else:
+                        # Açık servis balkonu, ilk korkuluğun köşe dikmeleri.
+                        for k in range(kat - 1):
+                            z = zh + 3.05 * k
+                            for yon in (-1, 1):
+                                _parca(1.055, y + yon * 1.42, z + .53, .065, .065, 1, metal)
+                            _parca(1.04, y, z + .21, .084, 2.89, .36, cer)
+                    continue
+                if i == sec and boy >= 6.1:
+                    # Girintili parsellerde cam çıkma bir sonraki duvara girmesin.
+                    dis = [K._g((.96, y + of)) for of in (-1.38, 0, 1.38)]
+                    if tip in (0, 2, 4, 6) and not any(K._icinde(*p, plan) for p in dis for plan in PLAN.values()):
+                        _cumba(y, 2.67, zh, kat, tip, vurgu if tip != 0 else cer)
+                        continue
+                    for yon in (-1, 1):
+                        _parca(.138, y + yon * 1.04, (zh + H) / 2, .32, .34, H - zh + .26, vurgu)
+                    _parca(.165, y, H + .10, .43, 2.43, .24, vurgu)
+                for k in range(kat - 1):
+                    z = zh + k * 3.05
+                    # Pencerenin üstündeki çıkıntı ve kapalı, yarı açık veya açık panjurlar.
+                    _parca(.126, y, z + 2.44, .295, 1.86, .14, cer)
+                    if tip == 1 or (tip == 5 and i != sec):
+                        for yon in (-1, 1):
+                            _lamel(y + yon * .986, z + 1.0, .41, 1.35, panjur)
+                    elif tip == 3 and i == sec:
+                        for q in range(5):
+                            _parca(.25, y - .69 + q * .18, z + 1.70, .23, .059, 1.51, panjur)
+                    elif tip == 6 and (i + k + j) % 3 == 0:
+                        _guneslik(y, z + 2.53, 1.85, .81, panjur, True)
+                    elif r.random() < .38:
+                        h = r.choice((.35, .65, .89))
+                        _lamel(y, z + 2.35 - h, 1.49, h, cer, .05)
+                    elif tip in (0, 2, 4):
+                        _parca(.08, y, z + .846, .205, 1.85, .19, vurgu)
+
+
+def _sokak_onu(no, Q, L, kat, zh, ara, balk, tur, vurgu, tip, duk):
+    n = max(1, round(L / ara))
+    s = L / n
+    _, metal, cer, panjur = _TIPLER[tip]
+    if balk == "tam":
+        gruplar = [(0., L - .30)]
+    else:
+        adim = 1 if balk == "tek" else 2
+        gruplar = []
+        for i in range(0, n, adim):
+            m = min(adim, n - i)
+            gruplar.append((-L / 2 + s * (i + m / 2), s * m - (.90 if m == 1 else .80)))
+    for i, (y, en) in enumerate(gruplar):
+        _balkon_dizisi(y, en, 1.25, kat, zh, tip, vurgu, tur == "demir", 1 if (i + no) % 2 else -1)
+    if tip in (3, 5, 6):
+        for k in range(1, kat):
+            for i in range(n):
+                if (no + k + 2 * i) % 3 == 0:
+                    _guneslik(-L / 2 + s * (i + .5), zh + (k - 1) * 3.05 + 2.61,
+                              s - 1.28, 1.16, panjur, tip == 6)
+    elif n > 1 and kat > 2:
+        klima(0, -L / 2 + s, zh + 2.38, 0)
+    # Alın ve gölge derzi mevcut dükkân tabelalarını kapatmadan balkonun altında kalır.
+    if not duk:
+        _parca(.17, 0, zh - .18, .38, L + .09, .24, metal)
+    _sokak_yanlari(no, Q, kat, zh, tip, vurgu)
+
+
+def _sokak_catisi(no, Q, H, tip, vurgu):
+    # Merdiven kulesi ve depolar tepe() ile aynı merkezde. Burada eklenen
+    # havalandırma, renkli kuşak ve pergola yalnızca yakın modelde görülür.
+    x, y = _merkez(Q)
+    ic = genislet(Q, -1.3)
+    if abs(K._alan(Q)) > 95 and all(K._icinde(x + a, y + b, ic) for a in (-1.7, 1.7) for b in (-1.4, 1.4)):
+        _parca(x, y, H + 2.48, 3.48, 2.89, .18, vurgu)
+        for sign in (-1, 1):
+            _parca(x, y + sign * 1.414, H + 1.78, 1.16, .05, .53, "Antrasit")
+            for i in range(3):
+                _parca(x, y + sign * 1.453, H + 1.57 + i * .17, 1.23, .08, .058, "Metal")
+        if tip in (0, 3, 5):
+            for i in range(6):
+                _parca(x - 1.5 + .60 * i, y, H + 2.814, .145, 3.55, .18, "Ahsap" if tip == 3 else "BeyazKirli")
+
+
 def arka(no):
     def f():
+        tip = _SOKAK[no]
         r = random.Random(no * 13 + 5); P = PLAN[no]; al = abs(K._alan(P)); renk = r.choice(("Beyaz", "BeyazKirli", "Krem", "Bej", "Krem", "SariAcik", "Pembe", "GriAcik"))
         d = random.Random(no * 31 + 9); vurgu = d.choice({"Beyaz": ("MaviGri", "Turuncu", "GriKoyu", "Bordo"), "BeyazKirli": ("Bordo", "ZeytinYesil", "GriKoyu"), "Krem": ("Kahve", "Kiremit", "ZeytinYesil"), "Bej": ("KahveKoyu", "Beyaz", "TuruncuKoyu"), "SariAcik": ("Beyaz", "TuruncuKoyu", "Kahve"), "Pembe": ("Beyaz", "Bordo"), "GriAcik": ("Antrasit", "MaviKoyu", "TuruncuKoyu")}[renk]); taban = d.choice(("GriOrta", "BejTas", "BetonKoyu", "TasKaplama"))
         if al < 135 and len(P) == 4:   # küçük parsel: kiremit çatılı ev
             with onde(no) as (Q, L):
                 H = kutle(Q, r.choice((1, 2)), 3.1, duvar=renk, cephe=cephe("ikili", ara=3.4, en=1.4, boy=1.35, den=.95, bos=.9), cati=None, parapet=0); kirma(Q, H, 1.9); plaka(genislet(Q, .07), 0, .6, taban); giris(no, L * d.choice((-.18, .18)), vurgu, False)
                 x, y = _merkez(Q); kutu((x - 1.6, y + 1.5, H + 1.3), (.7, .7, 2.2), renk); kutu((x - 1.6, y + 1.5, H + 2.45), (.95, .95, .12), "BeyazKirli")
+                _sokak_yanlari(no, Q, 1, 3.1, tip, vurgu, ev=True)
         else:
             kat = 2 if al > 400 or al < 110 else r.choice((3, 4, 4, 5)); balk, tur, br, ara = r.choice(("tam", "tek", "cift")), r.choice(("dolu", "demir")), r.choice(("Beyaz", renk)), r.choice((3.6, 4.2)); L = math.dist(*P[:2]); duk = len(P) == 4 and L > 11 and d.random() < .34
             zh = 3.9 if duk else 3.1; bas = d.randrange(len(DUKKAN)); H = apt(no, kat, renk, [(*DUKKAN[(bas + i) % len(DUKKAN)], 1) for i in range(1 if L < 14 else 2)] if duk else (), balk=balk, tur=tur, renk=br, zh=zh, ara=ara, silme=("Beyaz" if renk != "Beyaz" else "GriAcik", .2, .07) if d.random() < .7 else None)
             with onde(no) as (Q, L):
                 if not duk: plaka(genislet(Q, .07), 0, .6, taban); giris(no, d.choice((-1, 1)) * max(0, L / 2 - 2.4) if L > 9 else 0, vurgu)
-                [kutu((.07, s * (L / 2 - .3), H / 2 + (zh if duk else 0) / 2), (.14, .6, H - (zh if duk else 0)), vurgu) for s in (-1, 1)]; n = max(1, round(L / ara)); s = L / n
-                if balk != "cift":   # kimi balkonda güneşlik
-                    for k in range(1, kat):
-                        for i in range(n):
-                            if d.random() < .16: tente(-L / 2 + s * (i + .5), s - 1.0, zh + (k - 1) * 3.05 + 2.62, 1.25, d.choice(("Yesil", "Bordo", "Turuncu", "MaviOkul", "Krem")))
+                [kutu((.07, s * (L / 2 - .3), H / 2 + (zh if duk else 0) / 2), (.14, .6, H - (zh if duk else 0)), vurgu) for s in (-1, 1)]
+                # tepe() zaten su depolarını ve kolektörleri yerleştirdi. Kitin
+                # ikinci rastgele çatı takımını aynı alana ekleme.
+                K._S["kutle"][-1]["esya"] = False
+                _sokak_onu(no, Q, L, kat, zh, ara, balk, tur, vurgu, tip, duk)
+                _sokak_catisi(no, Q, H, tip, vurgu)
     return f
 for _n in ARKA: bina(f"A{_n:02d}")(arka(_n))
 
