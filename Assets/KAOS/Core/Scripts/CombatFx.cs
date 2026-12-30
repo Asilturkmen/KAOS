@@ -6,7 +6,7 @@ namespace Kaos
     public class CombatFx : MonoBehaviour
     {
         const int TracerCount = 12;
-        const float TracerTime = 0.06f;
+        const float TracerSpeed = 430f, TracerLength = 9f;
 
         /// <summary>Bir yüzeye mermi geldi: yer, yüzeyin yönü, merminin yönü, çarpılan. Ses, iz ve yayalar bunu dinler.</summary>
         public static event System.Action<Vector3, Vector3, Vector3, Collider> Isabet;
@@ -15,7 +15,7 @@ namespace Kaos
         [SerializeField] LineRenderer tracerTemplate;
 
         readonly LineRenderer[] tracers = new LineRenderer[TracerCount];
-        readonly float[] hideAt = new float[TracerCount];
+        readonly (Vector3 from, Vector3 to, float born)[] flights = new (Vector3, Vector3, float)[TracerCount];
         int next;
 
         void Awake()
@@ -30,22 +30,43 @@ namespace Kaos
             }
             tracers[0] = tracerTemplate;
             for (var i = 1; i < TracerCount; i++) tracers[i] = Instantiate(tracerTemplate, tracerTemplate.transform.parent);
-            foreach (var tracer in tracers) tracer.enabled = false;
+            foreach (var tracer in tracers)
+            {
+                tracer.enabled = false;
+                // kuyruk ince ve soluk, uç parlak
+                (tracer.startWidth, tracer.endWidth, tracer.numCapVertices) = (0.002f, 0.016f, 2);
+                var c = tracer.endColor;
+                (tracer.startColor, tracer.endColor) = (new Color(c.r, c.g, c.b, 0f), new Color(c.r, c.g, c.b, 0.85f));
+            }
         }
 
         void Update()
         {
             for (var i = 0; i < TracerCount; i++)
-                if (tracers[i].enabled && Time.time >= hideAt[i]) tracers[i].enabled = false;
+                if (tracers[i].enabled) Fly(i);
         }
 
         public void Tracer(Vector3 from, Vector3 to)
         {
-            tracers[next].SetPosition(0, from);
-            tracers[next].SetPosition(1, to);
+            flights[next] = (from, to, Time.time);
             tracers[next].enabled = true;
-            hideAt[next] = Time.time + TracerTime;
+            Fly(next);
             next = (next + 1) % TracerCount;
+        }
+
+        /// <summary>İz, namludan hedefe uçan kısa bir çizgidir; silaha yapışık bir ışın gibi durmaz.</summary>
+        void Fly(int i)
+        {
+            var (from, to, born) = flights[i];
+            var all = Vector3.Distance(from, to);
+            var head = 2.5f + (Time.time - born) * TracerSpeed;
+            var tail = Mathf.Max(0.6f, head - TracerLength);
+            if (tail >= all) { tracers[i].enabled = false; return; }
+            var d = (to - from) / Mathf.Max(0.01f, all);
+            tracers[i].SetPosition(0, from + d * tail);
+            tracers[i].SetPosition(1, from + d * Mathf.Min(head, all));
+            // uzaklaştıkça incelip yok olmasın diye kalınlık mesafeyle az artar
+            tracers[i].widthMultiplier = 1f + head * 0.035f;
         }
 
         public void Impact(Vector3 point, Vector3 normal, int count = 8, Collider hit = null, Vector3 direction = default)

@@ -55,6 +55,13 @@ namespace Kaos
 
         public abstract void Tick(HandInput input);
 
+        /// <summary>Bir süredir ateş edilmedi, silah koşu duruşuna inebilir.</summary>
+        protected bool Calm => Time.time > calmUntil;
+        /// <summary>Kendi çekme hareketi olan eşya, hazır kalkış hareketini atlar.</summary>
+        protected void SkipRaise() => raise = 0f;
+        /// <summary>Koşu duruşunu kendisi veren eşya bunu açar.</summary>
+        protected virtual bool OwnRunPose => false;
+
         /// <summary>Bu süre boyunca koşarken bile eşya ileri doğrultulu durur (ateş ettikten sonra gibi).</summary>
         protected void StayReady(float seconds) => calmUntil = Mathf.Max(calmUntil, Time.time + seconds);
 
@@ -77,7 +84,7 @@ namespace Kaos
             kickRotation.Step(Vector3.zero, 24f, 0.5f, dt);
 
             // Koşarken eşya göğse çekilip yana yatar, yere inince ağırlığıyla çöker
-            var running = motor.IsGrounded && !motor.IsSliding && Time.time > calmUntil ? Mathf.InverseLerp(5f, 8f, motor.Speed) * loose : 0f;
+            var running = !OwnRunPose && motor.IsGrounded && !motor.IsSliding && Time.time > calmUntil ? Mathf.InverseLerp(5f, 8f, motor.Speed) * loose : 0f;
             run = PlayerView.Damp(run, running, running > run ? 5f : 12f, dt);
             if (motor.IsGrounded && fallSpeed < -4f) kickPosition.Push(new Vector3(0f, Mathf.Max(fallSpeed, -16f) * 0.06f, 0f));
             fallSpeed = motor.IsGrounded ? 0f : velocity.y;

@@ -10,7 +10,8 @@ namespace Kaos
         GUIStyle small;
         GUIStyle center;
         GUIStyle dead;
-        float hitUntil;
+        float hitAt = -9f;
+        bool lastHitHead;
         float hurtUntil;
         bool lastHitKilled;
 
@@ -19,8 +20,11 @@ namespace Kaos
             player = GetComponent<KaosPlayer>();
             player.Weapons.HitConfirmed += killed =>
             {
-                hitUntil = Time.time + (killed ? 0.3f : 0.12f);
+                // seri isabette ölüm işareti hemen silinmesin
+                if (!killed && lastHitKilled && Time.time < hitAt + 0.18f) return;
+                hitAt = Time.time;
                 lastHitKilled = killed;
+                lastHitHead = player.Weapons.LastHitHead;
             };
             player.Health.Damaged += (_, _) => hurtUntil = Time.time + 0.35f;
         }
@@ -142,34 +146,68 @@ namespace Kaos
                 GUI.Label(new Rect(panel.x, panel.y + 34f, right, 26f), "Yakın dövüş", small);
                 return;
             }
+            // Şarjör azalınca sayı turuncuya, bitince yanıp sönen kırmızıya döner
+            var left = weapon.Ammo / (float)Mathf.Max(1, weapon.MagazineSize);
+            var old = GUI.color;
+            if (weapon.Ammo == 0) GUI.color = new Color(1f, 0.25f, 0.2f, 0.6f + 0.4f * Mathf.Sin(Time.time * 9f));
+            else if (left <= 0.3f && weapon.MagazineSize > 5) GUI.color = new Color(1f, 0.66f, 0.25f);
             GUI.Label(new Rect(panel.x, panel.y + 24f, right - 62f, 52f), weapon.Ammo.ToString(), big);
+            GUI.color = old;
+            if (weapon.IsReloading) Arayuz.Doldur(new Rect(panel.x + 12f, panel.yMax - 6f, (panel.width - 24f) * weapon.ReloadProgress, 2f), Arayuz.Vurgu, 1f);
             GUI.Label(new Rect(panel.x, panel.y + 24f, right, 46f), $"/ {weapon.Reserve}", small);
         }
 
+        /// <summary>Nişangâh gerçek dağılmayı gösterir: kollar merminin gidebileceği alanın kenarında durur, nişan alınca erir.</summary>
         void DrawCrosshair(Vector2 c)
         {
             var weapon = player.Weapons.Current;
-            if (weapon == null)
+            if (weapon == null || !weapon.FiresBullets) Dot(c, 0.85f);
+            else
             {
-                Fill(new Rect(c.x - 2f, c.y - 2f, 4f, 4f), new Color(1f, 1f, 1f, 0.85f));
+                var alpha = Mathf.Clamp01(1f - weapon.Aim01 * 1.8f) * (1f - weapon.Sprint01 * 0.75f) * (weapon.IsReloading ? 0.45f : 1f);
+                if (alpha > 0.02f)
+                {
+                    var perDegree = 360f / Mathf.Tan(player.View.fieldOfView * 0.5f * Mathf.Deg2Rad) * Mathf.Deg2Rad;
+                    var gap = Mathf.Clamp(3f + weapon.SpreadDegrees * perDegree, 5f, 90f);
+                    Arm(new Rect(c.x - gap - 9f, c.y - 1f, 9f, 2f), alpha);
+                    Arm(new Rect(c.x + gap, c.y - 1f, 9f, 2f), alpha);
+                    Arm(new Rect(c.x - 1f, c.y - gap - 9f, 2f, 9f), alpha);
+                    Arm(new Rect(c.x - 1f, c.y + gap, 2f, 9f), alpha);
+                    Dot(c, alpha * 0.7f);
+                }
             }
-            else if (!weapon.IsAiming)
-            {
-                var gap = 5f + player.Motor.Speed * 0.8f + (player.Motor.IsGrounded ? 0f : 6f);
-                Fill(new Rect(c.x - gap - 8f, c.y - 1f, 8f, 2f), Color.white);
-                Fill(new Rect(c.x + gap, c.y - 1f, 8f, 2f), Color.white);
-                Fill(new Rect(c.x - 1f, c.y - gap - 8f, 2f, 8f), Color.white);
-                Fill(new Rect(c.x - 1f, c.y + gap, 2f, 8f), Color.white);
-            }
-            if (Time.time >= hitUntil) return;
+            DrawHit(c);
+        }
 
+        static void Dot(Vector2 c, float alpha) => Arm(new Rect(c.x - 1f, c.y - 1f, 2f, 2f), alpha);
+
+        /// <summary>Beyaz çizgi, açık gökte de okunsun diye ince koyu kenarlı.</summary>
+        static void Arm(Rect r, float alpha)
+        {
+            Fill(new Rect(r.x - 0.75f, r.y - 0.75f, r.width + 1.5f, r.height + 1.5f), new Color(0f, 0f, 0f, 0.38f * alpha));
+            Fill(r, new Color(1f, 1f, 1f, 0.95f * alpha));
+        }
+
+        /// <summary>İsabet çarpısı: dışa sıçrar, içe oturur, söner. Kafada sarı ve iri, öldürünce kırmızı ve uzun.</summary>
+        void DrawHit(Vector2 c)
+        {
+            var life = lastHitKilled ? 0.42f : lastHitHead ? 0.26f : 0.18f;
+            var t = (Time.time - hitAt) / life;
+            if (t is < 0f or >= 1f) return;
+            var pop = Mathf.Exp(-t * 7f);
+            var strong = lastHitKilled ? 1f : lastHitHead ? 0.6f : 0f;
+            var near = 6f + pop * Mathf.Lerp(4f, 9f, strong);
+            var length = Mathf.Lerp(8f, 12f, strong) * (0.75f + 0.25f * pop);
+            var width = Mathf.Lerp(2f, 3.2f, strong);
+            var color = lastHitKilled ? new Color(1f, 0.17f, 0.12f) : lastHitHead ? new Color(1f, 0.8f, 0.25f) : Color.white;
+            var alpha = 1f - Mathf.SmoothStep(0.45f, 1f, t);
             var matrix = GUI.matrix;
-            var color = lastHitKilled ? new Color(1f, 0.2f, 0.15f) : Color.white;
-            GUI.matrix = matrix * Matrix4x4.TRS(c, Quaternion.Euler(0f, 0f, 45f), Vector3.one);
-            Fill(new Rect(-16f, -1.5f, 9f, 3f), color);
-            Fill(new Rect(7f, -1.5f, 9f, 3f), color);
-            Fill(new Rect(-1.5f, -16f, 3f, 9f), color);
-            Fill(new Rect(-1.5f, 7f, 3f, 9f), color);
+            for (var i = 0; i < 4; i++)
+            {
+                GUI.matrix = matrix * Matrix4x4.TRS(c, Quaternion.Euler(0f, 0f, 45f + i * 90f), Vector3.one);
+                Fill(new Rect(near - 0.75f, -width * 0.5f - 0.75f, length + 1.5f, width + 1.5f), new Color(0f, 0f, 0f, 0.4f * alpha));
+                Fill(new Rect(near, -width * 0.5f, length, width), new Color(color.r, color.g, color.b, alpha));
+            }
             GUI.matrix = matrix;
         }
 

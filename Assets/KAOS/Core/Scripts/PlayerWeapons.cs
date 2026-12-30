@@ -130,7 +130,14 @@ namespace Kaos
         }
 
         /// <summary>Kendi silahını yazan, isabet işaretinin çıkması için bunu çağırır.</summary>
-        public void ReportHit(bool killed) => HitConfirmed?.Invoke(killed);
+        public void ReportHit(bool killed, bool head = false)
+        {
+            LastHitHead = head;
+            HitConfirmed?.Invoke(killed);
+        }
+
+        /// <summary>Son isabet kafaya mıydı?</summary>
+        public bool LastHitHead { get; private set; }
 
         public void Tick(Keyboard keyboard, Mouse mouse, bool canUse, bool reloadPressed, bool holsterPressed)
         {

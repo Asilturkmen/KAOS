@@ -141,10 +141,9 @@ namespace Kaos.Kollar
         /// <summary>Sol el şarjöre gider, onunla iner, yenisini getirip yerine oturtur.</summary>
         void SarjorDegistir()
         {
-            var t = silah.ReloadProgress;
-            if (t <= 0f) return;
-            var o = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.09f, t)) - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.74f, 0.92f, t));
-            Kavra(true, sarjor.name + "_SolEl", sarjor, o);
+            var kur = silah.RackHand;
+            if (kur > 0.001f && silah.RackPoint != null) Kavra(true, silah.RackPoint.name + "_SolEl", silah.RackPoint, kur);
+            else Kavra(true, sarjor.name + "_SolEl", sarjor, silah.MagazineHand);
         }
 
         void Degis(HandItem e)

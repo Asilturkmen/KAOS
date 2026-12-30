@@ -43,13 +43,29 @@ namespace Kaos
             lastY = transform.position.y;
         }
 
-        float shake;
+        float shake, baseFov;
 
         /// <summary>Kamerayı sarsar, 1 güçlü bir darbedir. Kendiliğinden söner.</summary>
         public void Shake(float amount) => shake = Mathf.Max(shake, amount);
         /// <summary>Kameraya eklenen yana yatma (derece) ve görüş açısı. Veren, işi bitince sıfırlar.</summary>
         public float ExtraTilt { get; set; }
         public float ExtraFov { get; set; }
+
+        Vector2 climb, climbTarget;
+        float climbHold, fovPunch;
+        Spring flinch;
+
+        /// <summary>
+        /// Atışın kamerası. aim nişanı gerçekten kaydırır (yukarı, yan) ve ateş kesilince yavaşça geri döner, oyuncu fareyi ters çekerek
+        /// bastırabilir. shove yalnız irkilmedir (derece/sn), nişanı bozmaz. fov anlık yakınlaşmadır.
+        /// </summary>
+        public void Kick(Vector2 aim, Vector3 shove, float fov)
+        {
+            climbTarget += aim;
+            if (aim != Vector2.zero) climbHold = Time.time + 0.14f;
+            flinch.Push(shove);
+            fovPunch = Mathf.Max(fovPunch, fov);
+        }
 
         public void AddRecoil(float up, float side) => recoilTarget += new Vector2(up, side);
 
@@ -66,8 +82,12 @@ namespace Kaos
             // Yakınlaşınca aynı oranda yavaşla, nişanlı ve nişansız his aynı kalsın
             var zoom = Mathf.Min(1f, Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(KaosSettings.Fov * 0.5f * Mathf.Deg2Rad));
             lookThisFrame = mouseDelta * (DegreesPerPixel * KaosSettings.Sensitivity * zoom);
-            transform.Rotate(0f, lookThisFrame.x, 0f);
-            pitch = Mathf.Clamp(pitch - lookThisFrame.y, -88f, 88f);
+            // Fareyi aşağı çeken önce tepmeyi siler: ateş kesilince nişan aşağı kaymaz
+            var move = lookThisFrame;
+            if (move.y < 0f && climbTarget.x > 0f) { var used = Mathf.Min(climbTarget.x, -move.y); climbTarget.x -= used; climb.x -= used; move.y += used; }
+            if (move.x * climbTarget.y < 0f) { var used = Mathf.Sign(climbTarget.y) * Mathf.Min(Mathf.Abs(climbTarget.y), Mathf.Abs(move.x)); climbTarget.y -= used; climb.y -= used; move.x += used; }
+            transform.Rotate(0f, move.x, 0f);
+            pitch = Mathf.Clamp(pitch - move.y, -88f, 88f);
         }
 
         /// <param name="aimFov">Nişan alınıyorsa istenen görüş açısı, alınmıyorsa 0.</param>
@@ -91,8 +111,13 @@ namespace Kaos
             recoilTarget = Vector2.Lerp(recoilTarget, Vector2.zero, 1f - Mathf.Exp(-recoilRecovery * dt));
             recoil = Vector2.Lerp(recoil, recoilTarget, 1f - Mathf.Exp(-35f * dt));
 
+            if (Time.time > climbHold) climbTarget = Vector2.Lerp(climbTarget, Vector2.zero, 1f - Mathf.Exp(-6.5f * dt));
+            climb = Vector2.Lerp(climb, climbTarget, 1f - Mathf.Exp(-42f * dt));
+            flinch.Step(Vector3.zero, 21f, 0.5f, dt);
+            fovPunch = Damp(fovPunch, 0f, 16f, dt);
             var fov = aimFov > 0f ? aimFov : KaosSettings.Fov + ExtraFov + (motor.IsSliding ? slideFovBoost : 0f);
-            cam.fieldOfView = Damp(cam.fieldOfView, fov, aimFov > 0f ? 18f : 11f, dt);
+            baseFov = Damp(baseFov > 0f ? baseFov : cam.fieldOfView, fov, aimFov > 0f ? 18f : 11f, dt);
+            cam.fieldOfView = baseFov - fovPunch * 0.55f;
 
             var amount = bobAmount * BobWeight * (aimFov > 0f ? 0.35f : 1f);
             var bobX = Mathf.Sin(motor.StridePhase * Mathf.PI) * amount * 0.6f;
@@ -102,7 +127,7 @@ namespace Kaos
             var s = shake * shake * 3.2f;
             var n = Time.unscaledTime * 24f;
             var jolt = new Vector3(Mathf.PerlinNoise(n, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, n) - 0.5f, Mathf.PerlinNoise(n, n) - 0.5f) * (2f * s);
-            cam.transform.localRotation = Quaternion.Euler(Mathf.Clamp(pitch - recoil.x - landing.Value.y * 14f + jolt.x, -89f, 89f), recoil.y + jolt.y, tilt + jolt.z * 1.5f);
+            cam.transform.localRotation = Quaternion.Euler(Mathf.Clamp(pitch - recoil.x - climb.x - landing.Value.y * 14f + jolt.x + flinch.Value.x, -89f, 89f), recoil.y + climb.y + jolt.y + flinch.Value.y, tilt + jolt.z * 1.5f + flinch.Value.z);
         }
 
         /// <summary>Basamakta karakter bir karede yükselir, kamera onu yumuşak takip eder.</summary>

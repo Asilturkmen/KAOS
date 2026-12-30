@@ -561,6 +561,11 @@ MonoBehaviour:
   kickUp: 330
   aimPosition: {x: 0.014, y: -0.094, z: 0.19}
   aimFov: 46
+  aimTime: 0.34
+  sprintToFire: 0.26
+  drawTime: 0.66
+  emptyReloadScale: 1.28
+  reloadStyle: 0
   muzzle: {fileID: 5847434291629595071}
   muzzleFlash: {fileID: 2385380055390595716}
   magazine: {fileID: 0}
@@ -577,6 +582,7 @@ MonoBehaviour:
   hitForce: 14
   hipSpread: 2.6
   aimSpread: 0
+  headMultiplier: 2.1
   kol: {fileID: 8764953790158032697}
   mekanizma: {fileID: 6125568257341500933}
   kovan: {fileID: 1655960247265970697, guid: 44912c6e90549d144a992c7468f95577, type: 3}

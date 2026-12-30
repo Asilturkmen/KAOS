@@ -240,13 +240,18 @@ MonoBehaviour:
   shotsPerSecond: 7
   magazineSize: 12
   startReserve: 60
-  reloadTime: 1.1
-  recoilUp: 2
-  recoilSide: 0.5
+  reloadTime: 1.55
+  recoilUp: 1.35
+  recoilSide: 0.42
   kickBack: 1.9
-  kickUp: 230
+  kickUp: 190
   aimPosition: {x: 0, y: -0.0378, z: 0.42}
   aimFov: 58
+  aimTime: 0.18
+  sprintToFire: 0.14
+  drawTime: 0.36
+  emptyReloadScale: 1.28
+  reloadStyle: 0
   muzzle: {fileID: 7227254186058101933}
   muzzleFlash: {fileID: 5906595632652833900}
   magazine: {fileID: 3206954919651623834}
@@ -265,6 +270,7 @@ MonoBehaviour:
   hitForce: 6
   hipSpread: 0.7
   aimSpread: 0.05
+  headMultiplier: 2.1
 --- !u!1 &1856906941614516721
 GameObject:
   m_ObjectHideFlags: 0

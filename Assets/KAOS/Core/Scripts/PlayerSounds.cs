@@ -34,7 +34,12 @@ namespace Kaos
             motor.SlideStarted += () => Play(Adim(AdimTuru.Kay, slide), 0.5f, 0.05f);
             motor.Landed += fallSpeed => { if (fallSpeed > 4f) Play(Adim(AdimTuru.Inis, land), Mathf.Clamp01(fallSpeed / 20f), 0.08f); };
             motor.Stepped += () => Play(Adim(motor.Speed > 6f ? AdimTuru.Kos : AdimTuru.Yuru, step), 0.34f * Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(motor.Speed / motor.RunSpeed)), 0.07f);
-            GetComponent<PlayerWeapons>().HitConfirmed += killed => Play(hit, killed ? 0.8f : 0.45f);
+            var weapons = GetComponent<PlayerWeapons>();
+            weapons.HitConfirmed += killed =>
+            {
+                var clip = Weapon.Clip(killed ? "oldurme" : weapons.LastHitHead ? "kafa" : "isabet");
+                Play(clip ? clip : hit, killed ? 0.85f : 0.55f, 0.03f);
+            };
         }
 
         AudioClip Adim(AdimTuru tur, AudioClip yedek)

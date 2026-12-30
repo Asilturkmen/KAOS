@@ -199,3 +199,10 @@ CMPE önündeki yaya geçidi ve avlu iki ayrı kotta. Bina girişindeki üç rı
 - Sesler: dosyayı `Features/Ses/Audio/<Kategori>/` içine koy, **KAOS > Ortak Sesi Kur**. Kaynağın mikser grubunu `SesSistemi` kendisi bağlar.
 - Köşe gölgelendiricisinde `SAMPLE_TEXTURE2D` derlenmez, `_LOD` kullan.
 - Yayalar (`Features/Yasam`) yol ağını zemin haritasından okur: kaldırım ucuz, yol pahalı, çim yasak.
+
+## Silah hissi
+
+- Geri tepme iki parçadır: `PlayerView.Kick` içindeki `aim` nişanı kaydırır ve ateş kesilince geri döner, `shove` yalnız irkilmedir. Fareyi ters çekmek önce tepmeyi siler, ateşten sonra nişan aşağı kaçmaz.
+- Şarjör hareketi `WeaponPose.cs` içindeki tablolardır (zaman 0-1, yer, dönüş). Mermi, şarjör yuvaya oturunca sayılır; sonrası ateşle kesilebilir. Dolu değişim namludaki mermiyi korur (30 + 1).
+- Adım sesleri `Resources/KaosSilah/<ad>_<no>.wav` adıyla kendiliğinden bulunur: `tufek_sarjorcik`, `tabanca_birak`, `kuyruk_sokak`, `isabet`... Dosya yoksa eski tek parça ses çalar.
+- Deneme: `ArtSource/gorsel/SilahDene.cs` (`Olc`, `Isabet`, `Kosu` sayı verir, `Kareler` resim çeker), kareleri `sayfa.py` tek sayfaya toplar. Kare çekerken `Time.captureDeltaTime` kullan, yoksa ekran görüntüsü zamanı kaydırır.

@@ -401,6 +401,11 @@ MonoBehaviour:
   kickUp: 380
   aimPosition: {x: 0, y: -0.08, z: 0.43}
   aimFov: 56
+  aimTime: 0.24
+  sprintToFire: 0.2
+  drawTime: 0.52
+  emptyReloadScale: 1.28
+  reloadStyle: 0
   muzzle: {fileID: 4196615482019179858}
   muzzleFlash: {fileID: 5266986303765348931}
   magazine: {fileID: 0}
@@ -417,6 +422,7 @@ MonoBehaviour:
   hitForce: 5
   hipSpread: 3.6
   aimSpread: 2.5
+  headMultiplier: 2.1
   namlu: {fileID: 1798682643330365438}
   fisekler:
   - {fileID: 4973314743642717907}
