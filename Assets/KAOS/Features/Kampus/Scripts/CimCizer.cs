@@ -81,13 +81,18 @@ namespace Kaos.Kampus
 
         static uint Karma(int x, int y) { uint h = (uint)(x * 374761393 + y * 668265263); h = (h ^ (h >> 13)) * 1274126177u; return h ^ (h >> 16); }
 
+        int kalite = -1;
+        bool yuksek;
+
         void LateUpdate()
         {
             if (!kam || !kam.isActiveAndEnabled) kam = Camera.main;
             if (!kam) return;
             var y = kam.transform.position;
             if (y.y - KampusKotu.Yukseklik(y) > 30f) return;   // yukarıdan bakınca seçilmez
-            float R = QualitySettings.names[QualitySettings.GetQualityLevel()] == "PC" ? uzaklik : uzaklikHafif;
+            var q = QualitySettings.GetQualityLevel();
+            if (q != kalite) { kalite = q; yuksek = QualitySettings.names[q] == "PC"; }
+            float R = yuksek ? uzaklik : uzaklikHafif;
             mal.SetFloat("_Uzaklik", R);
             GeometryUtility.CalculateFrustumPlanes(kam, duzlem);
             int n = Mathf.CeilToInt(R / Kare), kx = Mathf.FloorToInt(y.x / Kare), kz = Mathf.FloorToInt(y.z / Kare), yeni = 0;

@@ -77,6 +77,11 @@ namespace Kaos.Araclar
             public bool kopacak;
             public float kopmaSaati;
             public Vector3 savrulma;
+            // mermi araması: asıl mesh herkesle ortak, ezilen kopya bu parçanındır
+            public Mesh asil;
+            public Ag kopya;
+            public Mesh kopyaAgi;
+            public float kopyaSaati;
         }
 
         static readonly Dictionary<Mesh, Pano[]> panolar = new();
@@ -128,7 +133,7 @@ namespace Kaos.Araclar
             {
                 var m = p.gorsel != null ? p.gorsel.sharedMesh : null;
                 if (m == null || !m.isReadable) continue;
-                var d = new Durum { tanim = p, t = p.gorsel.transform, ciz = p.gorsel.GetComponent<Renderer>(), yer = p.gorsel.transform.localPosition };
+                var d = new Durum { tanim = p, t = p.gorsel.transform, ciz = p.gorsel.GetComponent<Renderer>(), yer = p.gorsel.transform.localPosition, asil = m };
                 var kapi = p.tur == ParcaTuru.Kapi;
                 if (!kutular.TryGetValue((m, kapi), out d.icKutu)) kutular[(m, kapi)] = d.icKutu = Enkaz.Kutu(m, kapi ? 0.6f : 100f);
                 d.kutu = new Bounds(d.icKutu.center + d.yer, d.icKutu.size);
@@ -146,6 +151,7 @@ namespace Kaos.Araclar
         {
             panolar.Clear();
             kutular.Clear();
+            aglar.Clear();
         }
 
         static void Mentese(Durum d)
@@ -366,6 +372,27 @@ namespace Kaos.Araclar
         sealed class Ag { public Vector3[] v; public int[][] t; }
         static readonly Dictionary<Mesh, Ag> aglar = new();
 
+        static Ag AgOku(Mesh m)
+        {
+            var a = new Ag { v = m.vertices, t = new int[m.subMeshCount][] };
+            for (var s = 0; s < a.t.Length; s++) a.t[s] = m.GetTriangles(s);
+            return a;
+        }
+
+        static Ag AgAl(Durum d)
+        {
+            var m = d.tanim.gorsel.sharedMesh;
+            if (m == d.asil)
+            {
+                d.kopya = null;
+                d.kopyaAgi = null;
+                return aglar.TryGetValue(m, out var a) ? a : aglar[m] = AgOku(m);
+            }
+            if (d.kopya == null || d.kopyaAgi != m) (d.kopya, d.kopyaAgi, d.kopyaSaati) = (AgOku(m), m, Time.time);
+            else if (Time.time > d.kopyaSaati + 1.5f) (d.kopya.v, d.kopyaSaati) = (m.vertices, Time.time);   // ezildikçe köşeler kayar
+            return d.kopya;
+        }
+
         /// <summary>
         /// Mermiyi aracın çizilen yüzeyinde bulur ve işler: cam ilk mermide çatlar, ikincide dökülür; sac hafifçe göçer.
         /// Çarpışma kutusu gövdeden taşkın olduğu için iz doğrudan ona konursa havada dururdu. Yüzeyi ıskalarsa false.
@@ -379,15 +406,9 @@ namespace Kaos.Araclar
             foreach (var d in durumlar)
             {
                 if (d.hal == Hal.Kopuk) continue;
-                var m = d.tanim.gorsel.sharedMesh;
-                if (!aglar.TryGetValue(m, out var a))
-                {
-                    a = new Ag { v = m.vertices, t = new int[m.subMeshCount][] };
-                    for (var s = 0; s < a.t.Length; s++) a.t[s] = m.GetTriangles(s);
-                    aglar[m] = a;
-                }
                 Vector3 o = d.t.InverseTransformPoint(bas), r = d.t.InverseTransformDirection(yon);
                 if (!d.icKutu.IntersectRay(new Ray(o, r), out var uk) && !d.icKutu.Contains(o) || uk > en) continue;
+                var a = AgAl(d);
                 for (var s = 0; s < a.t.Length; s++)
                 {
                     var t = a.t[s];
@@ -718,6 +739,8 @@ namespace Kaos.Araclar
                 d.mil = Vector3.zero;
                 d.ciz.enabled = true;
                 d.t.SetLocalPositionAndRotation(d.yer, Quaternion.identity);
+                (d.kopya, d.kopyaAgi) = (null, null);
+                foreach (Transform c in d.t) if (c.name == "İz") c.gameObject.SetActive(false);   // mermi delikleri ve çatlaklar
             }
             foreach (var r in tekerler) r.enabled = true;
             Array.Clear(tekerAsinma, 0, tekerAsinma.Length);

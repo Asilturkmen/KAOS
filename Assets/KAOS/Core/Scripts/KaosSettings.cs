@@ -39,7 +39,7 @@ namespace Kaos
         /// <summary>Zayıf bilgisayarlar için hafif görüntü: düşük çözünürlük, sade gölge, daha yakın görüş mesafesi.</summary>
         public static bool LightGraphics
         {
-            get => PlayerPrefs.GetInt("kaos.hafif", ZayifEkranKarti ? 1 : 0) == 1;
+            get => DenemeHafif ?? PlayerPrefs.GetInt("kaos.hafif", ZayifEkranKarti ? 1 : 0) == 1;
             set
             {
                 if (value == LightGraphics) return;
@@ -47,6 +47,9 @@ namespace Kaos
                 ApplyGraphics();
             }
         }
+
+        /// <summary>Paket denemesi kaliteyi kayda dokunmadan geçici değiştirir.</summary>
+        public static bool? DenemeHafif { get; set; }
 
         static bool? zayif;
 

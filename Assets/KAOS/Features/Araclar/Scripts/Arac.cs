@@ -127,6 +127,7 @@ namespace Kaos.Araclar
                 for (var i = 0; i < m.Length; i++) if (m[i].name.StartsWith("Boya")) m[i] = boya;
                 r.sharedMaterials = m;
             }
+            CancelInvoke(nameof(Patla));   // eski yangının zamanlayıcısı onarılmış aracı patlatmasın
             Yaniyor = false;
             Calindi = Yandi = Farlar = KornaCaliyor = MotorAcik = kapiAcik = false;
             AlarmBitis = 0f;
@@ -386,6 +387,29 @@ namespace Kaos.Araclar
             Fizik.MotorSagligi = 1f;
         }
 
+        /// <summary>Online: odaya girmeden önce patlamış araç. Patlamayı yeniden yaşatmadan enkaz olur.</summary>
+        public void EnkazOl()
+        {
+            if (Yandi) return;
+            CancelInvoke(nameof(Patla));
+            Yaniyor = Farlar = false;
+            Yandi = true;
+            Karart();
+            AracDunya.Instance.EnkazSay(this);
+        }
+
+        void Karart()
+        {
+            asilMalzeme = new Material[boyali.Length][];
+            for (var i = 0; i < boyali.Length; i++)
+            {
+                asilMalzeme[i] = boyali[i].sharedMaterials;
+                var m = new Material[asilMalzeme[i].Length];
+                Array.Fill(m, AracDunya.Instance.YanikMalzeme);
+                boyali[i].sharedMaterials = m;
+            }
+        }
+
         void Patla()
         {
             if (Yandi) return;
@@ -404,14 +428,7 @@ namespace Kaos.Araclar
             AlarmBitis = 0f;
             farIsigi.SetActive(false);
             stopIsigi.SetActive(false);
-            asilMalzeme = new Material[boyali.Length][];
-            for (var i = 0; i < boyali.Length; i++)
-            {
-                asilMalzeme[i] = boyali[i].sharedMaterials;
-                var m = new Material[asilMalzeme[i].Length];
-                Array.Fill(m, AracDunya.Instance.YanikMalzeme);
-                boyali[i].sharedMaterials = m;
-            }
+            Karart();
             var g = Fizik.Govde;
             g.WakeUp();
             g.AddForce(Vector3.up * 5.5f, ForceMode.VelocityChange);

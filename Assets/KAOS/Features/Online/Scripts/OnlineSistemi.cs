@@ -53,6 +53,7 @@ namespace Kaos.Online
         KaosPlayer dinlenen;
         Weapon sonSilah;
         string ad, kod = "", bilgi = "";
+        float girisSaati = -99f;
         float sonrakiGonderme, baslamaSaati = -1f, sonVurulma = -99f;
         ulong sonVuran;
         int sonMermi;
@@ -187,6 +188,7 @@ namespace Kaos.Online
         void OdayaGirildi(ISession yeni)
         {
             oda = yeni;
+            girisSaati = Time.unscaledTime;
             hazir = false;
             bilgi = "";
             skor.Clear();
@@ -401,6 +403,8 @@ namespace Kaos.Online
         // ------------------------------------------------------------ araçların gönderdikleri
         public ulong Kimligim => Ben;
         public bool OdaSahibi => Kurucu;
+        /// <summary>Odadaki eski olaylar (patlamış araçlar) ilk saniyelerde topluca gelir.</summary>
+        public bool YeniGirdim => Time.unscaledTime - girisSaati < 4f;
         /// <summary>Numarası (Arac.ParkYeri) verilen eşitlenen araç, yoksa null.</summary>
         public Arac AracBul(short no) => araclar?.Bul(no);
         /// <summary>Kimsenin sürmediği aracı bu bilgisayar üstlenir.</summary>

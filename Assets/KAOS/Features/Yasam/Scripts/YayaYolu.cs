@@ -20,6 +20,19 @@ namespace Kaos.Yasam
         static int No(Vector3 p) => Mathf.Clamp((int)((p.z + 1000f) / Kare), 0, N - 1) * N + Mathf.Clamp((int)((p.x + 1000f) / Kare), 0, N - 1);
         static Vector3 Orta(int k) { float x = (k % N + 0.5f) * Kare - 1000f, z = (k / N + 0.5f) * Kare - 1000f; return new Vector3(x, KampusKotu.Yukseklik(x, z), z); }
 
+        static readonly Collider[] degen = new Collider[16];
+
+        // Yalnız yerinden oynamayan şeyler yolu kapatır; geçen araç, köpek, insan kareyi kalıcı kapatmasın
+        static bool Kapali(Vector3 o)
+        {
+            var n = Physics.OverlapCapsuleNonAlloc(o + Vector3.up * 0.75f, o + Vector3.up * 1.7f, 0.42f, degen, ~0, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < n; i++) if (!degen[i].attachedRigidbody && degen[i] is not CharacterController) return true;
+            return false;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Sifirla() { System.Array.Clear(kare, 0, kare.Length); gezilen.Clear(); yigin.Clear(); }
+
         static byte Tur(int k)
         {
             if (kare[k] != 0) return kare[k];
@@ -30,7 +43,7 @@ namespace Kaos.Yasam
                     switch (SesZemini.Arazi(o.x + i * 0.8f, o.z + j * 0.8f)) { case Yuzey.Parke: parke++; break; case Yuzey.Asfalt: yol++; break; }
             byte t = 1;
             if (parke >= 5) t = 2; else if (parke + yol >= 7) t = 3;
-            if (t > 1 && Physics.CheckCapsule(o + Vector3.up * 0.75f, o + Vector3.up * 1.7f, 0.42f, ~0, QueryTriggerInteraction.Ignore)) t = 1;
+            if (t > 1 && Kapali(o)) t = 1;
             return kare[k] = t;
         }
 

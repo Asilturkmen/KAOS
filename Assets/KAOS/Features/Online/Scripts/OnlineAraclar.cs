@@ -235,6 +235,7 @@ namespace Kaos.Online
                 k = Ekle(d.No, a);
                 k.sahip = kimden;
                 Kopyala(k, d);
+                if (d.Yandi && sistem.YeniGirdim) k.arac.EnkazOl();   // ben gelmeden patlamış
             }
             else if (k.benim)
             {
@@ -252,7 +253,8 @@ namespace Kaos.Online
                 k.sahip = kimden;
             }
 
-            if (k.arac.Yandi && d.Can > 0f) Yenile(k, d);
+            // az önce ben vurduysam sahibinin vuruştan önce yolladığı paket gelebilir, aracı diriltmesin
+            if (k.arac.Yandi && d.Can > 0f && Time.time - k.sonVurus > 1.5f) Yenile(k, d);
             k.son = d;
             k.paket = Time.unscaledTime;
             k.arac.Mesgul = d.Suruluyor;

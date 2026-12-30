@@ -215,7 +215,8 @@ namespace Kaos.Gorunum.EditorTools
         static int Yuzeyler()
         {
             var s = Shader.Find("Kaos/Yuzey"); var n = 0;
-            var boya = new Dictionary<string, Color> { ["Pist"] = R(158, 74, 60), ["KortMavi"] = R(66, 104, 142), ["KortYesil"] = R(74, 140, 122), ["KortToprak"] = R(178, 104, 70), ["KortKirmizi"] = R(160, 84, 72), ["SentetikCim"] = R(56, 104, 58), ["SahaCim"] = R(150, 160, 128), ["Kum"] = R(214, 208, 196), ["Kiremit_Cati"] = R(226, 206, 196) };   // güneşte solmuş saha ve boya if (!s) { Debug.LogError("Kaos/Yuzey derlenmedi."); return 0; }
+            if (!s) { Debug.LogError("Kaos/Yuzey derlenmedi."); return 0; }
+            var boya = new Dictionary<string, Color> { ["Pist"] = R(158, 74, 60), ["KortMavi"] = R(66, 104, 142), ["KortYesil"] = R(74, 140, 122), ["KortToprak"] = R(178, 104, 70), ["KortKirmizi"] = R(160, 84, 72), ["SentetikCim"] = R(56, 104, 58), ["SahaCim"] = R(150, 160, 128), ["Kum"] = R(214, 208, 196), ["Kiremit_Cati"] = R(226, 206, 196) };   // güneşte solmuş saha ve boya
             foreach (var g in AssetDatabase.FindAssets("t:Material", new[] { "Assets/KAOS/Features/Kampus/Materials", "Assets/KAOS/Features/SalamisYolu/Materials" }))
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g));

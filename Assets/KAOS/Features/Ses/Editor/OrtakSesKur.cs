@@ -86,6 +86,8 @@ namespace Kaos.Ses.EditorTools
         static AudioMixer Mikser()
         {
             const string yol = R + "KaosMikser.mixer";
+            // elle yapılan ayar kaybolmasın: yeniden kurmak için önce mikser dosyasını sil
+            if (AssetDatabase.LoadAssetAtPath<AudioMixer>(yol) is { } eldeki) return eldeki;
             var A = typeof(UnityEditor.Editor).Assembly; Type T(string a) => A.GetType("UnityEditor.Audio." + a);
             const BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
             Type tm = T("AudioMixerController"), tg = T("AudioMixerGroupController"), te = T("AudioMixerEffectController");

@@ -20,6 +20,13 @@ Shader "Kaos/KampusDuvar"
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST, _Siva_ST; half _Ayrinti, _Ortam, _Bayrak;
         CBUFFER_END
+        // Bayrağın dalgası: renk, gölge ve derinlik geçişleri aynı köşeyi kullanır
+        float3 Dalga(float3 p)
+        {
+            if (_Bayrak > .5h && p.y > 6.7 && p.z > .09) { float t = saturate(p.z / 2.4), z = _Time.y + dot(UNITY_MATRIX_M._m03_m23, float2(.37, .21)); p.x += (sin(t * 7 - z * 5.2) * .17 + sin(t * 13 - z * 8.1 + p.y * 1.7) * .05) * pow(t, .7); p.y -= t * t * .12 * (1 + sin(z * 1.7)); }
+            return p;
+        }
+        #define KAOS_KOSE(p) Dalga(p)
         ENDHLSL
         Pass
         {
@@ -40,7 +47,7 @@ Shader "Kaos/KampusDuvar"
             Y v(G i)
             {
                 UNITY_SETUP_INSTANCE_ID(i);
-                if (_Bayrak > .5h && i.p.y > 6.7 && i.p.z > .09) { float t = saturate(i.p.z / 2.4), z = _Time.y + dot(UNITY_MATRIX_M._m03_m23, float2(.37, .21)); i.p.x += (sin(t * 7 - z * 5.2) * .17 + sin(t * 13 - z * 8.1 + i.p.y * 1.7) * .05) * pow(t, .7); i.p.y -= t * t * .12 * (1 + sin(z * 1.7)); }
+                i.p.xyz = Dalga(i.p.xyz);
                 Y o; o.ws = TransformObjectToWorld(i.p.xyz); o.cs = TransformWorldToHClip(o.ws); o.uv = i.uv; o.n = TransformObjectToWorldNormal(i.n); o.fog = ComputeFogFactor(o.cs.z); return o; }
             half4 G4(float2 u) { return SAMPLE_TEXTURE2D(_KaosGurultu, sampler_KaosGurultu, u); }
             half4 f(Y i) : SV_Target

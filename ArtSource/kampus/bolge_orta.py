@@ -603,6 +603,13 @@ def sm_cati(plan, z, ust, atla=(), renk="DuzCati", kal=.2, duvar="Beyaz"):
     K._cap_c(P, z)
 
 
+def sm_altyuz(plan, z, kirisler):
+    """Çarpışma ağına tavanın aşağı bakan yüzü ve kirişler. MeshCollider tek yönlüdür: bunlar yoksa kamera da mermi de altından yukarı geçer."""
+    P = K._ccw([K._g(p) for p in plan])
+    for t in K.tessellate_polygon([[K.Vector((*p, 0)) for p in P]]): q = [P[i] for i in t]; q = q[::-1] if K._alan(q) > 0 else q; K._S["C"].yuz([(*p, K._z(z)) for p in q], "c", None)
+    for c, b in kirisler: carpisma_kutu(c, b)
+
+
 def sm_yazi(metin, x, y, z, boy, renk, yon, aralik=1.0, kalin=0.0, on=.02, sol=False, cozum=1, en=None):
     """Kabartma harf. kalin: harfi şişirir (kalın yazı), on: duvardan uzaklık, en: verilirse yazı bu genişliğe sığdırılır."""
     import glob
@@ -750,6 +757,7 @@ def healthcenter():
         # doğu çıkması: altı boş, üstünde DAÜ-PDRAM
         sm_duvar((11, 7.95), (13.2, 7.95), 3.2, U); sm_duvar((13.2, 7.95), (13.2, 17.85), 3.2, U, [(4.95, 4.3, 2.6, 1.3, "H5", True)]); sm_duvar((13.2, 17.85), (11, 17.85), 3.2, U, [(.95, 4.25, 1.25, 1.4, "I2", True)])
         for M in (K._S["L0"], K._S["L1"]): K._kapak(M, G, K._ccw([K._g(p) for p in [(13.2, 7.95), (13.2, 17.85), (11, 17.85), (11, 17.6), (7.7, 14.1), (7.7, 11.85), (11, 8.4), (11, 7.95)]]), K._z(3.2), (), True)
+        sm_altyuz([(13.2, 7.95), (13.2, 17.85), (11, 17.85), (11, 17.6), (7.7, 14.1), (7.7, 11.85), (11, 8.4), (11, 7.95)], 3.2, [((12.1, y, 3.05), (2.18, .34, .34)) for y in (8.12, 17.68)] + [((9.05, y, 3.05), (2.8, .26, .34)) for y in (11.85, 14.08)])
         for y in (8.12, 17.68): kutu((12.1, y, 3.05), (2.18, .34, .34), W); yuz([(11, y - .17, 2.88), (13.2, y - .17, 2.88), (13.2, y - .17, 3.2), (11, y - .17, 3.2)], W, uzak=False)
         for y in (11.85, 14.08):
             kutu((10.5, y, 1.5), (.3, .3, 3.1), W, kati=True); kutu((9.05, y, 3.05), (2.8, .26, .34), W, uzak=False)
@@ -765,6 +773,7 @@ def healthcenter():
         for a, b in list(zip(R, R[1:] + R[:1]))[:3] + list(zip(R, R[1:] + R[:1]))[4:]: sm_duvar(a, b, SM_SACAK, U)
         sm_cati(R, SM_CATI, U, (3,)); sm_duvar((-11, 18.6), (-11, 7.2), SM_CATI, U, kati=False)
         for M in (K._S["L0"], K._S["L1"]): K._kapak(M, G, K._ccw([K._g(p) for p in R[:4] + ic + R[4:]]), K._z(6.6), (), True)
+        sm_altyuz(R[:4] + ic + R[4:], 6.6, [((-18.4, SM_Y, 6.51), (.4, 10.3, .22))] + [((-14.35, y, 6.51), (6.7, .4, .22)) for y in (7.4, 18.4)] + [((-13.2, y, 6.42), (10.3, .28, .36)) for y in (SM_Y - 1.15, SM_Y + 1.15)])
         sm_duvar((-11, 17.6), (-7.8, 14.1), A, 6.6); sm_duvar((-7.8, 14.1), (-7.8, 11.85), A, 6.6, [(1.125, A, 2.06, 3.0, "KAPI", False)], gir=.12); sm_duvar((-7.8, 11.85), (-11, 8.4), A, 6.6, [(2.4, 4.3, 1.65, 1.3, "U3", False)])
         kutu((-18.4, SM_Y, 6.52), (.4, 10.3, .24), W, uzak=False); [kutu((-14.35, y, 6.52), (6.7, .4, .24), W, uzak=False) for y in (7.4, 18.4)]
         for y in (SM_Y - 1.15, SM_Y + 1.15): kutu((-18.34, y, (A + SM_SACAK) / 2), (.37, .37, SM_SACAK - A), W, kati=True); kutu((-10.5, y, 4.8), (.32, .32, 3.0), W, kati=True); kutu((-13.2, y, 6.42), (10.3, .28, .36), W, uzak=False)

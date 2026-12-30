@@ -272,6 +272,7 @@ namespace Kaos.Araclar
                     continue;
                 }
                 if (a.Can.Current < a.Can.Max * 0.6f) efekt.Izle(a);
+                if (a.Yaniyor) continue;   // patlamadan toplanmaz
                 var yerinde = !a.Calindi && (a.transform.position - p.yer).sqrMagnitude < 0.25f;
                 if (yerinde) { if (u > uzaklik * uzaklik) Kaldir(a); continue; }
                 serbest++;
@@ -289,6 +290,8 @@ namespace Kaos.Araclar
             havuz[a.Tip].Push(a);
             degisti = true;
         }
+
+        public void EnkazSay(Arac a) => yananlar[a] = Time.time;
 
         /// <param name="haric">Patlamadan ayrıca hasar almayacak olan, yoksa null.</param>
         public void Patlat(Arac a, Health haric)

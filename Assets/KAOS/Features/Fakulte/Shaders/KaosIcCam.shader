@@ -24,7 +24,7 @@ Shader "Kaos/IcCam"
             half Zar(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
             half3 Sahte(float3 ws, half3 n, half3 V)
             {   // camın 1,6 m arkasındaki düzlemde raf ve ürünler, 2,6 m yukarıda lambalar
-                float3 T = normalize(cross(float3(0, 1, 0), (float3)n)); float yan = dot(ws, T) - dot(V, T) / max(abs(dot(V, n)), .25) * 1.6, h = ws.y - KaosArazi(ws.xz) - V.y / max(abs(dot(V, n)), .25) * 1.6;
+                float3 T = normalize(cross(float3(0, 1, 0), (float3)n) + float3(1e-4, 0, 0)); float yan = dot(ws, T) - dot(V, T) / max(abs(dot(V, n)), .25) * 1.6, h = ws.y - KaosArazi(ws.xz) - V.y / max(abs(dot(V, n)), .25) * 1.6;
                 float2 k = floor(float2(yan * 1.9, h * 2.4)); half z = Zar(k); half3 urun = lerp(half3(.55h, .42h, .30h), half3(.75h, .70h, .62h), z); urun = z > .82h ? half3(.62h, .18h, .12h) : z < .12h ? half3(.14h, .28h, .42h) : urun;
                 half raf = step(.86h, frac(h * 2.4)), dolu = step(.25, h) * step(h, 2.1); half3 r = lerp(half3(.70h, .62h, .50h), lerp(urun, half3(.22h, .17h, .13h), raf), dolu * .8h) * lerp(.35h, 1, smoothstep(0, 2.2, h));
                 half lamba = smoothstep(.16, .06, abs(frac(yan * .42) - .5) ) * smoothstep(.12, .05, abs(h - 2.75)); return r + lamba * 3;

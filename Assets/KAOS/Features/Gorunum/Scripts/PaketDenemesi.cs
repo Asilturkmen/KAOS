@@ -65,7 +65,8 @@ namespace Kaos.Gorunum
             Application.targetFrameRate = -1;
             foreach (var kalite in new[] { "PC", "Mobile" })
             {
-                QualitySettings.SetQualityLevel(System.Array.IndexOf(QualitySettings.names, kalite), true);
+                KaosSettings.DenemeHafif = kalite == "Mobile";
+                KaosSettings.ApplyGraphics();
                 foreach (var (ad, x, z, yon, saat) in new[] { ("cadde", 784f, -160f, 335f, 16.5f), ("meydan", 556f, -160f, 240f, 18.4f), ("gece", 784f, -160f, 335f, 21.5f), ("muhendislik", 230f, 160f, 20f, 11f) })
                 {
                     GeceGunduz.Zaman.Ayarla(saat);
@@ -106,7 +107,8 @@ namespace Kaos.Gorunum
         {
             var p = KaosPlayer.Local;
             p.SetMenu(false);
-            QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, "Mobile"), true);
+            KaosSettings.DenemeHafif = true;
+            KaosSettings.ApplyGraphics();
             Application.targetFrameRate = 60;
             var kurucu = rol == "kur";
             var park = new Vector3(262f, KampusKotu.Yukseklik(262f, 150f) + 0.3f, 150f);
@@ -141,6 +143,14 @@ namespace Kaos.Gorunum
             // iki tarafın da aynı araçları seçmesi için park sırasına göre
             var araclar = AracDunya.Instance.Gercekler.Where(a => !a.Yandi).OrderBy(a => (a.transform.position - park).sqrMagnitude).ThenBy(a => a.ParkYeri).Take(2).ToArray();
             var no = araclar.Select(a => a.ParkYeri).ToArray();
+            // aynı araçlara baksınlar diye kurucu numaraları yazar, giren okur
+            if (kurucu) File.WriteAllText(odaDosyasi + ".arac", string.Join(",", no));
+            else
+            {
+                for (var b = Time.realtimeSinceStartup + 6f; !File.Exists(odaDosyasi + ".arac") && Time.realtimeSinceStartup < b;) yield return null;
+                yield return new WaitForSeconds(0.2f);
+                if (File.Exists(odaDosyasi + ".arac")) no = File.ReadAllText(odaDosyasi + ".arac").Split(',').Select(int.Parse).ToArray();
+            }
             Yaz("araçlar " + string.Join(", ", no));
             p.Teleport(park + new Vector3(kurucu ? -14f : -17f, 0f, -14f), Quaternion.Euler(0f, 45f, 0f));
             var bas = Time.time;
