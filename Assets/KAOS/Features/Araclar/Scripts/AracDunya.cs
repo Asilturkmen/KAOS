@@ -95,6 +95,7 @@ namespace Kaos.Araclar
                 var x = F(2);
                 var z = F(3);
                 var yer = new Vector3(x, KampusKotu.Yukseklik(x, z), z);
+                if (a.Length > 5) yer.y += F(5);   // yükseltilmiş yerde park (sağlık merkezinin revağı)
                 var p = new Park
                 {
                     tip = Array.FindIndex(tipler, t => t.ad == a[0]), renk = int.Parse(a[1]),

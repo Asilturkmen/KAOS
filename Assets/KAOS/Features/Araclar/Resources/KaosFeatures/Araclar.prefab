@@ -660,6 +660,14 @@ MonoBehaviour:
     ortaBoya: 0
     uzakBoya: 0
     boyut: {x: 1.8, y: 1.39, z: 4.52}
+  - ad: Ambulans
+    prefab: {fileID: 4591311295744974186, guid: da68454a72eace84e9401efa61ebb4c7, type: 3}
+    orta: {fileID: -3819173467076501346, guid: 3fa5247985541394aaa9162654d32b52, type: 3}
+    uzak: {fileID: -4828738178955341548, guid: 3fa5247985541394aaa9162654d32b52, type: 3}
+    ek: {fileID: -4418111321880526095, guid: 3fa5247985541394aaa9162654d32b52, type: 3}
+    ortaBoya: 1
+    uzakBoya: 0
+    boyut: {x: 1.92, y: 2.38, z: 5.58}
   boyalar:
   - {fileID: 2100000, guid: cde6b8f0cca1a924d9ef5da6e83f1363, type: 2}
   - {fileID: 2100000, guid: 15bf382a9cd1aaf428a707523bf8448e, type: 2}

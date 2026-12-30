@@ -18,6 +18,7 @@ namespace Kaos.Online
         public float Can;
         public bool Suruluyor;
         public bool Korna;
+        public bool Yandi;
 
         public void Yaz(FastBufferWriter y)
         {
@@ -27,7 +28,7 @@ namespace Kaos.Online
             y.WriteValueSafe(Yon.eulerAngles);
             y.WriteValueSafe(Direksiyon);
             y.WriteValueSafe(Can);
-            y.WriteValueSafe((byte)((Suruluyor ? 1 : 0) | (Korna ? 2 : 0)));
+            y.WriteValueSafe((byte)((Suruluyor ? 1 : 0) | (Korna ? 2 : 0) | (Yandi ? 4 : 0)));
         }
 
         public static bool Oku(FastBufferReader o, out AracDurumu d)
@@ -42,6 +43,7 @@ namespace Kaos.Online
             o.ReadValueSafe(out byte b);
             d.Suruluyor = (b & 1) != 0;
             d.Korna = (b & 2) != 0;
+            d.Yandi = (b & 4) != 0;
             if (!OyuncuDurumu.Saglam(aci)) return false;
             d.Yon = Quaternion.Euler(aci);
             return OyuncuDurumu.Saglam(d.Yer) && OyuncuDurumu.Saglam(d.Hiz) && OyuncuDurumu.Saglam(d.Direksiyon) && OyuncuDurumu.Saglam(d.Can);
@@ -62,7 +64,8 @@ namespace Kaos.Online
             public bool benim;
             public ulong sahip;
             public AracDurumu son;
-            public float paket, sonraki, sonVurus = -99f;
+            public float paket, sonraki, sonVurus = -99f, giden = -99f, gidenCan;
+            public bool gidenYandi;
             public Vector3 uygulanan;
             public AudioSource motor, korna;
             public Action<float, GameObject> dinleyici;
@@ -183,7 +186,10 @@ namespace Kaos.Online
                 sistem.AracBittiGonder(k.no);
                 return;
             }
-            if (Time.unscaledTime < k.sonraki) return;
+            // canı değişen araç, dursa bile bir saniye beklemeden bildirilir
+            var degisti = a.Yandi != k.gidenYandi || !Mathf.Approximately(a.Can.Current, k.gidenCan);
+            if (Time.unscaledTime < (degisti ? Mathf.Min(k.sonraki, k.giden + HareketliAralik) : k.sonraki)) return;
+            (k.giden, k.gidenCan, k.gidenYandi) = (Time.unscaledTime, a.Can.Current, a.Yandi);
             var hiz = a.Fizik.Govde.linearVelocity;
             var suruluyor = a == Arac.Surulen;
             k.sonraki = Time.unscaledTime + (suruluyor || hiz.sqrMagnitude > 0.01f ? HareketliAralik : DuranAralik);
@@ -197,6 +203,7 @@ namespace Kaos.Online
                 Can = a.Can.Current,
                 Suruluyor = suruluyor,
                 Korna = a.KornaCaliyor,
+                Yandi = a.Yandi,
             });
         }
 
@@ -250,6 +257,7 @@ namespace Kaos.Online
             k.paket = Time.unscaledTime;
             k.arac.Mesgul = d.Suruluyor;
             CaniEsitle(k, d.Can);
+            k.arac.SahibineUy(d.Yandi, d.Can > 0f && Time.time - k.sonVurus > 0.5f);
         }
 
         void Kopyala(Kayit k, AracDurumu d)
@@ -319,10 +327,10 @@ namespace Kaos.Online
         {
             var can = k.arac.Can;
             if (Time.time - k.sonVurus < 0.5f || Mathf.Approximately(yeni, can.Current)) return;
-            bastir = true;
+            bastir = k.arac.UzaktanHasar = true;
             if (yeni > can.Current) can.ResetHealth();
             can.TakeDamage(can.Current - yeni);
-            bastir = false;
+            bastir = k.arac.UzaktanHasar = false;
         }
 
         void Vuruldu(Kayit k, float miktar, GameObject kaynak)

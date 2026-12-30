@@ -49,6 +49,8 @@ namespace Kaos.Araclar.Editor
             d["Guvenlik"] = Kopya("Suv", "DAÜ Güvenlik", "Suv_Guvenlik");
             // kampüste piyasa yapan BMW (Features/Bmw); sona eklenir ki ötekilerin sırası değişmesin
             d["Bmw"] = new() { motorC = 1.08f, tutunmaC = 1.04f, model = "Bmw", gorunenAd = "BMW", motor = "MotorSpor", kutle = 1550, guc = 300, ivme = 8.2f, azamiHiz = 72, arkaPay = 1f, vites = 7, yay = 0.07f, agirlik = 0.42f, surucuBoyu = 0.82f, tutunma = 1.25f, fren = 12, denge = 0.8f, kameraY = 1.3f, perde = new(.45f, 2.4f), minder = new(0.36f, 0.45f, -0.1f), kutular = new[] { Kutu(1.8f, 0.24f, 0.95f, -2.3f, 2.22f), Kutu(1.26f, 0.95f, 1.39f, -1.35f, 0.62f) } };
+            d["Ambulans"] = new() { motorC = .92f, tutunmaC = .94f, model = "Ambulans", gorunenAd = "DAÜ Ambulansı", ek = "Ambulans_Tepe", kutle = 2600, guc = 110, ivme = 4.2f, azamiHiz = 42, arkaPay = 1f, yay = 0.12f, agirlik = 0.72f, tutunma = 0.98f,
+                surucuBoyu = 1f, denge = 0.8f, can = 420, kameraU = 8f, kameraY = 2.5f, perde = new(0.48f, 2.3f), minder = new(0.42f, 0.99f, 0.56f), kutular = new[] { Kutu(1.92f, 0.42f, 1.30f, -2.80f, 2.78f), Kutu(1.72f, 1.30f, 2.38f, -2.68f, 0.95f) } };
             return d;
         }
 
@@ -180,7 +182,7 @@ namespace Kaos.Araclar.Editor
             c.SetFloat("_Smoothness", .95f);
             Saydam(c);
             d["Cam"] = c;
-            foreach (var (ad, renk, guc) in new[] { ("FarIsik", new Color(1f, .95f, .82f), 5f), ("StopIsik", new Color(1f, .05f, .03f), 4f) })
+            foreach (var (ad, renk, guc) in new[] { ("FarIsik", new Color(1f, .95f, .82f), 5f), ("StopIsik", new Color(1f, .05f, .03f), 4f), ("MaviIsik", new Color(.12f, .32f, 1f), 6f) })
             {
                 var m = Yap(ad);
                 m.SetColor("_BaseColor", renk);
@@ -308,6 +310,11 @@ namespace Kaos.Araclar.Editor
             var uzak = Parca(o.model + "_L2", Bos("Uzak", Vector3.zero), false);
             Renderer ek = o.ek != null ? Parca(o.ek, Bos("Ek", Vector3.zero), false) : null;
             if (ek != null) ezilen.Add((ek, ParcaTuru.Sabit));
+            if (model.ContainsKey(o.model + "_Isik1"))
+            {
+                var cakar = new[] { "Isik1", "Isik2" }.Select(n => { var t = Bos(n, Vector3.zero); Parca(o.model + "_" + n, t, false); t.gameObject.SetActive(false); return t.gameObject; }).ToArray();
+                Ata(kok.AddComponent<TepeLambasi>(), ("isiklar", cakar));
+            }
             var far = Bos("FarIsigi", Vector3.zero);
             ezilen.Add((Parca(o.model + "_Far", far, false), ParcaTuru.Sabit));
             var isik = Bos("Isik", (nokta["FarSol"] + nokta["FarSag"]) / 2f + Vector3.forward * 0.1f, far).gameObject.AddComponent<Light>();

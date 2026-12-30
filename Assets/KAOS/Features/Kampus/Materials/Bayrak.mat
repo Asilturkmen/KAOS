@@ -34,6 +34,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Ayrinti: 0.3
+    - _Bayrak: 1
     - _Ortam: 1.5
     m_Colors: []
   m_BuildTextureStacks: []

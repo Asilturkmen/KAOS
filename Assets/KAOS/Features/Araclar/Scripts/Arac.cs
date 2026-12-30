@@ -363,13 +363,27 @@ namespace Kaos.Araclar
         void Tutus()
         {
             if (Yandi || Yaniyor) return;
-            if (sonHasar > Can.Max * 0.4f) { Patla(); return; }
+            if (!UzaktanHasar && sonHasar > Can.Max * 0.4f) { Patla(); return; }
             Yaniyor = true;
             patlamaAni = Time.time + YanmaSuresi;
             Fizik.MotorSagligi = 0.2f;
             AracDunya.Instance.Efekt.Izle(this);
             CancelInvoke(nameof(Patla));
             Invoke(nameof(Patla), YanmaSuresi);
+        }
+
+        /// <summary>Online: hasar ağdan toplu geliyor. Büyüklüğüne bakıp patlatma, patladığını sahibi bildirir.</summary>
+        public bool UzaktanHasar { get; set; }
+
+        /// <summary>Online kopya: sahibinde patladıysa hemen patlar, sahibinde canı varsa yanlış başlayan yangın söner.</summary>
+        public void SahibineUy(bool sahibindeYandi, bool sahibindeSaglam)
+        {
+            if (Yandi) return;
+            if (sahibindeYandi) { Patla(); return; }
+            if (!Yaniyor || !sahibindeSaglam) return;
+            CancelInvoke(nameof(Patla));
+            Yaniyor = false;
+            Fizik.MotorSagligi = 1f;
         }
 
         void Patla()

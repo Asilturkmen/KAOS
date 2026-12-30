@@ -27,12 +27,17 @@ Material:
         m_Texture: {fileID: 2800000, guid: 1a46b668f9c91a74aad9e37a10085af0, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _NR:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Cesit: 0.6
     - _Cull: 0
     - _Cutoff: 0.4
     - _Isik: 0.6
+    - _Kabartma: 0
     - _Ruzgar: 1
     - _Yan: 1
     m_Colors:

@@ -413,6 +413,139 @@ def yurtk3():
 
 
 # ================================================================ Karakol yolu ek yapıları
+# Yalnız yakın cepheler. Kütleler, çarpışma ve tabelalar eski akslarında kalır.
+def _kaplama(x, y, z, d, w, h, renk, **aci):
+    kutu((x, y, z), (d, w, h), renk, uzak=False, **aci)
+
+
+def _pano(x, y, z, w, h, renk):
+    # Düz zemine basılan boyalı levha, +x tarafına bakar.
+    a, b = y - w / 2, y + w / 2
+    lo, hi = z - h / 2, z + h / 2
+    yuzey([(x, a, lo), (x, b, lo), (x, b, hi), (x, a, hi)], renk, uzak=False)
+
+
+def _menfez(x, y, z, w, h):
+    _kaplama(x + .052, y, z, .13, w, h, "Antrasit")
+    for i in range(5):
+        _kaplama(x + .16, y, z + h * (.2 * i - .4), .116, w + .05, h * .082, "Metal")
+
+
+def _kuafor():
+    # Üst kattaki Fransız pencerelerine iki sıra metal küpeşte ve duman camı.
+    for k in (3.3, 6.6):
+        for i in range(-2, 3):
+            y = i * 3.2
+            _kaplama(12.96, y, k + .34, .47, 2.17, .135, "BeyazKirli")
+            _kaplama(13.13, y, k + .79, .042, 1.94, .73, "MaviGri")
+            _kaplama(13.14, y, k + 1.28, .085, 2.07, .065, "Antrasit")
+            for s in (-1, 1):
+                _kaplama(13.14, y + s * .976, k + .83, .072, .065, .92, "Antrasit")
+                _kaplama(12.96, y + s * .976, k + 1.28, .36, .065, .06, "Antrasit")
+            _kaplama(12.96, y, k + 2.76, .38, 2.12, .135, "Kiremit")
+    # İki kanadın birleşimi, üst kat köşe panelleri ve giriş saçağının ışık bandı.
+    for s in (-1, 1):
+        _kaplama(12.89, s * 8.15, 6.62, .35, .52, 6.59, "Kiremit")
+        _kaplama(4.94, s * 8.5, 6.61, 15.74, .18, .19, "BeyazKirli")
+        for x in (-2.75, 12.55):
+            _kaplama(x, s * 8.54, 6.65, .44, .30, 6.47, "Kiremit")
+        for x in (.10, 3.30, 6.50, 9.70):
+            _kaplama(x + .10, s * 8.55, 9.35, 2.48, .46, .14, "BeyazKirli")
+    _kaplama(14.43, 0, 3.12, .115, 16.86, .14, "Kiremit")
+    _kaplama(13.94, 0, 3.018, .111, 16.7, .075, "SariAcik")
+    for x, w, z, renk in ((4.91, 15.78, 10.61, "GriKoyu"), (-7.90, 9.80, 7.45, "Kiremit")):
+        for s in (-1, 1):
+            _kaplama(x, s * 8.36, z, w + .29, .39, .21, renk)
+            _kaplama(x + s * (w / 2 - .07), 0, z, .39, 16.34, .21, renk)
+    # Arka hizmet kanadında klima hatları ve kademeli duvar payandaları.
+    with yerel(-12.8, 0, 180):
+        for y in (-7.75, -1.55, 4.65, 7.75):
+            _kaplama(.076, y, 3.48, .212, .25, 6.82, "BejTas")
+        for y in (-3.1, 3.1):
+            klima(.075, y, 3.77, 0)
+            _kaplama(.092, y + .81, 3.83, .092, .11, 5.83, "GriAcik")
+        _kaplama(.065, 0, 3.31, .19, 16.86, .18, "Kiremit")
+    _kaplama(-4.9, -8.88, 5.70, 2.02, 1.24, .129, "Antrasit")
+    for i in (-1, 1):
+        cubuk((-4.9 + i * .85, -8.52, 6.17), (-4.9 + i * .85, -9.4, 5.77), .034, "GriKoyu")
+
+
+def _santiye(plan, kat, h, gy, cek):
+    """Kaba yapı iki farklı aşamada. Çit, kolonlar ve döşemelerin çarpışması iskelet() içinde."""
+    buyuk = kat == 6
+    boya = "Hardal" if buyuk else "Turuncu"
+    ag = "MaviOkul" if buyuk else "Yesil"
+    # Alt katların bir bölümünde gazbeton ve delikli tuğla arasında boş pencere açıklıkları.
+    for taraf in (1, -1):
+        x = (5.5 if taraf == 1 else -4.8) if buyuk else taraf * 2.90
+        aks = [taraf * y for y in gy if not (buyuk and taraf == -1 and abs(y) > 7.4)]
+        aks.sort()
+        with yerel(x, 0, 0 if taraf == 1 else 180):
+            for i, (a, b) in enumerate(zip(aks, aks[1:])):
+                y, en = (a + b) / 2, b - a - .41
+                for k in range(1, 3 if buyuk else 2):
+                    if (i + k + taraf) % 4 == 1:
+                        continue
+                    z = h * k
+                    renk = "Kiremit" if buyuk else "BejTas"
+                    _kaplama(-.38, y, z + .52, .215, en, 1.04, renk)
+                    w = (en - min(1.62, en * .56)) / 2
+                    for s in (-1, 1):
+                        _kaplama(-.38, y + s * (en - w) / 2, z + 1.98, .215, w, 1.88, renk)
+                    _kaplama(-.37, y, z + 2.66, .255, en - 2 * w + .02, .52, "BetonKoyu")
+                    for j in range(1, 5):
+                        _pano(-.264, y, z + j * .202, en - .015, .018, "Bej")
+                    for j in range(4):
+                        _pano(-.263, y + (-.24 if j % 2 else .24), z + .104 + j * .202,
+                              .021, .18, "Bej")
+            # İnce kenar koruması ve son katta sökülmemiş kalıp tahtaları.
+            for k in range(kat - 2, kat + 1):
+                z = k * h
+                for y in aks:
+                    _kaplama(-.053, y, z + .576, .082, .086, 1.16, "GriKoyu")
+                for yuk in (.48, 1.02):
+                    _kaplama(.015, (aks[0] + aks[-1]) / 2, z + yuk, .07,
+                              aks[-1] - aks[0] + .24, .11, boya)
+                _kaplama(.04, (aks[0] + aks[-1]) / 2, z - .156, .10,
+                          aks[-1] - aks[0] + .48, .24, "PanelKahve")
+            if taraf < 0:
+                continue
+            # İki göz genişliğinde cephe iskelesi. Kısmi filede kat döşemeleri görünür.
+            a = aks[1 if buyuk else 2]
+            w = 2.42
+            for i in range(3):
+                _kaplama(.955, a + i * w, (kat * h + .96) / 2, .091, .094, kat * h + .96, "Metal")
+            for k in range(1, kat + 1):
+                z = k * h
+                _kaplama(.49, a + w, z - .12, 1.08, 2 * w + .27, .129, "AhsapAcik")
+                for j in range(2):
+                    y = a + j * w
+                    cubuk((1.033, y, z - h), (1.033, y + w, z - .12), .034, "GriAcik")
+                    cubuk((1.04, y + w, z - h), (1.04, y, z - .12), .034, "GriAcik")
+                if 1 < k < kat - 1:
+                    _kaplama(.888, a + w, z + 1.22, .035, 2 * w, 2.49, ag)
+                    _pano(.912, a + w, z + 2.22, 2 * w, .095, "BeyazKirli")
+    # Şantiye çevresi. Tahta perdenin arkasına eklenen kuşaklar açıklıkları değiştirmez.
+    o = genislet(plan, 1.6)
+    for a, b in zip(o, o[1:] + o[:1]):
+        L = math.dist(a, b)
+        if L < 1.2:
+            continue
+        with yerel(*ara_nokta(a, b, .5), yonu(a, b)):
+            for z in (.32, 2.34):
+                _kaplama(.058, 0, z, .077, L, .133, "KahveKoyu")
+            _pano(.049, 0, .71, L - .07, .32, "GriKoyu")
+            say = math.ceil(L / 1.1)
+            for j in range(say):
+                y = L * ((j + .5) / say - .5)
+                yuzey([(.052, y - .31, .55), (.052, y + .01, .55),
+                       (.052, y + .31, .87), (.052, y - .01, .87)], boya, uzak=False)
+    # Asansör çekirdeğinde açık kat kapıları ve lento izi.
+    for k in range(1, kat):
+        _pano(cek[0] + cek[2] / 2 + .012, cek[1], k * h + 1.10, 1.49, 2.20, "Antrasit")
+        _kaplama(cek[0] + cek[2] / 2, cek[1], k * h + 2.28, .24, 1.85, .16, "Beton")
+
+
 @bina("EK2")
 def ek2():
     with yerel(447.4, -469.3, 21.22):
@@ -422,6 +555,7 @@ def ek2():
         sacak(dik(-3, 8.4, 13.6, 10.2), 3.15, .2, "GriKoyu"); sacak(dik(12.8, -8.4, 14.4, 8.45), 3.15, .2, "GriKoyu"); lamel(12.98, -7.9, 12.98, -2.5, .3, 2.9, 14, .08, "Kiremit"); lamel(-2.4, 8.58, 2.6, 8.58, .3, 2.9, 14, .08, "Kiremit"); kutu((14.46, 0, 3.55), (.1, 7, .8), "Antrasit"); yazi("KUAFÖR", 14.52, 0, 3.55, .5, "Beyaz", yon=0)
         kol((-11.6, -9.2), (-5.6, -9.2), 1.0, 0, 3.3, "Metal", basamak=14)
         kutu((-4.9, -9.2, 3.2), (1.4, 1.5, .15), "Metal", kati=True); korkuluk([(-4.2, -9.95), (-5.6, -9.95)], 3.28, 1.0, "Metal"); pencere(-4.9, -8.4, 3.3, 1.0, 2.1, "kapi", 270); cubuk((-11.6, -9.7, .95), (-5.6, -9.7, 4.25), .03, "Metal")
+        _kuafor()
 
 
 def iskelet(plan, kat, h, gx, gy, cek, ust="Beton", tahta=True):
@@ -436,6 +570,7 @@ def iskelet(plan, kat, h, gx, gy, cek, ust="Beton", tahta=True):
         o = genislet(plan, 1.6)
         for a, b in zip(o, o[1:] + o[:1]):
             L = math.dist(a, b); n = max(1, round(L / 2.4)); q = yonu(a, b); kutu((*ara_nokta(a, b, .5), 1.2), (.08, L + .08, 2.4), "Ahsap", don=q, kati=True); [kutu((*ara_nokta(a, b, (i + 1) / n), 1.2), (.13, .1, 2.42), "Kahve", don=q, uzak=False) for i in range(n)]
+        _santiye(plan, kat, h, gy, cek)
     return o if tahta else plan
 
 
@@ -781,6 +916,82 @@ def cami():
 
 
 # ================================================================ FABRIKA
+def _atolye_cephe(Y):
+    # Fabrika salonu. Son üç alın açıkta, ilk ikisinin önünde dükkânlar var.
+    for i, (a, b) in enumerate(zip(Y, Y[1:])):
+        y = (a + b) / 2
+        t = 6.4 + .18 * (b - a)
+        _kaplama(-4.875, y, t + .015, 49.89, .38, .135, "GriMavi")
+        for yon, x in ((0, 19.85), (180, -29.60)):
+            with yerel(x, y, yon):
+                for s in (-1, 1):
+                    cubuk((.167, 0, t), (.167, s * (b - a) / 2, 6.40), .106, "MaviKoyu")
+                _kaplama(.073, 0, 6.29, .20, b - a, .245, "MaviKoyu")
+                if b - a > 12:
+                    _menfez(.0, 0, 7.21, 2.44, .80)
+        if a >= -9.1:
+            # Yüksek şerit pencereler, havalandırma kasetleri ve dışarı alınmış emiş kanalı.
+            li, hi = max(a, -5.55) + .7, b - .7
+            w = (hi - li) / (3 if hi - li > 12 else 2)
+            for j in range(round((hi - li) / w)):
+                merkez = li + w * (j + .5)
+                p = [(*K._g((19.925, merkez + s * (w - .54) / 2)), K._z(z))
+                     for s, z in ((-1, 3.79), (1, 3.79), (1, 5.10), (-1, 5.10))]
+                K._pencere(K._S["L0"], "serit", p)
+                _kaplama(20.01, merkez, 5.23, .45, w - .20, .18, "MaviKoyu")
+                _kaplama(19.97, merkez, 3.68, .28, w - .25, .16, "BetonKoyu")
+            _kaplama(19.904, (li + hi) * .5, .76, .14, hi - li + 1.3, 1.50, "GriMavi")
+            _menfez(19.88, hi - 1.45, 2.40, 2.18, 1.06)
+            _kaplama(20.13, li + .24, 2.41, .55, .81, 1.49, "GriAcik")
+            _pano(20.414, li + .24, 2.43, .664, 1.24, "GriKoyu")
+            _kaplama(20.15, (li + hi) * .5, 3.23, .14, hi - li, .14, "Metal")
+    for y in (-5.46, 5.90, 20.90, 27.49):
+        _kaplama(19.98, y, 3.16, .32, .38, 6.32, "BetonKoyu")
+        silindir(20.205, y, .14, 6.26, .088, "MaviKoyu", n=8, uzak=False)
+        for z in (.48, 3.15, 5.93):
+            _kaplama(20.20, y, z, .22, .21, .081, "Metal")
+    # İki uzun duvarda çelik akslar ve pencere altındaki yatay gölge.
+    for s, y in ((-1, -39.1), (1, 27.7)):
+        with yerel(-4.86, y, s * 90):
+            for z, h, c in ((.58, 1.13, "GriMavi"), (3.40, .12, "BetonKoyu"),
+                             (4.88, .16, "MaviKoyu"), (6.27, .24, "MaviKoyu")):
+                _kaplama(.092, 0, z, .31 if z > 4.7 else .20, 49.57, h, c)
+            for j in range(10):
+                u = (j - 4.5) * 5.2
+                _kaplama(.131, u, 3.24, .29, .36, 6.43, "BeyazKirli")
+                _kaplama(.291, u, 3.24, .075, .145, 6.43, "GriMavi")
+            for j in (-3, 0, 3):
+                _menfez(0, j * 5.2, 2.02, 2.74, .84)
+                _kaplama(.39, j * 5.2, 5.81, .63, .75, .13, "Antrasit")
+                _kaplama(.56, j * 5.2, 5.716, .31, .57, .07, "Krem")
+    # Batı yükleme kapısının mevcut panjuruna kepenk dişleri ve raylar.
+    with yerel(-29.6, 13.4, 180):
+        for z in range(15):
+            _pano(.139, 0, .31 + z * .263, 3.76, .055, "GriOrta")
+        for s in (-1, 1):
+            _kaplama(.17, 2.02 * s, 2.21, .32, .27, 4.41, "MaviKoyu")
+            for j in range(4):
+                _pano(.341, 2.02 * s, .27 + j * .37, .26, .16, "Hardal")
+            cubuk((.11, s * 1.97, 5.5), (1.8, s * 1.97, 4.59), .044, "GriKoyu")
+        _kaplama(1.02, 0, 4.48, 2.08, 5.18, .21, "GriMavi")
+        _kaplama(2.056, 0, 4.47, .095, 5.23, .24, "MaviKoyu")
+    # Girişte saçak alnı ile dükkan modüllerini ayıran dikmeler.
+    _kaplama(45.02, -18.75, 3.79, .15, 40.6, .22, "MaviKoyu")
+    _kaplama(43.53, -18.75, 6.37, .46, 40.62, .20, "BeyazKirli")
+    _kaplama(43.49, -18.75, 7.88, .33, 40.62, .19, "MaviKoyu")
+    for j in range(6):
+        y = -36 + 7 * j
+        _kaplama(43.75, y, 3.74, .90, 5.38, .065, "GriAcik")
+        for s in (-1, 1):
+            cubuk((43.48, y + 2.77 * s, 4.45), (44.93, y + 2.77 * s, 3.93), .041, "Antrasit")
+    for y in (-38.78, -33.45, -29.04, -24.63, -20.23, -15.82, -11.43, -6.10, 1.30):
+        _kaplama(43.51, y, 1.86, .27, .24, 3.72, "GriOrta")
+    # Dış merdivenin bulunduğu taraftaki servis hacmi.
+    for y in (-29.47, -19.40, -9.4, .60):
+        _kaplama(-40.87, y, 2.35, .19, .37, 4.68, "GriMavi")
+    _kaplama(-40.89, -16.05, 4.71, .28, 46.31, .22, "MaviKoyu")
+
+
 @bina("FABRIKA")
 def fabrika():
     with yerel(-379.1, 113.7, 16.33):
@@ -795,6 +1006,7 @@ def fabrika():
         sacak(dik(43.4, -39, 45.0, 1.5), 3.75, .16)
         kutu((31, -38.4, 8.05), (14, .1, .12), "Metal"); [kutu((25 + 4 * i, -38.4, 8.4), (.1, .1, 1.6), "Metal") for i in range(4)]; yazi("TUBE LTD.", 31, -38.5, 9.3, 1.7, "Mavi", yon=270, kalin=.15); yazi("TUBE LTD.", 31, -38.3, 9.3, 1.7, "Mavi", yon=90, kalin=.15)
         kol((26.0, -4.6), (32.4, -4.6), 1.3, 0, 3.6, basamak=16); kutu((33.7, -4.6, 3.5), (2.6, 1.8, .2), "Beton", kati=True); korkuluk([(35, -3.7), (32.4, -3.7)], 3.6, 1.0, "Mavi"); cubuk((26, -3.95, 1), (32.4, -3.95, 4.6), .035, "Mavi"); pencere(33.7, -5.8, 3.6, 1.1, 2.1, "kapi", 90)
+        _atolye_cephe(Y)
 
 
 # ================================================================ TECHNICALWORKS
@@ -810,6 +1022,79 @@ def teknik():
 
 
 # ================================================================ ahşap büfeler
+def _bufe_detay(a, b, ad, h, sundurma, pergola):
+    # Ortak tezgâhın parçaları ve her işletmeye özgü tente / doğrama rengi.
+    renk = {"EMU CAFE BREAK": "Turkuaz", "BÜFE": "Kiremit", "KAHVE": "Yesil",
+            "SULTAN": "Hardal", "KAMPÜS BÜFE": "Bordo"}[ad]
+    ahsap = "PanelKahve" if ad in ("KAHVE", "SULTAN") else "AhsapAcik"
+    m = -.12 * b
+    w = 1.25 * b
+    for s in (-1, 1):
+        for t in (-1, 1):
+            _kaplama(s * a, t * b, h / 2, .18, .21, h + .18, "KahveKoyu")
+        _kaplama(0, s * (b + .136), 1.03, a + .42, .26, .09, ahsap)
+        _kaplama(0, s * (b + .18), 2.18, a + .45, .44, .13, renk)
+        for t in (-1, 1):
+            _kaplama(t * (a / 2 + .192), s * (b + .084), 1.60, .23, .11, 1.15, ahsap)
+        # Çatıdaki sacın kesitini örten alın tahtası.
+        with yerel(0, s * (b + .49), 90):
+            _kaplama(0, .25, h + .18, .089, 2 * a + .31, .15, "KahveKoyu",
+                      egim=-math.degrees(math.atan2(.2, 2 * a + .3)))
+        if sundurma:
+            cubuk((a - .10, s * (b + .48), h + .30), (a + 1.7, s * (b + .48), h - .145),
+                  .066, "KahveKoyu")
+            cubuk((a + 1.55, s * (b + .30), h - .88), (a + .66, s * (b + .30), h + .073),
+                  .048, ahsap)
+    _kaplama(-a - .38, 0, h + .075, .105, 2 * b + 1.05, .17, "KahveKoyu")
+    if sundurma:
+        _kaplama(a + 1.70, 0, h - .188, .09, 2 * b + 1, .185, renk)
+        for i in range(-6, 7):
+            _pano(a + 1.751, (b + .45) * i / 6.5, h - .188, (b + .45) / 13, .18, "Krem")
+    if pergola:
+        # Aralıklı bez örtüler, aralarından tezgâha ışık girer.
+        for i in (0, 2, 4, 6, 8):
+            y = -b + i * 2 * b / 9
+            _kaplama(a + pergola * .5, y + b / 9, 2.991, pergola + .23, 2 * b / 9, .05, "Krem")
+            _kaplama(a + pergola + .13, y + b / 9, 2.87, .07, 2 * b / 9, .28, "Krem")
+    # Servis penceresi: katlanır kepenk, raf, fiyat levhası, bardaklar.
+    _kaplama(a + .057, m, .54, .14, w + .19, .74, "KahveKoyu")
+    for i in range(5):
+        _pano(a + .139, m, .27 + .132 * i, w + .123, .109, ahsap)
+    _kaplama(a + .433, m, .948, .056, w + .27, .108, renk)
+    _kaplama(a + .17, m, 2.22, .39, w + .26, .19, ahsap)
+    _kaplama(a + .285, m, 2.11, .117, w - .18, .046, "SariAcik")
+    for y in (m - .293 * w, m + .272 * w):
+        _kaplama(a + .14, y, 1.565, .123, .08, 1.13, "KahveKoyu")
+    y = m - .392 * w
+    _kaplama(a + .155, y, 1.59, .06, .178 * w, .835, ahsap)
+    _pano(a + .191, y, 1.59, .159 * w, .759, "YesilKoyu")
+    for i in range(5):
+        _pano(a + .198, y - .018 * w, 1.82 - i * .115, (.079 + .018 * (i % 2)) * w, .02, "BeyazKirli")
+        _pano(a + .198, y + .054 * w, 1.82 - i * .115, .024 * w, .02, "SariAcik")
+    for i in range(3):
+        y = m + .142 * w + i * .136
+        silindir(a + .309, y, 1.002, 1.17, .046, "Krem", n=7, r2=.059, uzak=False)
+        silindir(a + .309, y, 1.17, 1.192, .062, renk, n=7, uzak=False)
+    # Arkada sayaç kutusu, ızgara, elektrik hattı.
+    with yerel(-a, 0, 180):
+        _menfez(.08, -.52 * b, 1.86, min(1.42, b * .41), .72)
+        _kaplama(.172, .36 * b, 1.42, .217, .70, .84, "GriAcik")
+        _pano(.29, .36 * b, 1.538, .45, .205, "Antrasit")
+        _kaplama(.126, .36 * b, (h + 1.82) / 2, .076, .062, h - 1.80, "Metal")
+        _kaplama(.135, b - .29, h * .5, .134, .132, h, "GriOrta")
+    # Şişe dolaplarının rafları ve kutuları camın hemen önündeki palet yüzeyleri.
+    for s in (-1, 1):
+        y = s * (b * .55 if pergola else b + .42)
+        x = a + (.743 if pergola else -.157)
+        _kaplama(x, y, 1.806, .047, .55, .124, "BeyazKirli")
+        for j in range(4):
+            z = .42 + j * .307
+            _pano(x, y, z, .487, .021, "GriAcik")
+            for i in range(4):
+                c = ("Kirmizi", "MaviAcik", "Yesil", "Turuncu")[(i + j) % 4]
+                _pano(x, y - .181 + .12 * i, z + .104, .084, .176, c)
+
+
 def bufe(cx, cy, don, a, b, ad, govde="Kahve", tabela=("Beyaz", "Bordo"), h=2.7, sundurma=True, yuksek=False, pergola=0):
     with yerel(cx, cy, don):  # +x ön yüz
         kutle(dik(-a, -b, a, b), 1, h, duvar=govde, cephe=None, cati="Trapez", parapet=.12, bant=None, esya=False)
@@ -824,6 +1109,7 @@ def bufe(cx, cy, don, a, b, ad, govde="Kahve", tabela=("Beyaz", "Bordo"), h=2.7,
             kolonlar([(a + pergola, y) for y in (-b, 0, b)], 0, 2.7, .18, "Kahve"); kutu((a + pergola, 0, 2.75), (.16, 2 * b + .6, .2), "Kahve"); [kutu((a + pergola / 2, -b + 2 * b * i / 9, 2.9), (pergola + .8, .1, .14), "Kahve", uzak=False) for i in range(10)]
             for x, y in ((a + 1.9, -b * .5), (a + 3.1, b * .35)): silindir(x, y, 0, .72, .16, "BejTas", n=8); silindir(x, y, .72, .82, .55, "BejTas", n=12); [silindir(x + 1.0 * math.cos(q), y + 1.0 * math.sin(q), 0, .45, .22, "BejTas", n=8) for q in (.6, 2.2, 3.8, 5.4)]
         else: [(silindir(a + 3.0, y, 0, 2.5, .035, "Metal", n=6, uzak=False), silindir(a + 3.0, y, .7, .76, .45, "Ahsap", n=10), silindir(a + 3.0, y, 1.15, 2.45, .24, "Bej", n=8, r2=.05), kutu((a + 3.0, y - .85, .44), (1.3, .34, .06), "Ahsap"), kutu((a + 3.0, y - .85, .2), (1.1, .1, .42), "KahveKoyu", uzak=False)) for y in (-b * .6, b * .8)]
+        _bufe_detay(a, b, ad, h, sundurma, pergola)
 
 
 @bina("WOODENKIOSK")

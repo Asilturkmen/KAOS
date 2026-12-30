@@ -32,4 +32,4 @@ gv = 0; at = 0
 for e in sorted((e for e in es["esya"] if e[0].startswith("araba")), key=lambda e: rnd.random()):
     t = rnd.choices([a for a, _ in AG], [w for _, w in AG])[0]; t, gv = ("Guvenlik", gv + 1) if gv < 4 and rnd.random() < .05 else (t, gv); y = 90 - e[4]
     if not (ekle(t, e[1] + 303, e[2] + 120, y) or ekle("Hatch", e[1] + 303, e[2] + 120, y)): at += 1
-import collections; open(sys.argv[2], "w").write("\n".join(L)); print(len(L), "araç, atılan", at, "duraktaki otobüs", ek, collections.Counter(l.split()[0] for l in L)); print(L[:3], [l for l in L if l.startswith("Otobus")][11:])
+import collections; L.append("Ambulans 0 306.12 269.49 324.0 3.30"); open(sys.argv[2], "w").write("\n".join(L)); print(len(L), "araç, atılan", at, "duraktaki otobüs", ek, collections.Counter(l.split()[0] for l in L)); print(L[:3], [l for l in L if l.startswith("Otobus")][11:])

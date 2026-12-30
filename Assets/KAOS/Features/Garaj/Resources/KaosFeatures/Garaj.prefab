@@ -97,3 +97,7 @@ MonoBehaviour:
     ad: "DA\xDC Otob\xFCs\xFC"
     resim: {fileID: 2800000, guid: 6d9015c5f0c48574e9b13b333c909da8, type: 3}
     boyut: {x: 2.52, y: 3.1, z: 11.96}
+  - tip: Ambulans
+    ad: "DA\xDC Ambulans\u0131"
+    resim: {fileID: 2800000, guid: 04f90c6ea9c045e439a8f6c6df73c419, type: 3}
+    boyut: {x: 1.92, y: 2.38, z: 5.58}

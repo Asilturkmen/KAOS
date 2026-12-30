@@ -15,7 +15,7 @@ namespace Kaos.Garaj
         // tür, boya numarası
         static readonly (string tip, int boya)[] Sira =
         {
-            ("F16", 0), ("E93", 0), ("F1", 0), ("Spor", 3), ("Sedan", 1), ("Hatch", 4), ("Suv", 2), ("Pikap", 5), ("Panelvan", 0), ("Taksi", 0), ("Guvenlik", 0), ("DaVinci", 0), ("Otobus", 0),
+            ("F16", 0), ("E93", 0), ("F1", 0), ("Spor", 3), ("Sedan", 1), ("Hatch", 4), ("Suv", 2), ("Pikap", 5), ("Panelvan", 0), ("Taksi", 0), ("Guvenlik", 0), ("DaVinci", 0), ("Otobus", 0), ("Ambulans", 0),
         };
 
         [MenuItem("KAOS/Garaj Kur")]
