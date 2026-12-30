@@ -1,10 +1,10 @@
-F-16 modeli, dokuları ve sesleri bu proje için ArtSource/f16 betikleriyle üretildi. Dışarıdan alınmış dosya yoktur.
+F-16 modeli ve dokuları ile Patlama ve Kilit sesleri bu proje için ArtSource/f16 betikleriyle üretildi. Öteki sesler CC0 gerçek kayıttır (aşağıda).
 
 --- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
 Freesound'un üyelik istemeyen yüksek kaliteli önizleme dosyalarından kesilip işlendi. Lisans her kaydın kendi sayfasından doğrulandı: Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/)
 
 Audio/ArtYakici.wav: "F16 takeoff 2.WAV", Sandermotions, https://freesound.org/people/Sandermotions/sounds/276291/, CC0 1.0
-Audio/Fuze.wav: "AGM-114 Hellfire Rocket Missile Launch.flac", qubodup, https://freesound.org/people/qubodup/sounds/162368/, CC0 1.0; "Missile", Jacco18, https://freesound.org/people/Jacco18/sounds/428360/, CC0 1.0; "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav", Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/554148/, CC0 1.0
+Audio/Fuze.wav: "Bottle_Rocket_3.wav", Duesenbert, https://freesound.org/people/Duesenbert/sounds/404434/, CC0 1.0; "F16 takeoff 2.WAV", Sandermotions, https://freesound.org/people/Sandermotions/sounds/276291/, CC0 1.0; "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav", Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/554148/, CC0 1.0
 Audio/Kukreme.wav: "F16 takeoff 3.WAV", Sandermotions, https://freesound.org/people/Sandermotions/sounds/276290/, CC0 1.0
 Audio/Rolanti.wav: "F16 fighter jet start up.aif", ikbenraar, https://freesound.org/people/ikbenraar/sounds/322178/, CC0 1.0
 Audio/Top.wav: "Gatling Gun Close.wav", mikewest, https://freesound.org/people/mikewest/sounds/239596/, CC0 1.0

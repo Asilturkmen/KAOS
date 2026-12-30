@@ -1,3 +1,14 @@
-Kasnak Takımı: tasarım, model, doku ve sesler bu proje için üretildi.
-Model ve dokular: ArtSource/kasnak/kasnak.py (Blender). Sesler: ArtSource/kasnak/sesler.py.
-Dışarıdan alınmış dosya yoktur.
+Kasnak Takımı: tasarım, model ve doku bu proje için üretildi. Sesler CC0 gerçek kayıttır (aşağıda).
+Model ve dokular: ArtSource/kasnak/kasnak.py (Blender).
+
+--- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
+Freesound'un üyelik istemeyen yüksek kaliteli önizleme dosyalarından kesilip işlendi. Lisans her kaydın kendi sayfasından doğrulandı: Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/)
+
+Audio/Birak.wav: "Karabiner_Click_and_screw.wav", Rudmer_Rotteveel, https://freesound.org/people/Rudmer_Rotteveel/sounds/457460/, CC0 1.0; "Angel Fly Fish Reel Medium Pull_1.wav", paulprit, https://freesound.org/people/paulprit/sounds/507074/, CC0 1.0; "Knife scrape and hit", draftcraft, https://freesound.org/people/draftcraft/sounds/434338/, CC0 1.0
+Audio/Firlat.wav: "Bow Release (Bow and Arrow) 3", Ali_6868, https://freesound.org/people/Ali_6868/sounds/384918/, CC0 1.0; "release_air_pffft.wav", reg7783, https://freesound.org/people/reg7783/sounds/131302/, CC0 1.0; "Crossbow Shot.wav", spookymodem, https://freesound.org/people/spookymodem/sounds/249810/, CC0 1.0; "Angel Fly Fish Reel Medium Pull_1.wav", paulprit, https://freesound.org/people/paulprit/sounds/507074/, CC0 1.0; "Knife scrape and hit", draftcraft, https://freesound.org/people/draftcraft/sounds/434338/, CC0 1.0
+Audio/Gaz.wav: "spray can", richwise, https://freesound.org/people/richwise/sounds/476839/, CC0 1.0; "release_air_pffft.wav", reg7783, https://freesound.org/people/reg7783/sounds/131302/, CC0 1.0
+Audio/Giy.wav: "harness straps.wav", alec_mackay, https://freesound.org/people/alec_mackay/sounds/463656/, CC0 1.0; "Belt Buckle.wav", semccab, https://freesound.org/people/semccab/sounds/154355/, CC0 1.0; "Karabiner_Click_and_screw.wav", Rudmer_Rotteveel, https://freesound.org/people/Rudmer_Rotteveel/sounds/457460/, CC0 1.0
+Audio/Makara.wav: "Angel Fly Fish Reel Medium Pull_1.wav", paulprit, https://freesound.org/people/paulprit/sounds/507074/, CC0 1.0; "Drill press - Trough steel", ldezem, https://freesound.org/people/ldezem/sounds/386178/, CC0 1.0; "Knife scrape and hit", draftcraft, https://freesound.org/people/draftcraft/sounds/434338/, CC0 1.0
+Audio/Ruzgar.wav: "mountain wind heavy strong gusts Swiss Alps.flac", kyles, https://freesound.org/people/kyles/sounds/454092/, CC0 1.0
+Audio/Saplan.wav: "Knife scrape and hit", draftcraft, https://freesound.org/people/draftcraft/sounds/434338/, CC0 1.0; "Rubber mallet, claw hammer, concrete floor.wav", This_Is_A_Hoax, https://freesound.org/people/This_Is_A_Hoax/sounds/354111/, CC0 1.0; "Foley_Rocks_Stones_Impacts_Mono.wav", Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/567701/, CC0 1.0; "Punches & Slaps", BennettFilmTeacher, https://freesound.org/people/BennettFilmTeacher/sounds/473805/, CC0 1.0
+--- gerçek ses kayıtları sonu ---

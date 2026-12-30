@@ -293,4 +293,4 @@ MonoBehaviour:
   geri: {fileID: 8300000, guid: 3e1d0ba8210ea1c4a858a0761a78cdea, type: 3}
   ac: {fileID: 8300000, guid: 70207f8fca5031c41a2dd736075c8da3, type: 3}
   bildirim: {fileID: 8300000, guid: f5b77c405fce4d24e86b5ae92b4c6020, type: 3}
-  menuMuzigi: {fileID: 0}
+  menuMuzigi: {fileID: 8300000, guid: c685f8231b38ef841a7c503d0de550a3, type: 3}

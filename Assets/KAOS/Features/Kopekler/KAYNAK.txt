@@ -1,0 +1,12 @@
+Ortak sesler (adım, ortam, tek vuruşlar, arayüz, isabet, müzik)
+
+--- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
+Freesound'un üyelik istemeyen yüksek kaliteli önizleme dosyalarından kesilip işlendi. Lisans her kaydın kendi sayfasından doğrulandı: Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/)
+
+Audio/Havla1.wav: "A dog barking (close recording)", felix.blume, https://freesound.org/people/felix.blume/sounds/199261/, CC0 1.0
+Audio/Havla2.wav: "A dog barking (close recording)", felix.blume, https://freesound.org/people/felix.blume/sounds/199261/, CC0 1.0
+Audio/Havla3.wav: "A dog barking (close recording)", felix.blume, https://freesound.org/people/felix.blume/sounds/199261/, CC0 1.0
+Audio/Hirla.wav: "Dog growl.wav", strongbot, https://freesound.org/people/strongbot/sounds/266897/, CC0 1.0
+Audio/Inle.wav: "Chihuahua Puppy Whine", AustinXYZ, https://freesound.org/people/AustinXYZ/sounds/350593/, CC0 1.0
+Audio/Isir.wav: "Dog growl.wav", strongbot, https://freesound.org/people/strongbot/sounds/266897/, CC0 1.0; "36-PerritoMordiendoBolsaPapel.wav", Caap, https://freesound.org/people/Caap/sounds/427190/, CC0 1.0; "Cracking Celery 01", aglinder, https://freesound.org/people/aglinder/sounds/264480/, CC0 1.0; "OWI Meat slap 2.wav", matthewHoldenSound, https://freesound.org/people/matthewHoldenSound/sounds/542507/, CC0 1.0
+--- gerçek ses kayıtları sonu ---

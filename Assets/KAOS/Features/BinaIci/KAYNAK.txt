@@ -1,4 +1,4 @@
-Bu klasördeki modeller, sesler ve yerleşimler koddan üretildi (ArtSource/icler). Dışarıdan alınmış model, doku, ses ya da fotoğraf yoktur.
+Bu klasördeki modeller ve yerleşimler koddan üretildi (ArtSource/icler). Dışarıdan alınmış model, doku ya da fotoğraf yoktur. Sesler CC0 gerçek kayıttır (aşağıda).
 
 Bakılarak bilgi alınan yerler (hiçbir görsel kopyalanmadı):
 - Prime Living: DAÜ yurtlar sayfası (dormitories.emu.edu.tr) ve Google Haritalar'daki herkese açık fotoğraflar.
@@ -6,4 +6,14 @@ Bakılarak bilgi alınan yerler (hiçbir görsel kopyalanmadı):
   hol, merdiven, kantin, derslik ve amfinin görünüşü aynı mimarideki eş binanın sayfasından (ee.emu.edu.tr/en/facilities).
 - Odaların binadaki yeri gerçek kat planı bulunamadığı için tahmindir.
 
-Kapı sesleri Features/Fakulte/Audio içindeki kodla üretilmiş seslerin kopyasıdır.
+Kapı sesleri Features/Fakulte/Audio içindekilerle aynıdır.
+
+--- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
+Freesound'un üyelik istemeyen yüksek kaliteli önizleme dosyalarından kesilip işlendi. Lisans her kaydın kendi sayfasından doğrulandı: Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/)
+
+Audio/AsansorKapi.wav: "20131106_Elevator Door Closing_ZoomH6XY.wav", Soundscape_Leuphana, https://freesound.org/people/Soundscape_Leuphana/sounds/205658/, CC0 1.0
+Audio/AsansorMotor.wav: "lift, 1960s 2, Poland, ride up.wav", be_a_hero_not_a_patriot, https://freesound.org/people/be_a_hero_not_a_patriot/sounds/334297/, CC0 1.0
+Audio/KapiAc.wav: "Door Handle Open.aif", RutgerMuller, https://freesound.org/people/RutgerMuller/sounds/104020/, CC0 1.0
+Audio/KapiKapat.wav: "small_door_open_close.wav", j1987, https://freesound.org/people/j1987/sounds/72676/, CC0 1.0
+Audio/Zil.wav: "doorbell.wav", fabiopx, https://freesound.org/people/fabiopx/sounds/640766/, CC0 1.0
+--- gerçek ses kayıtları sonu ---

@@ -1,0 +1,9 @@
+Ortak sesler (adım, ortam, tek vuruşlar, arayüz, isabet, müzik)
+
+--- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
+Freesound'un üyelik istemeyen yüksek kaliteli önizleme dosyalarından kesilip işlendi. Lisans her kaydın kendi sayfasından doğrulandı: Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/)
+
+Audio/KapiAc.wav: "Door Handle Open.aif", RutgerMuller, https://freesound.org/people/RutgerMuller/sounds/104020/, CC0 1.0
+Audio/KapiKapat.wav: "small_door_open_close.wav", j1987, https://freesound.org/people/j1987/sounds/72676/, CC0 1.0
+Audio/Klavye.wav: "Keyboard Typing", Trollarch2, https://freesound.org/people/Trollarch2/sounds/331656/, CC0 1.0
+--- gerçek ses kayıtları sonu ---

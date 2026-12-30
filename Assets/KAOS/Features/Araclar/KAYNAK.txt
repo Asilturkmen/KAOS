@@ -15,11 +15,22 @@ Carpma1: "metal_collision", RichieMcMullen, https://freesound.org/people/RichieM
 Carpma2: "snd_metal_smash", gristi, https://freesound.org/people/gristi/sounds/562198/
 Carpma3: "Car Crash (with Glass)", magnuswaker, https://freesound.org/people/magnuswaker/sounds/592388/
 
-Öteki sesler (korna, alarm, kapı, cam, lastik uğultusu, elektrikli motor, patlama) ArtSource/arac/sesler.py ile kodla üretildi.
+Patlama sesi ArtSource/arac/sesler.py ile kodla üretildi. Korna, alarm, siren, kapı, cam, lastik uğultusu, elektrikli motor ve yangın gerçek kayıttır (aşağıda).
 F1 arabasının motor sesi: Features/F1/KAYNAK.txt
 
 --- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
 Freesound'un üyelik istemeyen yüksek kaliteli önizleme dosyalarından kesilip işlendi. Lisans her kaydın kendi sayfasından doğrulandı: Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/)
 
+Audio/Alarm.wav: "Car Alarm in Parking Structure.wav", erkanozan, https://freesound.org/people/erkanozan/sounds/51747/, CC0 1.0
+Audio/Cam.wav: "BROKEN CAR WINDOW.wav", thecommondanger, https://freesound.org/people/thecommondanger/sounds/587928/, CC0 1.0; "breaking_small_window.wav", MikaF, https://freesound.org/people/MikaF/sounds/163364/, CC0 1.0; "window break glass shatter ext perspective trailer.wav", kyles, https://freesound.org/people/kyles/sounds/452666/, CC0 1.0
+Audio/Elektrik.wav: "train arrive slow 1", Yoyodaman234, https://freesound.org/people/Yoyodaman234/sounds/341203/, CC0 1.0; "Electric Train Motor Idle - Loop (New Generation Rollingstock).wav", JotrainG, https://freesound.org/people/JotrainG/sounds/647663/, CC0 1.0
+Audio/HavaliKapi.wav: "train door close 1a", Yoyodaman234, https://freesound.org/people/Yoyodaman234/sounds/341200/, CC0 1.0; "bus_door_opening.wav", 13FPanska_Sychra_Petr, https://freesound.org/people/13FPanska_Sychra_Petr/sounds/379372/, CC0 1.0; "bus_door_closing.wav", 13FPanska_Sychra_Petr, https://freesound.org/people/13FPanska_Sychra_Petr/sounds/379374/, CC0 1.0
+Audio/Kapi.wav: "Car Door Shut.wav", jpkweli, https://freesound.org/people/jpkweli/sounds/154751/, CC0 1.0; "car door close.wav", monotraum, https://freesound.org/people/monotraum/sounds/208695/, CC0 1.0
+Audio/KapiAc.wav: "opening_Car_door.wav", rnl, https://freesound.org/people/rnl/sounds/335102/, CC0 1.0
+Audio/Korna.wav: "truck pickup horn honk aggressive annoyed various1.wav", kyles, https://freesound.org/people/kyles/sounds/450821/, CC0 1.0
 Audio/KornaAmbulans.wav: "Sirens.wav", deleted_user_2104797, https://freesound.org/people/deleted_user_2104797/sounds/325280/, CC0 1.0
+Audio/KornaKucuk.wav: "car horn.wav", keweldog, https://freesound.org/people/keweldog/sounds/182474/, CC0 1.0
+Audio/KornaOtobus.wav: "truck horn blasts aggressive.flac", kyles, https://freesound.org/people/kyles/sounds/637920/, CC0 1.0
+Audio/Lastik.wav: "Car Interior Driving Down Road.aiff", jc144940, https://freesound.org/people/jc144940/sounds/179121/, CC0 1.0
+Audio/Yangin.wav: "Bonfire Flames", Electroviolence, https://freesound.org/people/Electroviolence/sounds/234548/, CC0 1.0; "fire-crackling.wav", jmehlferber, https://freesound.org/people/jmehlferber/sounds/370938/, CC0 1.0
 --- gerçek ses kayıtları sonu ---

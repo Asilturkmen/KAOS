@@ -1,8 +1,7 @@
-Rektörlük soygunu. Hazır model, ses ya da resim kullanılmadı, hepsi bu depodaki betiklerle üretildi:
+Rektörlük soygunu. Hazır model ya da resim kullanılmadı, hepsi bu depodaki betiklerle üretildi (sesler CC0 gerçek kayıttır, aşağıda):
 - Models/Rektorluk.fbx, Data/Rektorluk.json: ArtSource/soygun/rektorluk.py (ışık köşelere pişirilir)
 - Models/Esyalar.fbx: ArtSource/soygun/esyalar.py
 - Textures/Tablo1-3.png: ArtSource/soygun/resimler.py
-- Audio/*.wav: ArtSource/soygun/sesler.py
 - Models/RektorlukKabuk*.asset: kampüsün RECTORS modelinin kapıları oyulmuş kopyası, KAOS > Soygunu Kur üretir. Kampüs modeli değişirse menüyü tekrar çalıştır.
 
 --- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
