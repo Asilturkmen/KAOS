@@ -176,10 +176,84 @@ namespace Kaos.Gorunum
                 if (Time.frameCount % 200 == 0) ScreenCapture.CaptureScreenshot($"{klasor}/{rol}-{t:00}.png");
                 yield return null;
             }
+            yield return SilahDene(p, uzak.Values.FirstOrDefault(), kurucu, park);
             Yaz($"hata: {hatalar.Count}");
             foreach (var h in hatalar) Yaz(h);
             yield return new WaitForSeconds(kurucu ? 3f : 0.5f);
             Application.Quit();
+        }
+
+        /// <summary>Karşı karşıya: giren tüfekle kurucuyu vurup öldürür, kurucu karakter değiştirip katanayla saldırır. İki taraf da gördüğünü yazar.</summary>
+        IEnumerator SilahDene(KaosPlayer p, UzakOyuncu u, bool kurucu, Vector3 park)
+        {
+            if (!u) { Yaz("SİLAH DENEMESİ YOK: öteki çıktı"); yield break; }
+            // Açık kaldırım: aralarında duvar olmasın (caddeye doğru)
+            var kok = new Vector3(784f, 0f, -160f);
+            var yonu = new Vector3(-0.815f, 0f, -0.579f);
+            void Diz(float uzaklik)
+            {
+                var y = kok + (kurucu ? Vector3.zero : yonu * uzaklik);
+                y.y = KampusKotu.Yukseklik(y.x, y.z) + 0.2f;
+                p.Teleport(y, Quaternion.LookRotation(kurucu ? yonu : -yonu));
+                Pitch(0f);
+            }
+            void Pitch(float d) => typeof(PlayerView).GetField("pitch", Gizli).SetValue(p.CameraRig, d);
+            Weapon Eline(string ad)
+            {
+                var i = p.Weapons.All.ToList().FindIndex(w => w.name.StartsWith(ad));
+                if (i >= 0) p.Weapons.Equip(i);
+                return i >= 0 ? p.Weapons.All[i] : null;
+            }
+            void Bak()
+            {
+                var d = u.transform.position + Vector3.up * 1.15f - p.View.transform.position;
+                var e = Quaternion.LookRotation(d).eulerAngles;
+                p.transform.rotation = Quaternion.Euler(0f, e.y, 0f);
+                Pitch(Mathf.DeltaAngle(0f, e.x));
+            }
+            p.Health.ResetHealth();
+            Diz(7f);
+            var silah = Eline(kurucu ? "Katana" : "Tufek");
+            if (kurucu && Karakter.Karakterler.Ornek) Karakter.Karakterler.Ornek.Sec(2);
+            yield return new WaitForSeconds(2.5f);
+            Yaz($"silah {(silah ? silah.DisplayName : "YOK")}, ötekinde görünen {Al<string>(u, "silah")}, ötekinin gövdesi {Al<KaosCharacter>(u, "karakter").name}, uzaklık {Vector3.Distance(u.transform.position, p.transform.position):F1}");
+            ScreenCapture.CaptureScreenshot($"{klasor}/{rol}-silah-durus.png");
+            float bas = Time.time, can = p.Health.Current, uCan = u.CanOrani, sonraki = 0f;
+            int atis = 0, savurma = 0;
+            var oldu = false;
+            var yaklasti = false;
+            while (Time.time < bas + 22f)
+            {
+                var t = Time.time - bas;
+                if (Mathf.Abs(p.Health.Current - can) > 0.5f) Yaz($"kendi canım {can:F0} > {can = p.Health.Current:F0}");
+                if (u && Mathf.Abs(u.CanOrani - uCan) > 0.01f) Yaz($"ötekinin canı %{uCan * 100f:F0} > %{(uCan = u.CanOrani) * 100f:F0}");
+                if (p.Health.IsDead != oldu) Yaz((oldu = p.Health.IsDead) ? $"öldüm, öldüren {p.KillerName}" : "yeniden doğdum");
+                // giren: 1-6 sn arası öteki ölene kadar ateş
+                if (!kurucu && u && t is > 1f and < 7f && uCan > 0.01f && Time.time > sonraki)
+                {
+                    sonraki = Time.time + 0.35f;
+                    Bak();
+                    yield return null;
+                    silah.Tick(new HandInput { FirePressed = true, FireHeld = true });
+                    if (++atis == 2) ScreenCapture.CaptureScreenshot($"{klasor}/{rol}-ates.png");
+                }
+                if (kurucu && atis == 0 && t > 1.75f) { atis = 1; ScreenCapture.CaptureScreenshot($"{klasor}/{rol}-vuruluyor.png"); }
+                // 14. saniyede iki taraf katana mesafesine gelir, kurucu saldırır
+                if (!yaklasti && t > 14f) { yaklasti = true; Diz(1.7f); Eline(kurucu ? "Katana" : "Tufek"); }
+                if (kurucu && u && t is > 16f and < 20f && !p.Health.IsDead && Time.time > sonraki)
+                {
+                    sonraki = Time.time + 0.55f;
+                    Bak();
+                    yield return null;
+                    if (p.Weapons.Current) p.Weapons.Current.Tick(new HandInput { FirePressed = true, FireHeld = true });
+                    yield return null;
+                    if (p.Weapons.Current) p.Weapons.Current.Tick(new HandInput());
+                    if (++savurma == 2) ScreenCapture.CaptureScreenshot($"{klasor}/{rol}-katana.png");
+                }
+                if (!kurucu && savurma == 0 && t > 16.9f) { savurma = 1; ScreenCapture.CaptureScreenshot($"{klasor}/{rol}-kesiliyor.png"); }
+                yield return null;
+            }
+            Yaz($"silah denemesi bitti: {(kurucu ? $"savurma {savurma}" : $"atış {atis}")}, ötekinde görünen {(u ? Al<string>(u, "silah") : "-")}");
         }
     }
 }
