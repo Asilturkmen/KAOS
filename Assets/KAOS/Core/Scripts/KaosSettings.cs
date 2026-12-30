@@ -39,12 +39,27 @@ namespace Kaos
         /// <summary>Zayıf bilgisayarlar için hafif görüntü: düşük çözünürlük, sade gölge, daha yakın görüş mesafesi.</summary>
         public static bool LightGraphics
         {
-            get => PlayerPrefs.GetInt("kaos.hafif", 0) == 1;
+            get => PlayerPrefs.GetInt("kaos.hafif", ZayifEkranKarti ? 1 : 0) == 1;
             set
             {
                 if (value == LightGraphics) return;
                 PlayerPrefs.SetInt("kaos.hafif", value ? 1 : 0);
                 ApplyGraphics();
+            }
+        }
+
+        static bool? zayif;
+
+        /// <summary>İşlemciye gömülü ya da belleği az ekran kartı. Oyuncu Ayarlar'dan seçim yapmadıysa oyun Hafif görüntüyle açılır.</summary>
+        static bool ZayifEkranKarti
+        {
+            get
+            {
+                if (zayif is { } z) return z;
+                var ad = SystemInfo.graphicsDeviceName;
+                var gomulu = ad.Contains("Intel") && !ad.Contains("Arc") || ad.EndsWith("Radeon(TM) Graphics") || ad.EndsWith("Radeon Graphics") || ad.Contains("Vega 8") || ad.Contains("Vega 3");
+                zayif = gomulu || SystemInfo.graphicsMemorySize < 3000;
+                return zayif.Value;
             }
         }
 

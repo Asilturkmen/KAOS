@@ -182,6 +182,12 @@ CMPE önündeki yaya geçidi ve avlu iki ayrı kotta. Bina girişindeki üç rı
 - Taranmış yüzeyler `ArtSource/gorsel/dokular.py` ile gelir (CC0). Dosya `<Ad>.jpg` renk, `<Ad>_NR.jpg` kabartma (RG) ve pürüz (B).
 - Bina yerleşimi değişince Play'deyken `ArtSource/gorsel/dunya.cs` ve `agaclar.cs`, ardından `dunya_ao.py` ve `ot_yasak.py`; Play kapalıyken **Zemin haritasını çıkar** ve **Vitrin yerlerini çıkar**.
 - Önce/sonra karesi: `sh ArtSource/gorsel/dongu.sh <klasör> [süzgeç]` derler, oyunu açar, sabit açılardan çeker. Bütün binalar: `Binalar.cs`, eşya ve insanlar: `Yakin.cs`.
+- Play açıkken `u.sh script run --file ArtSource/gorsel/<Betik>.cs --entry <Sınıf.Metot>` ile çalışan denemeler: `Regresyon.cs` (araç, silah, kapı, asansör çalışıyor mu), `Cizim.cs` (hangi özellik kaç parça çiziyor), `Bak.cs` (istediğin noktadan resim), `Hayvan.cs`, `Kus.cs`, `Oyuncu.cs`, `HasarDene.cs`, `TrafikDene.cs`.
+- **Pakette dene:** `Paket.cs` geliştirme paketi çıkarır, `KAOS.exe -kaosDene <klasör>` sessiz açılıp iki kalitede gezer, kare süresini ve hataları `rapor.txt`'ye yazar, kapanır (`PaketDenemesi`). `-force-device-index 1` ile gömülü ekran kartında da denenir. Paketleme `Assets/Settings` ve `ProjectSettings` içinde 8 dosyayı değiştirir, commit'leme, geri al.
+- `Kaos.Yasam`: `Yayalar`, `Kediler` (iskeletli, çarpışmasız), `Kuslar` (tek toplu çizim, kanadı `Kus.shader` çırpar). Kaldırımda yer bulmak için `YayaYolu.Nokta`. Hepsi `CombatFx.Isabet` olayını dinleyip silah sesinden kaçar.
+- Kampüs dokuları artık `.jpg`. Kurulum betiğinde `.png` adıyla doku yüklersen null gelir ve zemin bembeyaz olur.
+- Ot haritası: kampüs `Ot.bytes`, dışı `OtCevre.bytes`. `kampus_cevre.py` yeniden çalışırsa ardından `python ArtSource/gorsel/ot_bosluk.py`, yoksa Salamis tarafı otsuz kalır.
+- Bina içine kapı ya da düğme eklersen `Bina` onları 70 m'den uzakta kendiliğinden kapatır; camlı kapılar cephede göründüğü için hariç.
 - Çalışırken yüklenen malzeme `Resources` altında durmalı. `Shader.Find` editörde çalışır, paketlenen oyunda null döner.
 - Sesler: dosyayı `Features/Ses/Audio/<Kategori>/` içine koy, **KAOS > Ortak Sesi Kur**. Kaynağın mikser grubunu `SesSistemi` kendisi bağlar.
 - Köşe gölgelendiricisinde `SAMPLE_TEXTURE2D` derlenmez, `_LOD` kullan.
