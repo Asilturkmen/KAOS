@@ -42,6 +42,7 @@ namespace Kaos.Karakter
 
         void Awake()
         {
+            if (kisiler == null || kisiler.Length == 0) return;
             Ornek = this;
             secili = Mathf.Clamp(PlayerPrefs.GetInt(Anahtar, 0), 0, kisiler.Length - 1);
             KaosMenu.SayfaEkle("Karakter", Sayfa);

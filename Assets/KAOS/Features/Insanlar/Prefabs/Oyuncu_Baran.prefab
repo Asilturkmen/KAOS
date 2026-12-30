@@ -241,8 +241,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 8442250331686016353}
   m_AABB:
-    m_Center: {x: 0.00000029802322, y: -0.027044058, z: -0.019151695}
-    m_Extent: {x: 1.3038065, y: 1.3368826, z: 0.5046145}
+    m_Center: {x: 0.00000029802322, y: -0.02414316, z: -0.017868936}
+    m_Extent: {x: 1.3038065, y: 1.3397834, z: 0.5071693}
   m_DirtyAABB: 0
 --- !u!1 &321741788215561539
 GameObject:
@@ -1195,7 +1195,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 18054b3d944a3694fbd6d5f5bf6518b7, type: 3}
   m_Controller: {fileID: 0}
-  m_CullingMode: 1
+  m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -1214,8 +1214,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4577772455242446726}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: -0.00000035762787, y: 0.9176123, z: 0.01944387}
-  m_Size: 2.6908154
+  m_LocalReferencePoint: {x: -0.00000035762787, y: 0.92064214, z: 0.018121839}
+  m_Size: 2.6969762
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -1562,8 +1562,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 8442250331686016353}
   m_AABB:
-    m_Center: {x: 0.00000035762787, y: -0.026844084, z: -0.019082457}
-    m_Extent: {x: 1.3040137, y: 1.3366828, z: 0.50625205}
+    m_Center: {x: 0.00000035762787, y: -0.023938835, z: -0.017799713}
+    m_Extent: {x: 1.3040137, y: 1.3395879, z: 0.5088069}
   m_DirtyAABB: 0
 --- !u!1 &5775508202320505448
 GameObject:
@@ -1901,8 +1901,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 8442250331686016353}
   m_AABB:
-    m_Center: {x: 0.00000035762787, y: -0.027074754, z: -0.019544452}
-    m_Extent: {x: 1.3033566, y: 1.3386984, z: 0.50451267}
+    m_Center: {x: 0.00000035762787, y: -0.024027646, z: -0.018295921}
+    m_Extent: {x: 1.3033566, y: 1.3417454, z: 0.5070034}
   m_DirtyAABB: 0
 --- !u!1 &6699672006966612278
 GameObject:

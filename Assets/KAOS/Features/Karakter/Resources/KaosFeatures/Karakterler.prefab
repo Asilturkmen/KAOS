@@ -58,17 +58,25 @@ MonoBehaviour:
     tanim: "Yoku\u015F varsa iner, duvar varsa \xFCst\xFCnden ge\xE7er."
     prefab: {fileID: 1249920424526596914, guid: 22c352acba2b03b43b5c2c7d9033c1d5, type: 3}
     resim: {fileID: 2800000, guid: 0e0652f13c70ff343b1f0c52b8bce870, type: 3}
-    kol: {r: 0.7882353, g: 0.6039216, b: 0.18039216, a: 1}
-    ten: {r: 0.8509804, g: 0.6392157, b: 0.49411765, a: 1}
+    kol: {r: 0.8980392, g: 0.6627451, b: 0.2, a: 1}
+    ten: {r: 0.7411765, g: 0.5019608, b: 0.39215687, a: 1}
     kisaKol: 0
   - ad: Baran
     unvan: "Mahalle basket\xE7isi"
     tanim: "Potaya da adama da yukar\u0131dan bakar."
     prefab: {fileID: 2150518334802393933, guid: a95f2ea9cf1ac9a41a3a288494b69f3d, type: 3}
     resim: {fileID: 2800000, guid: 61ae363ef98f9f6489da3a9bff2b6daa, type: 3}
-    kol: {r: 0.5411765, g: 0.5529412, b: 0.5764706, a: 1}
-    ten: {r: 0.5411765, g: 0.3529412, b: 0.23529412, a: 1}
+    kol: {r: 0.6313726, g: 0.6392157, b: 0.6666667, a: 1}
+    ten: {r: 0.5686275, g: 0.3372549, b: 0.20392157, a: 1}
     kisaKol: 0
+  - ad: Halil Usta
+    unvan: Tamirci
+    tanim: "Sesinden motoru, bak\u0131\u015F\u0131ndan adam\u0131 tan\u0131r."
+    prefab: {fileID: 6353785040324779679, guid: 629dd75e3386c3c43adb778041fccffe, type: 3}
+    resim: {fileID: 2800000, guid: 78ea8a2a2af040240aa99a05c17a2ae8, type: 3}
+    kol: {r: 0.1882353, g: 0.2784314, b: 0.3882353, a: 1}
+    ten: {r: 0.7058824, g: 0.48235294, b: 0.36078432, a: 1}
+    kisaKol: 1
   - ad: "Kaos\xE7u"
     unvan: "\u0130lk g\xFCnden beri burada"
     tanim: "Kask\u0131n\u0131 hi\xE7 \xE7\u0131karmaz, nedenini s\xF6ylemez."

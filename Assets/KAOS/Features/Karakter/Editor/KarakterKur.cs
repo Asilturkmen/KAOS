@@ -12,9 +12,9 @@ namespace Kaos.Karakter.EditorTools
         static readonly (string dosya, string ad, string unvan, string tanim, string kol, string ten, bool kisa)[] Liste =
         {
             (I + "Oyuncu_Riza.prefab", "Rıza Kaptan", "Eski tekne kaptanı", "Mağusa limanında herkesin bir borcu vardır, çoğu da ona.", "#7A1B2E", "#CA815C", true),
-            (I + "Oyuncu_Deniz.prefab", "Deniz", "Kaykaycı", "Yokuş varsa iner, duvar varsa üstünden geçer.", "#C99A2E", "#D9A37E", false),
-            (I + "Oyuncu_Baran.prefab", "Baran", "Mahalle basketçisi", "Potaya da adama da yukarıdan bakar.", "#8A8D93", "#8A5A3C", false),
-            (I + "Oyuncu_Halil.prefab", "Halil Usta", "Tamirci", "Sesinden motoru, bakışından adamı tanır.", "#24324F", "#C58A66", false),
+            (I + "Oyuncu_Deniz.prefab", "Deniz", "Kaykaycı", "Yokuş varsa iner, duvar varsa üstünden geçer.", "#E5A933", "#BD8064", false),
+            (I + "Oyuncu_Baran.prefab", "Baran", "Mahalle basketçisi", "Potaya da adama da yukarıdan bakar.", "#A1A3AA", "#915634", false),
+            (I + "Oyuncu_Halil.prefab", "Halil Usta", "Tamirci", "Sesinden motoru, bakışından adamı tanır.", "#304763", "#B47B5C", true),
             ("Assets/KAOS/Core/KaosKarakter.prefab", "Kaosçu", "İlk günden beri burada", "Kaskını hiç çıkarmaz, nedenini söylemez.", "#D4571E", "#CA8A66", false),
         };
 
@@ -22,6 +22,7 @@ namespace Kaos.Karakter.EditorTools
 
         public static string Kur()
         {
+            if (EditorApplication.isPlaying) return "Önce oyunu durdur: açıkken kurulursa özellik kapalı kaydedilir.";
             Directory.CreateDirectory(K + "Resimler");
             var g = new GameObject("Karakterler");
             var rapor = "";

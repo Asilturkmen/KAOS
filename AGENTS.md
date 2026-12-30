@@ -41,6 +41,7 @@ Assets/KAOS/
 - `KaosPlayer.Local.Sit(nokta, klip)` / `Stand()`: oturma, araçta yolcu yeri. Nokta hareket ederse oyuncu da onunla gider.
 - `Weapon`: silah temeli (şarjör, atış hızı, geri tepme, nişan, elde duruş hazır). Mermili silah için `HitscanWeapon` prefab'ını kopyala, farklı bir şey için miras alıp yalnızca `Shoot(Ray aim)` yaz ve isabette `Owner.Weapons.ReportHit(öldüMü)` çağır.
 - `KaosCharacter` (`KaosKarakter.prefab`): iskeletli gövde. "Self Driven" açıkken herhangi bir objenin altında hareketine göre yürür, koşar. Eline eşya: `Hold(HeldModel)`, sırtına: `Stow(...)`, oturma, dans, konuşma gibi hareket: `Act(klip)`. Klipler `Core/Animations` içinde.
+- `Kaos.Karakter`: oynanabilir karakterler (menüde "Karakter"). Tasarımlar bize ait, bilinen oyunların karakterleri eklenmez. Yenisi için `KarakterKur.Liste`, sonra "KAOS/Karakterleri kur". Gövde değişince `KaosPlayer.CharacterChanged` olayı gelir, `Character`'ı saklama, her seferinde oku.
 - `Kaos.Insanlar`: gerçekçi NPC. `Insanlar.Yarat(yedek, üst, Insanlar.Siradaki())` 15 insandan birini `KaosCharacter` olarak verir.
 - `Kaos.Silahlar`: yakın dövüş için `YakinSilah`, atılan patlayıcı için `ElBombasi` / `Bomba` örnek alınabilir.
 - `Kaos.Silahlar.Yigilma.Baslat(karakter, hız, nokta, itme)`: ölen insanı fiziğe bırakır (ragdoll). `Kesme.Kes(karakter, uzuv, düzlem, savrulma)`: uzuv koparır. `Kan.Sicra / Leke / Kesik`: kan. `AgirCekim.Yap(ölçek, süre)`: kısa ağır çekim, online'da çalışmaz. Canı dolan karakter kendiliğinden bütünlenir.
