@@ -9,8 +9,9 @@ if __name__ == "__main__":
     d3("Rolanti", oku(322178, 28, 48), [322178], [(60, -4), (200, 0), (1500, 0), (5000, -2), (9000, -7), (14000, -14)], -18)
     d3("Kukreme", oku(276290, 6.6, 12.6), [276290], [(40, 0), (100, 2), (400, 0), (2000, 1), (6000, 2), (12000, 0)], -14.5)
     d3("ArtYakici", oku(276291, 7.6, 13.8), [276291], [(40, 2), (100, 3), (400, 0), (2000, 1), (6000, 3), (12000, 2)], -13, 3., .8, .8)
-    a = egri(ust(oku(162368, .02, 1.95), 35), [(40, 3), (120, 3), (600, 0), (3000, 0), (8000, 0)]); a = a / np.abs(a).max(); b = egri(ust(oku(428360, 0, 2.1), 40), [(60, 0), (400, 0), (5000, -2), (12000, -6)]); b = b / np.abs(b).max(); t = an(554148, 8.0, .4, [(60, 4), (300, 2), (3000, -4), (12000, -12)], on=.02, son=250); n = int(1.9 * H); u = np.arange(n) / H; e = np.interp(u, [0, .05, .35, 1.9], [.75, 1, .8, .0]) ** 1.2
-    y = karis(1.9, (a, 0, .8), (b, 0, .8)) * e; koy(y, t, 0, .6); y = np.tanh(y * 1.6); don_ = cik(F + "Fuze.wav", y, [162368, 428360, 554148], hz=R, tp=-2, bas=1, son=250)
+    # füze: yerden fırlatılan küçük roketin ateşlemesi, gövdesi F-16'nın kendi art yakıcı kaydı
+    a = an(404434, 5.86, .5, [(60, 2), (300, 3), (3000, 0), (12000, -3)], son=300, on=.05); b = egri(ust(oku(276291, 9.0, 11.1), 35), [(40, 2), (120, 3), (600, 2), (2500, 4), (6000, 7), (12000, 8)]); z = zarf(b, 200); b = b * np.clip(np.median(z) / z, .3, 3); b = b / np.abs(b).max(); t = an(554148, 8.0, .4, [(60, 4), (300, 2), (3000, -4), (12000, -12)], on=.02, son=250); n = int(1.9 * H); u = np.arange(n) / H; e = np.interp(u, [0, .05, .35, 1.9], [.75, 1, .8, .0]) ** 1.2
+    y = karis(1.9, (a, 0, .8), (b, 0, .8)) * e; koy(y, t, 0, .6); y = np.tanh(y * 1.6); don_ = cik(F + "Fuze.wav", y, [404434, 276291, 554148], hz=R, tp=-2, bas=1, son=250)
     # top: tek tek kesilen gerçek Gatling atışları, dakikada 5400 mermi; 1 sn döngü, atışlar rastgele değil gerçek kayıttaki sırayla
     x = ust(oku(239596, 0, 5.75), 45); z = zarf(x, 6); from scipy.signal import find_peaks
     p = find_peaks(20 * np.log10(z + 1e-6), distance=int(.1 * H), prominence=8)[0]; A = []
