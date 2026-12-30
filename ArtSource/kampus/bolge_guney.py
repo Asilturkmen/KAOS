@@ -73,6 +73,7 @@ def cit(P, ara=3.2, duvar="GriAcik", bas="Bordo"):
         with yerel(*a, d):
             kutu((L / 2, 0, .42), (L, .22, .84), duvar, kati=True)
             for i in range(n + 1): kutu((L * i / n, 0, 1.05), (.42, .42, 2.1), duvar, kati=True); kutu((L * i / n, 0, 2.14), (.5, .5, .1), bas)
+            yk((L / 2, 0, .87), (L, .3, .06), "BeyazKirli"); yk((L / 2, 0, .08), (L, .28, .16), "BetonKoyu")
             for i in range(n): parmak((L * i / n + .25, 0), (L * (i + 1) / n - .25, 0), .84, 1.95, .19)
 
 
@@ -102,18 +103,217 @@ def kol(a, b, en, z0, z1, renk="Beton", basamak=8, kal=.18):
 def kapak(P, z, kal=.06, ic=.2): plaka(genislet(P, -ic), z - kal, z, "DuzCati")  # iç içe geçen kütlelerin parapetlerini örten çatı
 
 
-def disk(x, y, z, r, yon, renk, n=20, r0=0):
+def disk(x, y, z, r, yon, renk, n=20, r0=0, uzak=True):
     """Duvara asılı yuvarlak levha; r0 verilirse halka."""
     with yerel(x, y, yon):
         f = lambda q, i: (0, -q * math.sin(2 * math.pi * i / n), z + q * math.cos(2 * math.pi * i / n))
         if r0: [yuzey([f(r0, i), f(r, i), f(r, i + 1), f(r0, i + 1)], renk, uzak=False) for i in range(n)]
-        else: yuzey([f(r, i) for i in range(n)], renk)
+        else: yuzey([f(r, i) for i in range(n)], renk, uzak=uzak)
 
 
 def arma(x, y, z, r, yon):
     """DAÜ'nün yuvarlak arması, sadeleştirilmiş."""
     n = K.np.array([math.cos(math.radians(yon)), math.sin(math.radians(yon))])
     for k, (q, q0, c) in enumerate(((r, 0, "Beyaz"), (r * .97, r * .8, "Lacivert"), (r * .62, 0, "Mavi"), (r * .34, 0, "SariAcik"))): disk(x + n[0] * .02 * k, y + n[1] * .02 * k, z, q, yon, c, r0=q0)
+
+
+# ================================================================ cephe ve çatı ayrıntıları
+# "duvarda" içinde: +x duvardan dışarı, +y duvar boyunca (a'dan b'ye), köken a. Ayrıntılar yalnız yakın modelde.
+@contextmanager
+def duvarda(a, b, z=0):
+    with yerel(*a, yonu(a, b), z): yield math.dist(a, b)
+
+
+@contextmanager
+def cercevesiz(evet=True):
+    """İçinde yerleştirilen camlara 3B çıta konmaz, yalnız dokudaki çizgi kalır: yerden 15 m yukarıda fark edilmez, üçgeni çok azaltır."""
+    c = dict(K.CERCEVE); evet and K.CERCEVE.clear()
+    try: yield
+    finally: K.CERCEVE.clear(); K.CERCEVE.update(c)
+
+
+def yk(c, s, renk, **k): kutu(c, s, renk, uzak=False, **k)
+
+
+def yuvali(a, b, z0, z1, D=(), renk="Beyaz", sub=None, subh=.35, kati=True, uzak=True, kenar="BeyazKirli", gir=.24):
+    """Derin pencereli duvar. D: (yer, alt kot, en, boy, tip[, dict]) listesi; yer a'dan uzaklık (orta).
+    dict: gir derinlik, denizlik, lento (renk), sove (renk), klima, tente (renk), parmak (demir), renk (söve içi)."""
+    P, Q = np.array(K._g(a), float), np.array(K._g(b), float); L = float(np.linalg.norm(Q - P)); d = (Q - P) / L; n = np.array([d[1], -d[0]]); Z0, Z1 = K._z(z0), K._z(z1); M = K._S["L0"]; KK = dict(L=L, z0=Z0, H=Z1 - Z0); D = [tuple(q) + (({},) if len(q) == 5 else ()) for q in D]
+    xs = sorted({0., L, *[q[0] - q[2] / 2 for q in D], *[q[0] + q[2] / 2 for q in D]}); serit = []
+    for u, v in zip(xs, xs[1:]):
+        if v - u < 1e-4: continue
+        w = sorted((q[1], q[1] + q[3]) for q in D if q[0] - q[2] / 2 < (u + v) / 2 < q[0] + q[2] / 2); bos, z = [], z0
+        for y0, y1 in w: bos.append((z, y0)); z = y1
+        bos.append((z, z1)); bos = [q for q in bos if q[1] - q[0] > 1e-3]
+        if serit and serit[-1][2] == bos: serit[-1][1] = v
+        else: serit.append([u, v, bos])
+    for u, v, bos in serit:
+        for y0, y1 in bos: K._duvar(M, renk, P, Q, K._z(y0), K._z(y1), u, v, KK)
+    if uzak: K._duvar(K._S["L1"], renk, P, Q, Z0, Z1, 0, L, KK)
+    if kati: K._S["C"].yuz([(*P, Z0), (*Q, Z0), (*Q, Z1), (*P, Z1)], "c", None)
+    for s, z, w, h, tip, o in D:
+        g = o.get("gir", gir); ic = o.get("renk", kenar); p, q = P + d * (s - w / 2), P + d * (s + w / 2); pi, qi = p - n * g, q - n * g; za, zb = K._z(z), K._z(z + h); r = [(.2, .4)] * 4; mm = [(0, 0), (g, 0), (g, 1), (0, 1)]
+        K._dortgen(M, ic, [(*p, za), (*pi, za), (*pi, zb), (*p, zb)], r, mm); K._dortgen(M, ic, [(*qi, za), (*q, za), (*q, zb), (*qi, zb)], r, mm); K._dortgen(M, ic, [(*p, za), (*q, za), (*qi, za), (*pi, za)], [(.2, .8)] * 4, mm); K._dortgen(M, ic, [(*pi, zb), (*qi, zb), (*q, zb), (*p, zb)], [(.2, .2)] * 4, mm)
+        if tip == "KEPENK": _kepenk_ic(s, z, w, h, g, o.get("boya", "GriAcik"), a, b)
+        elif tip == "KAPI": _kapi_ic(s, z, w, h, g, o.get("boya", "Kahve"), a, b)
+        elif tip != "BOS": K._pencere(M, tip, [(*pi, za), (*qi, za), (*qi, zb), (*pi, zb)], o.get("ayna", False)); uzak and K._pencere(K._S["L1"], tip, [(*(p + n * .05), za), (*(q + n * .05), za), (*(q + n * .05), zb), (*(p + n * .05), zb)], o.get("ayna", False))
+        if uzak and tip in ("KEPENK", "KAPI"): K._duvar(K._S["L1"], o.get("boya", "Kahve"), P, Q, za, zb, s - w / 2, s + w / 2, KK, n, .05)
+        if o.get("denizlik", z - z0 > .4): K._prizma(M, p - d * .07, q + d * .07, za - .07, za + .004, .08, o.get("deniz", "BeyazKirli" if renk != "BeyazKirli" else "GriAcik"), n)
+        if o.get("lento"): K._prizma(M, p - d * .16, q + d * .16, zb - .004, zb + .2, .05, o["lento"], n)
+        if o.get("sove"):
+            c, e = o["sove"], .11
+            for x0, x1, y0, y1 in ((s - w / 2 - e, s + w / 2 + e, zb, zb + e), (s - w / 2 - e, s - w / 2, za, zb), (s + w / 2, s + w / 2 + e, za, zb)): K._prizma(M, P + d * x0, P + d * x1, y0, y1, .045, c, n)
+        with duvarda(a, b):
+            if o.get("klima"): klima(0, s + (o["klima"] if isinstance(o["klima"], float) else 0), z - .5, 0); yk((.035, s + (o["klima"] if isinstance(o["klima"], float) else 0) + .53, z - .3), (.05, .06, .62), "BeyazKirli")
+            if o.get("tente"): tente(s, z + h + .12, w + .5, .95, o["tente"])
+            if o.get("parmak"):
+                m = max(3, round(w / .15)); c = o["parmak"]
+                for i in range(m): yk((.03, s - w / 2 + w * (i + .5) / m, z + h / 2), (.022, .022, h), c)
+                for t in (.1, .9): yk((.045, s, z + h * t), (.03, w + .1, .035), c)
+    if sub:
+        dolu = sorted((q[0] - q[2] / 2, q[0] + q[2] / 2) for q in D if q[1] - z0 < subh); x = 0
+        for u, v in dolu + [(L, L)]:
+            if u - x > .05: K._prizma(M, P + d * x, P + d * u, Z0 - .05, Z0 + subh, .05, sub, n)
+            x = max(x, v)
+
+
+def dam(plan, z, ust, atla=(), renk="DuzCati", duvar="Beyaz", kal=.22, serit="BeyazKirli"):
+    """Duvarları yuvali ile örülen gövdenin çatısı: döşeme, parapetin iç yüzü ve harpuşta. ust == z ise parapetsiz."""
+    P = K._ccw([K._g(p) for p in plan]); I = genislet(P, -kal); q, t = K._z(z), K._z(ust); K._S["plan"].append((P, [], K._z(0), t)); K._cap_c(P, q)
+    for M in (K._S["L0"], K._S["L1"]): K._kapak(M, renk, P, q)
+    if ust - z < .02: return
+    for i, (a, b, c, e) in enumerate(zip(P, P[1:] + P[:1], I, I[1:] + I[:1])):
+        if i in atla: continue
+        for M in (K._S["L0"], K._S["L1"]): K._dortgen(M, duvar, [(*a, t), (*b, t), (*e, t), (*c, t)], [(.5, .95)] * 4)
+        K._dortgen(K._S["L0"], duvar, [(*e, q), (*c, q), (*c, t), (*e, t)], [(.4, .5)] * 4); L = math.dist(a, b)
+        if serit and L > .3: d = np.subtract(b, a) / L; n = np.array([d[1], -d[0]]); K._prizma(K._S["L0"], np.array(a) - d * .05, np.array(b) + d * .05, t - .05, t + .05, .05, serit, n)
+
+
+def _kepenk_ic(s, z, w, h, g, renk, a, b):
+    """Sarmal kepenk: dişli yüz, yan raylar, üstte kutu."""
+    with duvarda(a, b):
+        m = max(5, round(h / .24)); H = h - .34; yuzey([(-g + .008, s - w / 2, z), (-g + .008, s + w / 2, z), (-g + .008, s + w / 2, z + h), (-g + .008, s - w / 2, z + h)], "Antrasit", uzak=False)
+        for i in range(m):
+            y0, y1 = z + H * i / m, z + H * (i + 1) / m; x0, x1 = -g + .015, -g + .055
+            yuzey([(x1, s - w / 2, y0), (x1, s + w / 2, y0), (x0, s + w / 2, y1 - .012), (x0, s - w / 2, y1 - .012)], renk, uzak=False)
+        yk((-g + .02, s, z + .06), (.12, w, .12), "GriKoyu"); yk((-g + .16, s, z + h - .17), (.34, w, .34), renk)
+        for t in (-1, 1): yk((-g + .06, s + t * (w / 2 - .04), z + H / 2), (.12, .08, H), "Metal")
+
+
+def _kapi_ic(s, z, w, h, g, renk, a, b):
+    """Düz kapı: kasa, tablalı kanat(lar), menteşe yanı koyu fuga, kol, eşik."""
+    with duvarda(a, b):
+        k = .07; yk((-g + .05, s, z + h - k / 2), (.12, w, k), "BeyazKirli" if renk != "Beyaz" else "GriAcik"); [yk((-g + .05, s + t * (w - k) / 2, z + h / 2), (.12, k, h), "BeyazKirli" if renk != "Beyaz" else "GriAcik") for t in (-1, 1)]
+        m = 2 if w > 1.35 else 1; e = (w - 2 * k) / m; yuzey([(-g + .005, s - w / 2, z), (-g + .005, s + w / 2, z), (-g + .005, s + w / 2, z + h), (-g + .005, s - w / 2, z + h)], "Siyah", uzak=False)
+        for i in range(m):
+            y = s - w / 2 + k + e * (i + .5); yk((-g + .035, y, z + (h - k) / 2 + .005), (.05, e - .016, h - k - .03), renk)
+            for z0, z1 in ((.18, .92), (1.08, h - .28)): yk((-g + .066, y, z + (z0 + z1) / 2), (.018, e - .3, z1 - z0), renk)
+            t = 1 if i == 0 else -1; yk((-g + .1, y + t * (e / 2 - .1), z + 1.02), (.05, .11, .03), "Metal")
+        yk((-g / 2, s, z + .012), (g + .06, w, .024), "Metal")
+
+
+def tente(s, z, w, d, renk, egim=.42):
+    """Duvara bağlı eğik tente, önünde sarkan etek ve iki kol."""
+    a, b = s - w / 2, s + w / 2; z1 = z - egim; yuzey([(.03, a, z), (d, a, z1), (d, b, z1), (.03, b, z)], renk, cift=True, uzak=False); yuzey([(d, a, z1 - .2), (d, b, z1 - .2), (d, b, z1), (d, a, z1)], renk, cift=True, uzak=False)
+    for y in (a, b): t = [(.03, y, z), (.03, y, z1), (d, y, z1)]; yuzey(t if y == b else t[::-1], renk, cift=True, uzak=False)
+    for y in (a + .15, b - .15): cubuk((.03, y, z1 - .05), (d, y, z1), .018, "Metal")
+
+
+def inis(s, z0, z1, x=.09, r=.05, renk="BeyazKirli", hazne=True):
+    """Yağmur borusu: hazne, kelepçeler, dirsekli ayak."""
+    silindir(x, s, z0 + .12, z1, r, renk, n=6, uzak=False, ust=False); yk((x + .06, s, z0 + .1), (r * 2 + .12, r * 2, .1), renk)
+    if hazne: yk((x - .005, s, z1 + .02), (.19, .26, .26), renk)
+    for i in range(max(1, int((z1 - z0) / 2.4))): yk((x - .02, s, z0 + 1.1 + 2.4 * i), (r * 2 + .09, r * 2 + .05, .045), "Gri")
+
+
+def dere(y0, y1, z, x=.1, renk="BeyazKirli"):
+    """Saçak oluğu: önü yuvarlatılmış U kesit."""
+    q = [(0, .06), (0, -.05), (.05, -.09), (.12, -.06), (.14, .06)]
+    for (u0, v0), (u1, v1) in zip(q, q[1:]): yuzey([(x + u0, y1, z + v0), (x + u0, y0, z + v0), (x + u1, y0, z + v1), (x + u1, y1, z + v1)], renk, cift=True, uzak=False)
+    for y, t in ((y0, 1), (y1, -1)): yuzey([(x + u, y, z + v) for u, v in q][::t], renk, uzak=False)
+
+
+def izgara(s, z, w, h, renk="Gri", x=.0, m=None):
+    """Duvar menfezi: çerçeve ve eğik kanatlar."""
+    yk((x + .03, s, z), (.06, w, h), "Antrasit"); m = m or max(3, round(h / .16))
+    for i in range(m): zz = z - h / 2 + h * (i + .5) / m; yuzey([(x + .1, s - w / 2, zz - h / m * .42), (x + .1, s + w / 2, zz - h / m * .42), (x + .065, s + w / 2, zz + h / m * .42), (x + .065, s - w / 2, zz + h / m * .42)], renk, uzak=False)
+    for t in (-1, 1): yk((x + .06, s + t * (w / 2 + .02), z), (.12, .05, h + .08), renk); yk((x + .06, s, z + t * (h / 2 + .02)), (.12, w + .08, .05), renk)
+
+
+def aplik(s, z, renk="Antrasit"): yk((.05, s, z), (.1, .1, .16), renk); yk((.13, s, z + .06), (.2, .18, .07), renk); yk((.13, s, z + .015), (.15, .13, .03), "SariAcik")
+
+
+def dolap(s, z, w=.7, h=1.0, d=.28, renk="GriAcik"):
+    """Elektrik panosu."""
+    yk((d / 2, s, z + h / 2), (d, w, h), renk); yk((d + .008, s, z + h / 2), (.016, w - .08, h - .08), renk); yk((d + .025, s + w / 2 - .12, z + h / 2), (.03, .03, .14), "GriKoyu"); yk((d / 2 + .02, s, z + h + .02), (d + .08, w + .08, .04), "Gri")
+
+
+def dunite(x, y, z, don=0, kat=1):
+    """Yerde ya da çatıda duran klima dış ünitesi, ayakları tabana basar."""
+    with yerel(x, y, don, z):
+        for j in range(kat):
+            q = .12 + .72 * j; yk((0, 0, q + .33), (.36, .92, .66), "BeyazKirli"); yk((0, 0, q + .67), (.39, .95, .03), "GriAcik"); M = K._S["L0"]; X = lambda *p: (*K._g(p[:2]), K._z(p[2])); f = lambda r, o: [X(o, -.13 + r * math.cos(math.tau * i / 12), q + .34 + r * math.sin(math.tau * i / 12)) for i in range(12)]
+            K._dortgen(M, "Gri", f(.27, .186), [(.5, .5)] * 12); K._dortgen(M, "Antrasit", f(.235, .19), [(.5, .5)] * 12); yk((.195, -.13, q + .34), (.012, .48, .022), "GriAcik"); yk((.195, -.13, q + .34), (.012, .022, .48), "GriAcik"); [yk((.184, .32, q + .16 + .1 * i), (.01, .2, .03), "Gri") for i in range(4)]
+        for t in (-1, 1): yk((0, t * .3, .06), (.44, .09, .12), "GriKoyu")
+
+
+def isitici(x, y, z, don=0, renk="BeyazKirli"):
+    """Kıbrıs damlarının güneş enerjili su ısıtıcısı: ayaklı iki panel, üstünde yatık depo ve soğuk su varili. +x güneye bakmalı."""
+    with yerel(x, y, don, z):
+        for t in (-.52, .52): kalin([(.95, t - .48, .22), (.95, t + .48, .22), (-.35, t + .48, 1.2), (-.35, t - .48, 1.2)], (-.045, 0, -.06), "Lacivert", uzak=False); [yuzey([(.95 - 1.3 * k + .018, t - .46, .235 + .98 * k), (.95 - 1.3 * k + .018, t + .46, .235 + .98 * k), (.95 - 1.3 * k - .012, t + .46, .262 + .98 * k), (.95 - 1.3 * k - .012, t - .46, .262 + .98 * k)], "GriAcik", uzak=False) for k in (0.0, .5, .97)]
+        for t in (-.95, .95): cubuk((-.42, t, 0), (-.42, t, 1.42), .025, "Metal") if False else yk((-.42, t, .72), (.05, .05, 1.44), "Metal"); yk((.93, t, .11), (.05, .05, .22), "Metal"); yk((.25, t, .045), (1.4, .05, .05), "Metal"); cubuk((-.42, t, 1.2), (.93, t, .2), .02, "Metal")
+        n = 9; r = .27; c = [(-.5 + r * math.cos(math.tau * i / n), 1.62 + r * math.sin(math.tau * i / n)) for i in range(n)]
+        for (a, b), (e, f) in zip(c, c[1:] + c[:1]): yuzey([(a, 1.0, b), (a, -1.0, b), (e, -1.0, f), (e, 1.0, f)], renk, uzak=False)
+        yuzey([(a, 1.0, b) for a, b in c][::-1], "GriAcik", uzak=False); yuzey([(a, -1.0, b) for a, b in c], "GriAcik", uzak=False); [yk((-.46, t, 1.39), (.34, .06, .12), "Metal") for t in (-.95, .95)]
+
+
+def su_varil(x, y, z, r=.55, h=1.25, renk="BeyazKirli", ayak=.35):
+    """Plastik su deposu: ayaklı tabla, boğumlu gövde, kapak."""
+    for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)): yk((x + i * r * .62, y + j * r * .62, z + ayak / 2), (.07, .07, ayak), "GriKoyu")
+    yk((x, y, z + ayak), (r * 1.7, r * 1.7, .06), "GriKoyu"); q = z + ayak + .03
+    for a, b, r0, r1 in ((0, .42, r, r), (.42, .47, r, r * .94), (.47, .52, r * .94, r), (.52, .9, r, r), (.9, 1.0, r, r * .55)): silindir(x, y, q + a * h, q + b * h, r0, renk, n=12, r2=r1, uzak=False, ust=b == 1.0)
+    silindir(x, y, q + h, q + h + .09, .2, "Gri", n=8, uzak=False)
+
+
+def baca(x, y, z, h=1.0, r=.16, renk="Metal"): silindir(x, y, z, z + h, r, renk, n=8, uzak=False); silindir(x, y, z + h + .1, z + h + .3, r * 1.7, renk, n=8, r2=.03, uzak=False); [yk((x + i * r * .8, y, z + h + .06), (.03, .03, .16), renk) for i in (-1, 1)]; silindir(x, y, z, z + .1, r * 1.5, "GriKoyu", n=8, uzak=False)
+
+
+def anten(x, y, z, h=3.0): direk(x, y, z + h, "Metal", .03, z); yk((x, y, z + .05), (.4, .4, .1), "Beton"); [yk((x, y, z + h - .3 - .28 * i), (.03, 1.1 - .2 * i, .03), "Metal") for i in range(3)]; yk((x, y, z + h - .58), (1.0, .03, .03), "Metal")
+
+
+def canak(x, y, z, r=.5, don=-60):
+    """Uydu çanağı, ayağıyla."""
+    yk((x, y, z + .04), (.5, .5, .08), "Beton"); direk(x, y, z + .75, "Metal", .035, z)
+    with yerel(x, y, don, z + .8 + r * .5):
+        f = lambda q, o: [(o + .5 * q * math.cos(t) * -.5, q * math.sin(t), q * math.cos(t) * .87) for t in np.linspace(0, math.tau, 13)[:-1]]; A, B = f(r, .16), f(r * .45, .03)
+        for i in range(12): j = (i + 1) % 12; yuzey([B[i], A[i], A[j], B[j]][::-1], "BeyazKirli", cift=True, uzak=False)
+        yuzey(B[::-1], "BeyazKirli", cift=True, uzak=False); cubuk((.05, 0, -r * .8), (.55, 0, .1), .015, "Metal"); yk((.55, 0, .1), (.1, .08, .08), "GriKoyu")
+
+
+def cati_hol(x0, y0, x1, y1, z, h=2.5, renk="Beyaz", yon=270):
+    """Çatıya çıkış hacmi: döşeme saçağı, kapı, menfez."""
+    kutle(dik(x0, y0, x1, y1), 1, h, taban=z, duvar=renk, cephe=None, parapet=.02, esya=False); plaka(dik(x0 - .18, y0 - .18, x1 + .18, y1 + .18), z + h, z + h + .14, "BeyazKirli"); q = {270: ((x0, y0), (x1, y0)), 0: ((x1, y0), (x1, y1)), 90: ((x1, y1), (x0, y1)), 180: ((x0, y1), (x0, y0))}
+    with duvarda(*q[yon]) as L: yk((.03, L / 2, z + 1.05), (.08, 1.02, 2.1), "GriKoyu"); yk((.06, L / 2, z + 1.05), (.06, .88, 1.98), "Metal"); yk((.11, L / 2 + .3, z + 1.05), (.05, .12, .03), "Antrasit"); aplik(L / 2, z + 2.3)
+
+
+def masa(x, y, don=0, renk="Kirmizi", semsiye=True, tabla="Beyaz", z=0, say=4):
+    """Kafe masası, sırtlıklı sandalyeler ve şemsiye."""
+    with yerel(x, y, don, z):
+        silindir(0, 0, 0, .05, .26, "GriKoyu", n=8, uzak=False); silindir(0, 0, .05, .72, .035, "Metal", n=6, uzak=False); silindir(0, 0, .72, .76, .5, tabla, n=12, uzak=False)
+        for i in range(say):
+            with yerel(0, 0, 45 + 360 * i / say): yk((.82, 0, .44), (.42, .42, .05), renk); yk((1.01, 0, .72), (.04, .4, .3), renk); [yk((.82 + i_ * .18, j * .18, .21 if i_ < 0 else .29), (.03, .03, .42 if i_ < 0 else .58), "Metal") for i_ in (-1, 1) for j in (-1, 1)]
+        if semsiye:
+            silindir(0, 0, .76, 2.69, .028, "Metal", n=6, uzak=False); P = cokgen(0, 0, 1.5, 8, 22.5)
+            for a, b in zip(P, P[1:] + P[:1]): yuzey([(*a, 2.2), (*b, 2.2), (0, 0, 2.7)], renk, cift=True, uzak=False); yuzey([(*a, 2.04), (*b, 2.04), (*b, 2.2), (*a, 2.2)], renk, cift=True, uzak=False)
+
+
+def piknik(x, y, don=0, z=0):
+    """Ahşap piknik masası."""
+    with yerel(x, y, don, z): [yk((0, -.32 + .16 * i, .74), (1.7, .14, .04), "Ahsap") for i in range(5)]; [yk((0, s * .72, .44), (1.7, .26, .04), "Ahsap") for s in (-1, 1)]; [(cubuk((t * .6, -.75, 0), (t * .6, .25, .74), .035, "Kahve"), cubuk((t * .6, .75, 0), (t * .6, -.25, .74), .035, "Kahve"), yk((t * .6, 0, .4), (.06, 1.6, .07), "Kahve")) for t in (-1, 1)]
+
+
+def cop(x, y, don=0, renk="Mavi", z=0):
+    with yerel(x, y, don, z): yk((0, 0, .55), (.5, .55, .9), renk); yk((-.02, 0, 1.04), (.56, .6, .1), renk); [yk((-.2, s * .24, .08), (.1, .06, .16), "Siyah") for s in (-1, 1)]; yk((.2, 0, .05), (.06, .5, .1), "GriKoyu")
 
 
 # ================================================================ FEDU
@@ -123,7 +323,7 @@ def fedu():
         h = 3.6; H = 4 * h; dik_p = cephe("dar", ara=1.75, en=1.0, boy=2.0, den=.75, perde=0, denizlik=False)
         yan = cephe("uclu", ara=4.4, en=2.9, boy=1.75, nervur=(.45, .3, "Beyaz")); arka = cephe("ikili", ara=4.7, en=2.7, boy=1.75, nervur=(.75, .38, "Beton")); avlu = cephe("ikili", ara=3.0, en=1.8, boy=1.6)
         on0 = cephe("camkapi", ara=4.3, en=3.4, boy=2.7, den=.5, denizlik=False)
-        kutle(dik(-23.6, -21.4, 23.6, 17.4), 4, h, ic=[dik(-13.3, -11.1, 13.4, 8.5)], cephe=avlu, kenar={0: arka, 1: yan, 2: [on0, None], 3: yan}, parapet=.8)
+        kutle(dik(-23.6, -21.4, 23.6, 17.4), 4, h, ic=[dik(-13.3, -11.1, 13.4, 8.5)], cephe=avlu, kenar={0: arka, 1: yan, 2: [on0, None], 3: yan}, parapet=.8, esya=False)
         # ön cephe: zemin kat kolonlu revak, üstü üç kat dikey pencere
         kutle(dik(-17.8, 17.4, 17.8, 21.4), 3, h, taban=h, tavan=True, cephe=None, parapet=.8, esya=False)
         for s in (-1, 1):
@@ -155,6 +355,22 @@ def fedu():
         plaka(halka(-15.5, 25, 5.2, 5.5, 60, 175), 0, .95, "Beyaz", kati=True); plaka(halka(15.5, 25, 5.2, 5.5, 5, 120), 0, .95, "Beyaz", kati=True)
         rampa(17.6, 24.2, 25.4, 24.2, 1.6, .45, 0); korkuluk([(17.6, 23.4), (25.4, 23.4)], .2, .9)
         kutu((-19, -5, H + 1.2), (4, 5, 2.4), "Beyaz"); silindir(2, -16, H, H + .5, .35, "Metal", n=8)
+        # ön teras: ayak başları, saçak altı ışıklar, ahşap banklar, saksılar, ilan panosu
+        G = "BeyazKirli"
+        for x in (-17.2, -12.9, -8.6, -4.3, 4.3, 8.6, 12.9, 17.2): yk((x, 21.0, .52), (.62, .62, .14), G); yk((x, 21.0, h - .1), (.6, .6, .16), G)
+        [yk((x, 19.6, h - .03), (.5, .5, .06), "SariAcik") for x in (-15, -10.7, -6.4, 0, 6.4, 10.7, 15)]
+        for x in (-14.2, -8.0, 8.0, 14.2): yk((x, 25.4, .88), (1.9, .5, .06), "Kahve"); yk((x, 25.63, 1.12), (1.9, .06, .44), "Kahve"); [yk((x + s * .75, 25.45, .65), (.08, .46, .42), "Antrasit") for s in (-1, 1)]
+        for x in (-11.1, -5.6, 5.6, 11.1): silindir(x, 26.2, .45, 1.05, .34, "Kiremit", n=10, r2=.46, uzak=False); silindir(x, 26.2, 1.0, 1.04, .42, "Kahve", n=10, uzak=False)
+        korkuluk([(-17.4, 26.9), (-4.9, 26.9)], 1.5, .35, "GriOrta", ara=2.1, cubuk=1); korkuluk([(4.9, 26.9), (17.4, 26.9)], 1.5, .35, "GriOrta", ara=2.1, cubuk=1)
+        # arka ve yan cepheler: silmeler, borular, panolar
+        with duvarda((-23.6, -21.4), (23.6, -21.4)) as L:
+            [yk((.03, L / 2, k * h - .06), (.08, 28.2, .14), G) for k in range(1, 5)]; [inis(s, 0, H + .3, .12, .055, G) for s in (9.65, L - 9.65)]
+        for s, a, b_ in ((1, (23.6, -14), (23.6, 13)), (-1, (-23.6, 13), (-23.6, -14))):
+            with duvarda(a, b_) as L: [yk((.03, L / 2, k * h - .06), (.08, L, .14), G) for k in range(1, 5)]; [inis(q, 0, H + .3, .12, .055, G) for q in (.3, L - .3)]
+        with duvarda((24.4, 13), (24.4, 20.5)) as L: [yk((.13, L / 2, k * h), (.03, L - .1, .05), "Kahve") for k in range(1, 5)]
+        # iç avlu: zemin ve köşelerde borular; damda cihaz sıraları
+        plaka(dik(-13.2, -11.0, 13.3, 8.4), 0, .06, "BejTas", ust="TasDoseme", uzak=False); plaka(dik(-5, -5.2, 5, 2.6), .06, .5, G, uzak=False, ic=[dik(-4.7, -4.9, 4.7, 2.3)]); plaka(dik(-4.7, -4.9, 4.7, 2.3), .06, .42, "Kahve", uzak=False); [(yk((x, y, .48), (1.8, .5, .06), "Kahve"), [yk((x + q * .7, y, .26), (.08, .42, .4), "Antrasit") for q in (-1, 1)]) for x, y in ((-9, -8.6), (9, -8.6), (-9, 6), (9, 6))]
+        [isitici(-6.4 + 3.2 * i, -15.6, H, -90) for i in range(4)]; [su_varil(x, 13.6, H, .6, 1.3) for x in (-11, 11)]; [dunite(-6.4 + 2.6 * i, 14.2, H, 270, 1 + i % 2) for i in range(5)]; [dunite(18.5, -8 + 2.2 * i, H, 0) for i in range(3)]; yk((0, 12.4, H + .12), (22, .2, .24), "Metal"); anten(18.6, 9, H, 3.4); canak(-18.6, 9.4, H, .6); baca(-18.4, -12, H, 1.1, .2)
 
 
 # ================================================================ ACTIVITY
@@ -164,8 +380,8 @@ def activity():
         D = "Krem"; h = 4.1; cx, cy = 18.2, 8.6
         P = [(-25.3, -26), (-7.1, -26), (-7.1, -28.4), (8, -28.4), (8, -30.4), (29.9, -30.4), (29.9, -21.2), (14.2, -21.2), (14.2, -16.5), (-3, -16.5), (-3, 2.6), (14.2, 2.6), (14.2, 8.2), (29.6, 8.2), (29.1, 11.6), (27.7, 14.1), (25.8, 16.4), (23.9, 18), (21.5, 19.4), (18.7, 20.2), (-10.7, 20.2), (-14.3, 18.8), (-17.5, 16.7), (-20.1, 13.8), (-21.7, 11.1), (-22.5, 7.8), (-22.6, 5), (-13.8, 4.5), (-13.8, -17.9), (-25.3, -17.9)]
         dar = cephe("dar", ara=1.5, en=.7, boy=2.2, den=.9); pen = cephe("ikili", ara=3.1, en=1.7, boy=1.6, den=1.0); av = cephe("uclu", ara=3.4, en=2.4, boy=1.8, den=.8)
-        kutle(P, 1, h, duvar=D, cephe=pen, parapet=.55, kenar={5: cephe("ikili", ara=4, en=1.7, boy=1.6, say=1), 6: None, 7: None, 9: av, 10: av, 11: av, 12: None, **{i: None for i in range(13, 19)}, 19: cephe("uclu", ara=3.6, en=2.6, boy=2.1, den=.7, nervur=(.35, .2, D)), 20: dar, 21: dar, 22: dar, 23: dar, 24: dar, 25: dar})
-        kutle(dik(-18.6, 5.2, -8, 14.6), 1, 1.3, taban=h, duvar=D, cephe=None, parapet=.4); kutle(dik(0, 8, 13, 17), 1, 1.0, taban=h, duvar=D, cephe=None, parapet=.4)  # çatıdaki yükseltiler
+        kutle(P, 1, h, duvar=D, cephe=pen, parapet=.55, kenar={5: cephe("ikili", ara=4, en=1.7, boy=1.6, say=1), 6: None, 7: None, 9: av, 10: av, 11: av, 12: None, **{i: None for i in range(13, 19)}, 19: cephe("uclu", ara=3.6, en=2.6, boy=2.1, den=.7, nervur=(.35, .2, D)), 20: dar, 21: dar, 22: dar, 23: dar, 24: dar, 25: dar}, esya=False)
+        kutle(dik(-18.6, 5.2, -8, 14.6), 1, 1.3, taban=h, duvar=D, cephe=None, parapet=.4, esya=False); kutle(dik(0, 8, 13, 17), 1, 1.0, taban=h, duvar=D, cephe=None, parapet=.4, esya=False)  # çatıdaki yükseltiler
         # büyük salon: güneyden kuzeye alçalan eğik çatı
         x0, x1, y0, y1 = 14.2, 29.9, -21.2, 8.2; z0, z1 = 9.4, 6.0; Z = lambda y: z0 + (z1 - z0) * (y - y0) / (y1 - y0)
         yuzey([(x1, y0, 0), (x1, y1, 0), (x1, y1, z1), (x1, y0, z0)], D, True); yuzey([(x0, y1, 0), (x0, y0, 0), (x0, y0, z0), (x0, y1, z1)], D, True); yuzey([(x0, y0, 0), (x1, y0, 0), (x1, y0, z0), (x0, y0, z0)], D, True); yuzey([(x1, y1, 0), (x0, y1, 0), (x0, y1, z1), (x1, y1, z1)], D, True)
@@ -173,14 +389,30 @@ def activity():
         for a, b, zz in (((x0, y0), (x1, y0), 0), ((x0, y1), (x1, y1), 0), ((x0, y0), (x0, y1), 0), ((x1, y0), (x1, y1), 0)):  # parapet kapağı
             w = np.array([.25, 0]) if a[0] == b[0] else np.array([0, .25]); w = -w if a[0] == x1 == b[0] or a[1] == y1 == b[1] else w; c, d = tuple(np.add(a, w)), tuple(np.add(b, w)); A, B = Z(a[1]), Z(b[1])
             q = [(*a, A), (*b, B), (*d, B), (*c, A)]; s = (b[0] - a[0]) * w[1] - (b[1] - a[1]) * w[0]; yuzey(q if s > 0 else q[::-1], "GriAcik"); q = [(*c, A - .36), (*d, B - .36), (*d, B), (*c, A)]; yuzey(q if s < 0 else q[::-1], D, uzak=False)
-        for i in range(9):  # doğu yüzünde boyları azalan dikey perdeli pencereler
-            y = y0 + 1.9 + i * 3.2; t = Z(y + 1.05) - 1.15; a = .9 if i not in (5, 6) else 3.5
-            yuzey([(x1 + .04, y - 1.05, a), (x1 + .04, y + 1.05, a), (x1 + .04, y + 1.05, t), (x1 + .04, y - 1.05, t)], "Gri")
-            for k in range(1, 4): kutu((x1 + .05, y - 1.05 + .525 * k, (a + t) / 2), (.03, .04, t - a), "GriAcik", uzak=False)
-            kutu((x1 + .04, y, a - .05), (.14, 2.3, .1), D)
+        PN = [y0 + 1.9 + i * 3.2 for i in range(9)]   # doğu yüzü: öne çıkan ayaklar arasında, çatıyla birlikte alçalan buzlu panolar
+        for i, y in enumerate(PN):
+            t = Z(y + 1.05) - 1.15; a = .9 if i not in (5, 6) else 3.5
+            yuzey([(x1 + .02, y - 1.05, a), (x1 + .02, y + 1.05, a), (x1 + .02, y + 1.05, t), (x1 + .02, y - 1.05, t)], "GriMavi")
+            for k in range(1, 4): yk((x1 + .05, y - 1.05 + .525 * k, (a + t) / 2), (.06, .05, t - a), "GriAcik")
+            for z in ([a + (t - a) * q for q in (.34, .67)] if t - a > 2 else []): yk((x1 + .045, y, z), (.05, 2.1, .05), "GriAcik")
+            yk((x1 + .1, y, a - .06), (.3, 2.2, .12), "BeyazKirli"); a < 1 and yk((x1 + .09, y, .45), (.18, 2.1, .78), D)
+        for i in range(10):
+            ya, yb = (PN[i - 1] + 1.05 if i else y0), (PN[i] - 1.05 if i < 9 else y1); ta, tb = Z(ya) - .95, Z(yb) - .95; alt = 3.7 if -7.2 < (ya + yb) / 2 < -.6 else 0
+            kalin([(x1 + .24, ya, alt), (x1 + .24, yb, alt), (x1 + .24, yb, tb), (x1 + .24, ya, ta)], (-.24, 0, 0), D, uzak=False)
+        kalin([(x1 + .24, y0, Z(y0) - .95), (x1 + .24, y1, Z(y1) - .95), (x1 + .24, y1, Z(y1) - .5), (x1 + .24, y0, Z(y0) - .5)], (-.24, 0, 0), D, uzak=False); yk((x1 + .13, (y0 + y1) / 2 - 9.2, .3), (.3, 11, .6), "BetonKoyu"); yk((x1 + .13, 4.4, .3), (.3, 7.4, .6), "BetonKoyu")
+        with duvarda((x0, y0), (x1, y0)) as L:   # salonun güney alnı: ayaklar, kuşaklar, menfez, çatı merdiveni
+            for s in (.3, L / 3, 2 * L / 3, L - .3): yk((.12, s, (h + z0) / 2), (.24, .5, z0 - h - .1), D)
+            for z in (h + .75, 7.2, z0 - .35): yk((.09, L / 2, z), (.18, L, .2), "BeyazKirli")
+            for s in (L / 6, L * 5 / 6): izgara(s, 8.15, 2.6, .9)
+            for q in (-.24, .24): yk((.34, L / 2 + q, (h + z0) / 2 + .3), (.05, .05, z0 - h + .9), "Metal")
+            [yk((.34, L / 2, h + .35 + .4 * i), (.04, .5, .04), "Metal") for i in range(15)]; [yk((.17, L / 2 + q, z), (.34, .04, .04), "Metal") for q in (-.24, .24) for z in (h + .9, 6.6, 8.9)]; inis(.75, h, z0 - .5, .1, .06); inis(L - .75, h, z0 - .5, .1, .06)
+        with duvarda((x0, y1), (x0, y0)) as L:   # avluya bakan batı yüzü
+            for i in range(5): s = 1.2 + 6.75 * i; yk((.12, s, Z(y1 - s) / 2 + 1.6), (.24, .45, Z(y1 - s) - 3.6), D)
+            yk((.08, L / 2, 4.9), (.16, L, .16), "BeyazKirli")
+        with duvarda((x1, y1), (x0, y1)) as L: yk((.08, L / 2, 5.35), (.16, L + .1, .14), "BeyazKirli"); izgara(4.4, 4.75, 1.6, .5)
         plaka(dik(x1, -7.2, x1 + 3.2, -.6), 2.95, 3.65, "Beyaz"); kolonlar([(x1 + 2.8, -5.6), (x1 + 2.8, -2.2)], .3, 2.95, .35); plaka(dik(x1, -6.6, x1 + 3.4, -1.2), 0, .3, "Bordo", kati=True); pencere(x1, -3.9, .3, 2.4, 2.5, "camkapi", 0)
         yazi("AKTİVİTE SALONU", x1 + 3.2, -3.9, 3.47, .27, yon=0); yazi("ACTIVITY HALL", x1 + 3.2, -3.9, 3.12, .27, yon=0); korkuluk([(x1 + 3.4, -1.4), (x1 + .3, -1.4)], .3, .9, "Mavi"); korkuluk([(x1 + 3.4, -6.4), (x1 + .3, -6.4)], .3, .9, "Mavi")
-        for y in (-15, -8, -1): silindir(14.1, y, 0, 6.2, .95, "Metal", n=12); silindir(14.1, y, 6.2, 7.1, .95, "Metal", n=12, r2=.1)
+        for y in (-15, -8, -1): silindir(14.1, y, 0, 6.2, .95, "Metal", n=12); silindir(14.1, y, 6.2, 7.1, .95, "Metal", n=12, r2=.1); [silindir(14.1, y, z, z + .07, .99, "Gri", n=12, uzak=False) for z in (.3, 2.2, 4.1, 6.0)]
         for x, y, r0 in ((17.0, 11.2, 1.5), (-5.5, 11, 1.9), (-9, -11, 1.5)): kutle(cokgen(x, y, r0 + .15, 4, 45), 1, .45, taban=h, duvar="Beyaz", cephe=None, parapet=.02, esya=False); silindir(x, y, h + .47, h + 1.5, r0, "MaviAcik", n=4, r2=.08); [cubuk((x + r0 * math.cos(a), y + r0 * math.sin(a), h + .5), (x, y, h + 1.55), .05, "Beyaz") for a in (0, math.pi / 2, math.pi, 1.5 * math.pi)]
         # yola bakan yuvarlak giriş
         r = 11.62; plaka(halka(cx, cy, r - .3, r + 1.9, 12, 80, 12), 3.35, 4.75, D, ust="DuzCati"); yay_yazi("SOSYAL VE KÜLTÜREL AKTİVİTELER MERKEZİ", cx, cy, r + 1.94, 46, 4.3, .34, "Antrasit"); yay_yazi("SOCIAL AND CULTURAL ACTIVITIES CENTER", cx, cy, r + 1.94, 46, 3.78, .34, "Antrasit")
@@ -188,37 +420,91 @@ def activity():
         a, b = [K._g((cx + (r + 3) * math.cos(math.radians(q)), cy + (r + 3) * math.sin(math.radians(q)))) for q in (14, 78)]
         for q in range(14, 78, 8):
             f = lambda rr, t: K._g((cx + rr * math.cos(math.radians(t)), cy + rr * math.sin(math.radians(t)))); K._S["C"].yuz([(*f(r + 3, q), 0), (*f(r + 3, q + 8), 0), (*f(r + 1.9, q + 8), .45), (*f(r + 1.9, q), .45)], "c", None); K._S["C"].yuz([(*f(r + 1.9, q), .45), (*f(r + 1.9, q + 8), .45), (*f(r - .4, q + 8), .45), (*f(r - .4, q), .45)], "c", None)
-        for t0, t1, tip, m in ((20, 33, "izgara", 2.6), (38, 56, "camkapi", 1.9), (61, 74, "izgara", 2.6)): camcephe(yay(cx, cy, r + .05, t0, t1, 3 if tip == "izgara" else 2), .5 if tip == "camkapi" else 1.0, 3.3, tip, m, 3)
-        for t in (35.5, 58.5): silindir(cx + (r + .5) * math.cos(math.radians(t)), cy + (r + .5) * math.sin(math.radians(t)), .45, 3.35, .3, D, kati=True)
+        T = "Turkuaz"; n_ = lambda q, o: (cx + (r + o) * math.cos(math.radians(q)), cy + (r + o) * math.sin(math.radians(q)))
+        for t0, t1, kapi, m in ((18.5, 32, False, 3), (38, 56.5, True, 4), (62.5, 76, False, 3)):   # kavisli camlar, firuze çıtaları gerçek kalınlıkta
+            zb, zu = (.5, 3.3) if kapi else (1.0, 3.3); Q = yay(cx, cy, r + .05, t0, t1, m); camcephe(Q, zb, zu, "koyu", 9, 9)
+            for i, (a, b_) in enumerate(zip(Q, Q[1:])):
+                with duvarda(a, b_) as L:
+                    for s in (0, L / 2, L): yk((.07, s, (zb + zu) / 2), (.1, .075, zu - zb), T)
+                    for z in ((zb + .04, 2.62, zu - .04) if kapi else (zb + .04, 1.76, 2.52, zu - .04)): yk((.07, L / 2, z), (.09, L, .075), T)
+                    if kapi and i in (1, 2): [yk((.13, L / 2 + s * .12, 1.5), (.05, .03, .5), "Metal") for s in (-1, 1)]; yk((.075, L / 2, .72), (.06, L, .3), T)
+                    if not kapi: yk((.09, L / 2, .97), (.2, L + .06, .07), "BeyazKirli")
+        for t in (35, 59.5):   # iki yanda taş kaplı ayak, üstünde küçük panolar
+            a, b_ = n_(t - 2.6, .16), n_(t + 2.6, .16)
+            with duvarda(a, b_) as L: kutu((-.12, L / 2, 1.95), (.42, L, 2.9), "BejTas", kati=True); yk((.11, L / 2, 1.9), (.05, .55, .95), "GriOrta"); yk((.14, L / 2, 1.9), (.01, .45, .82), "Beyaz"); yk((.1, L / 2, .75), (.1, L + .05, .5), "Bej")
+        for t in (26, 47, 68): silindir(*n_(t, 1.1), 3.27, 3.36, .16, "GriKoyu", n=10, uzak=False); silindir(*n_(t, 1.1), 3.25, 3.28, .12, "SariAcik", n=10, uzak=False)
+        with duvarda((29.62, 8.4), (29.2, 11.4)): kutu((.08, 1.4, 1.95), (.1, 2.1, .85), "MaviKoyu"); yk((.14, 1.1, 1.95), (.02, .9, .6), "Beyaz"); yk((.14, 2.0, 2.05), (.02, .55, .38), "SariAcik")
+        plaka(halka(cx, cy, r + 1.86, r + 1.96, 12, 80, 12), 3.35, 3.47, "BeyazKirli", uzak=False)
         korkuluk([(cx + rr * math.cos(math.radians(76)), cy + rr * math.sin(math.radians(76))) for rr in (r + .6, r + 3)], .3, .9, "Mavi")
-        # güney kanadı önündeki beton çerçeveler
+        # güney kanadı önündeki beton gölgelik: kolon, konsol, iki boy kiriş ve ahşap latalar
         for i in range(12):
-            x = -5.8 + i * 3.2; y = -28.4 if x < 8 else -30.4; kutu((x, y - 2.6, 1.8), (.32, .5, 3.6), "Beyaz", kati=True); kutu((x, y - 1.3, 3.45), (.32, 3.1, .4), "Beyaz")
-        kutu((30.4, -30.2, 1.9), (1.0, .4, 3.8), "Beyaz", kati=True); kutu((31.6, -28.3, 3.6), (3.4, 4.2, .4), "Beyaz"); kolonlar([(33, -30.1), (33, -26.6)], 0, 3.4, .35); kutu((30.0, -22.6, 2.5), (.25, 1.8, 3.2), "Kirmizi"); pencere(29.9, -24.6, .1, 1.1, 2.3, "kapi", 0); kutu((30.02, -28.2, 2.2), (.05, 3.4, 3.0), "Gri")
+            x = -5.8 + i * 3.2; y = -28.4 if x < 8 else -30.4; kutu((x, y - 2.6, 1.8), (.32, .5, 3.6), "Beyaz", kati=True); kutu((x, y - 1.3, 3.45), (.32, 3.1, .4), "Beyaz"); yk((x, y - 2.6, .1), (.44, .62, .2), "BetonKoyu")
+        for a, b_, y in ((-5.8, 7.0, -28.4), (10.2, 29.4, -30.4)): [yk(((a + b_) / 2, y - o, 3.72), (b_ - a + .8, .12, .2), "Beyaz") for o in (.5, 2.4)]; [yk((a + .4 * k, y - 1.45, 3.86), (.06, 2.5, .1), "Ahsap") for k in range(int((b_ - a) / .4) + 1)]
+        kutu((30.4, -30.2, 1.9), (1.0, .4, 3.8), "Beyaz", kati=True); kutu((31.6, -28.3, 3.6), (3.4, 4.2, .4), "Beyaz", kati=True); kolonlar([(33, -30.1), (33, -26.6)], 0, 3.4, .35); kutu((30.0, -22.6, 2.5), (.25, 1.8, 3.2), "Kirmizi")
+        with duvarda((29.9, -30.4), (29.9, -21.2)): yk((.03, 2.2, 2.2), (.08, 3.5, 3.1), "GriKoyu"); yk((.08, 2.2, 2.2), (.02, 3.3, 2.9), "GriAcik"); yk((.05, 5.8, 1.2), (.1, 1.2, 2.4), "BeyazKirli"); yk((.09, 5.8, 1.15), (.06, 1.0, 2.2), "Kirmizi"); yk((.14, 6.15, 1.1), (.05, .12, .03), "Metal"); aplik(5.8, 2.65); yk((.5, 5.8, .04), (1.0, 1.5, .08), "Beton")
+        # uzun cephelerin gereçleri: saçak altı kuşak, borular, klimalar, menfezler
+        for i in (0, 1, 2, 3, 19, 25, 27, 28, 29):
+            a, b_ = P[i], P[(i + 1) % 30]
+            with duvarda(a, b_) as L: yk((.04, L / 2, h - .28), (.1, L + .06, .16), "BeyazKirli")
+        with duvarda(P[2], P[3]): inis(.6, 0, 3.6); inis(9.1, 0, 3.6)
+        with duvarda(P[4], P[5]): inis(.3, 0, 3.6); inis(12.5, 0, 3.6); inis(21.5, 0, 3.6)
+        with duvarda(P[0], P[1]): inis(9.0, 0, 3.6); [klima(0, s, .55, 0) for s in (4.4, 13.7)]
+        with duvarda(P[29], P[0]) as L: inis(.4, 0, 3.6); dolap(7.4, .5, .7, 1.1)
+        with duvarda(P[28], P[29]) as L: yk((.05, 5.6, 1.15), (.1, 1.2, 2.3), "BeyazKirli"); yk((.09, 5.6, 1.1), (.06, 1.0, 2.15), "Turkuaz"); yk((.14, 5.95, 1.08), (.05, .12, .03), "Metal"); tente(5.6, 2.75, 1.7, .9, "Turkuaz"); yk((.5, 5.6, .04), (1.0, 1.5, .08), "Beton")
+        with duvarda(P[27], P[28]) as L: [klima(0, s, .55, 0) for s in (4.2, 10.6, 16.8)]; [inis(s, 0, 3.6) for s in (6.55, 18.95)]; dolap(15.85, .4, .8, 1.2)
+        with duvarda(P[9], P[10]) as L: [klima(0, s, .5, 0) for s in (3.2, 13.4)]; inis(11.25, 0, 3.6)
+        # damdaki cihazlar
+        for x, y in ((-6.5, -22), (-3.4, -22), (-20.5, -22), (3, -25.5)): isitici(x, y, h, -90)
+        for x, y in ((-10.4, -23.4), (-10.6, 1.5), (22, -27.6)): su_varil(x, y, h, .6, 1.3)
+        [dunite(11.5 + 1.5 * i, -27.4, h, 90, 1 + i % 2) for i in range(5)]; [dunite(-4.2, -8 + 1.6 * i, h, 0) for i in range(4)]; [dunite(-15.4 + 1.6 * i, 12.6, h + 1.3, 90, 2) for i in range(3)]; dunite(3, 14.6, h + 1.0, 90, 2); dunite(9, 14.6, h + 1.0, 90, 2); baca(-12, -2.4, h, 1.1, .2); baca(-22.6, -19.4, h, 1.1, .2); canak(24.2, -28.8, h, .6); anten(-24, -24.6, h, 3.2); yk((-8.8, -9.5, h + .12), (.24, 13, .24), "Metal"); yk((2.4, -19.6, h + .12), (14, .24, .24), "Metal")
 
 
 # ================================================================ NAMPORT (öğrencilerin Little Little dediği kafe)
 @bina("NAMPORT")
 def namport():
+    """Öğrencilerin Little Little dediği kafe: beyaz mutfak gövdesi, kiremit çatılı ahşap direkli teras (master plan fotoğrafı 2, hava fotoğrafı)."""
     with yerel(409.1, -416.4, -8.15):
-        P = [(-10.6, -1.4), (-10.6, -8.5), (2.2, -8.5), (7, -4.9), (8.4, -3.8), (8.4, 3), (3, 3), (-4.4, 3), (-4.4, -1.4)]
-        yuk = cephe("dar", ara=2.6, en=1.5, boy=.75, den=2.35, perde=0); cam = cephe("vitrin", ara=3.4, en=2.9, boy=2.7, den=.35, denizlik=False)
-        kutle(P, 1, 3.9, cephe=yuk, parapet=.75, bant=("GriAcik", .25, .06), kenar={2: cephe("camkapi", ara=3, en=2.6, boy=2.7, den=.1, say=2, denizlik=False), 3: None, 5: cam, 6: cam, 7: cam, 8: cam})
-        # kuzeydeki kırmızı kiremitli, camlı teras
-        for q in (dik(-10.6, 3, 3, 10.5),): plaka(q, 0, .3, "TasKaplama", kati=True)
-        kolonlar([(x, 10.2) for x in (-10.3, -7, -3.7, -.4, 2.7)] + [(-10.3, 6.7), (2.7, 6.7), (-10.3, 3.3)], .3, 3.1, .28); kutu((-3.8, 10.2, 3.0), (13.4, .3, .4), "Beyaz"); kutu((-10.3, 6.7, 3.0), (.3, 7.2, .4), "Beyaz"); kutu((2.7, 6.7, 3.0), (.3, 7.2, .4), "Beyaz")
-        for i, (a, b) in enumerate((((2.7, 10.3), (-10.3, 10.3)), ((-10.4, 10.2), (-10.4, 3.2)), ((2.8, 4.8), (2.8, 10.2)))): camcephe([a, b], .75, 2.8, "camduvar", 1.7, 3); kutu(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .5), (abs(a[0] - b[0]) or .2, abs(a[1] - b[1]) or .2, .5), "Beyaz", kati=True)
-        kirma(dik(-10.6, 3.1, 3, 10.5), 3.2, 1.5, "Kiremit_Cati", .5)
+        P = [(-10.6, -1.4), (-10.6, -8.5), (2.2, -8.5), (7, -4.9), (8.4, -3.8), (8.4, 3), (3, 3), (-4.4, 3), (-4.4, -1.4)]; H, U = 3.9, 4.65; W, G, K_ = "Beyaz", "BeyazKirli", "KahveKoyu"
+        dam(P, H, U, serit=None); v = lambda i, D=(), **o: yuvali(P[i], P[(i + 1) % 9], 0, U, D, W, "BetonKoyu", .32, **o); cam = lambda s, w=2.9: (s, .35, w, 2.7, "vitrin", dict(gir=.2, renk=K_, denizlik=True, deniz=G)); yuk = lambda s, **o: (s, 2.35, 1.5, .75, "dar", dict(gir=.2, **o))
+        v(0, [(1.6, .05, 1.0, 2.3, "KAPI", dict(gir=.18, boya="Mavi")), (4.6, 1.5, 1.6, 1.3, "parmaklik", dict(gir=.2))])
+        v(1, [(1.5, .05, 1.0, 2.2, "KAPI", dict(gir=.18, boya="GriOrta")), yuk(3.9), yuk(6.3), (8.9, .05, 1.9, 2.5, "KEPENK", dict(gir=.2, boya="GriMavi")), yuk(11.4)])
+        v(2, [(s, .1, 2.35, 2.75, "camkapi", dict(gir=.24, renk=K_, denizlik=False)) for s in (1.6, 4.4)]); v(3); v(4, [(3.6, .3, 2.3, 2.6, "camkapi", dict(gir=.24, renk=K_, denizlik=False)), (1.3, 1.0, 1.1, 1.9, "dar", {}), (5.8, 1.0, 1.1, 1.9, "dar", {})])
+        v(5, [cam(2.7, 3.6)]); v(6, [cam(1.9), cam(5.5)]); v(7, [cam(2.2)]); v(8, [cam(3.1, 3.6)])
+        for i in range(9):  # tepede bant ve damlalık, alın yazısı bandı
+            with duvarda(P[i], P[(i + 1) % 9]) as L: kutu((.04, L / 2, U - .12), (.12, L + .12, .26), "GriAcik"); yk((.03, L / 2, 3.22), (.08, L + .06, .09), G)
+        with duvarda(P[1], P[2]) as L:   # servis yüzü: davlumbaz bacası, tüp kafesi, pano, borular
+            [yk((.05, s, U / 2), (.12, .34, U - .3), G) for s in (.18, 5.1, L - .18)]; yk((.3, 7.45, 3.6), (.5, .5, 2.6), "Metal"); yk((.3, 7.45, 5.1), (.62, .62, .5), "GriAcik"); yk((.3, 7.45, 2.2), (.5, .74, .3), "Metal"); yk((-.3, 7.45, 5.25), (.9, .3, .3), "Metal"); [yk((.3, 7.45, z), (.56, .56, .05), "Gri") for z in (2.9, 3.7, 4.5)]
+            [silindir(.32, 10.6 + .36 * i, 0, 1.1, .15, "Mavi", n=8, uzak=False) for i in range(3)]; [yk((.62, 10.3 + .3 * i, .68), (.03, .03, 1.36), "GriKoyu") for i in range(5)]; [yk((.62, 10.9, z), (.03, 1.24, .03), "GriKoyu") for z in (.1, .72, 1.34)]; yk((.32, 10.9, 1.38), (.66, 1.3, .04), "Metal")
+            dolap(2.8, .9, .8, 1.1); klima(0, 3.9, 1.7, 0); klima(0, 5.75, 1.7, 0); inis(L - .5, 0, 3.6); inis(.5, 0, 3.6); aplik(1.5, 2.55); aplik(8.9, 2.9); yk((.05, 6.6, 3.05), (.05, 6.4, .06), "Metal"); kutu((.5, 1.5, .05), (1.0, 1.4, .1), "Beton"); [yk((.45, 5.5 + .52 * i, .2), (.44, .48, .36), c) for i, c in enumerate(("Mavi", "Kirmizi"))]; yk((.45, 5.75, .56), (.44, .48, .34), "Yesil")
+        cop(4.6, -9.5, -90, "YesilKoyu"); cop(3.5, -9.5, -90, "Mavi")
+        with duvarda(P[2], P[3]) as L: tente(3.0, 3.1, 5.6, 1.15, "Kirmizi"); aplik(3.0, 2.95); kutu((.6, 3.0, .05), (1.2, 5.6, .1), "Kiremit", kati=False)
+        with duvarda(P[0], P[1]): inis(6.6, 0, 3.6); klima(0, 3.0, 2.6, 0); aplik(1.6, 2.6)
+        # kuzeydeki teras: taş döşeme, alçak beyaz duvar, kahverengi ahşap direkler, camlar içeride
+        plaka(dik(-10.6, 3, 3, 10.5), 0, .3, "TasKaplama", ust="TasDoseme", kati=True); X = [-10.3, -7.05, -3.8, -.55, 2.7]
+        for x, y in [(x, 10.2) for x in X] + [(-10.3, 6.7), (2.7, 6.7), (-10.3, 3.3)]: kutu((x, y, 1.75), (.2, .2, 2.9), "Kahve", kati=True); yk((x, y, .42), (.3, .3, .26), "Beton"); yk((x, y, 2.86), (.26, .26, .08), "Kahve")
+        kutu((-3.8, 10.2, 3.08), (13.5, .2, .3), "Kahve"); kutu((-10.3, 6.75, 3.08), (.2, 7.1, .3), "Kahve"); kutu((2.7, 6.75, 3.08), (.2, 7.1, .3), "Kahve")
+        for x, y in [(x, 10.2) for x in X]:   # direk başındaki eğik payandalar
+            for t in (-1, 1): -10.4 < x + t * .75 < 2.8 and cubuk((x + t * .06, y, 2.3), (x + t * .72, y, 2.95), .05, "Kahve")
+        for a, b, n in (((2.62, 10.0), (-10.22, 10.0), 8), ((-10.12, 10.0), (-10.12, 3.2), 4), ((2.52, 3.1), (2.52, 10.0), 4)):
+            camcephe([a, b], .85, 2.92, "camduvar", math.dist(a, b) / n, 3); y = yonu(a, b); m = ara_nokta(a, b, .5); kutu((*m, .58), (.16, math.dist(a, b), .56), W, don=y, kati=True); yk((*m, .88), (.24, math.dist(a, b) + .1, .06), "Kahve", don=y)
+        kirma(dik(-10.6, 3.1, 3, 10.5), 3.2, 1.5, "Kiremit_Cati", .55)
+        sirt = [(-6.9, 6.8, 4.76), (-.7, 6.8, 4.76)]; uc = [(-11.1, 11.0, 3.02), (-11.1, 2.6, 3.02), (3.5, 11.0, 3.02), (3.5, 2.6, 3.02)]
+        for a, b in ((sirt[0], sirt[1]), (sirt[0], uc[0]), (sirt[0], uc[1]), (sirt[1], uc[2]), (sirt[1], uc[3])): cubuk(a, b, .085, "Kiremit")
+        with duvarda((3.55, 11.05), (-11.15, 11.05)) as L: dere(0, L, 3.0, .0, "KahveKoyu"); [inis(s, 0, 2.85, -.68, .045, "KahveKoyu", False) for s in (.8, L - .8)]
+        with duvarda((3.0, 10.3), (-10.6, 10.3)) as L: yk((.42, L / 2, 3.42), (.08, 6.4, .62), "KahveKoyu"); yazi("RESTAURANT & CAFE", .47, L / 2, 3.42, .36, "Beyaz", yon=0, kalin=.02)
         # batıdaki ahşap gölgelik
-        kolonlar([(x, y) for x in (-10.4, -4.8) for y in (-1.0, 2.6)], 0, 2.9, .2, "Kahve"); [kutu((-7.6, -1.2 + .5 * i, 3.0), (6.3, .12, .16), "Kahve", uzak=False) for i in range(9)]
-        # çatıdaki tabela kafesi ve girişi
-        for y in (-3.4, 2.4): kutu((8.1, y, 5.3), (.12, .12, 1.6), "BeyazKirli")
-        for z in (4.7, 5.35, 6.0): kutu((8.1, -.5, z), (.1, 5.9, .08), "BeyazKirli")
-        for i in range(8): kutu((8.1, -3.0 + i * .72, 5.35), (.06, .05, 1.4), "BeyazKirli", uzak=False)
+        kolonlar([(x, y) for x in (-10.4, -4.8) for y in (-1.0, 2.6)], 0, 2.9, .2, "Kahve"); [yk((-7.6, -1.2 + .43 * i, 3.06), (6.3, .08, .18), "Kahve") for i in range(10)]; [yk((x, .8, 2.9), (.14, 4.3, .2), "Kahve") for x in (-10.4, -4.8)]; piknik(-7.6, .8, 0)
+        # çatıdaki tabela kafesi, su ısıtıcılar, dış üniteler, merdiven çıkışı
+        for y in (-3.4, -.5, 2.4): kutu((8.1, y, 5.35), (.1, .1, 1.7), G); cubuk((8.05, y, 6.0), (7.0, y, H + .05), .035, "Metal")
+        for z in (4.7, 5.38, 6.06): kutu((8.1, -.5, z), (.08, 6.0, .07), G)
+        for i in range(9): yk((8.1, -3.1 + i * .65, 5.38), (.05, .05, 1.4), G)
         yazi("CHICKEN AND", 8.22, -.5, 5.78, .72, "Kirmizi", yon=0, kalin=.06); yazi("CHIPS", 8.22, -.5, 4.98, .72, "Kirmizi", yon=0, kalin=.06)
-        plaka([(8.4, -3.8), (10.6, -3.8), (10.6, 3), (8.4, 3)], 0, .3, "Tugla", kati=True); merdiven(10.6, -.4, 4, 2, 0, yuk=.15, renk="Kiremit"); sacak(dik(8.3, -2.2, 10.1, 1.8), 2.95, .16)
-        silindir(11.4, 2.9, 0, .9, .32, "Kiremit", n=10, r2=.48); [(silindir(x, y, 0, .74, .05, "Metal", n=6, uzak=False), silindir(x, y, .72, .77, .5, "Beyaz", n=10), [kutu((x + .85 * math.cos(q), y + .85 * math.sin(q), .42), (.4, .4, .06), "Kirmizi", uzak=False) for q in (.4, 2.0, 3.6, 5.2)]) for x, y in ((12.5, 5.8), (8.6, 6.3), (12.8, 9.4), (9, 10.2), (5.6, 8.2))]
-        for x, y in ((12.5, 5.8), (8.6, 6.3), (12.8, 9.4), (9, 10.2), (5.6, 8.2)): silindir(x, y, 0, 2.3, .04, "Metal", n=6, uzak=False); [yuzey([(*cokgen(x, y, 1.45, 8)[i], 2.2), (*cokgen(x, y, 1.45, 8)[(i + 1) % 8], 2.2), (x, y, 2.75)], "Kirmizi", cift=True, uzak=False) for i in range(8)]
+        cati_hol(-9.9, -7.9, -7.7, -6.0, H, 2.1, yon=0); isitici(-2.6, -5.2, H, -90); isitici(-5.2, -5.2, H, -90); su_varil(-7.0, -3.4, H, .5, 1.0); su_varil(1.2, 1.6, H, .55, 1.15); [dunite(x, .6, H, 90) for x in (-3.4, -2.2, 3.4)]; dunite(4.6, .6, H, 90, 2); baca(.6, -6.9, H, 1.5, .22); canak(5.4, -3.4, H, .5); yk((-.2, -1.9, H + .1), (7.4, .16, .2), "Metal"); yk((1.4, -4.4, H + .22), (.9, .9, .44), "Metal"); silindir(1.4, -4.4, H + .44, H + .7, .3, "GriAcik", n=10, uzak=False)
+        # doğu girişi: tuğla sahanlık, saçak, korkuluk; bahçedeki masalar
+        plaka([(8.4, -3.8), (10.6, -3.8), (10.6, 3), (8.4, 3)], 0, .3, "Tugla", ust="TasDoseme", kati=True); merdiven(10.6, -.4, 4, 2, 0, yuk=.15, renk="Kiremit"); plaka(dik(8.35, -2.4, 10.3, 2.0), 3.0, 3.18, W, kati=True); yk((10.33, -.2, 3.09), (.06, 4.46, .28), "Kirmizi"); [cubuk((8.42, y, 3.75), (10.1, y, 3.2), .02, "Metal") for y in (-2.1, 1.7)]; [silindir(9.3, y, 2.96, 3.0, .12, "SariAcik", n=8, uzak=False) for y in (-1.4, 1.0)]
+        for y0, y1 in ((-3.7, -2.5), (1.7, 2.9)): korkuluk([(10.5, y0), (10.5, y1)], .3, .85, K_, ara=1.2)
+        for x, y in ((11.4, 2.9), (11.2, -3.6)): silindir(x, y, 0, .62, .3, "Kiremit", n=10, r2=.42, uzak=False); silindir(x, y, .56, .6, .4, "Kahve", n=10, uzak=False)
+        for i, (x, y) in enumerate(((12.5, 5.8), (8.6, 6.3), (12.8, 9.4), (9, 10.2), (5.6, 8.2))): masa(x, y, 17 * i)
 
 
 # ================================================================ ADMINISTRATIVE
@@ -227,8 +513,14 @@ def yonetsel():
     with yerel(429, -534.6, 14.52):  # +y ön (yol), -y arkadaki büyük salon
         D = "Krem"; T = "Turkuaz"; h = 3.4; H = 4 * h
         p4 = cephe("dortlu", ara=3.05, en=1.4, boy=1.65, den=1.0, denizlik=False); yan = cephe("dortlu", ara=4.4, en=1.3, boy=1.6, den=1.0, denizlik=False); arka = cephe("ikili", ara=5, en=2.4, boy=1.6)
-        kutle(dik(-2.2, .1, 26.7, 18), 4, h, duvar=D, kenar={0: [None, None, arka, arka], 1: yan, 2: [None, p4, p4, p4], 3: None}, parapet=.35, zemin_h=h)
-        kutle(dik(-26.5, .1, -2.2, 22.1), 4, h, duvar=D, kenar={0: [None, None, arka, arka], 1: None, 2: [None, p4, p4, p4], 3: [None, yan, None, yan]}, parapet=.35)
+        kutle(dik(-2.2, .1, 26.7, 18), 4, h, duvar=D, kenar={0: [None, None, arka, arka], 1: yan, 2: "acik", 3: None}, parapet=.35, zemin_h=h, esya=False)
+        # ön yüzün doğu yarısı: zeminde ayaklar arasına oturan kepenkler, birinci katta camlı giriş, üstte dörtlü pencereler
+        pw = lambda x, k, **o: (26.7 - x, k * h + 1.0, 1.4, 1.65, "dortlu", dict(gir=.2, renk=D, denizlik=True, deniz="BeyazKirli", **o)); X = [24.45, 21.4, 18.35, 15.3, 12.25, 9.2, 6.15]
+        yuvali((26.7, 18), (-2.2, 18), 0, H + .35, [pw(x, k, klima=(i * 5 + k * 3) % 7 == 1) for k in (1, 2, 3) for i, x in enumerate(X) if not (k == 1 and x < 10)] + [(26.7 - 7.6, h, 3.0, 2.5, "camkapi", dict(gir=.3, renk=T))] + [(26.7 - x, .06, 2.45, 2.75, "KEPENK", dict(gir=.3, boya=T, renk="BeyazKirli")) for x in (12.675, 15.725, 24.875)] + [(26.7 - x, 1.2, 1.9, 1.3, "parmaklik", dict(gir=.22, renk=D, deniz="BeyazKirli")) for x in (6.6, 9.62, 18.78, 21.82)], D, "BetonKoyu", .4, uzak=False); K._pencere(K._S["L1"], "camkapi", [(*K._g((x, 18.06)), K._z(z)) for x, z in ((9.1, h), (6.1, h), (6.1, h + 2.5), (9.1, h + 2.5))])
+        for x in (12.675, 15.725, 24.875): K._dortgen(K._S["L1"], T, [(*K._g((x + u, 18.05)), K._z(z)) for u, z in ((1.22, .06), (-1.22, .06), (-1.22, 2.8), (1.22, 2.8))])
+        for k in (1, 2, 3):
+            for x in X: (k > 1 or x > 10) and K._pencere(K._S["L1"], "dortlu", [(*K._g((q, 18.05)), K._z(z)) for q, z in ((x + .7, k * h + 1), (x - .7, k * h + 1), (x - .7, k * h + 2.65), (x + .7, k * h + 2.65))])
+        kutle(dik(-26.5, .1, -2.2, 22.1), 4, h, duvar=D, kenar={0: [None, None, arka, arka], 1: None, 2: [None, p4, p4, p4], 3: [None, yan, None, yan]}, parapet=.35, esya=False)
         for P in (dik(-1.6, .1, 26.7, 18), dik(-26.5, .1, -2.2, 22.1)):  # eğik turkuaz saçak
             o, i = genislet(P, 1.0), genislet(P, -.05)
             for k in range(4): a, b, c, d = o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]; yuzey([(*a, H - .15), (*b, H - .15), (*c, H + .75), (*d, H + .75)], T); yuzey([(*d, H - .2), (*c, H - .2), (*b, H - .15), (*a, H - .15)], "Beyaz")
@@ -237,28 +529,61 @@ def yonetsel():
         for i in range(8): kutu((5.05 + 3.05 * i, 18.1, (H - .2) / 2), (.36, .24, H - .2), D)
         for y in (1.0, 11.0, 21.6): kutu((-26.6, y, (H - .2) / 2), (.24, .42, H - .2), D)
         pencere(-26.5, 8.6, 1.9, 2.6, 1.3, "serit", 180); pencere(-26.5, 13.8, 1.9, 1.0, 1.6, "dar", 180)
-        for i in range(5):  # doğu yarının zemini: garaj kapıları ve parmaklıklı pencereler
-            x = 7.3 + i * 4.3
-            if i in (1, 2, 4): kutu((x, 18.05, 1.4), (3.2, .1, 2.8), T); [kutu((x, 18.11, .35 + .45 * j), (3.2, .02, .05), "Beyaz", uzak=False) for j in range(6)]
-            else: pencere(x, 18, 1.1, 2.4, 1.4, "parmaklik", 90)
         # ortadaki merdiven kulesi
         kutle(dik(-4.6, 14, 4.8, 23.5), 4, h + .35, duvar=D, kenar={0: None, 1: None, 3: None, 2: cephe("izgara", ara=5, en=4.6, boy=2.2, den=.75, say=1)}, parapet=.3, bant=(T, .28, .08), esya=False); HK = 4 * (h + .35)
         o, i = genislet(dik(-4.6, 14, 4.8, 23.5), .7), genislet(dik(-4.6, 14, 4.8, 23.5), -.05)
         for k in range(4): a, b, c, d = o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]; yuzey([(*a, HK - .1), (*b, HK - .1), (*c, HK + .7), (*d, HK + .7)], T); yuzey([(*d, HK - .15), (*c, HK - .15), (*b, HK - .1), (*a, HK - .1)], "Beyaz")
-        kapak(dik(-4.6, 14, 4.8, 23.5), HK + .5, ic=0)
+        kapak(dik(-4.6, 14, 4.8, 23.5), HK + .36, ic=0)
         # birinci kat girişi: balkon, saçak, dış merdiven, bayraklar
-        plaka(dik(4.85, 18.02, 11.6, 22.6), 3.1, 3.4, "Beyaz", ust="BetonKoyu", kati=True); kolonlar([(11.2, 22.2), (8, 22.2), (5.3, 22.2)], 0, 3.1, .35); pencere(7.6, 18, 3.4, 3.0, 2.5, "camkapi", 90); plaka(dik(4.9, 18.02, 11, 22), 6.35, 6.75, T, ust=T); kolonlar([(10.7, 21.7), (5.3, 21.7)], 3.4, 6.35, .22)
+        plaka(dik(4.85, 18.02, 11.6, 22.6), 3.1, 3.4, "Beyaz", ust="BetonKoyu", kati=True); kolonlar([(11.2, 22.2), (8, 22.2), (5.3, 22.2)], 0, 3.1, .35); plaka(dik(4.9, 18.02, 11, 22), 6.35, 6.75, T, ust=T); kolonlar([(10.7, 21.7), (5.3, 21.7)], 3.4, 6.35, .22)
         kutu((7.9, 22.05, 6.55), (5.8, .08, .5), "Beyaz"); yazi("YÖNETSEL VE TEKNİK İŞLER", 7.9, 22.12, 6.55, .26, yon=90)
         kol((23.6, 20.6), (17.6, 20.6), 2.4, 0, 3.4, basamak=20); korkuluk([(11.6, 21.8), (17.6, 21.8)], 3.4, 1.0, T, cubuk=True); plaka(dik(11.6, 19.4, 17.6, 21.8), 3.1, 3.4, "Beyaz", ust="BetonKoyu", kati=True); kolonlar([(14.4, 21.5), (17.3, 21.5)], 0, 3.1, .3)
         for y in (19.4, 21.8): cubuk((17.6, y, 4.4), (23.6, y, 1.0), .05, T); [direk(17.6 + 1.5 * j, y, 4.4 - .85 * j, T, .025, 3.3 - .85 * j) for j in range(5)]
         korkuluk([(11.6, 22.6), (4.9, 22.6)], 3.4, 1.0, T, cubuk=True)
         for i, t in enumerate(("TC", "KKTC", "DAU")): bayrak(5.6 + 2.1 * i, 22.9, 9.4, t, yon=20)
         merdiven(-28.4, 19.6, 3, 7, 180, renk="Beton"); plaka(dik(-28.4, 18, -26.5, 21.2), 0, 1.05, "Beton", kati=True); pencere(-26.5, 19.6, 1.05, 1.6, 2.2, "camkapi", 180)
-        # arkadaki yüksek salon
-        ust = cephe("serit", ara=5.4, en=4.2, boy=1.0, den=5.0, nervur=(.5, .22, D), denizlik=False, perde=0)
-        kutle(dik(-26.5, -40.1, 26.7, .05), 1, 7.2, duvar=D, kenar={0: ust, 1: ust, 2: None, 3: ust}, cati=None, parapet=0, bant=None, esya=False); besik([(26.7, -40.1), (26.7, .05), (-26.5, .05), (-26.5, -40.1)], 7.2, 2.6, "Trapez", .35, D, "BeyazKirli")
-        for x in (-13, 10): pencere(x, -40.1, 0, 4, 4, "koyu", 270); kutu((x, -40.18, 2), (3.8, .08, 3.9), "GriAcik")
-        for x in (-18, -9, 0, 9, 18): silindir(x, -20 if x else -12, 7.4 + 2.6 * (1 - abs(x) / 26.6) - .3, 8.6 + 2.6 * (1 - abs(x) / 26.6), .45, "Metal", n=10, uzak=False)
+        # cephe gereçleri: yağmur boruları, menfezler, merdiven altı panosu, saçak altı ışıkları
+        with duvarda((26.7, 18), (-2.2, 18)): [inis(s, 0, H - .5, .29, .055, T) for s in (.3, 9.45)]; [aplik(s, 2.98) for s in (1.83, 12.5)]; aplik(17.2, 6.05); aplik(21.0, 6.05); dolap(5.0, .5, .7, 1.1)
+        with duvarda((-2.2, 22.1), (-26.5, 22.1)):
+            inis(8.95, 0, H - .5, .13, .055, T); inis(23.6, 0, H - .5, .13, .055, T); kutu((.12, 13.35, 1.62), (.2, 22, .1), "BeyazKirli"); [izgara(s, .85, 1.5, .55, x=.08) for s in (6.0, 10.6, 14.9, 21.2)]; dolap(17.6, .3, .9, 1.15, .4)
+        with duvarda((-26.5, 22.1), (-26.5, .1)): inis(.55, 1.1, H - .5, .13, .055, T); inis(21.2, 0, H - .5, .13, .055, T); [izgara(s, .85, 1.4, .55, x=.08) for s in (6.5, 14.5, 18.6)]; tente(2.5, 3.55, 2.6, 1.3, T); aplik(4.2, 3.0); aplik(.95, 3.0)
+        with duvarda((26.7, .1), (26.7, 18)): [inis(s, 0, H - .5, .09, .055, T) for s in (.5, 17.4)]; [klima(0, 6.7 + 4.4 * i, z + .55, 0) for i, z in ((0, h), (1, 2 * h), (0, 3 * h), (2, 2 * h))]
+        with duvarda((4.8, 23.5), (-4.6, 23.5)) as L:   # kulenin kat silmeleri
+            [yk((.03, L / 2, k * (h + .35) + .42), (.09, L + .1, .1), "BeyazKirli") for k in range(1, 4)]; [yk((.03, L / 2 + s * 2.75, HK / 2), (.08, .16, HK - .3), D) for s in (-1, 1)]
+        korkuluk([(-28.3, 18.05), (-26.6, 18.05)], 1.05, .9, T, ara=.85); korkuluk([(-28.3, 21.15), (-26.6, 21.15)], 1.05, .9, T, ara=.85)
+        # çatıdaki cihazlar
+        for x, y in ((20.5, 5), (17.4, 5), (14.3, 5), (-9, 5), (-12.1, 5), (-15.2, 5)): isitici(x, y, H, -90)
+        for x, y in ((22.6, 13), (9.2, 4.4), (-22.8, 14.6), (-6, 4.4)): su_varil(x, y, H, .6, 1.3)
+        [dunite(6.4 + 1.5 * i, 11.6, H, 90, 1 + i % 2) for i in range(5)]; [dunite(-20 + 1.5 * i, 15.2, H, 90, 1 + (i + 1) % 2) for i in range(6)]; anten(2.6, 20.6, HK + .36, 3.4); canak(-2.4, 16.4, HK + .36, .6); baca(-23.6, 4, H, 1.2, .22); baca(24.4, 3.2, H, 1.2, .22); yk((10, 9.6, H + .12), (17, .18, .24), "Metal"); yk((-14, 12.8, H + .12), (18, .18, .24), "Metal")
+        # arkadaki yüksek salon: ayaklar arasında bant pencere, altında kepenk, kapı, küçük pencere ve menfezler
+        y0, zs = -40.1, 7.2; A4 = [((-26.5, y0), (26.7, y0), 10), ((26.7, y0), (26.7, .05), 7), ((-26.5, .05), (-26.5, y0), 7)]
+        alt = [{0: "p", 1: "m", 2: "K", 3: "p", 4: "k", 5: "p", 6: "K", 7: "m", 8: "p", 9: "p"}, {0: "p", 1: "p", 2: "m", 3: "K", 4: "p", 5: "k", 6: "m"}, {0: "m", 1: "p", 2: "k", 3: "p", 4: "p", 5: "m", 6: "p"}]
+        for (a, b, n), d in zip(A4, alt):
+            L = math.dist(a, b); g = L / n; F = []
+            for i in range(n):
+                s = g * (i + .5); t = d[i]; F.append((s, 5.0, 4.2, 1.05, "serit", dict(gir=.2, renk=D, deniz="BeyazKirli")))
+                if t == "K": F.append((s, .05, 3.7, 3.7, "KEPENK", dict(gir=.3, renk="BeyazKirli", boya="GriAcik" if i % 2 else "GriMavi")))
+                if t == "k": F.append((s - .9, .05, 1.0, 2.2, "KAPI", dict(gir=.2, renk="BeyazKirli", boya=T))); F.append((s + .9, 1.2, 1.2, 1.1, "parmaklik", dict(gir=.2, renk=D)))
+                if t == "p": F.append((s, 1.25, 2.6, 1.25, "ikili", dict(gir=.2, renk=D, klima=i % 3 == 0 and 1.0)))
+            yuvali(a, b, 0, zs, F, D, "BetonKoyu", .5)
+            with duvarda(a, b):
+                yk((.04, L / 2, 4.55), (.1, L, .14), "BeyazKirli"); yk((.05, L / 2, zs - .2), (.12, L + .1, .3), "BeyazKirli")
+                for i in range(1, n): kutu((.12, g * i, zs / 2 - .1), (.26, .46, zs - .2), D)
+                a[1] == y0 and a[0] < 0 and [kutu((.02, s, zs / 2 - .1), (.54, .54, zs - .2), D) for s in (.02, L - .02)]
+                for i in range(n):
+                    s = g * (i + .5); t = d[i]
+                    if t == "m": izgara(s, 2.4, 1.7, 1.1); dolap(s - 1.6, .6, .6, .9)
+                    if t == "K": kutu((.75, s, 4.1), (1.5, 4.3, .12), "BeyazKirli"); [cubuk((.05, s + q * 1.9, 4.75), (1.4, s + q * 1.9, 4.16), .02, "Metal") for q in (-1, 1)]; [yk((.3, s + q * 2.05, .5), (.18, .18, 1.0), "Hardal") for q in (-1, 1)]; aplik(s, 4.3)
+                    if t == "k": tente(s - .9, 2.75, 1.6, .9, T); yk((.45, s - .9, .03), (.9, 1.5, .06), "Beton")
+                    if i % 2: inis(g * i + .42, 0, zs - .45, .12, .06, "BeyazKirli")
+        K._S["plan"].append(([K._g(p) for p in dik(-26.5, -40.1, 26.7, .05)], [], K._z(0), K._z(zs))); besik([(26.7, -40.1), (26.7, .05), (-26.5, .05), (-26.5, -40.1)], zs, 2.6, "Trapez", .35, D, "BeyazKirli"); yk((.1, -20.02, zs + 2.62), (54, .5, .1), "Gri"); kc = lambda y: zs + 2.6 * (1 - abs(y + 20.02) / 20.08)
+        with duvarda((-26.85, -40.45), (27.05, -40.45)) as L: dere(0, L, zs - .1, 0)
+        for i in range(8):   # çatının ışıklık levhaları ve döner havalandırmalar
+            x = -23.2 + 6.65 * i
+            for a, b in ((-37.5, -23.2), (-16.8, -2.6)): yuzey([(x - .55, a, kc(a) + .05), (x + .55, a, kc(a) + .05), (x + .55, b, kc(b) + .05), (x - .55, b, kc(b) + .05)], "MaviSoluk", uzak=False)
+            if i % 2: silindir(x + 3.3, -20, zs + 2.55, zs + 3.0, .3, "GriAcik", n=10, uzak=False); silindir(x + 3.3, -20, zs + 3.0, zs + 3.35, .42, "Metal", n=10, r2=.16, uzak=False)
+        for x, t in ((26.72, 0), (-26.52, 180)):   # üçgen alınlardaki menfez ve merkez kuşak
+            with yerel(x, -20.02, t): izgara(0, zs + 1.35, 2.2, .8); yk((.03, 0, zs + .02), (.08, 40, .12), "BeyazKirli")
 
 
 # ================================================================ KOOP
@@ -275,20 +600,63 @@ def tek_cati(x0, y0, x1, y1, yon, z0, z1, duvar="Tugla", sac=.6):
 
 @bina("KOOP")
 def koop():
+    """Koopbank: tuğla kütleler, dar uzun yarık pencereler, beton hatıl ve su basman, kademeli kiremit sundurmalar (master plan fotoğrafı 1)."""
     with yerel(468.8, -369.5, 30.11):
-        D = "Tugla"; gen = cephe("ikili", ara=3.6, en=1.8, boy=1.5, den=.95, sove=(.08, .04, "Beton"))
-        kutle(dik(-16.5, -9.4, 16.5, 9.4), 1, 3.3, duvar=D, cephe=None, kenar={0: gen, 3: gen}, parapet=0, esya=False); kutle(dik(-15.4, -13.6, -11.6, -9.4), 1, 3.0, duvar=D, cephe=None, kenar={0: cephe("camkapi", en=2.2, boy=2.4, den=.1, say=1, denizlik=False)}, cati=None, parapet=0, esya=False)
-        tek_cati(-15.4, -13.6, -11.6, -9.42, 270, 3.0, 3.9); tek_cati(-16.5, -9.4, -10.9, 9.4, 180, 3.3, 5.3)  # batı kanadı batıya alçalır
+        D, B, C = "Tugla", "Beton", "Bakir"; H = 3.3; yar = lambda s, z=.5, h=2.55, w=.62, **o: (s, z, w, h, "koyu", {**dict(gir=.3, renk="KahveKoyu", denizlik=False), **o})
+        # gövde: güneyde içeri çekik giriş (x -9.6..-3.2), geri kalan duvarlar elle delinir
+        P = [(-16.5, -9.4), (-9.6, -9.4), (-9.6, -7.1), (-3.2, -7.1), (-3.2, -9.4), (16.5, -9.4), (16.5, 9.4), (-16.5, 9.4)]
+        dam(P, H, H)
+        yuvali(P[0], P[1], 0, H, [yar(1.0, .5, 1.6), yar(6.2, .5, 1.6), yar(1.0, 2.55, .6), yar(6.2, 2.55, .6)], D, B, .5)
+        yuvali(P[1], P[2], 0, H, (), D, B, .5); yuvali(P[3], P[4], 0, H, (), D, B, .5)
+        yuvali(P[2], P[3], 0, H, [(3.9, .3, 2.0, 2.45, "camkapi", dict(gir=.18, renk="KahveKoyu")), (1.3, .75, 1.1, 1.9, "koyu", dict(gir=.2, renk="KahveKoyu", deniz=B)), (5.7, .75, .8, 1.9, "koyu", dict(gir=.2, renk="KahveKoyu", deniz=B))], D, B, .3)
+        yuvali(P[4], P[5], 0, H, [yar(s) for s in (2.0, 5.1, 8.2, 11.3, 14.4, 17.5)] + [(s + 1.55, 1.75, .9, .6, "kucuk", dict(gir=.2, deniz=B)) for s in (2.0, 11.3)], D, B, .62)
+        yuvali(P[5], P[6], 0, H, [yar(s) for s in (2.8, 8.5, 12.7)], D, B, .62)
+        yuvali(P[6], P[7], 0, H, [(2.9, 1.0, 1.7, 1.4, "koyu", dict(lento=B, deniz=B, klima=True)), (7, .15, 2.6, 2.5, "camkapi", dict(gir=.34, lento=B)), (11.5, 1.0, 1.7, 1.4, "koyu", dict(lento=B, deniz=B)), (16.5, 1.0, 1.7, 1.4, "koyu", dict(lento=B, deniz=B, klima=True)), (21.1, .05, 1.1, 2.4, "KAPI", dict(lento=B, gir=.3)), (25.1, .05, 1.1, 2.4, "KAPI", dict(lento=B, gir=.3)), (30.5, .05, 1.0, 2.4, "KAPI", dict(lento=B, gir=.3))] + [yar(s, .6, 2.1, .5) for s in (19.1, 23.1, 27.4)], D, B, .5)
+        yuvali(P[7], P[0], 0, H, [yar(s, z, h) for s in (1.4, 4.6, 7.8, 11, 14.2, 17.4) for z, h in ((.5, 1.6), (2.55, .6))], D, B, .5)
+        for M in (K._S["L0"], K._S["L1"]): K._kapak(M, "Bej", K._ccw([K._g(p) for p in dik(-9.6, -9.4, -3.2, -7.1)]), K._z(3.18), (), True)
+        K._S["C"].yuz([(*K._g(p), K._z(3.18)) for p in dik(-9.6, -9.4, -3.2, -7.1)[::-1]], "c", None); yk((-6.4, -9.3, 3.06), (6.4, .3, .36), B)
+        # batı kanadını yarıda dolanan beton hatıl; güneydeki kiremitli küçük giriş
+        for a, b in ((P[0], P[1]), (P[7], P[0])):
+            with duvarda(a, b) as L: yk((.06, L / 2, 2.3), (.16, L + .1, .32), B); [yk((.045, s, 1.65), (.1, .24, 3.3), B) for s in ((3.6,) if L < 9 else (3.0, 9.4, 15.8))]; inis(L - .35, 0, 3.05)
+        yuvali((-15.4, -13.6), (-11.6, -13.6), 0, 3.0, [(1.9, .1, 2.2, 2.4, "camkapi", dict(gir=.26, renk="KahveKoyu", lento=B))], D, B, .4); yuvali((-11.6, -13.6), (-11.6, -9.4), 0, 3.0, [yar(2.1, .5, 1.9)], D, B, .4); yuvali((-15.4, -9.4), (-15.4, -13.6), 0, 3.0, [yar(2.1, .5, 1.9)], D, B, .4)
+        with duvarda((-15.4, -13.6), (-11.6, -13.6)): aplik(.35, 2.2); aplik(3.45, 2.2); yk((.5, 1.9, .05), (1.0, 2.8, .1), B)
+        # çatılar: batı kanadı batıya, ortadaki yüksek bölüm iki yana, ötekiler dışa alçalır
+        tek_cati(-15.4, -13.6, -11.6, -9.42, 270, 3.0, 3.9); tek_cati(-16.5, -9.4, -10.9, 9.4, 180, 3.3, 5.3)
         kutu((-6.7, -2.3, 3.9), (8.36, 4.96, 1.2), D); tek_cati(-10.88, .2, -2.5, 9.4, 90, 3.3, 5.9); tek_cati(-10.88, -4.8, -2.5, .18, 270, 4.5, 5.9, sac=.15); tek_cati(-10.88, -9.4, 16.5, -4.82, 270, 3.3, 4.4)
-        tek_cati(3.5, 4, 16.5, 9.4, 90, 3.5, 5.7); kutu((10, 6.7, 3.4), (12.98, 5.38, .22), D); tek_cati(7.5, -4.8, 16.5, 3.98, 0, 3.3, 4.9); besik(dik(-1.4, -3.6, 3.0, 5.0), 3.38, 1.1, "Kiremit_Cati", .3, D, "Beton")
-        # caddeye bakan doğu yüzü: arma, KOOPBANK yazısı, parmaklıklı iki dar pencere
-        yazi("KOOPBANK", 16.54, 6.9, 2.7, .62, "Beyaz", yon=0, aralik=1.1); disk(16.54, 6.9, 3.75, .55, 0, "Beyaz"); disk(16.56, 6.9, 3.75, .42, 0, "Yesil")
-        for y in (3.3, -.9, -6.6): pencere(16.5, y, .9, .7, 1.9, "parmaklik", 0, "Beton")
-        # otoparka bakan kuzey yüzü: beton hatıl, derin kapılar
-        kutu((0, 9.5, 2.95), (33, .22, .3), "Beton"); [pencere(x, 9.4, .05, w, 2.4, t, 90, "Beton") for x, w, t in ((-14, 1.0, "kapi"), (-8.6, 1.1, "kapi"), (-4.6, 1.1, "kapi"), (9.5, 2.6, "camkapi"))]; [pencere(x, 9.4, 1.0, 1.7, 1.4, "ikili", 90, "Beton") for x in (0, 5, 13.6)]
-        plaka(dik(7.4, 9.42, 11.6, 11.2), 0, .15, "Beton", kati=True); plaka(dik(-3, -11.6, 9, -9.42), 0, .3, D, kati=True)
-        kutu((23.4, -6.2, 2.1), (.3, 1.9, 4.2), "GriKoyu", kati=True)
-        for i, t in enumerate(("KOOPBANK", "KAFETERYA", "KIRTASİYE", "MARKET")): [yazi(t, 23.4 + .165 * q, -6.2, 3.7 - .55 * i, .22, "Beyaz", yon=0 if q > 0 else 180, kalin=.01) for q in (1, -1)]
+        tek_cati(3.5, 4, 16.5, 9.4, 90, 3.5, 5.7); kutu((10, 6.7, 3.4), (12.98, 5.38, .22), D); tek_cati(7.5, -4.8, 16.5, 3.98, 0, 3.3, 4.9); besik(dik(-1.4, -3.6, 3.0, 5.0), 3.38, 1.1, "Kiremit_Cati", .3, D, B)
+        # yüksek alınlardaki bant pencereler, mahya kapakları, saçak altı merteklerinin uçları
+        with duvarda((-10.9, -9.4), (-10.9, 9.4)): yk((.05, 9.4, 3.62), (.12, 18.8, .22), B)
+        for x0, x1, y, z, yo in ((-10.88, -2.5, .19, 6.12, 0), (3.5, 16.5, 4.0, 5.92, 0)): yk(((x0 + x1) / 2, y, z), (x1 - x0 + .5, .3, .13), "Kiremit")
+        yk((-10.85, 0, 5.52), (.3, 19.3, .13), "Kiremit"); yk((2.8, -4.85, 4.62), (27.7, .26, .13), "Kiremit")
+        with duvarda((3.5, 4.0), (16.5, 4.0)): [(yk((.02, 1.6 + 2.45 * i, 4.72), (.1, 1.7, .62), B), yk((.08, 1.6 + 2.45 * i, 4.72), (.02, 1.45, .42), "Siyah")) for i in range(5)]
+        for i in range(14): yk((-9.9 + 2.0 * i, -9.7, 3.2), (.09, .5, .14), "KahveKoyu")
+        for i in range(10): yk((-16.8, -9 + 2.0 * i, 3.16), (.5, .09, .14), "KahveKoyu")
+        for i in range(7): yk((4.1 + 2.0 * i, 9.75, 3.42), (.09, .6, .14), "KahveKoyu")
+        for x, s in ((-10.5, 0), (-3.0, 0), (3.9, 0), (16.1, 0)):
+            with duvarda((16.5, 9.4), (-16.5, 9.4)): inis(16.5 - x, 0, 2.7)
+        for x in (-2.75, 7.0, 16.1):
+            with duvarda((-3.2, -9.4), (16.5, -9.4)): inis(x + 3.2, .1, 2.95)
+        # caddeye bakan doğu yüzü: amblem, ad, para çekme gözü
+        yazi("KOOPBANK", 16.54, 6.6, 2.98, .5, "Beyaz", yon=0, aralik=1.1); disk(16.54, 6.6, 3.9, .5, 0, "Beyaz"); disk(16.56, 6.6, 3.9, .38, 0, "Yesil"); yazi("KOOPBANK", -1.2, -9.44, 2.95, .34, "Beyaz", yon=270)
+        with duvarda((16.5, -9.4), (16.5, 9.4)):
+            kutu((.12, 16.2, 1.22), (.3, 1.9, 2.1), "Beyaz"); yk((.28, 16.2, 1.98), (.03, 1.8, .42), "Yesil"); yazi("ATM", .3, 16.2, 1.98, .24, "Beyaz", yon=0, kalin=.01); yk((.285, 16.0, 1.36), (.03, .8, .55), "Siyah"); yk((.29, 16.7, 1.36), (.03, .3, .5), "Metal"); yk((.36, 16.05, .98), (.2, .9, .05), "Metal"); yk((.55, 16.2, 2.36), (1.1, 2.3, .1), "Yesil"); yk((.6, 16.2, 2.29), (.5, 1.2, .04), "SariAcik"); yk((.5, 16.2, .06), (1.1, 2.3, .12), B)
+            for s in (2.8, 8.5, 12.7): yk((.03, s, 3.13), (.08, .9, .16), B)
+        # otoparka bakan kuzey yüzü: hatıl, giriş saçağı, rampa, gece lambaları
+        kutu((0, 9.5, 3.02), (33, .22, .3), B); kutu((9.5, 10.35, 2.86), (4.0, 1.9, .16), B); yk((9.5, 11.28, 2.86), (4.06, .08, .3), "Yesil"); K._S["C"].yuz([(*K._g(p), K._z(2.78)) for p in dik(7.5, 9.4, 11.5, 11.3)[::-1]], "c", None); [cubuk((x, 9.45, 3.5), (x, 11.2, 2.95), .025, "Metal") for x in (7.8, 11.2)]
+        plaka(dik(7.4, 9.42, 11.6, 11.2), 0, .15, B, ust="TasDoseme", kati=True); rampa(13.6, 10.35, 11.6, 10.35, 1.3, 0, .15); korkuluk([(11.6, 11.05), (13.6, 11.05)], .1, .85, "Metal")
+        with duvarda((16.5, 9.4), (-16.5, 9.4)):
+            [aplik(s, 2.62) for s in (5.2, 8.8, 21.1, 25.1, 30.5)]; dolap(13.9, .55); dolap(22.3, .55, .5, .8); [yk((.45, s, .03), (.9, 1.5, .06), B) for s in (21.1, 25.1, 30.5)]; tente(23.1, 2.95, 5.6, .9, "Yesil")
+        # güneydeki tuğla teras, içeri çekik girişin basamağı, cam gölgelik, piknik masaları
+        plaka(dik(-3, -11.6, 9, -9.42), 0, .3, D, ust="TasDoseme", kati=True); plaka(dik(-9.6, -9.7, -3.2, -7.1), 0, .3, B, ust="TasDoseme", kati=True); merdiven(-6.4, -9.7, 5.2, 2, 270, .15, .32); merdiven(3, -11.6, 3, 2, 270, .15, .32)
+        for x in (-9.3, -3.5): yk((x, -9.95, 1.6), (.09, .09, 3.2), "KahveKoyu")
+        for i in range(8): cubuk((-9.3 + .83 * i, -9.4, 3.3), (-9.3 + .83 * i, -11.1, 2.86), .03, "Kahve")
+        yuzey([(-9.5, -11.15, 2.9), (-3.3, -11.15, 2.9), (-3.3, -9.35, 3.36), (-9.5, -9.35, 3.36)], "MaviSoluk", cift=True, uzak=False); [yk((x, -11.05, 1.42), (.09, .09, 2.84), "KahveKoyu") for x in (-9.3, -3.5)]; yk((-6.4, -11.08, 2.8), (6.2, .1, .12), "KahveKoyu"); carpisma_kutu((-9.3, -11.05, 1.4), (.12, .12, 2.8)); carpisma_kutu((-3.5, -11.05, 1.4), (.12, .12, 2.8))
+        piknik(.2, -10.5, 0, .3); piknik(6.2, -10.5, 0, .3); [dunite(x, -9.85, 0, 270) for x in (10.6, 12.0)]
+        # düz çatıdaki cihazlar
+        dunite(5.2, 1.0, H, 0, 2); dunite(5.2, 2.6, H, 0); baca(4.6, -2.6, H, .9); baca(.6, 7.6, H, 1.2, .2); su_varil(2.0, 7.2, H, .5, 1.0); anten(-1.9, 8.2, H, 3.2); yk((4.9, -.6, H + .1), (.3, 6.0, .2), "Metal")
+        # yol kenarındaki tabela
+        yk((23.4, -6.2, .12), (.7, 2.3, .24), B, kati=True); kutu((23.4, -6.2, 2.2), (.3, 1.9, 4.0), "GriKoyu", kati=True); [yk((23.4, -6.2 + s * .98, 2.2), (.36, .08, 4.04), "Metal") for s in (-1, 1)]; yk((23.4, -6.2, 4.24), (.4, 2.04, .08), "Metal")
+        for i, (t, c) in enumerate((("KOOPBANK", "Yesil"), ("KAFETERYA", "Beyaz"), ("KIRTASİYE", "Beyaz"), ("MARKET", "Beyaz"))): yk((23.4, -6.2, 3.7 - .66 * i), (.34, 1.8, .56), c); [yazi(t, 23.4 + .175 * q, -6.2, 3.7 - .66 * i, .22, "Beyaz" if c == "Yesil" else "Antrasit", yon=0 if q > 0 else 180, kalin=.01) for q in (1, -1)]
 
 
 # ================================================================ SABANCI ve DAU1 (ikiz kavisli bloklar)
@@ -299,7 +667,7 @@ def kavisli(cx, cy, don, C, S, ek=False, yeni=False):
         g = 3.6; h = 3.05; n = {0: 4, 1: 4, 2: 5, 4: 5, 6: 6, 8: 6}; H = g + 3 * h
         w = lambda k, **a: cephe("ikili", ara=3.25, en=1.9, boy=1.5, den=.95, say=n[k], **a); dk = cephe("vitrin", ara=3.6, en=3.1, boy=2.6, den=.25, denizlik=False)
         kutle(Q, 1, g, kenar={0: w(0), 1: w(1), 2: w(2), 3: None, 4: dk, 5: None if yeni else dk, 6: w(6) if yeni else dk, 7: None, 8: w(8)}, cati=None, parapet=0, esya=False)
-        kutle(P, 3, h, taban=g, tavan=True, kenar={**{k: w(k) for k in n}, 3: None, 5: None if yeni else cephe("serit", ara=5.4, en=4.6, boy=1.55, den=1.15, say=3, denizlik=False), 7: cephe("kucuk", ara=4, en=.8, boy=.8, den=1.4, say=2)}, parapet=.9)
+        kutle(P, 3, h, taban=g, tavan=True, kenar={**{k: w(k) for k in n}, 3: None, 5: None if yeni else cephe("serit", ara=5.4, en=4.6, boy=1.55, den=1.15, say=3, denizlik=False), 7: cephe("kucuk", ara=4, en=.8, boy=.8, den=1.4, say=2)}, parapet=.9, esya=False)
         for k in n:
             a, b = P[k], P[(k + 1) % 9]
             for f in range(3 if k in (4, 6) else 3): panel(a, b, n[k], 3.25, 2.0, g + f * h + .02, g + f * h + .9, C)
@@ -338,6 +706,27 @@ def kavisli(cx, cy, don, C, S, ek=False, yeni=False):
             kolonlar([(3.3, y0 + .2), (3.3, y1 + .8)], 0, g / 2 - .3, .3); kutu((.12, 4.6, g + (H - g) / 2 + .3), (.3, 4.4, H - g + 1.2), "Beyaz"); pencere(0, 4.6, .05, 2.6, 2.8, "koyu", 0)
         with yerel(4.2, 2.6, 113): kutle(dik(-5.2, -2.1, 5.2, 2.1), 1, 2.6, taban=H, cephe=None, parapet=.3, bant=(C, .7, .3), esya=False)
         if ek: kutle(dik(13.4, -29.6, 19.6, -17.5), 1, 3.3, kenar={3: None}, parapet=.4); plaka(dik(19.6, -28, 22, -19), 0, .15, "BejTas", kati=True)
+        # kat silmeleri, borular, damlalıklar: bütün pencereli yüzlerde
+        G = "BeyazKirli"
+        for k in n:
+            with duvarda(P[k], P[(k + 1) % 9]) as L:
+                [yk((.035, L / 2, g + f * h - .07), (.09, L + .04, .13), G) for f in range(1, 3)]; yk((.05, L / 2, g - .02), (.12, L + .06, .2), G); yk((.05, L / 2, H + .1), (.1, L + .06, .12), C if not yeni else "GriAcik")
+                inis(.24, 0 if k not in (4, 6) else g, H - .1, .13, .055, G); k in (2, 8) and inis(L - .24, 0, H - .1, .13, .055, G)
+        with duvarda(P[7], P[8]) as L:   # güneydeki dar uç: ayaklar arasında küçük pencereler, yangın kapısı, panolar
+            [yk((.07, s, (H + g) / 2), (.14, .4, H - g), G) for s in (.22, L / 2, L - .22)]; [yk((.045, L / 2, g + f * h - .05), (.1, L, .16), G) for f in range(4)]
+        with duvarda(Q[7], Q[8]) as L: yk((.05, 3.0, 1.2), (.1, 1.3, 2.4), G); yk((.09, 3.0, 1.15), (.06, 1.1, 2.25), "GriOrta"); yk((.13, 3.38, 1.1), (.05, .12, .03), "Metal"); aplik(3.0, 2.7); yk((.5, 3.0, .04), (1.0, 1.6, .08), "Beton"); dolap(5.4, .45, .9, 1.3); dolap(6.6, .45, .7, 1.0); izgara(8.7, 1.9, 1.6, .9)
+        # girişin iki yanı: basamak, aydınlatma, ilan panosu, oturma duvarı
+        a, b = P[5], P[6]
+        with yerel(*ara_nokta(a, b, .5), yonu(a, b)):
+            yk((.4, 0, .06), (3.6, 6.4, .12), "BejTas"); [yk((.8, y, g - .29), (.5, .5, .05), "SariAcik") for y in (-1.8, 0, 1.8)]; yk((1.56, 0, g + .06), (.06, 6.26, .07), "Metal")
+            for s in (-1, 1): silindir(1.6, s * 3.7, 0, .55, .32, "Beton", n=10, r2=.42, uzak=False); silindir(1.6, s * 3.7, .5, .54, .38, "Kahve", n=10, uzak=False)
+        for k in (4, 6):   # dükkân saçağı: camların üstünde sürekli ince tabla, altında ışık, camlarda yatay kayıt
+            with duvarda(Q[k], Q[k + 1]) as L: yk((.42, L / 2, 3.16), (.84, L - .3, .1), G); yk((.85, L / 2, 3.16), (.05, L - .3, .2), C if not yeni else "Lacivert"); [yk((.45, L * (q + .5) / 4, 3.08), (.16, 1.1, .05), "SariAcik") for q in range(4)]
+        # dam: iki sıra güneş ısıtıcısı, depolar, klima üniteleri, kırlangıç, anten
+        with yerel(6.6, -19.3, 0, H): [isitici(-3.2 + 3.2 * i, 7.2 * j, 0, -90) for i in range(3) for j in range(1 if yeni else 2)]; [su_varil(-4.8, y, 0, .6, 1.3) for y in (-7.6, -6.0)]; [dunite(5.2, -6 + 1.6 * i, 0, 0, 1 + i % 2) for i in range(2 if yeni else 4)]; yk((4.2, 0, .12), (.2, 14, .24), "Metal")
+        with yerel(-6.6, 17.6, 45, H): [dunite(-3 + 1.6 * i, 3.4, 0, 90, 1 + i % 2) for i in range(4)]; [su_varil(x, -3.2, 0, .6, 1.3) for x in (-2.4, -.8)]; canak(5, -2.6, 0, .6); baca(3.4, 3.2, 0, 1.0)
+        with yerel(4.2, 2.6, 113, H + 2.6): anten(3.8, 0, 0, 2.8); yeni or canak(-3.6, .6, 0, .5)
+        with yerel(4.2, 2.6, 113, H): yk((-2, -2.16, 1.05), (1.0, .1, 2.1), "GriKoyu"); yk((-2, -2.22, 1.05), (.86, .05, 1.96), "Metal"); [yk((1.5, -2.16, 1.2 + .16 * q), (2.2, .1, .05), "Gri") for q in range(6)]
 
 
 @bina("SABANCI")
@@ -349,12 +738,13 @@ def dau1(): kavisli(217.3, -669.7, 6.05, "Beyaz", "Beyaz", ek=True, yeni=True)
 
 
 def al_duvar(P, h=.72, boru=False, renk="Beyaz"):
-    """Kaldırımın arkasındaki alçak duvar; boru: üstünde tek sıra demir."""
+    """Kaldırımın arkasındaki alçak duvar: 2,8 m'de bir baba, araları derzli panel, üstte harpuşta; boru: tek sıra demir (master plan fotoğrafı 4)."""
     for a, b in zip(P, P[1:]):
-        L = math.dist(a, b)
+        L = math.dist(a, b); n = max(1, round(L / 2.8))
         with yerel(*a, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))):
-            kutu((L / 2, 0, h / 2), (L + .12, .26, h), renk, kati=True); kutu((L / 2, 0, h + .02), (L + .16, .34, .06), "BeyazKirli" if renk == "Beyaz" else "Beton")
-            if boru: n = max(1, round(L / 2.6)); [kutu((L * (i + .5) / n, 0, h + .2), (.05, .05, .36), "Metal", uzak=False) for i in range(n)]; kutu((L / 2, 0, h + .38), (L, .05, .05), "Metal")
+            kutu((L / 2, 0, h / 2), (L + .12, .26, h), renk, kati=True); kutu((L / 2, 0, h + .02), (L + .16, .34, .06), "BeyazKirli" if renk == "Beyaz" else "Beton"); yk((L / 2, 0, .07), (L + .1, .32, .14), "BetonKoyu")
+            for i in range(n + 1): yk((min(max(L * i / n, .08), L - .08), 0, h / 2 + .03), (.2, .36, h + .06), "BeyazKirli" if renk == "Beyaz" else "Beton"); boru and yk((min(max(L * i / n, .08), L - .08), 0, h + .24), (.06, .06, .4), "Metal")
+            if boru: [yk((L / 2, 0, h + z), (L, .05, .05), "Metal") for z in (.2,)]; kutu((L / 2, 0, h + .42), (L, .06, .06), "Metal")
 
 
 # Sabancı ve İletişim Fakültesi'nin (eski DAÜ 1) çevresi: iki yol boyunca alçak beyaz duvar, güneybatıda demir parmaklıklı gri duvar, köşede beyaz trafo yapısı
@@ -372,43 +762,96 @@ def yduvar5(): al_duvar([(214.5, -623.4), (226.3, -634), (237, -645.5), (243.2, 
 def yduvar6(): al_duvar([(246.6, -659.9), (249.6, -664.4), (279.5, -720.7)], boru=True)
 @bina("YTRAFO")
 def ytrafo():
-    with yerel(212.5, -633, -41.9): kutle(dik(-3.6, -2, 3.6, 2), 1, 2.7, cephe=None, kenar={}, parapet=.12, esya=False); kutu((1.6, 2.02, 1.15), (2.2, .06, 2.1), "GriKoyu"); [kutu((1.6, 2.06, .3 + .24 * i), (2.1, .03, .05), "Gri", uzak=False) for i in range(8)]
+    with yerel(212.5, -633, -41.9):   # saçak döşemeli trafo: çift sac kapı, menfezler, pano (master plan fotoğrafı 4)
+        P = dik(-3.6, -2, 3.6, 2); kp = dict(gir=.14, renk="BeyazKirli", boya="GriOrta"); dam(P, 2.7, 2.7); plaka(genislet(P, .32), 2.7, 2.88, "Beyaz", ust="DuzCati", kati=True)
+        yuvali(P[2], P[3], 0, 2.7, [(2.0, .1, 2.2, 2.15, "KAPI", kp), (5.4, .1, 1.1, 2.15, "KAPI", kp)], "Beyaz", "BetonKoyu", .3); yuvali(P[0], P[1], 0, 2.7, [(2.0, .1, 2.2, 2.15, "KAPI", kp)], "Beyaz", "BetonKoyu", .3); yuvali(P[1], P[2], 0, 2.7, (), "Beyaz", "BetonKoyu", .3); yuvali(P[3], P[0], 0, 2.7, (), "Beyaz", "BetonKoyu", .3)
+        for k in range(4):
+            with duvarda(P[k], P[(k + 1) % 4]) as L: [yk((.05, s, 1.35), (.1, .24, 2.7), "BeyazKirli") for s in (.1, L - .1)]; k % 2 and (izgara(L / 2 - .6, 2.0, 1.1, .7), izgara(L / 2 + .75, .7, 1.1, .7), dolap(L / 2 + .95, 1.35, .5, .7))
+        with duvarda(P[2], P[3]): [yuzey([(-.055, s - .16, 1.42), (-.055, s + .16, 1.42), (-.055, s, 1.7)], "Sari", uzak=False) for s in (1.45, 5.3)]; aplik(3.75, 2.35); [izgara(s, .5, .7, .4, x=-.07) for s in (1.5, 2.5)]; yk((.5, 2.0, .05), (1.0, 2.6, .1), "Beton")
+        with duvarda(P[0], P[1]): izgara(5.2, 1.6, 1.6, 1.1); yk((.5, 2.0, .05), (1.0, 2.6, .1), "Beton"); yuzey([(-.055, 1.29, 1.42), (-.055, 1.61, 1.42), (-.055, 1.45, 1.7)], "Sari", uzak=False)
+        baca(-2.4, 0, 2.86, .3, .16); baca(2.4, 0, 2.86, .3, .16)
 
 
 # ================================================================ Karakol yolundaki üç adsız yurt bloku
 def ucyurt(cx, cy, don, kat, C, dukkan, bag=None):
+    """Zemini dükkân, üstü yurt olan kule (fotoğrafı yok): betonarme çerçevesi dışarıdan okunan cephe, önde boydan balkon, arkada mutfak balkonları."""
     with yerel(cx, cy, don):  # +y yola bakar
-        g, h = 4.4, 3.0; H = g + kat * h; cam = cephe("vitrin", ara=3.9, en=3.3, boy=3.0, den=.3, denizlik=False); yan = cephe("ikili", ara=5.2, en=1.7, boy=1.4, den=1.0)
-        on = cephe("ikili", ara=4.05, en=1.5, boy=1.5, den=.95, say=4)
-        kutle(dik(-8.1, -8.5, 8.1, 8.5), kat + 1, h, zemin_h=g, kenar={0: yan, 1: [cam] + [yan] * kat, 2: [cam] + [on] * kat, 3: [cam] + [yan] * kat}, parapet=1.0)
-        for k in range(kat):  # ortada üst üste balkonlar, gri mavi bantlı
-            z = g + k * h; plaka(dik(-3.6, 8.52, 3.6, 9.9), z - .2, z, "Beyaz"); kutu((0, 9.86, z + .42), (7.2, .1, 1.2), C); [kutu((q * 3.56, 9.2, z + .42), (.1, 1.3, 1.2), C) for q in (-1, 1)]; [pencere(q * 1.75, 8.5, z + .02, 1.5, 2.2, "balkon", 90) for q in (-1, 1)]; klima(3.05 if k % 2 else -3.05, 8.5, z + 1.9, 90)
-        kutu((0, 9.2, H + .1), (7.2, 1.4, .25), "Beyaz"); plaka(dik(-8.2, 8.5, 8.2, 10.4), g - .75, g - .45, "Beyaz")
-        for i, (t, c) in enumerate(dukkan): x = -8.1 + 16.2 * (i + .5) / len(dukkan); kutu((x, 10.46, g - .15), (16.2 / len(dukkan) - .3, .12, .8), c); yazi(t, x, 10.53, g - .15, .42, "Beyaz" if c not in ("Beyaz", "SariAcik") else "Antrasit", yon=90)
-        kutle(dik(-2.6, -4, 2.6, 1.5), 1, 2.5, taban=H, cephe=None, parapet=.25, esya=False)
-        for i in range(5):  # güneş enerjili su ısıtıcılar
-            x, y = -6 + 3 * i, 4.6 if i % 2 else -6.2; kutu((x, y, H + .75), (1.5, .08, 1.7), "Lacivert", egim=-48, uzak=False); silindir(x, y + .75, H + 1.0, H + 1.05, .02, "Metal", n=4, uzak=False); kutu((x, y + .72, H + 1.55), (1.6, .5, .5), "BeyazKirli", uzak=False)
+        g, h = 4.4, 3.0; H = g + kat * h; U = H + 1.0; P = dik(-8.1, -8.5, 8.1, 8.5); G = "BeyazKirli"; n = len(dukkan); dam(P, H, U)
+        kl = lambda k, i: (k * 7 + i * 5) % 4 == 0; pn = lambda s, z, w=1.75, b=1.5, tip="ikili", **o: (s, z + .95, w, b, tip, dict(gir=.2, **o))
+        on, dogu, bati, arka = [], [], [], []
+        for k in range(kat):
+            z = g + k * h; on += [pn(1.95, z, 1.9, 1.55, "uclu"), pn(14.25, z, 1.9, 1.55, "uclu"), (6.25, z + .02, 1.6, 2.3, "balkon", dict(gir=.2)), (9.95, z + .02, 1.6, 2.3, "balkon", dict(gir=.2))]
+            dogu += [pn(2.9, z, klima=kl(k, 0) and .3), pn(6.9, z + .45, .75, .8, "kucuk"), pn(10.1, z + .45, .75, .8, "kucuk"), pn(14.1, z, klima=kl(k, 1) and -.3)]
+            bati += [pn(2.9, z, klima=kl(k, 2) and .3), (8.5, z - .75, 1.5, 1.6, "izgara", dict(gir=.2)) if k else pn(8.5, z + .5, 1.5, .9, "izgara"), pn(14.1, z, klima=kl(k, 3) and -.3)]
+            arka += [pn(1.7, z + .3, 1.0, 1.1, "ikili"), (4.05, z + .02, .95, 2.25, "balkon", dict(gir=.2)), pn(6.7, z, 1.5), pn(9.5, z, 1.5), (12.15, z + .02, .95, 2.25, "balkon", dict(gir=.2)), pn(14.5, z + .3, 1.0, 1.1, "ikili")]
+        w = 16.2 / n; on += [(w * (i + .5), .18, w - 1.0, 3.05, "vitrin", dict(gir=.45, renk="Antrasit", denizlik=False)) for i in range(n)]
+        yv = {1: [(2.9, .3, 3.2, 3.0, "vitrin", dict(gir=.3, renk="Antrasit", denizlik=False)), (8.5, .1, 2.0, 2.7, "camkapi", dict(gir=.5, renk="Antrasit")), (14.1, .3, 3.2, 3.0, "vitrin", dict(gir=.3, renk="Antrasit", denizlik=False))], 3: [(2.3, 1.5, 1.6, 1.2, "parmaklik", {})] if bag else [(2.9, .3, 3.2, 3.0, "vitrin", dict(gir=.3))]}
+        yuvali((8.1, 8.5), (-8.1, 8.5), 0, U, on, "Beyaz", "BetonKoyu", .18); yuvali((8.1, -8.5), (8.1, 8.5), 0, U, dogu + yv[1], "Beyaz", "BetonKoyu", .3); yuvali((-8.1, 8.5), (-8.1, -8.5), 0, U, bati + yv[3], "Beyaz", "BetonKoyu", .3)
+        yuvali((-8.1, -8.5), (8.1, -8.5), 0, U, arka + [(1.9, .05, 1.05, 2.3, "KAPI", dict(gir=.2, boya="GriOrta")), (5.6, .05, 2.6, 2.9, "KEPENK", dict(gir=.25, boya="GriAcik")), (9.6, 1.9, 1.5, .9, "parmaklik", {}), (12.3, 1.9, 1.5, .9, "parmaklik", {}), (14.8, .05, 1.05, 2.3, "KAPI", dict(gir=.2, boya="GriOrta"))], "Beyaz", "BetonKoyu", .3)
+        # betonarme çerçeve: köşe ve ara kolonlar, kat kirişleri
+        for (a, b), S_ in ((((8.1, 8.5), (-8.1, 8.5)), (.22, 4.1, 12.1, 15.98)), (((8.1, -8.5), (8.1, 8.5)), (.22, 5.1, 11.9, 16.78)), (((-8.1, 8.5), (-8.1, -8.5)), (.22, 5.1, 11.9, 16.78)), (((-8.1, -8.5), (8.1, -8.5)), (.22, 8.1, 15.98))):
+            with duvarda(a, b) as L: [yk((.045, s, H / 2 + (g / 2 if L < 17 and b[0] < a[0] else 0)), (.09, .44, H - (g if L < 17 and b[0] < a[0] else 0)), G) for s in S_]; [yk((.03, L / 2, g + k * h - .16), (.06, L + .06, .3), G) for k in range(kat + 1)]; yk((.05, L / 2, U - .3), (.1, L + .1, .12), C)
+        # yola bakan balkonlar
+        for k in range(kat):
+            z = g + k * h; plaka(dik(-3.7, 8.52, 3.7, 9.95), z - .2, z, "Beyaz"); kutu((0, 9.9, z + .2), (7.4, .1, .82), C); [kutu((q * 3.65, 9.22, z + .2), (.1, 1.36, .82), C) for q in (-1, 1)]; yk((0, 9.2, z + .8), (.09, 1.3, 1.6), "Beyaz")
+            for t in (.78, .98): yk((0, 9.9, z + t), (7.4, .04, .04), "Metal"); [yk((q * 3.65, 9.22, z + t), (.04, 1.36, .04), "Metal") for q in (-1, 1)]
+            [yk((x, 9.9, z + .8), (.04, .04, .4), "Metal") for x in (-3.65, -1.8, 0, 1.8, 3.65)]; yk((0, 9.96, z - .12), (7.46, .05, .12), G)
+            klima(3.2 if k % 2 else -3.2, 8.5, z + 2.1, 90); (k * 3 + kat) % 3 == 0 and [yk((-2.7 + 1.0 * i, 9.94, z + .74), (.7, .05, .55), c) for i, c in enumerate(("MaviSoluk", "Beyaz"))]
+            for s in (4.05, 12.15):   # arkadaki küçük mutfak balkonları
+                x = -8.1 + s; plaka(dik(x - 1.15, -9.55, x + 1.15, -8.52), z - .16, z, "Beyaz", uzak=False); [yk((x, -9.5, z + t), (2.3, .04, .04), "GriOrta") for t in (.1, .5, .95)]; [yk((x + q * 1.13, -9.02, z + t), (.04, .98, .04), "GriOrta") for q in (-1, 1) for t in (.1, .5, .95)]; [yk((x - 1.13 + .452 * i, -9.5, z + .5), (.03, .03, 1.0), "GriOrta") for i in range(6)]
+                su = (k + int(s)) % 3; su == 0 and yk((x + .7, -8.95, z + .4), (.6, .55, .8), G); su == 1 and dunite(x + .65, -8.85, z, 90)
+        # dükkân önleri: sürekli saçak, tabela, tente, lamba
+        kutu((0, 9.2, H + .1), (7.4, 1.4, .22), "Beyaz"); plaka(dik(-8.2, 8.5, 8.2, 10.4), g - .75, g - .55, "Beyaz")
+        for i, (t, c) in enumerate(dukkan):
+            x = 8.1 - w * (i + .5); kutu((x, 10.46, g - .22), (w - .3, .12, .8), c); yk((x, 10.53, g + .2), (w - .26, .06, .06), "Metal"); yk((x, 10.53, g - .64), (w - .26, .06, .06), "Metal"); yazi(t, x, 10.53, g - .22, .42, "Beyaz" if c not in ("Beyaz", "SariAcik") else "Antrasit", yon=90)
+            with duvarda((8.1, 8.5), (-8.1, 8.5)): s = w * (i + .5); [yk((-.36, s + q * .55, 1.35), (.08, .05, .7), "Metal") for q in (-1, 1)]; yk((-.38, s, 2.42), (.1, w - 1.0, .08), "Antrasit"); [yk((-.38, s + q * 1.0, 1.7), (.1, .08, 3.0), "Antrasit") for q in (-1, 1)]; yk((.95, s, g - .78), (.5, 1.1, .05), "SariAcik"); i % 2 or tente(s, 3.2, w - .9, 1.1, c)
+        for i in range(n + 1):
+            with duvarda((8.1, 8.5), (-8.1, 8.5)): yk((.05, min(max(w * i, .24), 15.96), (g - .75) / 2), (.1, .46, g - .75), "BejTas")
+        with duvarda((8.1, -8.5), (8.1, 8.5)): kutu((.8, 8.5, 3.05), (1.6, 2.7, .16), C); yk((.6, 8.5, .05), (1.2, 2.6, .1), "BejTas"); aplik(6.9, 2.5); yk((.05, 9.95, 1.45), (.08, .5, .7), "Metal"); [inis(s, 0, H + .1, .16, .055, G) for s in (5.1, 11.9)]
+        with duvarda((-8.1, -8.5), (8.1, -8.5)): [inis(s, 0, H + .1, .16, .055, G) for s in (8.1,)]; inis(10.95, 0, H - .4, .1, .07, "GriAcik", False); dolap(7.6, .4, .8, 1.2, .3); dolap(11.0, .4, .7, 1.0, .3); aplik(1.9, 2.6); aplik(14.8, 2.6); aplik(5.6, 3.3)
+        cop(3.4, -9.3, -90, "YesilKoyu"); cop(4.2, -9.3, -90, "YesilKoyu")
+        # çatı: merdiven kulesi, güneş ısıtıcıları, depolar
+        cati_hol(-2.6, -3.6, 2.6, 1.5, H, 2.6); [isitici(-6.2 + 3.1 * i, 4.4, H, -90) for i in range(5)]; [isitici(x, -6.0, H, -90) for x in (-6.2, -3.4, 3.6, 6.2)]; [su_varil(x, y, H, .55, 1.2) for x, y in ((-6.6, -.8), (-5.2, -.8), (5.2, -.8), (6.6, -.8))]; anten(1.6, .4, H + 2.74, 2.6); canak(-1.6, -.6, H + 2.74, .5); canak(5.8, 1.6, H, .5)
         if bag: bag()
 
 
 @bina("YURTK1")
 def yurtk1():
-    def bag():  # batısındaki alçak beyaz yapı, teraslı
-        kutle(dik(-23.5, -6.5, -8.15, 6.5), 1, 4.2, cephe=cephe("vitrin", ara=3.8, en=3.2, boy=2.8, den=.35, denizlik=False), kenar={0: None, 1: None}, parapet=.3, esya=False); korkuluk([(-23.3, -6.3), (-23.3, 6.3), (-8.3, 6.3)], 4.5, .9, "Beyaz"); kutu((-15.8, 6.62, 3.75), (7, .12, .75), "Yesil"); yazi("KAFETERYA", -15.8, 6.7, 3.75, .45, "Beyaz", yon=90)
+    def bag():  # batısındaki alçak beyaz kafeterya: derin vitrinler, saçak, damında pergolalı teras, önünde renkli basamaklar
+        P = dik(-23.5, -6.5, -8.15, 6.5); vt = lambda s, w=3.3: (s, .3, w, 2.8, "vitrin", dict(gir=.3, renk="Antrasit", denizlik=False)); dam(P, 4.2, 4.5, (1,)); G = "BeyazKirli"
+        yuvali(P[2], P[3], 0, 4.5, [(1.8, .05, 2.2, 2.9, "camkapi", dict(gir=.4, renk="Antrasit")), vt(5.2), vt(9.1), vt(13.0)], "Beyaz", "BetonKoyu", .3); yuvali(P[3], P[0], 0, 4.5, [vt(2.4), vt(6.5), (10.7, 1.2, 1.8, 1.3, "ikili", dict(klima=.2))], "Beyaz", "BetonKoyu", .3)
+        yuvali(P[0], P[1], 0, 4.5, [(1.6, .05, 1.0, 2.3, "KAPI", dict(boya="GriOrta")), (4.4, 1.9, 1.6, .8, "parmaklik", {}), (7.4, 1.9, 1.6, .8, "parmaklik", {}), (11.4, .05, 2.4, 2.8, "KEPENK", dict(boya="GriAcik"))], "Beyaz", "BetonKoyu", .3)
+        for i in (0, 2, 3):
+            with duvarda(P[i], P[(i + 1) % 4]) as L: yk((.05, L / 2, 3.35), (.1, L + .1, .14), G); [yk((.05, s, 1.68), (.1, .36, 3.3), G) for s in (.2, L - .2)]; inis(L - .6, 0, 3.7)
+        with duvarda(P[0], P[1]): izgara(9.2, 2.3, 1.0, .8); dolap(13.6, .4, .9, 1.2); yk((.28, 5.9, 3.4), (.46, .46, 2.6), "Metal"); yk((.28, 5.9, 4.9), (.6, .6, .4), "GriAcik")
+        plaka(dik(-23.7, 6.5, -8.2, 8.0), 3.3, 3.48, "Beyaz"); kutu((-15.8, 8.05, 3.6), (7, .12, .75), "Yesil"); yk((-15.8, 8.06, 3.2), (15.4, .06, .1), "Metal"); yazi("KAFETERYA", -15.8, 8.13, 3.6, .45, "Beyaz", yon=90)
+        korkuluk([(-23.3, -6.3), (-23.3, 6.3), (-8.3, 6.3)], 4.5, .9, "Beyaz")
+        for x in (-22.4, -18.4, -14.4, -10.4): [yk((x, y, 5.6), (.14, .14, 2.8), "Kahve") for y in (1.4, 5.4)]; yk((x, 3.4, 7.05), (.12, 5.0, .18), "Kahve")
+        [yk((-16.4, 1.2 + .55 * i, 7.18), (13.4, .07, .12), "Ahsap") for i in range(9)]; [masa(x, 3.4, 20, "Turuncu", False, z=4.2) for x in (-20.4, -16.4, -12.4)]; [dunite(-21.5 + 1.5 * i, -4.6, 4.2, 90) for i in range(4)]; baca(-11, -4.2, 4.2, 1.2, .2)
         for i, c in enumerate(("Kirmizi", "Turuncu", "SariAcik", "Yesil", "Mavi")): kutu((-15.8, 7.0 + .36 * (4 - i), .08 * (i + 1)), (9, .36, .16 * (i + 1)), c)
     ucyurt(-55.1, -479.4, -5.92, 6, "Gri", [("MARKET", "Yesil"), ("KIRTASİYE", "Mavi")], bag)
+
+
+def kucuk_ek(x0, y0, x1, y1, h, on, arka=(), yan=()):
+    """Kulelerin yanındaki tek katlı dükkân eki; x1 kuleye yaslanır."""
+    P = dik(x0, y0, x1, y1); dam(P, h, h + .4, (1,)); yuvali(P[2], P[3], 0, h + .4, on, "Beyaz", "BetonKoyu", .3); yuvali(P[0], P[1], 0, h + .4, arka, "Beyaz", "BetonKoyu", .3); yuvali(P[3], P[0], 0, h + .4, yan, "Beyaz", "BetonKoyu", .3)
+    for i in (0, 2, 3):
+        with duvarda(P[i], P[(i + 1) % 4]) as L: yk((.04, L / 2, h - .55), (.08, L + .08, .14), "BeyazKirli"); [yk((.05, s, h / 2 - .3), (.1, .34, h - .6), "BeyazKirli") for s in ((.19, L - .19) if i == 3 else (L - .19,) if i == 2 else (.19,))]
+    with duvarda(P[3], P[0]) as L: inis(L - .7, 0, h - .3); klima(0, L * .5, 2.5, 0)
+    xo = (x0 + x1) / 2; dunite(xo, y0 + 1.6, h, 90, 2); dunite(xo + 1.4, y0 + 1.6, h, 90); baca(xo - 1.6, y0 + 3, h, 1.1, .18); yk((xo, y0 + 5, h + .2), (1.1, 1.1, .4), "Gri"); yuzey([(xo - .5, y0 + 4.5, h + .42), (xo + .5, y0 + 4.5, h + .42), (xo + .5, y0 + 5.5, h + .42), (xo - .5, y0 + 5.5, h + .42)], "MaviSoluk", uzak=False)
 
 
 @bina("YURTK2")
 def yurtk2():
     def bag():
-        kutle(dik(-15.6, -6, -8.15, 6.2), 1, 4.0, cephe=None, kenar={2: cephe("vitrin", ara=3.4, en=3.0, boy=2.7, den=.3, denizlik=False)}, parapet=.4, esya=False); kutu((-11.9, 6.32, 3.6), (7.2, .14, .9), "Antrasit"); yazi("EĞLENCE MERKEZİ", -11.9, 6.41, 3.6, .46, "Kirmizi", yon=90)
+        v = dict(gir=.35, renk="Antrasit", denizlik=False); kucuk_ek(-15.6, -6, -8.15, 6.2, 4.0, [(1.9, .3, 2.7, 2.7, "vitrin", v), (5.5, .05, 2.3, 2.95, "camkapi", v)], [(1.4, .05, 1.0, 2.3, "KAPI", dict(boya="GriOrta")), (4.6, 1.8, 2.0, .9, "parmaklik", {})], [(3.0, 1.6, 2.0, 1.0, "serit", {}), (9.4, 1.6, 2.0, 1.0, "serit", {})])
+        kutu((-11.9, 6.34, 3.62), (7.2, .18, .9), "Antrasit"); yk((-11.9, 6.36, 4.1), (7.3, .24, .06), "Kirmizi"); yk((-11.9, 6.36, 3.14), (7.3, .24, .06), "Kirmizi"); yazi("EĞLENCE MERKEZİ", -11.9, 6.44, 3.62, .46, "Kirmizi", yon=90)
     ucyurt(-30.3, -484.8, -10.83, 7, "Gri", [("BERBER", "Bordo"), ("KAFE", "KahveKoyu"), ("MARKET", "Kirmizi")], bag)
 
 
 @bina("YURTK3")
 def yurtk3():
-    def bag(): kutle(dik(-12.1, -5.5, -8.15, 5.4), 1, 4.0, cephe=None, kenar={2: cephe("vitrin", ara=3.4, en=2.8, boy=2.7, den=.3, say=1, denizlik=False)}, parapet=.4, esya=False)
+    def bag(): kucuk_ek(-12.1, -5.5, -8.15, 5.4, 4.0, [(1.95, .3, 2.8, 2.7, "vitrin", dict(gir=.35, renk="Antrasit", denizlik=False))], [(1.3, .05, 1.0, 2.3, "KAPI", dict(boya="GriOrta"))], [(2.6, 1.6, 1.8, 1.0, "serit", {}), (8.0, 1.6, 1.8, 1.0, "serit", {})])
     ucyurt(-10, -491.4, -19.37, 6, "Gri", [("RESTORAN", "Turuncu"), ("ECZANE", "Yesil")], bag)
 
 
@@ -599,13 +1042,31 @@ def yazi_tabela(t, x, y, z, en, boy, yon, zemin, renk, harf=None):
 # ================================================================ SUDEPOSU
 @bina("SUDEPOSU")
 def sudeposu():
-    for x, y, r, h in ((312.4, -606, 4.45, 3.4), (308, -618.6, 4.45, 3.4), (296.2, -621.5, 4.45, 3.4), (310.1, -632.8, 5.4, 3.8)):
+    """Su depoları: kuşaklı gövde, kafesli merdiven, çatı küpeştesi, vanalı borular; pompa odası."""
+    T_ = ((312.4, -606, 4.45, 3.4), (308, -618.6, 4.45, 3.4), (296.2, -621.5, 4.45, 3.4), (310.1, -632.8, 5.4, 3.8))
+    for x, y, r, h in T_:
         silindir(x, y, 0, h, r, "Beyaz", n=24, kati=True); silindir(x, y, h, h + .55, r + .12, "Beyaz", n=24, r2=.3); silindir(x, y, h - .28, h - .04, r + .1, "GriAcik", n=24); silindir(x, y, 0, .35, r + .25, "Beton", n=24); silindir(x, y, h + .5, h + .95, .35, "Metal", n=8)
-        for q in (-.22, .22): kutu((x + q, y + r + .16, h / 2 + .3), (.05, .05, h + .6), "Metal", uzak=False)
-        for i in range(9): kutu((x, y + r + .16, .4 + .38 * i), (.44, .04, .04), "Metal", uzak=False)
-        kutu((x - r - .5, y, .5), (1.2, .22, .22), "Mavi"); silindir(x - r - 1.0, y, 0, .85, .14, "Mavi", n=8)
+        K._cap_c(K._ccw([K._g(p) for p in cokgen(x, y, r, 12)]), K._z(h + .12))   # üstüne çıkılabilsin
+        for z in (.34, 1.35, 2.35): silindir(x, y, z, z + .08, r + .05, "BeyazKirli", n=24, uzak=False)
+        for i in range(12): a = 30 * i + 15; yk((x + (r + .03) * math.cos(math.radians(a)), y + (r + .03) * math.sin(math.radians(a)), h / 2 + .1), (.1, .16, h - .3), "BeyazKirli", don=a)
+        with yerel(x, y, 90):   # merdiven ve sırt kafesi
+            for q in (-.24, .24): yk((r + .3, q, h / 2 + .5), (.05, .05, h + 1.0), "Metal"); [yk((r + .16, q, z), (.3, .04, .04), "Metal") for z in (.6, 1.9, h - .2)]
+            for i in range(int((h + .7) / .32)): yk((r + .3, 0, .3 + .32 * i), (.035, .48, .035), "Metal")
+            for z in (2.1, 2.9, 3.7, h + .9):
+                q = [(r + .3 + .62 * math.sin(math.radians(k)), -.24 * math.cos(math.radians(k)) * (1 + .5 * math.sin(math.radians(k))), z) for k in (0, 45, 90, 135, 180)]; [cubuk(u, w, .018, "Metal") for u, w in zip(q, q[1:])]
+            for k in (45, 90, 135): yk((r + .3 + .62 * math.sin(math.radians(k)), -.24 * math.cos(math.radians(k)) * (1 + .5 * math.sin(math.radians(k))), h / 2 + 1.5), (.03, .03, h - 1.2), "Metal")
+            K_ = yay(0, 0, r - .1, 8, 60, 4) + []; K2 = yay(0, 0, r - .1, -60, -8, 4)
+            for Y_ in (K_, K2): [cubuk((*u, h + z), (*w, h + z), .022, "Metal") for z in (.55, 1.0) for u, w in zip(Y_, Y_[1:])]; [yk((*u, h + .53), (.045, .045, 1.0), "Metal") for u in Y_]
+        kutu((x - r - .5, y, .5), (1.2, .22, .22), "Mavi"); silindir(x - r - 1.0, y, 0, .85, .14, "Mavi", n=8); silindir(x - r - 1.0, y, .85, .92, .2, "MaviKoyu", n=8, uzak=False); yk((x - r - .55, y, .5), (.1, .36, .36), "MaviKoyu"); yk((x - r - .1, y, .5), (.1, .4, .4), "MaviKoyu"); yk((x - r - .55, y, .85), (.05, .05, .5), "Metal"); silindir(x - r - .55, y, 1.08, 1.12, .17, "Kirmizi", n=8, uzak=False); yk((x - r - .6, y, .06), (1.5, .7, .12), "Beton")
+        yk((x + .9, y + .6, h + .42), (.8, .8, .3), "GriAcik", don=20)
     with yerel(310.7, -643, 15.26):
-        kutle(dik(-2, -3.15, 2, 3.15), 1, 2.9, cephe=cephe("ikili", ara=3, en=1.1, boy=1.1, den=1.1, say=1), kenar={2: None, 1: None}, parapet=.2, esya=False); pencere(2, 0, .05, 2.8, 2.3, "camkapi", 0); sacak(dik(1.9, -2.6, 3.6, 2.6), 2.6, .14); kolonlar([(3.4, -2.4), (3.4, 2.4)], 0, 2.6, .14); plaka(dik(2, -2.6, 3.7, 2.6), 0, .12, "Beton", kati=True)
+        P = dik(-2, -3.15, 2, 3.15); dam(P, 2.9, 3.1); s_ = dict(gir=.18, renk="BeyazKirli")
+        yuvali(P[0], P[1], 0, 3.1, [(2.0, 1.1, 1.1, 1.1, "parmaklik", dict(s_, klima=.7))], "Beyaz", "BetonKoyu", .3); yuvali(P[1], P[2], 0, 3.1, [(3.15, .12, 2.2, 2.2, "KAPI", dict(s_, boya="MaviOkul")), (1.0, 1.3, .8, .9, "parmaklik", s_)], "Beyaz", "BetonKoyu", .3); yuvali(P[2], P[3], 0, 3.1, (), "Beyaz", "BetonKoyu", .3); yuvali(P[3], P[0], 0, 3.1, [(3.15, 1.1, 1.1, 1.1, "parmaklik", s_)], "Beyaz", "BetonKoyu", .3)
+        for k in range(4):
+            with duvarda(P[k], P[(k + 1) % 4]) as L: [yk((.04, s, 1.4), (.08, .22, 2.75), "BeyazKirli") for s in (.1, L - .1)]
+        with duvarda(P[2], P[3]): izgara(1.2, 1.7, 1.0, .9); dolap(2.8, .7, .9, 1.2)
+        with duvarda(P[1], P[2]): aplik(3.15, 2.5); yuzey([(.09, 5.0, 1.5), (.09, 5.36, 1.5), (.09, 5.18, 1.82)], "Sari", uzak=False)
+        sacak(dik(1.9, -2.6, 3.6, 2.6), 2.72, .14); kolonlar([(3.4, -2.4), (3.4, 2.4)], 0, 2.72, .14); plaka(dik(2, -2.6, 3.7, 2.6), 0, .12, "Beton", kati=True); baca(-1, 1.6, 2.9, .7, .14)
 
 
 # ================================================================ NOVELDORM
@@ -688,7 +1149,9 @@ def kutulu(a, b, B, h, n, duzen, serit="Antrasit", delik="GriAcik", duvar=None, 
             w *= o; m = y + w / 2; y += w
             for i in range(n):
                 z = B + i * h; d0, d1 = der(i), der(i + 1); z1 = z + h - .34; e = .16 if i % 2 else -.16
-                if t == "b": pencere(.05, m, z + .03, min(2.3, w - .8), 2.25, "balkon", 0); kutu((d0 - .07, m, z + .47), (.05, w - .16, .94), "GriAcik", uzak=False)
+                if t == "b":
+                    with cercevesiz(i > 1): pencere(.05, m, z + .03, min(2.3, w - .8), 2.25, "balkon", 0, "Beyaz" if i < 2 else None)
+                    kutu((d0 - .07, m, z + .47), (.05, w - .16, .94), "GriAcik", uzak=False)
                 else:
                     k = w if t == "p" else .14; kalin([(0, m - k / 2, z), (d0 - .03, m - k / 2, z), (d1 - .03, m - k / 2, z1), (0, m - k / 2, z1)], (0, k, 0), "Beyaz", uzak=t == "p")
                     if t == "s":
@@ -726,18 +1189,23 @@ def novelpres():
         kutulu((22.8, 23.65), (22.8, 32.1), B, h, 7, iki); kutulu((11.7, 11.6), (26.3, 11.6), B, h, 7, iki[:-1] + [P, bal, P], sar=(0, 2.6))
         kutulu((-23.7, -.8), (-23.7, -22.6), B, h, 7, iki + iki[1:], duvar="Beyaz", sar=(2.3, 2.6)); kutulu((-6.5, -22.6), (-6.5, -6.2), B, h, 7, iki + [bal, P], sar=(2.4, 0))
         kutu((-20.25, -.76, (B + H) / 2), (6.8, .08, H - B), "Beyaz"); kutu((11.1, 32.14, (B + H) / 2), (23.3, .08, H - B), "Beyaz")
-        for f in range(7): z = B + f * h + .95; pencere(-18.1, -.72, z, 1.5, 1.6, "ikili", 90); pencere(-14.6, -22.6, z + .3, 1.0, .9, "kucuk", 270, "Antrasit"); pencere(26.3, 21.3, z + .2, 1.1, 1.0, "kucuk", 0, "Antrasit"); pencere(9.4, 32.18, z + .2, 1.1, 1.0, "kucuk", 90, "Antrasit"); pencere(7.6, 17.4, z, 1.7, 1.5, "ikili", 270)
+        for f in range(7):
+            with cercevesiz(f > 1): z = B + f * h + .95; pencere(-18.1, -.72, z, 1.5, 1.6, "ikili", 90); pencere(-14.6, -22.6, z + .3, 1.0, .9, "kucuk", 270, "Antrasit"); pencere(26.3, 21.3, z + .2, 1.1, 1.0, "kucuk", 0, "Antrasit"); pencere(9.4, 32.18, z + .2, 1.1, 1.0, "kucuk", 90, "Antrasit"); pencere(7.6, 17.4, z, 1.7, 1.5, "ikili", 270)
         # camlı silindir, delikli iki taş şerit, üstte gri bant
         Y = yay(cx, cy, r, 92, 181, 14); IC = yay(3.8, 5.7, 10.6, 214, 86, 12); G = ccw(Y + [(-16.8, -3.5), (-9, -3.5)] + IC + [(4.5, 17.6)]); kutle(G, 7, h, taban=B, cephe=None, kenar={}, parapet=1.4, esya=False)
-        camcephe(yay(cx, cy, r + .06, 92, 181, 14), B + .1, H + .3, "koyu", 2.2, h); plaka(halka(cx, cy, r - .1, r + .4, 92, 181, 14), H + .3, H + 1.65, "Gri")
+        gy = yay(cx, cy, r + .06, 92, 181, 14); camcephe(gy, B + .1, B + h + .13, "koyu", 2.2, h)
+        with cercevesiz(): camcephe(gy, B + h + .13, H + .3, "koyu", 2.2, h)
+        for x, y in gy[1:-1]: yk((x, y, (B + h + H) / 2 + .2), (.12, .09, H - B - h + .1), "GriKoyu", don=math.degrees(math.atan2(y - cy, x - cx)))
+        plaka(halka(cx, cy, r - .1, r + .4, 92, 181, 14), H + .3, H + 1.65, "Gri")
         for a in (110, 159.5):
             p, q = nok(a, .3), nok(a, .92); z0, z1 = B, H + 2.3; kutu((*p, (z0 + z1) / 2), (1.2, 3.4, z1 - z0), "BeyazKirli", don=a)
-            with yerel(*q, a): delikler([(.02, -1.3 + .65 * i + (.3 if j % 2 else 0), z0 + .6 + .72 * j) for i in range(4) for j in range(33)], .24, .28, "GriKoyu"); [kutu((-.6, s * 1.76, (z0 + z1) / 2), (1.5, .14, z1 - z0 + .1), "Beyaz") for s in (-1, 1)]
+            with yerel(*q, a): delikler([(.02, -1.3 + .65 * i + (.3 if j % 2 else 0), z0 + .6 + .86 * j) for i in range(4) for j in range(27)], .24, .3, "GriKoyu"); [kutu((-.6, s * 1.76, (z0 + z1) / 2), (1.5, .14, z1 - z0 + .1), "Beyaz") for s in (-1, 1)]
         # caddeye bakan içbükey mavi cam, iki koyu dilme, delikli taş kule ve dikey ad (2021-2026 fotoğrafları)
-        ic_ = yay(3.8, 5.7, 10.54, 86, 214, 12); [camcephe(ic_, B + f * h + .55, B + (f + 1) * h - .25, "koyu", 2.0, 9) for f in range(7)]
+        ic_ = yay(3.8, 5.7, 10.54, 86, 214, 12); [camcephe(ic_, B + f * h + .55, B + (f + 1) * h - .25, "koyu", 2.0, 9) for f in range(2)]
+        with cercevesiz(): [camcephe(ic_, B + f * h + .55, B + (f + 1) * h - .25, "koyu", 2.0, 9) for f in range(2, 7)]
         for f in range(8): plaka(yay(3.8, 5.7, 10.62, 86, 214, 12) + yay(3.8, 5.7, 10.36, 214, 86, 12), B + f * h - .25, B + f * h + .55, "MaviAcik")
         kutu((-5.2, -.9, (B + H + 2.2) / 2 + 2), (2.4, 1.5, H + 2.2 - B + .1), "Lacivert", don=-40); kutu((6.6, 15.4, (B + H + 2.6) / 2 + 2), (2.6, 2.8, H + 2.6 - B + .1), "Lacivert"); kutu((10.2, 13.4, (B + H + 2.6) / 2), (3.3, 3.6, H + 2.6 - B), "BeyazKirli")
-        with yerel(10.2, 11.58, 270): delikler([(.02, -1.3 + .52 * i + (.26 if j % 2 else 0), B + .6 + .62 * j) for i in range(5) for j in range(38)], .22, .26, "GriKoyu")
+        with yerel(10.2, 11.58, 270): delikler([(.02, -1.3 + .52 * i + (.26 if j % 2 else 0), B + .6 + .76 * j) for i in range(5) for j in range(31)], .22, .28, "GriKoyu")
         for i, ch in enumerate("NOVEL CENTRE POINT"): ch != " " and yazi(ch, 6.6, 13.97, H + 1.2 - 1.08 * i, .74, "Beyaz", yon=270, kalin=.06)
         # girişin üstündeki koyu saçaklı yuvarlak cam örtü ve ışıklığı
         Dk = cokgen(3.8, 5.7, 9.9, 28); plaka(Dk, B + 3.3, B + 4.2, "GriKoyu", ust="MaviAcik", kati=True); silindir(3.8, 5.7, B + 4.2, B + 5.4, 2.7, "Antrasit", n=8, r2=.2); [cubuk((3.8 + 2.8 * math.cos(a), 5.7 + 2.8 * math.sin(a), B + 4.23), (3.8 + 9.7 * math.cos(a), 5.7 + 9.7 * math.sin(a), B + 4.23), .04, "GriAcik") for a in (math.tau * i / 14 for i in range(14))]
@@ -761,7 +1229,7 @@ def novelpres():
         kalin([(-25.0, -31.2, 0), (-23.6, -31.2, 0), (-22.9, -31.2, 9.5), (-24.3, -31.2, 9.5)], (0, 1.4, 0), "Antrasit", kati=True); kutu((-17.2, -30.9, g), (4.6, .2, 1.3), "TasKaplama"); yazi("NORTH", -17.2, -31.01, g, .5, "Beyaz", yon=270)
         kutu((6.6, -30.9, g + .02), (8.4, .14, .86), "Lacivert"); yazi("MACKBEAR COFFEE CO.", 6.6, -30.98, g + .02, .5, "Beyaz", yon=270, kalin=.06)
         # güneydoğu köşedeki yuvarlak kolonlu teras
-        c = (17.7, -12.7); D = yay(*c, 17.3, -104, 2, 14); plaka(D + [(33.0, -10.7), (29.6, -14.3), (24, -13.7), (17, -11.7), (13.4, -12.5), (12.8, -15.6), (13.0, -25.8), (13.2, -29.4)], 2 * g - 1.35, 2 * g - .1, "GriKoyu", ust="Pembe", kati=True); korkuluk(D, 2 * g - .1, 1.0, "Antrasit", ara=2.4, cubuk=1, cam=True); [silindir(x, y, 2 * g + .9, 2 * g + 1.12, .11, "SariAcik", n=8, uzak=False) for x, y in D[::2]]
+        c = (17.7, -12.7); D = yay(*c, 17.3, -104, 2, 14); plaka(D + [(33.0, -10.7), (29.6, -14.3), (24, -13.7), (17, -11.7), (13.4, -12.5), (12.8, -15.6), (13.0, -25.8), (13.2, -29.4)], 2 * g - 1.35, 2 * g - .1, "GriKoyu", ust="Pembe", kati=True); korkuluk(D, 2 * g - .1, 1.0, "Antrasit", ara=2.4, cubuk=1, cam=True); [silindir(x, y, 2 * g + .9, 2 * g + 1.12, .11, "SariAcik", n=5, uzak=False) for x, y in D[::2]]
         for i, ch in enumerate("CENTRE POINT INN"):
             a = -46 + 2.15 * i; ch != " " and yazi(ch, c[0] + 17.34 * math.cos(math.radians(a)), c[1] + 17.34 * math.sin(math.radians(a)), 2 * g - .72, .62, "SariAcik", yon=a, kalin=.07)
         kolonlar(yay(*c, 16.2, -98, -4, 6) + yay(*c, 9.5, -96, -12, 3), 0, 2 * g - 1.35, 1.05, "TasKaplama", yuvarlak=True); kutu((24.5, -15.2, 1.7), (8, .4, 3.4), "Gri", don=-6, kati=True)
@@ -779,7 +1247,7 @@ def doga():
         R = lambda c, tip="uclu", **a: cephe(tip, **{**dict(ara=4.6, en=2.7, boy=1.75, den=.95, sove=(.24, .14, c)), **a}); renk = [("Seftali", "Beyaz"), ("Beyaz", "Yesil"), ("SariAcik", "Turuncu"), ("Beyaz", "Turuncu"), ("MaviAcik", "Beyaz")]
         us = [-66.8, -54.6, -43.4, -32.2, -21.4, -11.2]
         for i, (a, b) in enumerate(zip(us, us[1:])): kutle(dik(a + .005, -18.8, b - .005, -3.4), 2, h, duvar=renk[i][0], cephe=R(renk[i][1]), kenar={1: None, 3: R(renk[i][1], ara=6) if not i else None}, parapet=.9 + .35 * (i % 2 == 0), cati=None, esya=False)
-        kutle([(-11.19, -18.8), (13.1, -18.8), (13.1, -16.3), (16.8, -16.3), (20.2, -12.9), (20.2, -9.5), (22.9, -9.5), (23.1, 14.4), (6.6, 14.4), (-11.19, -3.4)], 2, h, kenar={0: R("Turuncu"), 1: None, 2: None, 3: None, 4: None, 5: None, 6: R("Yesil"), 7: None, 8: R("Turuncu"), 9: None}, parapet=1.1)
+        kutle([(-11.19, -18.8), (13.1, -18.8), (13.1, -16.3), (16.8, -16.3), (20.2, -12.9), (20.2, -9.5), (22.9, -9.5), (23.1, 14.4), (6.6, 14.4), (-11.19, -3.4)], 2, h, kenar={0: R("Turuncu"), 1: None, 2: None, 3: None, 4: None, 5: None, 6: R("Yesil"), 7: None, 8: R("Turuncu"), 9: None}, parapet=1.1, esya=False)
         N = [((6.6, 14.42), (23.1, 14.42), (23.2, 25.4), (7.4, 25.4)), ((7.4, 25.42), (23.2, 25.42), (23.3, 36.4), (8.2, 36.4)), ((8.2, 36.42), (23.3, 36.42), (23.4, 47.2), (9, 47.3))]
         for i, q in enumerate(N): c = (("Turuncu", "Beyaz"), ("Beyaz", "Yesil"), ("Pembe", "Beyaz"))[i]; kutle(list(q), 2, h, duvar=c[0], cephe=R(c[1]), kenar={0: None, 2: R(c[1], ara=6) if i == 2 else None}, parapet=.9 + .35 * (i % 2 == 0), cati=None, esya=False)
         for a, b in zip(us, us[1:]): besik(dik(a + .28, -18.5, b - .28, -3.7), H + .06, .85, "Trapez", 0, "Beyaz")
@@ -799,14 +1267,80 @@ def doga():
             a = 18 * i; kutu((x + r / 2 * math.cos(math.radians(a)), y + r / 2 * math.sin(math.radians(a)), .19 * i + .1), (r, .5, .06), "Yesil", don=a, uzak=False); p, q = [(x + r * math.cos(math.radians(k)), y + r * math.sin(math.radians(k))) for k in (a, a + 18)]; cubuk((*p, .19 * i + 1.1), (*q, .19 * i + 1.29), .03, "Yesil")
         carpisma_kutu((x, y, 4.4), (3.0, 3.0, 8.8)); kutu((-67.4, -11.1, h - .08), (1.4, 1.6, .16), "Yesil"); kutu((-67.4, -11.1, H - .08), (1.4, 1.6, .16), "Yesil")
         for i, c in enumerate(("Kirmizi", "SariAcik", "Mavi", "Yesil")): direk(-6 + 2.2 * i, -20.6, 7, "Beyaz"); kutu((-6 + 2.2 * i, -20.6, 6.3), (.04, .9, 1.2), c, uzak=False)
+        # blokların ayrıntısı: kat silmesi, boyalı su basman, harpuşta altı kuşak, derzlerde borular, bahçe kapıları
+        def yuz_(p, q, zemin, vurgu, par, kapi=None, boru=(.22,), pen=True):
+            with duvarda(p, q) as L:
+                yk((.05, L / 2, h - .02), (.12, L - .04, .2), vurgu if zemin == "Beyaz" else "BeyazKirli"); yk((.03, L / 2, H + par - .28), (.09, L - .04, .14), vurgu if zemin == "Beyaz" else "BeyazKirli")
+                if kapi is None: yk((.045, L / 2, .4), (.1, L - .04, .8), vurgu)
+                else:
+                    for a_, b_ in ((.02, kapi - .8), (kapi + .8, L - .02)): b_ - a_ > .1 and yk((.045, (a_ + b_) / 2, .4), (.1, b_ - a_, .8), vurgu)
+                    yk((.04, kapi, 1.3), (.12, 1.5, 2.6), "BeyazKirli"); yk((.09, kapi, 1.24), (.07, 1.26, 2.42), "GriKoyu"); [yk((.13, kapi + s * .31, 1.24), (.03, .52, 2.2), "MaviGri") for s in (-1, 1)]; [yk((.16, kapi + s * .07, 1.15), (.05, .03, .4), "Metal") for s in (-1, 1)]; tente(kapi, 3.05, 2.4, 1.2, vurgu if vurgu != "Beyaz" else "Turuncu"); yk((.6, kapi, .05), (1.2, 2.2, .1), "BejTas"); aplik(kapi, 2.7)
+                [inis(s_, 0, H + .05, .13, .055, "BeyazKirli") for s_ in boru]
+        for i, (a, b) in enumerate(zip(us, us[1:])):
+            c0, c1 = renk[i]; pr = .9 + .35 * (i % 2 == 0); yuz_((a, -18.8), (b, -18.8), c0, c1, pr, (b - a) / 2 if i in (1, 3) else None); yuz_((b, -3.4), (a, -3.4), c0, c1, pr, (b - a) / 2 if i in (0, 2, 4) else None)
+        yuz_((us[0], -3.4), (us[0], -18.8), *renk[0], 1.25); yuz_((-11.19, -18.8), (13.1, -18.8), "Beyaz", "Turuncu", 1.1, None, (.3, 12.1, 24)); yuz_((6.6, 14.4), (-11.19, -3.4), "Beyaz", "Yesil", 1.1, 12.6, (.3, 8.4, 16.8, 24.8)); yuz_((22.9, -9.5), (23.1, 14.4), "Beyaz", "Yesil", 1.1, None, (.3, 23.6))
+        for i, q in enumerate(N): c0, c1 = (("Turuncu", "Beyaz"), ("Beyaz", "Yesil"), ("Pembe", "Beyaz"))[i]; pr = .9 + .35 * (i % 2 == 0); yuz_(q[1], q[2], c0, c1, pr, 5.5 if i == 1 else None); yuz_(q[3], q[0], c0, c1, pr, 5.45 if i != 1 else None); i == 2 and yuz_(q[2], q[3], c0, c1, pr)
+        # derslik blokları arasındaki dilatasyon çıtaları
+        for x in us[1:-1]: yk((x, -18.86, (H + .8) / 2), (.12, .14, H + .8), "BeyazKirli"); yk((x, -3.34, (H + .8) / 2), (.12, .14, H + .8), "BeyazKirli")
+        # damlar: havalandırma bacaları, orta blokta cihazlar
+        for a, b in zip(us, us[1:]): x = (a + b) / 2; silindir(x, -11.1, H + .8, H + 1.25, .24, "GriAcik", n=8, uzak=False); silindir(x, -11.1, H + 1.25, H + 1.5, .34, "Metal", n=8, r2=.1, uzak=False)
+        cati_hol(4, -6, 8, -2.4, H, 2.5, yon=270); [isitici(-6 + 3.1 * i, -14.2, H, -90) for i in range(4)]; [su_varil(10.4 + 1.6 * i, -13.6, H, .6, 1.3) for i in range(3)]; [dunite(13.5 + 1.6 * (i % 4), 4.4 + 2.0 * (i // 4), H, 90, 1 + i % 2) for i in range(8)]; anten(6, -4, H + 2.64, 2.8); canak(18.6, -4, H, .6); baca(2, 4, H, 1.1, .2); baca(17, 10, H, 1.1, .2); yk((14.5, 1.0, H + .12), (.2, 12, .24), "Metal")
+        # ana girişin gövdesi: doğramalar, basamak, küpeşte
+        with yerel(*ara_nokta((16.8, -16.3), (20.2, -12.9), .5), -45):
+            [yk((1.72, y, 5.0), (.1, .12, 2.2), "Beyaz") for y in (-3.3, 0, 3.3)]; yk((1.72, 0, 3.86), (.16, 6.8, .14), "Beyaz"); yk((1.72, 0, 6.08), (.16, 6.8, .14), "Beyaz"); yk((.75, 0, 8.66), (1.96, 8.76, .14), "BeyazKirli"); yk((1.7, 0, 3.32), (.14, 8.7, .2), "BeyazKirli"); [yk((.95, y, 3.17), (.5, .5, .06), "SariAcik") for y in (-2.4, 0, 2.4)]; merdiven(3.6, 0, 6, 1, 0, .08, .4, "Beton")
+            [silindir(3.0, s * 3.6, .15, .75, .3, "Kirmizi", n=10, r2=.4, uzak=False) for s in (-1, 1)]; [silindir(3.0, s * 3.6, .7, .73, .37, "Kahve", n=10, uzak=False) for s in (-1, 1)]; yk((.08, 2.9, 1.7), (.08, 1.1, .8), "MaviKoyu"); yk((.13, 2.9, 1.7), (.02, .95, .65), "Beyaz")
 
 
 @bina("DOGASPOR")
-def dogaspor():  # fotoğrafı yok: uydudaki çatı bölünmesine göre
+def dogaspor():
+    """Doğa Koleji spor salonu (fotoğrafı yok; uydudaki çatı bölünmesine göre, cephe tahmin): turuncu kuşaklı salon, güneyde iki katlı derslik kolu."""
     with yerel(-275.5, -280.6, .48):
-        d = cephe("serit", ara=5.4, en=4.2, boy=1.1, den=5.4, nervur=(.45, .25, "Beyaz"), denizlik=False, perde=0); a = cephe("ikili", ara=4.2, en=2.2, boy=1.5)
-        kutle([(-6.8, -16), (11.1, -16), (11.1, 14.5), (-6.8, 14.5)], 1, 7.6, kenar={0: None, 1: d, 2: d, 3: d}, cati=None, parapet=0, bant=("Turuncu", .7, .1), esya=False); besik([(11.1, -16), (11.1, 14.5), (-6.8, 14.5), (-6.8, -16)], 7.6, 1.9, "Trapez", .3, "Beyaz")
-        kutle([(-6.8, -48.2), (11.1, -48.2), (11.1, -16.02), (-6.8, -16.02)], 2, 3.4, cephe=a, kenar={2: None}, parapet=.7); kutle(dik(-9.6, -2.2, -6.82, 14.5), 1, 3.2, cephe=cephe("kucuk", ara=3.4, den=1.8), kenar={1: None}, parapet=.4, esya=False); kutle(dik(-.2, 14.52, 5.6, 21.2), 1, 3.4, duvar="Turuncu", cephe=a, kenar={0: None, 2: cephe("camkapi", ara=5, en=3.6, boy=2.6, den=.05, say=1, denizlik=False)}, parapet=.6, esya=False); yazi("SPOR SALONU", 2.7, 21.26, 3.35, .5, "Beyaz", yon=90)
+        W, G, T = "Beyaz", "BeyazKirli", "Turuncu"; H = 7.6; o_ = dict(gir=.22, renk=G)
+        # salon: akslarda ayaklar, üstte bant pencere, altta kapı, menfez ve pencereler
+        S_ = [((11.1, -16), (11.1, 14.5), 6, "pmKpmk"), ((11.1, 14.5), (-6.8, 14.5), 3, "p.p"), ((-6.8, 14.5), (-6.8, -16), 6, "...pmp")]
+        for a, b, n, tur in S_:
+            L = math.dist(a, b); g = L / n; F = []
+            for i, c in enumerate(tur):
+                s = g * (i + .5); F.append((s, 5.2, g - 1.1, 1.25, "serit", o_))
+                if c == "p": F.append((s, 1.1, 2.3, 1.4, "ikili", dict(o_, klima=i % 2 == 0 and .7)))
+                if c == "K": F.append((s, .05, 3.0, 3.0, "KEPENK", dict(gir=.3, renk=G, boya="GriMavi")))
+                if c == "k": F.append((s, .05, 1.6, 2.4, "KAPI", dict(o_, boya=T)))
+            yuvali(a, b, 0, H, F, W, "BetonKoyu", .4)
+            with duvarda(a, b):
+                kutu((.05, L / 2, H - .36), (.12, L + .1, .7), T); yk((.04, L / 2, 4.75), (.1, L, .16), G); [yk((.04, g * (i + .5), .82), (.07, g - .4, .14), T) for i, c in enumerate(tur) if c not in "Kk"]
+                for i in range(n + 1): yk((.12, min(max(g * i, .22), L - .22), (H - .7) / 2), (.26, .44, H - .7), G)
+                for i, c in enumerate(tur):
+                    s = g * (i + .5)
+                    if c == "m": izgara(s, 2.6, 1.9, 1.1); dolap(s + 1.5, .5, .6, 1.0)
+                    if c == "K": kutu((.7, s, 3.5), (1.4, 3.8, .14), W); yk((1.42, s, 3.5), (.06, 3.86, .26), T); [yk((.3, s + q * 1.75, .5), (.18, .18, 1.0), "Hardal") for q in (-1, 1)]; aplik(s, 3.85)
+                    if c == "k": tente(s, 2.9, 2.4, 1.1, T); yk((.5, s, .04), (1.0, 2.2, .08), "Beton"); aplik(s + 1.3, 2.4)
+                    if n == 6 and i % 2: inis(g * i + .4, 0 if a[0] > 0 or i > 3 else 3.7, H - .85, .12, .06, G)
+        K._S["plan"].append(([K._g(p) for p in dik(-6.8, -16, 11.1, 14.5)], [], K._z(0), K._z(H))); besik([(11.1, -16), (11.1, 14.5), (-6.8, 14.5), (-6.8, -16)], H, 1.9, "Trapez", .3, W); yk((2.15, -.75, H + 1.92), (.5, 31.3, .1), "Gri"); kc = lambda x: H + 1.9 * (1 - abs(x - 2.15) / 8.95)
+        with duvarda((11.4, -16.3), (11.4, 14.8)) as L: dere(0, L, H - .1, .0)
+        with duvarda((-7.1, 14.8), (-7.1, -16.3)) as L: dere(0, L, H - .1, .0)
+        for i in range(5):
+            y = -12.8 + 6 * i; [yuzey([(a, y - .5, kc(a) + .05), (b, y - .5, kc(b) + .05), (b, y + .5, kc(b) + .05), (a, y + .5, kc(a) + .05)], "MaviSoluk", uzak=False) for a, b in ((-5.4, .9), (3.4, 9.7))]
+            if i < 4: silindir(2.15, y + 3, H + 1.85, H + 2.3, .28, "GriAcik", n=10, uzak=False); silindir(2.15, y + 3, H + 2.3, H + 2.6, .38, "Metal", n=10, r2=.1, uzak=False)
+        with duvarda((11.1, 14.5), (-6.8, 14.5)) as L: izgara(L / 2, H + .85, 2.0, .7); yk((.03, L / 2, H + .04), (.08, L, .12), G)
+        # güneydeki iki katlı kol: turuncu söveli derin pencereler, kat silmesi, saçaklı giriş
+        P = [(-6.8, -48.2), (11.1, -48.2), (11.1, -16.02), (-6.8, -16.02)]; dam(P, 6.8, 7.5, (2,))
+        for e, xs in ((0, (2.4, 6.75, 11.1, 15.4)), (1, (2.4, 6.6, 10.8, 15, 19.2, 23.4, 27.6, 30.6)), (3, (1.6, 4.8, 9, 13.2, 17.4, 21.6, 25.8, 30))):
+            a, b = P[e], P[(e + 1) % 4]; w = lambda s: 1.3 if s in (1.6, 30.6) else 2.2; F = [(s, z, w(s), 1.55, "uclu" if w(s) > 2 else "ikili", dict(gir=.24, renk=W, sove=T if (k + e) % 3 == 0 else "GriAcik", klima=(k * 5 + int(z)) % 4 == 2 and .8)) for k, s in enumerate(xs) for z in (.95, 4.35) if not (e == 1 and s == 15 and z < 1) and not (e == 3 and s == 25.8 and z < 1)]
+            if e == 1: F.append((15, .15, 2.6, 2.6, "camkapi", dict(gir=.4, renk="GriKoyu")))
+            if e == 3: F.append((25.8, .05, 1.1, 2.3, "KAPI", dict(gir=.24, renk=G, boya=T)))
+            yuvali(a, b, 0, 7.5, F, W, "BetonKoyu", .4)
+            with duvarda(a, b) as L: yk((.05, L / 2, 3.4), (.12, L + .1, .24), G); yk((.05, L / 2, 6.85), (.12, L + .1, .2), T); [inis(s, 0, 6.6, .12, .055, G) for s in ((.4, L - .4) if L < 20 else (.4, 12.9 if e == 1 else 11.1, L - 4 if e == 1 else 23.7))]
+        with duvarda(P[1], P[2]): kutu((1.0, 15, 3.0), (2.0, 4.2, .2), T, kati=True); [kutu((1.8, 15 + s * 1.8, 1.45), (.22, .22, 2.9), G, kati=True) for s in (-1, 1)]; yk((1.0, 15, .075), (2.0, 4.0, .15), "Beton"); [yk((1.0, 15 + s * .9, 2.88), (.4, .4, .05), "SariAcik") for s in (-1, 1)]; aplik(12.6, 2.4); dolap(28.9, .5, .7, 1.1)
+        with duvarda(P[3], P[0]): tente(25.8, 2.85, 1.8, 1.0, T); yk((.5, 25.8, .04), (1.0, 1.6, .08), "Beton"); izgara(28.0, 1.6, .9, .7)
+        cati_hol(4.6, -26, 8.2, -22.4, 6.8, 2.4, yon=180); [isitici(x, y, 6.8, -90) for x in (-3.6, -.4) for y in (-44, -39.5)]; [su_varil(x, -34, 6.8, .6, 1.3) for x in (-4.6, -3.0)]; [dunite(8.6, -44 + 1.6 * i, 6.8, 0, 1 + i % 2) for i in range(6)]; yk((7.8, -40, 6.92), (.2, 9, .24), "Metal"); canak(6.4, -30, 6.8, .5); baca(-4, -20, 6.8, 1.0)
+        # batıdaki soyunma kolu
+        Q = dik(-9.6, -2.2, -6.82, 14.5); dam(Q, 3.2, 3.6, (1,)); k_ = dict(gir=.2, renk=G)
+        yuvali(Q[3], Q[0], 0, 3.6, [(s, 1.9, 1.0, .75, "kucuk", dict(k_, klima=i == 2 and -.0)) for i, s in enumerate((1.7, 4.4, 7.1, 9.8, 12.5))] + [(15.2, .05, 1.0, 2.3, "KAPI", dict(k_, boya="GriOrta"))], W, "BetonKoyu", .4); yuvali(Q[0], Q[1], 0, 3.6, [(1.4, 1.9, 1.0, .75, "kucuk", k_)], W, "BetonKoyu", .4); yuvali(Q[2], Q[3], 0, 3.6, [(1.4, 1.9, 1.0, .75, "kucuk", k_)], W, "BetonKoyu", .4)
+        with duvarda(Q[3], Q[0]) as L: yk((.04, L / 2, 3.05), (.1, L + .1, .14), T); aplik(15.2, 2.6); inis(8.45, 0, 2.9); yk((.45, 15.2, .04), (.9, 1.5, .08), "Beton")
+        dunite(-8.4, 3, 3.2, 180); dunite(-8.4, 4.6, 3.2, 180); baca(-8.2, 9, 3.2, .9, .14); baca(-8.2, 11, 3.2, .9, .14)
+        # kuzeydeki turuncu giriş
+        E_ = dik(-.2, 14.52, 5.6, 21.2); dam(E_, 3.4, 4.0, (0,), duvar=T); yuvali(E_[1], E_[2], 0, 4.0, [(3.4, .9, 2.4, 1.6, "uclu", dict(gir=.24, renk=W))], T, "BetonKoyu", .35); yuvali(E_[3], E_[0], 0, 4.0, [(3.3, .9, 2.4, 1.6, "uclu", dict(gir=.24, renk=W))], T, "BetonKoyu", .35); yuvali(E_[2], E_[3], 0, 4.0, [(2.9, .12, 3.6, 2.6, "camkapi", dict(gir=.5, renk=W))], T, "BetonKoyu", .35)
+        with duvarda(E_[2], E_[3]) as L: kutu((.85, 2.9, 2.92), (1.7, 4.8, .16), W, kati=True); yk((1.72, 2.9, 2.92), (.06, 4.86, .3), "GriKoyu"); [kutu((1.5, 2.9 + s * 2.1, 1.42), (.16, .16, 2.84), "GriKoyu") for s in (-1, 1)]; kutu((.9, 2.9, .06), (1.8, 5, .12), "Beton"); yazi("SPOR SALONU", .06, 2.9, 3.45, .5, W, yon=0); [yk((.8, 2.9 + s, 2.82), (.4, .4, .05), "SariAcik") for s in (-1.1, 1.1)]; [yk((-.35, 2.9 + s * .9, 1.4), (.1, .06, 2.5), "GriAcik") for s in (-1, 1)]
 
 
 # ================================================================ STADIUM (yalnız tribün)
@@ -845,18 +1379,33 @@ def stadyum():
                 yuzey([(*k(P1, -.28), S(P1[0]) - .4), (*k(P0, -.28), S(P0[0]) - .4), (*k(P0, -.28), T(P0)), (*k(P1, -.28), T(P1))], "Beyaz", True); yuzey([(*k(P0, .06), T(P0) + .04), (*k(P1, .06), T(P1) + .04), (*k(P1, -.28), T(P1) + .02), (*k(P0, -.28), T(P0) + .02)], "Turkuaz")
                 yuzey([(*k(P0, .06), T(P0) - 1.25), (*P0, T(P0) - 1.25), (*P1, T(P1) - 1.25), (*k(P1, .06), T(P1) - 1.25)], "GriKoyu", uzak=False)
                 y = yonu(P0, P1); m = max(1, int(L // 3.3))
-                if L > 10:  # arka cephe: zemin parmaklıklar, birinci kat dört gözlü pencere, üstte ince şerit
-                    for j in range(m):
-                        t = (j + .5) / m; p = ara_nokta(P0, P1, t); q = min(T(ara_nokta(P0, P1, max(0, t - .06))), T(ara_nokta(P0, P1, min(1, t + .06)))) - 1.4
-                        if -9.9 < p[1] < 1.9 and p[0] < -10.5: continue
-                        if q > 3.2: pencere(*p, .5 if j % 3 else .05, 2.2, 2.2 if j % 3 else 2.7, "parmaklik" if j % 3 else "koyu", y)
-                        if q > 6.0: pencere(*p, 4.3, 2.3, 1.5, "dortlu", y)
-                        if q > 8.6: pencere(*p, 7.4, 2.3, .7, "serit", y)
-                    for j in range(m + 1): p = ara_nokta(P0, P1, j / m); kutu((*p, (T(p) - 1.3) / 2), (.24, .35, T(p) - 1.3), "BeyazKirli", don=y); p = k(p, -.12); direk(*p, T(p) + 1.1, "GriAcik", .03, T(p))
+                if L > 10:  # arka cephe: kolon araları derin; zeminde parmaklık ve kepenkler, üstte dört gözlü pencereler, tepede ince şerit
+                    alt_ = 4.05; g3 = L / m; yuzey([(*P0, 0), (*P1, 0), (*P1, T(P1)), (*P0, T(P0))], "Beyaz", uzak=False)
+                    with duvarda(P0, P1) as L_:
+                        Tk = lambda s_: T(ara_nokta(P0, P1, min(max(s_ / L, 0), 1)))
+                        for j in range(m):
+                            s0 = g3 * (j + .5); p = ara_nokta(P0, P1, s0 / L); q = min(Tk(s0 - 1.2), Tk(s0 + 1.2)) - 1.45
+                            if -9.9 < p[1] < 1.9 and p[0] < -10.5: continue
+                            if q > 3.2:
+                                if j % 3: pencere(0, s0, .95, 2.2, 1.75, "parmaklik", 0); yk((.09, s0, .88), (.24, 2.5, .1), "BeyazKirli")
+                                else:
+                                    yk((.03, s0, 1.45), (.1, 2.6, 2.9), "BeyazKirli"); [yk((.1 - .02 * (i % 2), s0, .2 + .27 * i), (.06, 2.3, .25), "GriMavi") for i in range(10)]; yk((.2, s0, 2.85), (.4, 2.5, .28), "GriMavi"); K._dortgen(K._S["L1"], "GriMavi", [(*K._g((.06, s0 + u)), K._z(z)) for u, z in ((-1.2, .1), (1.2, .1), (1.2, 2.9), (-1.2, 2.9))]); aplik(s0 + 1.55, 2.6)
+                            if q > 6.0: pencere(0, s0, 4.4, 2.3, 1.45, "dortlu", 0); yk((.1, s0, 4.33), (.26, 2.6, .1), "BeyazKirli"); (j * 5) % 4 == 1 and klima(0, s0 + .5, 3.85, 0)
+                            if q > 8.6: pencere(0, s0, 7.4, 2.3, .7, "serit", 0); yk((.1, s0, 7.33), (.24, 2.6, .09), "BeyazKirli")
+                        for j in range(m + 1):   # taşıyıcı ayaklar
+                            s_ = min(max(g3 * j, .2), L - .2); h_ = Tk(s_) - 1.3; kutu((.16, s_, h_ / 2), (.34, .42, h_), "BeyazKirli"); direk(-.14, s_, Tk(s_) + 1.1, "GriAcik", .03, Tk(s_)); j % 3 == 1 and h_ > 3 and not (s_ < 13 and Z is alt and L < 25) and inis(s_ + .38, 0, h_ - .3, .1, .055, "Turkuaz")
+                        for z in (3.55, 6.75):   # kat silmeleri yalnız duvarın o kadar yükseldiği yerde
+                            u = [g3 * j / 4 for j in range(4 * m + 1) if Tk(g3 * j / 4) - 1.35 > z + .15]
+                            if u: yk((.1, (u[0] + u[-1]) / 2, z), (.22, u[-1] - u[0], .22), "BeyazKirli")
+                        for z in (.55, 1.05): cubuk((-.14, .2, Tk(.2) + z), (-.14, L - .2, Tk(L - .2) + z), .025, "GriAcik")
         a, b = (-11.5, 4.4), (-11, -19.9)
         with yerel(-11.33, -4, yonu((-11.5, 4.4), (-11, -19.9))):  # arka orta giriş
-            kutu((.16, 0, 1.95), (.4, 9.2, 3.9), "GriAcik"); [pencere(.37, s * 2.9, .05, 2.3, 3.0, "camkapi", 0) for s in (-1, 1)]; pencere(.37, 0, .05, 2.5, 3.2, "kapi", 0); kutu((.42, 0, 1.6), (.06, 2.2, 3.0), "Bordo"); kutu((1.2, 0, 3.95), (2.6, 9.6, .22), "Beyaz")
-            for s in (-1, 0, 1): pencere(0, s * 3.0, 4.6, 2.3, 1.5, "dortlu", 0); pencere(0, s * 3.0, 7.4, 2.3, .7, "serit", 0)
+            for s in (-1, 1): kutu((.28, s * 4.25, 1.95), (.6, .75, 3.9), "GriAcik", kati=True); kutu((.28, s * 1.55, 1.95), (.6, .4, 3.9), "GriAcik"); pencere(.03, s * 2.9, .05, 2.1, 3.0, "camkapi", 0); yk((.12, s * 2.9, 3.4), (.2, 2.2, .7), "GriAcik")
+            yk((.05, 0, 1.6), (.12, 2.5, 3.2), "KahveKoyu"); yk((.14, 0, 3.4), (.24, 2.5, .7), "GriAcik"); [(yk((.13, s * .6, 1.5), (.07, 1.12, 2.9), "Bordo"), [yk((.18, s * .6, z), (.04, .8, .75), "Bordo") for z in (.65, 1.55, 2.4)], yk((.21, s * .12, 1.4), (.06, .05, .45), "Metal")) for s in (-1, 1)]
+            kutu((1.35, 0, 3.98), (2.9, 9.8, .26), "Beyaz", kati=True); yk((2.82, 0, 3.98), (.08, 9.86, .4), "Turkuaz"); [cubuk((.1, y, 5.4), (2.6, y, 4.1), .03, "Metal") for y in (-4.4, 4.4)]; [yk((1.4, y, 3.83), (.5, .5, .06), "SariAcik") for y in (-2.9, 0, 2.9)]; plaka(dik(.0, -4.7, 2.7, 4.7), 0, .1, "BejTas", ust="TasDoseme"); yazi("PROTOKOL GİRİŞİ", 2.87, 0, 3.98, .26, "Beyaz", yon=0, kalin=.01)
+            for s in (-1, 0, 1): pencere(0, s * 3.0, 4.6, 2.3, 1.5, "dortlu", 0); yk((.1, s * 3, 4.53), (.24, 2.6, .1), "BeyazKirli"); pencere(0, s * 3.0, 7.4, 2.3, .7, "serit", 0); yk((.1, s * 3, 7.33), (.24, 2.6, .09), "BeyazKirli")
+            for s in (-1.5, 1.5): kutu((.14, s, 7.2), (.3, .36, 6.2), "BeyazKirli")
+            yk((.1, 0, 6.75), (.22, 10, .22), "BeyazKirli"); aplik(-4.25, 3.2); 
         # tepede çelik ayaklı tabela
         for y in (-7, -2, 3): kutu((-10.9, y, 13.2), (.12, .12, 3.6), "Metal"); cubuk((-10.9, y, 14.6), (-9.4, y, 11.6), .05, "Metal")
         kutu((-10.95, -2, 14.1), (.14, 13.4, 1.5), "Beyaz"); yazi("YASİN DÜŞÜNER STADYUMU", -10.86, -2, 14.1, .72, "Turkuaz", yon=0); yazi("YASİN DÜŞÜNER STADYUMU", -11.04, -2, 14.1, .72, "Turkuaz", yon=180)
@@ -869,7 +1418,16 @@ def stadyum():
                 a = U(i)
                 if v(alt, a - D) is None or not v(alt, a - D) + 1 < y < v(ust, a - D) - 1: break
                 kutu((a - D * .25, y, st(i) + egim * D / 4 + .005), (D / 2, 1.15, egim * D / 2), "GriAcik", uzak=False)
-        for y in (-20, 8): kutle([(.6, y - 1.7), (5.2, y - 1.7), (5.2, y + 1.7), (.6, y + 1.7)], 1, 3.1, taban=st(7) - .3, cephe=None, kenar={1: cephe("koyu", ara=3, en=1.7, boy=2.3, den=.35, say=1, denizlik=False)}, cati="DuzCati", parapet=.35, esya=False)
+            for i in range(2, n - 2, 3):   # merdivenin ortasında kesik küpeşteler
+                u0, u1 = U(i), U(i + 2)
+                if v(alt, u1 - D) is None or not v(alt, u1 - D) + 1.2 < y < v(ust, u1 - D) - 1.2: break
+                [yk((u, y, st(k) + .5), (.045, .045, 1.0), "Turkuaz") for u, k in ((u0 - .3, i), (u1 - .3, i + 2))]; cubuk((u0 - .3, y, st(i) + 1.0), (u1 - .3, y, st(i + 2) + 1.0), .028, "Turkuaz")
+        for y in (-20, 8):   # çıkış ağızları
+            kutle([(.6, y - 1.7), (5.2, y - 1.7), (5.2, y + 1.7), (.6, y + 1.7)], 1, 3.1, taban=st(7) - .3, cephe=None, kenar={1: cephe("koyu", ara=3, en=1.7, boy=2.3, den=.35, say=1, denizlik=False)}, cati="DuzCati", parapet=.35, esya=False); zt = st(7) + 2.8
+            korkuluk([(.75, y - 1.55), (5.05, y - 1.55), (5.05, y + 1.55), (.75, y + 1.55)], zt + .3, .7, "Turkuaz", ara=1.6); yk((5.24, y, zt - .1), (.08, 3.5, .5), "Turkuaz"); yazi("ÇIKIŞ", 5.29, y, zt - .1, .3, "Beyaz", yon=0, kalin=.01); [yk((5.22, y + s * 1.05, st(7) + 1.1), (.1, .24, 2.6), "BeyazKirli") for s in (-1, 1)]
+        # sahaya bakan ön duvarın üstü: levhalar, su basman, gazeteci masası
+        for i, c in enumerate(("Beyaz", "MaviAcik", "Beyaz", "Turkuaz", "Beyaz", "MaviAcik")): a = (-48.4, -39.2, -25.2, -11.2, 2.8, 16.8)[i]; yk((11.65, a + 5.4, .52), (.04, 6.2 if i else 5.6, .8), c)
+        for y in (-9.0, 3.0): yk((U(21), y, st(21) + .82), (.5, 3.6, .06), "Ahsap"); [yk((U(21), y + s * 1.6, st(21) + .4), (.4, .06, .8), "GriOrta") for s in (-1, 1)]; [yk((U(22) - .1, y - 1.2 + .8 * i, st(22) + .28), (.4, .45, .5), "Mavi") for i in range(4)]
         for a, b in ((-49, -42.2), (-39.8, -28.2), (-25.8, -14.2), (-11.8, -.2), (2.2, 13.8), (16.2, 27.8), (30.2, 43.3)): korkuluk([(11.62, a), (11.62, b)], 0, 1.1, "Beyaz", ara=2.4)
         kafes_direk(14.4, 46.5, 25, 190); kafes_direk(14.4, -52.3, 25, 170)
 
@@ -889,30 +1447,60 @@ def cami():
                 al = .95; b = lambda p: (p[0], p[1], p[2] - al); f = [b(k), b(m), m, k] if s > 0 else [b(m), b(k), k, m]; yuzey(f, "Kiremit", False)
                 # içeri çekik beyaz duvar ve saçak altı
                 r1, r2 = 17.3, 14.9; k2, m2 = kose(a, s, r1), P(r2, a + 45 * s); hk, hm = dz(r1) - .15, zt + (zo - zt) * r2 / ro - .15
-                f = [(*k2, 0), (*m2, 0), (*m2, hm), (*k2, hk)]; yuzey(f if s > 0 else [f[1], f[0], f[3], f[2]], "Beyaz", True); f = [(*k2, hk - .3), (*m2, hm - .3), b(m), b(k)]; yuzey(f if s > 0 else f[::-1], "BeyazKirli")
-                L = math.dist(k2, m2); y = yonu(k2, m2) + (0 if s > 0 else 180)
-                for j in range(1, 5): q = j / 4.6; p = ara_nokta(k2, m2, q); z = hk + (hm - hk) * q - .25; kutu((*p, z / 2), (.06, .14, z), "GriAcik", don=y)  # düz beyaz panellerin derzleri
+                f = [(*k2, hk - .3), (*m2, hm - .3), b(m), b(k)]; yuzey(f if s > 0 else f[::-1], "BeyazKirli")
+                L = math.dist(k2, m2); A_, B_ = (k2, m2) if s > 0 else (m2, k2); kapida = (a, s) in ((0, 1), (90, -1)); tab = (a, s) == (0, 1); ust = lambda q: hk + (hm - hk) * q - .3; g5 = L / 5
+                # alt kuşak: derin dar pencereler; üst kuşak: çatıyla yükselen cam şerit; aralarda duvar payandaları
+                yer = [q for q in range(5) if not (kapida and q > 3) and not (tab and q > 0)]; F = [((q + .5) * g5 if s > 0 else L - (q + .5) * g5, .95, .62, 1.75, "dar_uzun", dict(gir=.3, renk="BeyazKirli")) for q in yer]
+                yuvali(A_, B_, 0, 3.05, F, "Beyaz", "BejTas", .45); q3 = [(*k2, 3.05), (*m2, 3.05), (*m2, hm), (*k2, hk)]; yuzey(q3 if s > 0 else [q3[1], q3[0], q3[3], q3[2]], "Beyaz", True)
+                with duvarda(A_, B_) as L_:
+                    yk((.05, L / 2, 3.05), (.1, L, .14), "BeyazKirli"); y_ = lambda q: q * L if s > 0 else L - q * L
+                    for j in range(1, 6):   # üst cam şeridi, iki payanda arasında
+                        q0, q1 = (j - 1) / 5 + .035, j / 5 - .035; z0_, z1_ = ust(q0) - .28, ust(q1) - .28
+                        if min(z0_, z1_) < 3.75 or (kapida and j > 4): continue
+                        f = [(.03, y_(q0), 3.4), (.03, y_(q1), 3.4), (.03, y_(q1), z1_), (.03, y_(q0), z0_)]; yuzey(f if s > 0 else [f[1], f[0], f[3], f[2]], "Antrasit"); o = (q0 + q1) / 2; yk((.05, y_(o), (3.4 + (z0_ + z1_) / 2) / 2), (.05, .06, (z0_ + z1_) / 2 - 3.4), "GriAcik"); yk((.06, y_(o), 3.38), (.12, (q1 - q0) * L + .08, .07), "BeyazKirli"); cubuk((.06, y_(q0), z0_ + .02), (.06, y_(q1), z1_ + .02), .035, "BeyazKirli")
+                    for j in range(0 if s else 0, 6):
+                        if kapida and j == 5 or tab and j in (3, 4): continue
+                        q = min(max(j / 5, .012), .988); yk((.13, y_(q), ust(q) / 2), (.26, .26, ust(q)), "Beyaz")
+                # saçak: alın üstünde damlalık, altında dudak, tavanda mertekler
+                for dz_, r_, c_ in ((.03, .07, "KahveKoyu"), (-al - .02, .05, "BeyazKirli")): cubuk((k[0], k[1], k[2] + dz_), (m[0], m[1], m[2] + dz_), r_, c_)
+                for j in range(1, 8): q = j / 8; u0, u1 = ara_nokta(k2, m2, q), ara_nokta(k, m, q); cubuk((*u0, ust(q) - .02), (*u1, k[2] + (m[2] - k[2]) * q - al - .02), .07, "Beyaz")
             # sırt boyunca genişleyen koyu cam şerit, köşede yere inen beyaz payanda
             f = [(*P(.02, a), zt + .02), (*kose(a, -1), zk + .02), (*kose(a, 1), zk + .02)]; yuzey(f, "Antrasit", True)
-            for q in (.2, .3, .4, .5, .6, .7, .8, .9): r = rk * q; cubuk((*kose(a, -1, r), dz(r) + .05), (*kose(a, 1, r), dz(r) + .05), .05, "GriKoyu")
+            for q in (.2, .3, .4, .5, .6, .7, .8, .9): r = rk * q; cubuk((*kose(a, -1, r), dz(r) + .05), (*kose(a, 1, r), dz(r) + .05), .05, "GriAcik")
             for s in (1, -1): cubuk((*P(.3, a), zt + .06), (*kose(a, s), zk + .06), .08, "KahveKoyu"); cubuk((*P(.3, a), zt + .05), (*kose(a, s * .33), zk + .05), .05, "Siyah")
             for s in (1, -1): f = [(*kose(a, s, 17.0), 0), (*kose(a, s, 24.0, .86), 0), (*kose(a, s, rk, 1.0), zk), (*kose(a, s, 17.0), dz(17.0) - .2)]; yuzey(f[::-1] if s > 0 else f, "Beyaz", True)
             yuzey([(*kose(a, -1, 24, .86), 0), (*kose(a, 1, 24, .86), 0), (*kose(a, 1), zk + .01), (*kose(a, -1), zk + .01)], "Beyaz", True)
         K._S["plan"].append(([K._g(P(17.4 if i % 2 else 20.6, 45 * i)) for i in range(8)], [], 0, 14)); silindir(0, 0, zt - .25, zt + .35, .45, "Kahve", n=10); silindir(0, 0, zt + .35, zt + 1.7, .1, "Altin", n=8); silindir(0, 0, zt + .7, zt + 1.05, .3, "Altin", n=10, r2=.1); disk(0, 0, zt + 2.0, .34, 45, "Altin", n=14, r0=.2); disk(0, 0, zt + 2.0, .34, 225, "Altin", n=14, r0=.2)
         with yerel(0, 0, 45):  # kuzey kuzeybatıdaki kapı
-            x = 14.9; kutu((x + .5, 0, 2.6), (1.6, 4.6, 5.2), "Beyaz", kati=True); kutu((x + 1.32, 0, 3.95), (.08, 3.4, 1.5), "Kahve"); pencere(x + 1.3, 0, .32, 3.0, 2.8, "kapi", 0); plaka(dik(x + 1.25, -3.2, x + 3.6, 3.2), 0, .3, "BejTas", kati=True); merdiven(x + 3.6, 0, 5, 1, 0, yuk=.15, renk="BejTas")
+            x = 14.9; [kutu((x + .5, s * 1.98, 2.6), (1.6, .64, 5.2), "Beyaz", kati=True) for s in (-1, 1)]; kutu((x + .5, 0, 4.55), (1.6, 3.4, 1.3), "Beyaz", kati=True); kutu((x + .12, 0, 2.1), (.5, 3.4, 4.2), "Beyaz", kati=True); plaka(dik(x - .3, -2.55, x + 1.55, 2.55), 5.2, 5.36, "BeyazKirli")   # derin taçkapı
+            yk((x + 1.33, 0, 4.55), (.06, 3.0, .9), "Kahve"); [yk((x + 1.37, -1.3 + .52 * i, 4.55), (.05, .07, .9), "KahveKoyu") for i in range(6)]; [yk((x + 1.32, s * 1.98, 2.0), (.06, .36, 3.4), "BejTas") for s in (-1, 1)]
+            with yerel(x + .37, 0, 0):   # ahşap çift kapı: kafesli tepe camı, geçme tablalar
+                yk((.03, 0, 1.75), (.08, 2.9, 2.9), "KahveKoyu"); yk((.08, 0, 3.55), (.06, 2.9, .75), "Antrasit"); [yk((.12, -1.35 + .3 * i, 3.55), (.05, .05, .75), "Ahsap") for i in range(10)]; [yk((.12, 0, z), (.05, 2.9, .06), "Ahsap") for z in (3.2, 3.55, 3.9)]
+                for s in (-1, 1):
+                    yk((.09, s * .7, 1.72), (.07, 1.3, 2.74), "Kahve"); [yk((.14, s * .7 + i * .3, z), (.05, .48, h_), "Ahsap") for i in (-1, 1) for z, h_ in ((.85, .8), (1.75, .7), (2.6, .7))]; yk((.18, s * .14, 1.55), (.06, .05, .5), "Altin")
+            aplik_ = [yk((x + 1.38, s * 1.98, 3.95), (.16, .2, .34), "Altin") for s in (-1, 1)]
+            plaka(dik(x + 1.25, -3.2, x + 3.6, 3.2), 0, .3, "BejTas", ust="TasDoseme", kati=True); merdiven(x + 3.6, 0, 5, 1, 0, yuk=.15, renk="BejTas"); yk((x + 1.02, 0, .16), (.5, 3.4, .32), "BejTas")
+            for s in (-1, 1): yk((x + 1.65, s * 2.75, .72), (.42, .9, .06), "Ahsap"); [yk((x + 1.65, s * 2.75 + q * .38, .5), (.38, .06, .4), "Kahve") for q in (-1, 1)]
             for s in (-1, 1): silindir(x + 2.0, s * 2.7, .3, .75, .3, "Beton", n=10)
         with yerel(*ara_nokta(kose(0, 1, 17.3), P(14.9, 45), .62), yonu(kose(0, 1, 17.3), P(14.9, 45))):
-            kutu((.42, 0, 2.6), (.1, 5.0, 2.1), "Beyaz")
-            for i, t in enumerate(("II. SELİM CAMİİ", "İSLAMİ KÜLTÜR MERKEZİ", "SELIM II MOSQUE", "ISLAMIC CULTURAL CENTER")): yazi(t, .48, 0, 3.3 - .46 * i, .27, "Siyah", yon=0, kalin=.03)
+            kutu((.42, 0, 2.27), (.1, 5.0, 2.1), "Beyaz"); [yk((.2, s * 2.2, 2.27), (.4, .1, .1), "Metal") for s in (-1, 1)]
+            for i, t in enumerate(("II. SELİM CAMİİ", "İSLAMİ KÜLTÜR MERKEZİ", "SELIM II MOSQUE", "ISLAMIC CULTURAL CENTER")): yazi(t, .48, 0, 2.97 - .46 * i, .27, "Siyah", yon=0, kalin=.03)
     with yerel(-460.5, 40, 0):  # üçgen kesitli beyaz minare
         h = 30; r = 2.6; Q = [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in (80, 200, 320)]; Z = (h, h - 4.2, h - 2.6)
         for i in range(3): j = (i + 1) % 3; yuzey([(*Q[i], 0), (*Q[j], 0), (*Q[j], Z[j]), (*Q[i], Z[i])], "Beyaz", True)
         yuzey([(*Q[i], Z[i]) for i in range(3)], "BeyazKirli"); K._S["plan"].append(([K._g(p) for p in Q], [], 0, h)); plaka(cokgen(0, 0, 3.6, 3, 80), 0, .4, "Beyaz", kati=True)
-        for i in (0, 2):  # yüzlerdeki dar uzun turuncu üçgen
-            j = (i + 1) % 3; y = math.radians(yonu(Q[i], Q[j])); n = (math.cos(y) * .03, math.sin(y) * .03); a, b = ara_nokta(Q[i], Q[j], .3), ara_nokta(Q[i], Q[j], .7); t = ara_nokta(Q[i], Q[j], .5); yuzey([(a[0] + n[0], a[1] + n[1], 3), (b[0] + n[0], b[1] + n[1], 3), (t[0] + n[0], t[1] + n[1], 25)], "Kiremit")
-            [kutu((t[0] * 1.08, t[1] * 1.08, z), (.5, .4, .4), "GriAcik", don=math.degrees(y), uzak=False) for z in (22.6,)]
-        pencere(*ara_nokta(Q[1], Q[2], .5), .4, 1.0, 2.1, "kapi", yonu(Q[1], Q[2]))
+        for i in range(3):   # döküm derzleri ve köşe pahları
+            j = (i + 1) % 3
+            with duvarda(Q[i], Q[j]) as L: [yk((.012, L / 2, z), (.05, L - .1, .05), "GriAcik") for z in np.arange(3.4, min(Z[i], Z[j]) - .4, 3.1)]
+            cubuk((*Q[i], Z[i]), (*Q[j], Z[j]), .09, "BeyazKirli")
+        for i in (0, 2):  # iki yüzde yerden yükselen, ucu sivrilen turuncu burun; üstünde ses penceresi ve hoparlör
+            j = (i + 1) % 3
+            with duvarda(Q[i], Q[j]) as L:
+                a, b, c = (0, L * .24, .4), (0, L * .76, .4), (1.05, L / 2, .4); T_ = (.02, L / 2, 25.0); yuzey([a, c, T_], "Kiremit"); yuzey([c, b, T_], "Kiremit"); cubuk((1.05, L / 2, .4), T_, .03, "TuruncuKoyu")
+                yk((.04, L / 2, 26.1), (.08, .62, 1.5), "BeyazKirli"); yk((.085, L / 2, 26.1), (.03, .44, 1.32), "Siyah"); [yk((.1, L / 2, 25.6 + .25 * q), (.05, .44, .05), "GriAcik") for q in range(5)]
+                for s in (-1, 1): silindir(.42, L / 2 + s * .75, 24.9, 25.3, .1, "GriAcik", n=8, r2=.26, uzak=False); yk((.18, L / 2 + s * .75, 24.95), (.36, .06, .06), "Metal")
+        with duvarda(Q[1], Q[2]) as L: yk((.03, L / 2, 1.5), (.1, 1.3, 2.4), "BeyazKirli"); yk((.08, L / 2, 1.45), (.06, 1.0, 2.1), "Kahve"); yk((.13, L / 2 + .35, 1.45), (.05, .12, .03), "Altin"); yk((.35, L / 2, 2.8), (.7, 1.6, .1), "BeyazKirli"); [yk((.03, L / 2, z), (.08, .5, 1.1), "Antrasit") for z in (6.5, 12.7, 18.9)]
+        silindir(*Q[0], h - .2, h + 1.6, .05, "Altin", n=6, uzak=False); silindir(*Q[0], h + .5, h + .8, .16, "Altin", n=8, r2=.05, uzak=False); disk(*Q[0], h + 1.85, .24, 45, "Altin", n=12, r0=.15); disk(*Q[0], h + 1.85, .24, 225, "Altin", n=12, r0=.15)
 
 
 # ================================================================ FABRIKA
@@ -1012,13 +1600,52 @@ def fabrika():
 # ================================================================ TECHNICALWORKS
 @bina("TECHNICALWORKS")
 def teknik():
+    """Teknik İşler: önü iki katlı düz damlı ofis (üst katı hafif çıkma, master plan fotoğrafı 30), arkası mavi alınlı sac çatılı atölye."""
     with yerel(-273.1, 110.2, 15.89):
-        p = cephe("ikili", ara=3.6, en=1.8, boy=1.5, den=1.0, sove=(.07, .03, "Kahve")); H = 6.5
-        kutle(dik(-13, -5.98, 20.4, 11.5), 2, 3.25, cephe=p, kenar={3: None}, cati=None, parapet=0, esya=False); besik([(20.4, 11.5), (-13, 11.5), (-13, -5.98), (20.4, -5.98)], H, 2.1, "Trapez", .45, "Beyaz", "Mavi")
-        for y in (-6.44, 11.96): kutu((3.7, y, H - .32), (34.2, .16, .2), "Mavi")
-        for x in (-8, 4, 16): kutu((x, 11.62, 3.1), (.1, .1, 6.2), "Mavi", uzak=False)
-        kutle(dik(-20.4, -11.5, -13.02, 11.5), 2, 3.4, cephe=p, kenar={1: None}, parapet=.7); kutle(dik(-13, -11.5, 20.4, -6), 1, 3.2, cephe=cephe("ikili", ara=3.6, en=2.0, boy=1.5, den=.9, sove=(.07, .03, "Kahve")), kenar={2: None, 3: None, 1: cephe("kapi", ara=5, en=1.1, boy=2.2, den=.05, say=1, denizlik=False)}, parapet=.25, esya=False); korkuluk([(-12.8, -11.3), (20.2, -11.3), (20.2, -6.2)], 3.45, .95, "Mavi")
-        pencere(20.42, 3, .05, 3.4, 3.2, "koyu", 0); kutu((20.5, 3, 1.65), (.08, 3.2, 3.1), "Mavi"); [kutu((20.55, 3, .4 + .45 * i), (.03, 3.2, .05), "Beyaz", uzak=False) for i in range(6)]; kutu((20.5, 2.76, 7.05), (.1, 7.4, .7), "BeyazKirli"); yazi("TEKNİK İŞLER MÜDÜRLÜĞÜ", 20.56, 2.76, 7.05, .42, "Lacivert", yon=0); sacak(dik(20.4, .4, 22.2, 5.6), 3.55, .14); [klima(x, 11.5, 4.0, 90) for x in (-11.4, 1.2, 8.4)]
+        W, G, M_ = "Beyaz", "BeyazKirli", "Mavi"; H = 6.5; sv = dict(gir=.2, renk=G); pz = lambda s, z, w=1.8, b=1.5, tip="uclu", **o: (s, z, w, b, tip, {**sv, **o})
+        # atölye: çelik aks araları, altta pencere, üstte bant; doğuda kepenk
+        A = [((20.4, 11.5), (-13, 11.5), 9), ((-13, -5.98), (20.4, -5.98), 9)]
+        for i, (a, b, n) in enumerate(A):
+            L = math.dist(a, b); g = L / n; F = []
+            for j in range(n):
+                s = g * (j + .5); F.append(pz(s, 4.25, 2.2, 1.4, "ikili", klima=not i and j in (1, 4, 7) and .4))
+                if not i: F.append(pz(s, .05, 1.0, 2.3, "KAPI", boya=M_) if j in (3, 6) else pz(s, 1.0, 2.2, 1.5, "ikili", klima=j == 1 and -.4))
+            yuvali(a, b, 0, H, F, W, "BetonKoyu", .35)
+            with duvarda(a, b):
+                for j in range(n + 1): yk((.08, min(max(g * j, .15), L - .15), H / 2), (.16, .3, H - .1), G)
+                kutu((.05, L / 2, 3.35), (.12, L, .2), M_); kutu((.05, L / 2, H - .4), (.1, L, .5), M_); dere(-.3, L + .45, H - .28, .42, M_)
+                for j in (1, 4, 7): inis(g * j + .25, 0 if not i else 3.2, H - .55, .14, .055, M_)
+                if not i: [(tente(g * (j + .5), 2.75, 1.7, .9, M_), kutu((.45, g * (j + .5), 2.5), (.8, 1.6, .1), M_)) for j in (3, 6)]; [yk((.45, g * (j + .5), .04), (.9, 1.5, .08), "Beton") for j in (3, 6)]; izgara(g * 8.5, 2.95, 1.3, .5); dolap(g * 3 + .75, .5, .8, 1.2)
+        yuvali((20.4, -5.98), (20.4, 11.5), 0, H, [(8.98, .05, 3.4, 3.3, "KEPENK", dict(gir=.35, renk=G, boya=M_)), (3.2, .05, 1.0, 2.3, "KAPI", dict(sv, boya=M_)), pz(5.4, 1.2, 1.3, 1.3, "ikili"), pz(13.2, 1.0, 2.2, 1.5, "ikili"), pz(3.6, 4.3, 2.2, 1.3, "ikili"), pz(8.98, 4.3, 2.2, 1.3, "ikili"), pz(14.3, 4.3, 2.2, 1.3, "ikili")], W, "BetonKoyu", .35)
+        K._S["plan"].append(([K._g(p) for p in dik(-13, -5.98, 20.4, 11.5)], [], K._z(0), K._z(H))); besik([(20.4, 11.5), (-13, 11.5), (-13, -5.98), (20.4, -5.98)], H, 2.1, "Trapez", .45, W, M_); yk((3.7, 2.76, H + 2.12), (34.3, .5, .1), M_)
+        with duvarda((20.4, -5.98), (20.4, 11.5)) as L:
+            [yk((.08, s, H / 2), (.16, .3, H - .1), G) for s in (.15, 6.6, 11.4, L - .15)]; kutu((.12, 8.74, 7.05), (.14, 7.6, .74), G); yazi("TEKNİK İŞLER MÜDÜRLÜĞÜ", .2, 8.74, 7.05, .42, "Lacivert", yon=0); izgara(8.74, 7.85, 1.5, .5); kutu((.95, 8.98, 3.62), (1.9, 5.2, .14), "Beyaz"); kutu((1.92, 8.98, 3.62), (.06, 5.26, .28), M_); [cubuk((.05, 8.98 + s * 2.3, 4.25), (1.7, 8.98 + s * 2.3, 3.7), .025, "Metal") for s in (-1, 1)]
+            [yk((.3, 8.98 + s * 1.95, .5), (.18, .18, 1.0), "Hardal") for s in (-1, 1)]; aplik(8.98, 4.0); aplik(3.2, 2.6); yk((.45, 3.2, .04), (.9, 1.5, .08), "Beton"); dolap(15.6, .5, .8, 1.2); kutu((.05, L / 2, 3.95), (.1, L, .1), M_)
+        for i in range(4):   # sac çatıda ışıklık levhaları ve havalandırma
+            x = -9 + 8 * i; kc = lambda y: H + 2.1 * (1 - abs(y - 2.76) / 8.74); [yuzey([(x - .5, a, kc(a) + .05), (x + .5, a, kc(a) + .05), (x + .5, b, kc(b) + .05), (x - .5, b, kc(b) + .05)], "MaviSoluk", uzak=False) for a, b in ((-4.6, 1.2), (4.3, 10.2))]; i % 2 and (silindir(x + 4, 2.76, H + 2.05, H + 2.5, .28, "GriAcik", n=10, uzak=False), silindir(x + 4, 2.76, H + 2.5, H + 2.8, .36, "Metal", n=10, r2=.1, uzak=False))
+        # batıdaki iki katlı ofis: zemini parmaklıklı üç gözlü pencere, üst kat 12 cm çıkma, parçalı parapet
+        P = dik(-20.4, -11.5, -13.02, 11.5); dam(P, 6.8, 7.4); O = genislet(P, .12)
+        zem = {0: [pz(1.9, 1.0, klima=.6), pz(5.5, 1.0)], 2: [pz(1.9, 1.0), (5.5, .05, 1.1, 2.35, "KAPI", dict(sv, boya=M_))], 3: [pz(s, 1.0, klima=(k in (1, 4)) and .5) if k != 3 else (s, .12, 2.0, 2.6, "camkapi", dict(sv, gir=.35)) for k, s in enumerate((2.2, 5.9, 9.2, 11.5, 13.8, 17.1, 20.8))]}
+        us_ = {0: [1.9, 5.5], 2: [1.9, 5.5], 3: [2.2, 5.9, 9.2, 13.8, 17.1, 20.8]}
+        for e in (0, 2, 3):
+            a, b = P[e], P[(e + 1) % 4]; o0, o1 = O[e], O[(e + 1) % 4]; yuvali(a, b, 0, 3.4, zem[e], W, "BetonKoyu", .35)
+            yuvali(o0, o1, 3.4, 7.4, [pz(s + .12, 4.4, 1.9, 1.5, "ikili", klima=(k + e) % 3 == 1 and .4) for k, s in enumerate(us_[e])], W)
+            with duvarda(o0, o1) as L: yk((.03, L / 2, 3.45), (.1, L + .06, .16), G); yk((.05, L / 2, 6.75), (.12, L + .1, .1), "GriAcik"); [yk((.05, s, 7.09), (.1, .05, .62), "GriAcik") for s in np.arange(1.2, L, 1.9)]; inis(L - .3 if e == 3 else .3, 0, 6.5, .1, .055, G)
+        yuvali(P[1], P[2], 0, 7.4, [(2.6, 3.3, 1.0, 2.2, "KAPI", dict(sv, boya=M_))], W)
+        for M in (K._S["L0"], K._S["L1"]): K._kapak(M, G, K._ccw([K._g(p) for p in O]), K._z(3.4), (), True)
+        with duvarda(P[3], P[0]) as L:   # giriş: saçak, basamak, tabela; önünde asma çardağı
+            kutu((.9, 11.5, 2.98), (1.8, 3.4, .14), W); yk((1.82, 11.5, 2.98), (.06, 3.46, .26), M_); [yk((1.65, 11.5 + s * 1.5, 1.49), (.09, .09, 2.9), "Metal") for s in (-1, 1)]; yk((.75, 11.5, .06), (1.5, 3.2, .12), "Beton"); aplik(10.1, 2.4); yk((.05, 13.0 - .35, 2.05), (.04, .0 + .3, .4), M_)
+            for s in (2.4, 5.2, 8.0): yk((2.1, s, 1.25), (.07, .07, 2.5), "GriKoyu"); cubuk((.1, s, 2.75), (2.3, s, 2.5), .03, "GriKoyu")
+            for x, z in ((.5, 2.72), (1.1, 2.65), (1.7, 2.58), (2.25, 2.52)): yk((x, 5.2, z), (.04, 6.2, .04), "GriKoyu")
+        with duvarda(P[2], P[3]): tente(5.5, 2.8, 1.8, .9, M_); yk((.5, 5.5, .04), (1.0, 1.6, .08), "Beton")
+        # güneydeki tek katlı kol ve üstündeki teras
+        R = dik(-13, -11.5, 20.4, -6); dam(R, 3.2, 3.45, (2, 3)); n = 9; g = 33.4 / n
+        yuvali(R[0], R[1], 0, 3.45, [pz(g * (j + .5), .9, 2.0, 1.5, "ikili", klima=j in (2, 5) and .5) if j != 4 else (g * 4.5, .1, 2.0, 2.4, "camkapi", dict(sv, gir=.35)) for j in range(n)], W, "BetonKoyu", .35); yuvali(R[1], R[2], 0, 3.45, [(2.75, .05, 1.1, 2.2, "KAPI", dict(sv, boya=M_))], W, "BetonKoyu", .35)
+        with duvarda(R[0], R[1]) as L: yk((.04, L / 2, 2.95), (.1, L, .14), G); [yk((.06, g * j if 0 < j < n else abs(j * g - .16), 1.5), (.12, .28, 2.9), G) for j in range(n + 1)]; tente(g * 4.5, 2.9, 2.8, 1.1, M_); yk((.55, g * 4.5, .05), (1.1, 2.6, .1), "Beton"); inis(g * 2 + .3, 0, 2.8); inis(g * 7 + .3, 0, 2.8)
+        with duvarda(R[1], R[2]): aplik(2.75, 2.5); yk((.45, 2.75, .04), (.9, 1.5, .08), "Beton")
+        korkuluk([(-12.8, -11.3), (20.2, -11.3), (20.2, -6.2)], 3.45, .95, M_); [dunite(-8 + 1.5 * i, -7.2, 3.2, 270, 1 + i % 2) for i in range(4)]; su_varil(17.5, -8.0, 3.2, .55, 1.2)
+        # ofis damı
+        cati_hol(-15.8, 6.4, -13.3, 9.6, 6.8, 2.3, yon=180); [isitici(-16.6, y, 6.8, -90) for y in (-8.2, -4.9)]; su_varil(-18.8, -8.4, 6.8, .55, 1.2); su_varil(-18.8, -6.8, 6.8, .55, 1.2); [dunite(-18.4, -.5 + 1.5 * i, 6.8, 180, 1 + i % 2) for i in range(4)]; anten(-14.5, 8, 9.24, 2.6); canak(-15.6, 2.4, 6.8, .5); yk((-17.4, 1.5, 6.92), (.2, 6, .24), "Metal")
 
 
 # ================================================================ ahşap büfeler
@@ -1122,7 +1749,15 @@ def kibhas():  # havaalanı servis bürosu: beyaz tek kat, mavi yeşil tabela, y
         kutle(dik(-2.8, -4.4, 2.8, 4.4), 1, 3.0, duvar="Beyaz", cephe=cephe("ikili", ara=2.6, en=1.4, boy=1.2, den=1), kenar={1: None}, parapet=.15, bant=None, esya=False); plaka(dik(-3.2, -5, 4.6, 5), 0, .14, "BejTas", kati=True)
         camcephe([(2.86, -1.0), (2.86, 4.0)], .14, 2.35, "camkapi", 1.6, 3); kutu((3.0, 1.55, 3.05), (.24, 5.7, 1.1), "Beyaz"); kutu((3.0, -2.85, 3.05), (.24, 3.1, 1.1), "Yesil"); yazi("KIBHAS", 3.14, 2.0, 3.25, .62, "MaviOkul", 0, .04); yazi("AIRPORT SHUTTLE SERVICE", 3.14, 2.0, 2.78, .2, "MaviOkul", 0, .02); yazi("ONLINE", 3.14, -2.85, 3.05, .4, "Beyaz", 0, .03)
         kutu((2.9, -2.75, 1.45), (.1, 2.9, 1.7), "YesilAcik"); yazi("KIBHAS", 2.97, -2.75, 1.95, .42, "MaviOkul", 0, .02); [yazi(m, 2.97, -2.75, 1.5 - i * .24, .17, "Beyaz", 0, .02) for i, m in enumerate(("easy and fast", "transfer to the", "airport!"))]
-        kutu((3.7, -2.9, .5), (.45, 1.7, .06), "MaviOkul"); kutu((3.5, -2.9, .8), (.06, 1.7, .4), "MaviOkul"); [kutu((3.7, -2.9 + s * .7, .3), (.4, .06, .4), "Metal", uzak=False) for s in (-1, 1)]
+        kutu((3.7, -2.9, .5), (.45, 1.7, .06), "MaviOkul"); kutu((3.5, -2.9, .76), (.06, 1.7, .5), "MaviOkul"); [kutu((3.7, -2.9 + s * .7, .3), (.4, .06, .4), "Metal", uzak=False) for s in (-1, 1)]
+        with duvarda((2.8, -4.4), (2.8, 4.4)) as L:   # saçak, tabela ışıkları, kenar dikmeleri
+            plaka([(.05, 3.3), (1.3, 3.3), (1.3, 8.6), (.05, 8.6)], 2.42, 2.5, "Beyaz", uzak=False); yk((1.32, 5.95, 2.46), (.05, 5.36, .16), "MaviOkul"); [yk((.45, s, 3.62), (.4, .05, .05), "Metal") for s in (1.0, 2.2, 4.4, 5.9, 7.4)]; [yk((.64, s, 3.58), (.12, .2, .1), "Antrasit") for s in (1.0, 2.2, 4.4, 5.9, 7.4)]; [yk((.6, s, 2.4), (.3, .3, .04), "SariAcik") for s in (4.6, 7.3)]; [yk((.05, s, 1.5), (.12, .14, 3.0), "GriAcik") for s in (.08, 3.18, 8.72)]
+            yk((.3, 3.05, .75), (.22, .5, 1.2), "Metal"); [yk((.42, 3.05, .45 + .3 * i), (.03, .42, .2), c) for i, c in enumerate(("Beyaz", "YesilAcik", "SariAcik", "MaviAcik"))]; yk((.55, 6.0, .165), (.9, 3.0, .04), "GriKoyu")
+        for a, b_ in (((-2.8, 4.4), (-2.8, -4.4)), ((-2.8, -4.4), (2.8, -4.4)), ((2.8, 4.4), (-2.8, 4.4))):
+            with duvarda(a, b_) as L: yk((.03, L / 2, 2.78), (.08, L + .06, .12), "GriAcik"); [yk((.04, s, 1.4), (.1, .2, 2.7), "BeyazKirli") for s in (.12, L - .12)]
+        with duvarda((-2.8, 4.4), (-2.8, -4.4)): klima(0, 4.3, .6, 0); inis(.5, 0, 2.7); dolap(3.1, .6, .5, .9)
+        dunite(-.6, 2.4, 3.0, 0); dunite(-.6, .9, 3.0, 0); canak(-1.4, -2.6, 3.0, .45); cop(4.1, 4.3, 0, "Mavi", .14)
+
 
 
 @bina("WOODENKIOSKB")
@@ -1180,6 +1815,7 @@ def meander(a, b, h, renk="Mavi", goz=.82):
     for i in range(nx):
         for j in range(nz):
             x0, z0 = dx * i, .18 + dz * j
+            zc = z0 + dz / 2; [cubuk((*f(max(u, .02)), zc), (*f(v), zc), .018, renk) for u, v in ((x0, x0 + .24), (x0 + dx - .24, x0 + dx - .001))]; yk((*f(x0 + dx / 2), z0 + dz - .02), (.03, .03, .16), renk, don=yonu(a, b) - 90)
             for m in (.06, .24): u0, u1, w0, w1 = x0 + m, x0 + dx - m, z0 + m, z0 + dz - m; cubuk((*f(u0), w0), (*f(u1), w0), .022, renk); cubuk((*f(u0), w1), (*f(u1), w1), .022, renk); [kutu((*f(u), (w0 + w1) / 2), (.044, .044, w1 - w0), renk, don=yonu(a, b) - 90, uzak=False) for u in (u0, u1)]
     with yerel(*ara_nokta(a, b, .5), yonu(a, b) - 90): carpisma_kutu((0, 0, h / 2), (L, .12, h))
 
@@ -1187,7 +1823,8 @@ def meander(a, b, h, renk="Mavi", goz=.82):
 def bariyer(x, y, yon, L, aci=72, renk="Mavi"):
     """Kalkık duran bariyer: mavi kutu, beyaz mavi kol. yon: kolun uzandığı taraf. Kol açık durur ki araçla geçilebilsin."""
     with yerel(x, y, yon):
-        kutu((0, 0, .55), (.38, .32, 1.1), renk, kati=True); kutu((0, 0, 1.13), (.42, .36, .06), "Beyaz"); c, d = math.cos(math.radians(aci)), math.sin(math.radians(aci)); n = max(4, round(L / .9))
+        kutu((0, 0, .55), (.38, .32, 1.1), renk, kati=True); kutu((0, 0, 1.13), (.42, .36, .06), "Beyaz"); c, d = math.cos(math.radians(aci)), math.sin(math.radians(aci)); n = max(4, round(L / .9)); yk((0, 0, .04), (.62, .56, .08), "Beton"); yk((0, .22, .95), (.2, .14, .2), "Metal"); yk((-.52 * c, .22, .95 - .52 * d), (.3, .16, .3), "GriKoyu"); yk((.2, 0, .62), (.02, .22, .34), "Beyaz"); yk((.0, -.17, .8), (.24, .02, .14), "Sari")
+        with yerel(L * .5 * c, .22, 0, .95 + L * .5 * d): disk(0, -.07, 0, .26, 270, "Kirmizi", 12, uzak=False); disk(0, .07, 0, .26, 90, "Kirmizi", 12, uzak=False); [yk((0, q * .085, 0), (.34, .02, .08), "Beyaz") for q in (-1, 1)]
         for i in range(-1, n): u, w = L * i / n, L * (i + 1) / n; w = 0 if i < 0 else w; u = -.5 if i < 0 else u; cubuk((u * c, .22, .95 + u * d), (w * c, .22, .95 + w * d), .05, renk if i % 2 else "Beyaz")
 
 
@@ -1198,6 +1835,10 @@ def kulube(x, y, don, a=1.3, b=1.1, h=2.5, bant="Mavi", yazi_="GÜVENLİK"):
         for q, e, n in ((0, b, a), (90, a, b), (180, b, a), (270, a, b)): c, d = round(math.cos(math.radians(q))), round(math.sin(math.radians(q))); pencere(c * n, d * n, .95 if q != 180 else .14, 2 * e - .45 if q != 180 else .9, 1.35 if q != 180 else 2.15, "ikili" if q != 180 else "kapi", q)
         for s in (1, -1): yazi(yazi_, 0, s * (b + .26), h + .21, .24, "Beyaz", yon=90 * s, kalin=.015)
         yazi(yazi_, a + .26, 0, h + .21, .24, "Beyaz", yon=0, kalin=.015)
+        for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)): yk((i * a, j * b, h / 2 + .06), (.12, .12, h - .12), "GriAcik")   # köşe dikmeleri
+        for s in (-1, 1): yk((0, s * (b + .09), .88), (2 * a - .3, .2, .06), "GriAcik"); yk((0, s * (b + .03), .5), (2 * a - .3, .05, .55), bant)
+        yk((a + .16, 0, .88), (.32, 2 * b - .3, .06), "Ahsap"); yk((a + .03, 0, .5), (.05, 2 * b - .3, .55), bant); yk((0, 0, h + .47), (2 * a + .6, 2 * b + .6, .06), "GriAcik"); dunite(-.4, 0, h + .5, 90); [yk((s * .7, -b - .12, h - .03), (.3, .14, .05), "SariAcik") for s in (-1, 1)]
+        yk((-a - .55, 0, .06), (.6, 1.1, .12), "Beton"); yk((-a - .1, -.62, 1.5), (.08, .24, .34), "GriOrta"); direk(a + .1, -b - .1, h + 1.5, "Metal", .025, h + .4); yk((a + .1, -b - .1, h + 1.45), (.14, .3, .14), "Antrasit")
 
 
 def demir(a, b, h=2.0, renk="Antrasit", armali=True):
@@ -1229,19 +1870,32 @@ def kapi_dogu():
         prof = [(-2.0, .16), (4.9, .16), (4.9, .55), (3.9, .75), (3.0, 1.2), (2.3, 1.95), (1.7, 3.0), (1.1, 3.85), (.3, 4.25), (-2.0, 4.25)]
         for k in (1, -1): Q = [(x + u, y + k * 1.62, z) for u, z in prof]; kalin(Q if k < 0 else Q[::-1], (0, -k * .3, 0), "Gri", True)
         for k, z in ((1, 1.3), (-1, 1.3)): meander((x - 2.3, y + k * z), (x - 5.4, y + k * z), 1.9)
+        for q, e in ((0, 1.9), (180, 1.5), (90, 2.5), (270, 2.5)):   # kulübe: denizlik, dikmeler, saçak altı ışık
+            with yerel(x, y, q): n_ = 1.6 if q % 180 == 0 else 1.15; yk((n_ + .1, 0, 1.02), (.24, e + .2, .07), "Beyaz"); [yk((n_ + .05, s * (e / 2 + .06), 1.7), (.1, .1, 1.4), "KahveKoyu") for s in (-1, 1)]; yk((n_ + .2, 0, 2.58), (.16, .8, .05), "SariAcik")
+        yk((x - 1.72, y + .45, 1.15), (.12, .95, 2.05), "BeyazKirli"); yk((x - 1.8, y + .45, 1.12), (.06, .78, 1.9), "Kahve"); yk((x - 1.85, y + .75, 1.1), (.05, .12, .03), "Metal"); dunite(x - 2.6, y - .55, .16, 180)
+        for kx, ky in ((x + 6.0, y - 2.2), (x + 6.2, y + 2.3)): silindir(kx, ky, .04, .62, .15, "Turuncu", n=8, r2=.03, uzak=False); silindir(kx, ky, .28, .4, .105, "Beyaz", n=8, r2=.077, uzak=False); yk((kx, ky, .02), (.38, .38, .04), "Turuncu")
+        [(yk((x + 5.0, y + s * 1.1, .56), (.16, .16, .8), "Hardal"), yk((x + 5.0, y + s * 1.1, .66), (.17, .17, .16), "Siyah")) for s in (-1, 1)]; plaka(dik(-14.75, .3, -13.65, 4.7), 0, .14, "Beton", ust="TasKaplama", uzak=False); levha(x + 5.0, y, 0)
         for i, t in enumerate(("KKTC", "DAU", "TC")): kutu((-14.2, .9 + 1.6 * i, .2), (.7, .7, .4), "Beton"); bayrak(-14.2, .9 + 1.6 * i, 10.5, t, yon=200)
         bariyer(-2.6, .15, 270, 7.0); bariyer(-2.6, 4.65, 90, 6.4)
         # kuzey duvarının ucundan dışarı süren alçak duvar ve parmaklık
         cit([(1.3, 15.2), (6.0, 16.6), (10.8, 21.6)])
 
 
+def levha(x, y, don, tur="girilmez", h=2.3):
+    """Direkli trafik levhası. +x yüzü yola bakar."""
+    with yerel(x, y, don):
+        silindir(0, 0, 0, h + .3, .035, "Metal", n=6, uzak=False); yk((0, 0, .03), (.26, .26, .06), "Beton")
+        for q, s in ((0, 1), (180, -1)): disk(s * .045, 0, h, .32, q, "Beyaz" if s > 0 else "Gri", 14, uzak=False)
+        disk(.06, 0, h, .29, 0, "Kirmizi" if tur == "girilmez" else "Mavi", 14, uzak=False); yk((.07, 0, h), (.02, .4, .1) if tur == "girilmez" else (.02, .1, .36), "Beyaz")
+
+
 def tasit_kapi(x, y, don, w, taraf=1, kanat=True, kx=None, ky=.0):
     """Sade araç kapısı: açık duran demir kanatlar, kulübe, kalkık bariyer. +x kapı çizgisi, +y içeri. w: yarım açıklık."""
     with yerel(x, y, don):
-        for s in (-1, 1): baba(s * (w + .35), 0)
-        if kanat: [demir((s * (w + .35), .35), (s * (w + .6), .35 + w * .92)) for s in (-1, 1)]
+        for s in (-1, 1): baba(s * (w + .35), 0); yk((s * (w + .35), 0, .12), (.62, .62, .24), "BetonKoyu"); yk((s * (w + .35), 0, 2.36), (.16, .16, .2), "GriKoyu"); yk((s * (w + .35), 0, 2.52), (.26, .26, .16), "SariAcik"); [yk((s * (w + .02), 0, z), (.08, .1, .12), "Antrasit") for z in (.5, 1.7)]
+        if kanat: [demir((s * (w + .35), .35), (s * (w + .6), .35 + w * .92)) for s in (-1, 1)]; [yk((s * (w + .6), .35 + w * .92, .03), (.14, .14, .06), "GriKoyu") for s in (-1, 1)]
         k = taraf * (w + 2.2) if kx is None else kx; kulube(k, -1.6 + ky, 0 if taraf < 0 else 180); [bariyer(q * (w + .3), -1.7 + ky, 180 if q > 0 else 0, min(5.8, 2 * w - .3)) for q in ((taraf, -taraf) if w > 5 else (taraf,))]
-        a, b = -taraf * (w + .6), -taraf * (w + 4.4); cit([(min(a, b), 0), (max(a, b), 0)])
+        a, b = -taraf * (w + .6), -taraf * (w + 4.4); cit([(min(a, b), 0), (max(a, b), 0)]); levha(-taraf * (w + .95), -.55, 270)
 
 
 @bina("KAPILAR1")
@@ -1270,8 +1924,9 @@ def kapi_kdogu():  # kuzeydoğu: yolun iki yanında mavi bariyer kutuları
 def yaya_kapi(x, y, don):
     """Bulvar tarafındaki yaya kapısı (tahmin): kırmızı başlıklı iki baba, açık duran beyaz kanat. +x dışarı bakar."""
     with yerel(x, y, don):
-        for s in (-1, 1): baba(0, s * 1.35, 2.3)
+        for s in (-1, 1): baba(0, s * 1.35, 2.3); yk((0, s * 1.35, .12), (.62, .62, .24), "BetonKoyu"); yk((0, s * 1.35, 1.2), (.53, .53, .08), "BeyazKirli"); [yk((-.16, s * 1.08, z), (.1, .08, .12), "GriKoyu") for z in (.45, 1.6)]
         demir((-.2, 1.1), (-1.9, 1.25), 1.9, "Beyaz", False); kutu((0, 0, 2.62), (.14, 3.3, .42), "Mavi"); [yazi("DOĞU AKDENİZ ÜNİVERSİTESİ", s * .075, 0, 2.62, .17, "Beyaz", yon=0 if s > 0 else 180, kalin=.01) for s in (1, -1)]
+        yk((0, 0, 2.85), (.22, 3.4, .05), "GriAcik"); [yk((0, s * 1.35, 2.9), (.2, .2, .1), "GriKoyu") for s in (-1, 1)]; [yk((0, s * 1.35, 3.03), (.28, .28, .18), "SariAcik") for s in (-1, 1)]; yk((0, 0, .015), (.7, 2.2, .05), "Beton"); yk((-1.9, 1.25, .03), (.12, .12, .06), "GriKoyu"); yk((.28, -1.35, 1.55), (.03, .34, .46), "MaviOkul"); yk((.3, -1.35, 1.55), (.02, .28, .38), "Beyaz")
 
 
 @bina("KAPILAR6")
@@ -1288,3 +1943,32 @@ def yaya3(): yaya_kapi(418.1, -251.2, 35)
 
 @bina("KAPILAR9")
 def yaya4(): yaya_kapi(446.8, -292.2, -7)
+
+
+# ================================================================ çarpışma tamamlama
+def carpisma_tamamla():
+    """MeshCollider tek yönlü: görünen geniş tavanların (saçak, revak, balkon altı) aşağı bakan yüzünü, üstü boş kalan saçakların da üst yüzünü çarpışma ağına ekler."""
+    from mathutils.bvhtree import BVHTree
+    G, C = K._S["L0"], K._S["C"]
+    if not C.f: return
+    b = BVHTree.FromPolygons([V3(v) for v in C.v], [tuple(f) for f in C.f], epsilon=0); ek = []
+    def var(o, d, u):
+        while u > 0:
+            h, n, i, t = b.ray_cast(o, d, u)
+            if h is None: return False
+            if n.dot(d) < -.05: return True
+            o = h + d * 1e-3; u -= t + 1e-3
+        return False
+    for f in G.f:
+        q = [V3(G.v[i]) for i in f]; n = V3((0, 0, 0))
+        for i in range(1, len(q) - 1): n += (q[i] - q[0]).cross(q[i + 1] - q[0])
+        al = n.length / 2
+        if al < .5 or abs(n.z) < 1.9 * al * .95: continue
+        en = al / max((p - r).length for p, r in zip(q, q[1:] + q[:1])) * (2 if len(q) == 3 else 1); c = sum(q, V3((0, 0, 0))) / len(q)
+        if n.z < 0 and en > .55 and c.z > 1.9 and not var(c - V3((0, 0, .08)), V3((0, 0, 1)), .4): ek.append((q, -.02))
+        if n.z > 0 and en > .9 and al > 1.5 and c.z > 1.9 and not var(c + V3((0, 0, .3)), V3((0, 0, -1)), 1.0): ek.append((q, .02))
+    for q, dz in ek: C.yuz([(p.x, p.y, p.z + dz) for p in q], "c", None)   # 2 cm kaydırılır: aynı düzlemdeki ters yüz mesh birleştirilirken silinmesin
+
+
+for _ad in list(BINALAR):
+    if not _ad.startswith(("EK", "FABRIKA", "WOODENKIOSK")): K.SONRA.setdefault(_ad, carpisma_tamamla)

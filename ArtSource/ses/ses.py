@@ -43,7 +43,7 @@ def vuruslar(x, esik=12, ara=.18, hz=H, bas=None):
 def merkez(x, hz=H):
     f, p = welch(x if x.ndim == 1 else x.mean(1), hz, nperseg=min(2048, len(x))); return float((f * p).sum() / p.sum())
 def bas_son(x, bas=2, son=10, hz=H):
-    x = x - x.mean(0); a, b = max(1, int(bas * hz / 1000)), max(1, int(son * hz / 1000)); w = np.ones(len(x)); w[:a] = np.sin(np.linspace(0, np.pi / 2, a)) ** 2; w[-b:] = np.cos(np.linspace(0, np.pi / 2, b)) ** 2
+    x = x - x.mean(0); a, b = min(len(x) // 4, max(1, int(bas * hz / 1000))), min(len(x) * 3 // 4, max(1, int(son * hz / 1000))); w = np.ones(len(x)); w[:a] = np.sin(np.linspace(0, np.pi / 2, a)) ** 2; w[-b:] = np.cos(np.linspace(0, np.pi / 2, b)) ** 2
     return x * (w if x.ndim == 1 else w[:, None])
 def tepe(x, hz=H): return db(np.abs(resample_poly(x, 4, 1, axis=0)).max())
 def _k(x, hz):

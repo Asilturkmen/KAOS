@@ -4,3 +4,21 @@ Rektörlük soygunu. Hazır model, ses ya da resim kullanılmadı, hepsi bu depo
 - Textures/Tablo1-3.png: ArtSource/soygun/resimler.py
 - Audio/*.wav: ArtSource/soygun/sesler.py
 - Models/RektorlukKabuk*.asset: kampüsün RECTORS modelinin kapıları oyulmuş kopyası, KAOS > Soygunu Kur üretir. Kampüs modeli değişirse menüyü tekrar çalıştır.
+
+--- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
+Freesound'un üyelik istemeyen yüksek kaliteli önizleme dosyalarından kesilip işlendi. Lisans her kaydın kendi sayfasından doğrulandı: Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/)
+
+Audio/Alarm.wav: "Bell better mic  off axis2.wav", jameswrowles, https://freesound.org/people/jameswrowles/sounds/323238/, CC0 1.0
+Audio/Birak.wav: "Bag on the floor.wav", Eyewer, https://freesound.org/people/Eyewer/sounds/435770/, CC0 1.0; "Punches & Slaps", BennettFilmTeacher, https://freesound.org/people/BennettFilmTeacher/sounds/473805/, CC0 1.0
+Audio/Fark.wav: "Punches & Slaps", BennettFilmTeacher, https://freesound.org/people/BennettFilmTeacher/sounds/473805/, CC0 1.0; "Bowed Cymbal 4 - High.wav", bendavisdrumguy@gmail.com, https://freesound.org/people/bendavisdrumguy@gmail.com/sounds/215568/, CC0 1.0
+Audio/Kelepce.wav: "Various Handcuff Sounds", jtnewlin13, https://freesound.org/people/jtnewlin13/sounds/349864/, CC0 1.0; "handcuffs_taken_out_and_closed.wav", daboy291, https://freesound.org/people/daboy291/sounds/138051/, CC0 1.0
+Audio/KilitAc.wav: "Deadbolt and Doorknob lock.wav", Barnface, https://freesound.org/people/Barnface/sounds/333250/, CC0 1.0; "Person Locking Deadbolt.wav", Steph_Nii, https://freesound.org/people/Steph_Nii/sounds/217607/, CC0 1.0
+Audio/Kilitle.wav: "Deadbolt and Doorknob lock.wav", Barnface, https://freesound.org/people/Barnface/sounds/333250/, CC0 1.0; "Person Locking Deadbolt.wav", Steph_Nii, https://freesound.org/people/Steph_Nii/sounds/217607/, CC0 1.0
+Audio/Kirilma.wav: "breaking_small_window.wav", MikaF, https://freesound.org/people/MikaF/sounds/163364/, CC0 1.0; "window break glass shatter ext perspective trailer.wav", kyles, https://freesound.org/people/kyles/sounds/452666/, CC0 1.0
+Audio/Lastik.wav: "Thump 2", _stubb, https://freesound.org/people/_stubb/sounds/389630/, CC0 1.0; "Bottle_Rocket_3.wav", Duesenbert, https://freesound.org/people/Duesenbert/sounds/404434/, CC0 1.0; "knifeintyre2.wav", vumseplutten1709, https://freesound.org/people/vumseplutten1709/sounds/206116/, CC0 1.0
+Audio/Matkap.wav: "Drill press - Trough steel", ldezem, https://freesound.org/people/ldezem/sounds/386178/, CC0 1.0
+Audio/Maymuncuk.wav: "Lock 3 - Lock Picking.wav", SpaceJoe, https://freesound.org/people/SpaceJoe/sounds/342703/, CC0 1.0
+Audio/Para.wav: "counting 5 bills.wav", keweldog, https://freesound.org/people/keweldog/sounds/181763/, CC0 1.0; "coins dropped on wood", ssierra1202, https://freesound.org/people/ssierra1202/sounds/391951/, CC0 1.0
+Audio/Sok.wav: "taser.wav", birdswkaren, https://freesound.org/people/birdswkaren/sounds/540012/, CC0 1.0; "Taser/High Voltage discharge", The_Chemical_Workshop, https://freesound.org/people/The_Chemical_Workshop/sounds/403252/, CC0 1.0
+Audio/Telsiz.wav: "Radio Sign Off / Squelch", JovianSounds, https://freesound.org/people/JovianSounds/sounds/524205/, CC0 1.0; "Foley_Object_Small_Radio_Interferences_Mono.wav", Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/561847/, CC0 1.0
+--- gerçek ses kayıtları sonu ---

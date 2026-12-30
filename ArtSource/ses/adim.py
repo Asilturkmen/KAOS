@@ -45,9 +45,10 @@ if __name__ == "__main__":
     def bul(no, t, uz=.47, ek=None):
         x = ust(oku(no, t - .1, t + uz + .1), 60); z = zarf(x, 4); i = int(np.argmax(z > z.max() * .15)); p = x[max(0, i - 60):i + int(uz * H)]; return egri(p, ek) if ek else p
     CE = [(60, 0), (250, 1), (700, 0), (1500, -3), (4000, -7), (12000, -10)]; cin = [bul(463649, t, ek=CE) for t in (12.27, 16.05, 19.45, 22.77, 30.88, 32.85, 34.22, 39.38, 48.3, 54.2, 55.9, 58.35)]; bot = sec(adaylar(463666, 6.5, 27, None, .5, .45, M, 1.2, .1, .3), 12)
+    mer = adaylar(480641, .3, 7.35, None, .4, .46, [(60, -4), (200, 0), (900, 1), (3000, 2), (8000, 2)], 2.4, .08, .2, .45)   # metal merdivende yürüyen adam: asıl ses; çınlama ve gövde üstüne eklenir
     def met(i, j, k, g):
-        p = perde(cin[i], k); p = p * np.exp(np.minimum(np.arange(len(p)) / H, .3) * 4); d = alt(bot[j][0], 1500, 2); return (bas_son(koy(p.copy(), d, .001, g * zarf(p, 30).max() / zarf(d, 30).max()), 1.5, 130), 0, 463649)   # çınlama öne çıkar
-    yazdir("metal_yuru", [met(i, i, .94, 1.5) for i in (0, 1, 2, 3, 4, 5)], YUR, [463666]); yazdir("metal_kos", [met(6 + i, 6 + i, 1.06, 1.7) for i in range(6)], KOS, [463666])
+        p = np.pad(perde(mer[i % len(mer)][0], k), (0, int(.05 * H))); m = zarf(p, 30).max(); c = ust(cin[j % 12], 500); d = alt(bot[j % 12][0], 400, 2); return (bas_son(koy(koy(p.copy(), d, .001, g * m / zarf(d, 30).max()), c, .001, .8 * m / zarf(c, 30).max())[:int(.45 * H)], 1.5, 130), 0, 480641)
+    yazdir("metal_yuru", [met(i, i, .97, .7) for i in range(6)], YUR, [463666, 463649]); yazdir("metal_kos", [met(i, 6 + i % 6, k, .9) for i, k in ((6, 1.03), (7, 1.03), (8, 1.03), (9, 1.03), (2, 1.09), (4, 1.07))], KOS, [463666, 463649])
     # toprak: kuru toprağa basan spor ayakkabı, üstüne ince toprak ezilmesi
     TO = [(60, 2), (200, 2), (900, 0), (2500, -5), (6000, -8), (12000, -12)]; ez = nox(564893, 0, 26.2, 8, .36, [(60, -8), (300, -3), (1500, 0), (5000, -3), (12000, -8)], sol=.08) + nox(556042, 0, 20, 4, .36, [(60, -8), (300, -3), (12000, -3)], sol=.08)
     ezik = lambda L, g: [(koy(p.copy(), ez[i][0], .006, g * zarf(p, 40).max() / zarf(ez[i][0], 40).max()), l, n) for i, (p, l, n) in enumerate(L)]
@@ -62,7 +63,7 @@ if __name__ == "__main__":
     tas = [tepe_bul(558812, 72.2, 73.3), tepe_bul(558812, 75.2, 76.2)]; tas = [p + 1.1 * alt(p, 190) for p in tas]; inis("parke", tas, [558812])
     kir = [ust(tepe_bul(556002, 48.4, 49.2, .3), 1500), ust(tepe_bul(556002, 50.7, 51.4, .3), 1500)]; inis("asfalt", [p + 0 for p in [koy(t.copy(), k, .004, .35 * np.abs(t).max() / np.abs(k).max()) for t, k in zip(tas[::-1], kir)]], [558812, 556002])
     A = adaylar(463664, 11, 25, None, 2., .45, None, 1., .15, .2); A = sorted(A, key=lambda q: -gurluk(q[0]))[:2]; inis("ahsap", [q[0] for q in A], [463664])
-    inis("metal", [cift(met(a, c, .9, 1.4)[0], met(b, d, .94, 1.2)[0], t) for a, b, c, d, t in ((0, 2, 0, 1, .03), (4, 5, 2, 3, .038))], [463649, 463666])
+    inis("metal", [cift(met(a, c, .9, 1.4)[0], met(b, d, .94, 1.2)[0], t) for a, b, c, d, t in ((0, 2, 0, 1, .03), (4, 5, 2, 3, .038))], [480641, 463649, 463666])
     T = sec(adaylar(278925, sessiz=S["toprak"], ara=.26, uz=.3, guc=2., ek=TO), 6); T = ezik(T, .8); inis("toprak", [cift(T[0][0] + 1.2 * alt(T[0][0], 200), T[1][0], .03), cift(T[2][0] + 1.2 * alt(T[2][0], 200), T[3][0], .038)], [278925, 564893])
     T = sec(adaylar(271880, sessiz=S["hali"], ara=.26, uz=.3, guc=2., ek=[(60, 7), (200, 5), (700, 0), (1500, -6), (4000, -13), (12000, -22)]), 6); inis("hali", [cift(T[0][0], T[1][0], .03), cift(T[2][0], T[3][0], .037)], [271880])
     # yerde kayma: kumaş ve ayakkabı sürtmesi (çim, kum, taş sürtmeleri üst üste)

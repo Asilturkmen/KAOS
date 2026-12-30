@@ -15,7 +15,8 @@ if __name__ == "__main__":
     x = ust(oku(239596, 0, 5.75), 45); z = zarf(x, 6); from scipy.signal import find_peaks
     p = find_peaks(20 * np.log10(z + 1e-6), distance=int(.1 * H), prominence=8)[0]; A = []
     for i in p:
-        s = x[max(0, i - int(.006 * H)):i + int(.09 * H)]; A.append(bas_son(s / np.abs(s).max(), .5, 60))
+        s = x[max(0, i - int(.006 * H)):i + int(.09 * H)]
+        if len(s) > .09 * H: A.append(bas_son(s / np.abs(s).max(), .5, 60))
     print(len(A), "atış"); n = H; y = np.zeros(2 * n); g = np.random.default_rng(5); ar = n / 90
     for k in range(180): s = A[(k * 7) % len(A)]; koy(y, s, (k * ar + g.uniform(-.0004, .0004) * H) / H, g.uniform(.75, 1.))
     y = y[n // 2:n // 2 + n]; y = egri(np.tile(y, 3), [(50, 4), (150, 3), (600, 0), (2500, 0), (6000, -3), (12000, -8)])[n:2 * n]; y = np.tanh(y / np.sqrt((y ** 2).mean()) * .3); don("Top", F, y, [239596], -13, -2)

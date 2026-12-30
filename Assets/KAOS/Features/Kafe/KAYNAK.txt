@@ -1,0 +1,16 @@
+Ortak sesler (adım, ortam, tek vuruşlar, arayüz, isabet, müzik)
+
+--- Gerçek ses kayıtları (ArtSource/ses, hepsi CC0 1.0) ---
+Freesound'un üyelik istemeyen yüksek kaliteli önizleme dosyalarından kesilip işlendi. Lisans her kaydın kendi sayfasından doğrulandı: Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/)
+
+Audio/Buhar.wav: "Cappucino coffee machine", mycompasstv, https://freesound.org/people/mycompasstv/sounds/474599/, CC0 1.0
+Audio/Degirmen.wav: "coffeegrinder.wav", guitarguy1985, https://freesound.org/people/guitarguy1985/sounds/56563/, CC0 1.0
+Audio/Dokme.wav: "water_pouring.wav", keus92, https://freesound.org/people/keus92/sounds/502769/, CC0 1.0
+Audio/Fokur.wav: "Water_Kettle_Boiling.wav", LamaMakesMusic, https://freesound.org/people/LamaMakesMusic/sounds/403524/, CC0 1.0
+Audio/Isir.wav: "apple - bite 01.wav", Anthousai, https://freesound.org/people/Anthousai/sounds/398756/, CC0 1.0; "Eating Apple", devilqube, https://freesound.org/people/devilqube/sounds/370368/, CC0 1.0
+Audio/Koy.wav: "Ceramic and Glassware Set Down.wav", bbrocer, https://freesound.org/people/bbrocer/sounds/382647/, CC0 1.0
+Audio/Pompa.wav: "Cappucino coffee machine", mycompasstv, https://freesound.org/people/mycompasstv/sounds/474599/, CC0 1.0
+Audio/Tik.wav: "Ceramic and Glassware Set Down.wav", bbrocer, https://freesound.org/people/bbrocer/sounds/382647/, CC0 1.0
+Audio/Yudum.wav: "Coffe Sip ’n’ Gulp", Kinoton, https://freesound.org/people/Kinoton/sounds/462270/, CC0 1.0
+Audio/Zil.wav: "ding 1.wav", organicmanpl, https://freesound.org/people/organicmanpl/sounds/149270/, CC0 1.0
+--- gerçek ses kayıtları sonu ---
