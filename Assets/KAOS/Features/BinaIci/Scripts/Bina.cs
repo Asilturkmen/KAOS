@@ -35,6 +35,11 @@ namespace Kaos.BinaIci
         [SerializeField] Vector4 alan;
         [SerializeField, Tooltip("Lobi camdan bu uzaklığa kadar görünür (m). Cam bundan önce koyulaşır.")] float lobiUzakligi = 36f;
 
+        // Hiçbir bölümde olmayan kapı kanatları ve düğmeler. Camlı kapılar dış cephede de göründüğü için burada değildir.
+        const float AyrintiUzakligi = 70f;
+        readonly System.Collections.Generic.List<Renderer> ayrinti = new();
+        bool ayrintiAcik = true;
+
         bool[] gorunur;
         bool[] aralik;
         int bekleyenKat = -1;
@@ -53,7 +58,13 @@ namespace Kaos.BinaIci
 
             gorunur = new bool[bolumler.Length];
             aralik = new bool[bolumler.Length];
-            foreach (var b in bolumler) foreach (var r in b.cizim) r.enabled = false;
+            var bolumde = new System.Collections.Generic.HashSet<Renderer>();
+            foreach (var b in bolumler) foreach (var r in b.cizim) { r.enabled = false; bolumde.Add(r); }
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                var kapi = r.GetComponentInParent<Kapi>(true);
+                if (r.enabled && !bolumde.Contains(r) && !(kapi && kapi.transform.Find("Cam"))) ayrinti.Add(r);
+            }
             if (kat) KataGec(0);
         }
 
@@ -78,6 +89,13 @@ namespace Kaos.BinaIci
             var o = oyuncu ? transform.InverseTransformPoint(oyuncu.transform.position) : p;
             Iceride = Icinde(alan, o, 0f) && o.y > zemin - 2f && o.y < KatKotu(katSayisi);
             if (kat) KatiIzle(o);
+
+            var yakin = Uzaklik(alan, p) < AyrintiUzakligi;
+            if (yakin != ayrintiAcik)
+            {
+                ayrintiAcik = yakin;
+                foreach (var r in ayrinti) if (r) r.enabled = yakin;
+            }
 
             for (int i = 0; i < aralik.Length; i++) aralik[i] = false;
             bool merdivenKapisi = false;

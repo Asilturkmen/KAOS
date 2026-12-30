@@ -130,7 +130,7 @@ namespace Kaos
 
             Arayuz.Golgeli(new Rect(64f, 62f, 340f, 120f), "KAOS", Arayuz.Baslik, Color.white);
             Arayuz.Doldur(new Rect(70f, 184f, 76f, 6f), Arayuz.Vurgu, 3f);
-            GUI.Label(new Rect(70f, 198f, 330f, 24f), AnaMenu ? "Dört arkadaş, tek dünya, sıfır plan." : "Duraklatma yok, dünya akıyor.", Arayuz.Kucuk);
+            Arayuz.Golgeli(new Rect(70f, 198f, 330f, 24f), AnaMenu ? "Dört arkadaş, tek dünya, sıfır plan." : "Duraklatma yok, dünya akıyor.", Arayuz.Kucuk, new Color(0.90f, 0.92f, 0.95f));
 
             GUILayout.BeginArea(new Rect(70f, 248f, 290f, 420f));
             if (GUILayout.Button(AnaMenu ? "Oyna" : "Devam et", Arayuz.MenuDugmesi)) oyuncu.SetMenu(false);
