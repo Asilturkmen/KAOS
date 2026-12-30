@@ -8,7 +8,7 @@ public static class Binalar
         const int W = 640, H = 360, S = 5, R = 5; var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var g = new GameObject("BK") { tag = "MainCamera" }; var k = g.AddComponent<Camera>(); k.CopyFrom(kam); k.GetUniversalAdditionalCameraData().renderPostProcessing = true; k.targetTexture = rt; k.fieldOfView = 50; kam.enabled = false; var sb = new StringBuilder();
         try
         {
-            var l = Object.FindObjectsByType<LODGroup>().Where(q => { var c = q.GetComponentInChildren<MeshRenderer>(true); return c && (c.bounds.size.x > enAz || c.bounds.size.z > enAz) && c.bounds.size.y > 2.6f && q.transform.root.name is "Kampus" or "SalamisYolu"; }).Where(q => string.IsNullOrEmpty(suzgec) || q.name.ToLowerInvariant().Contains(suzgec)).OrderBy(q => q.transform.root.name).ThenBy(q => q.transform.parent.name).ThenBy(q => q.name).ToList();
+            var l = Object.FindObjectsByType<LODGroup>().Where(q => { var c = q.GetComponentInChildren<MeshRenderer>(true); return c && (c.bounds.size.x > enAz || c.bounds.size.z > enAz) && c.bounds.size.y > 2.6f && q.transform.root.name is "Kampus" or "SalamisYolu"; }).Where(q => string.IsNullOrEmpty(suzgec) || suzgec.Split('|').Any(a => q.name.ToLowerInvariant().Contains(a))).OrderBy(q => q.transform.root.name).ThenBy(q => q.transform.parent.name).ThenBy(q => q.name).ToList();
             var sayfa = new Texture2D(W * S, H * R, TextureFormat.RGB24, false); int n = 0, s = 0;
             foreach (var q in l)
             {

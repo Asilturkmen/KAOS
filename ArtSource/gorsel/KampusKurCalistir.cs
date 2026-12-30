@@ -1,0 +1,1 @@
+public static class KampusKurCalistir { public static string Kampus() { Kaos.Kampus.Editor.KampusKur.Kur(); return "kampus kuruldu"; } public static string Salamis() { Kaos.SalamisYolu.Editor.SalamisKur.Kur(); return "salamis kuruldu"; } }

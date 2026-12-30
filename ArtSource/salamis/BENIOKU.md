@@ -27,3 +27,5 @@ Sonra Unity'de **KAOS > Salamis Yolu'nu Kur**. Yalnızca bina değiştiyse bina 
 Kampüsün zemini ya da harita dokusu yeniden üretilirse `salamis_yama.py` da yeniden çalıştırılmalı.
 
 Ön sıradaki binalar 2019 sokak görüntüsüne ve işletmelerin fotoğraflarına bakılarak, kat sayıları göz kararı yapıldı. Arka sıradaki `A..` binalarının tabanı gerçek, görünüşü uydurma.
+
+Caddeye bakan yapıların balkon, tente, tabela, klima gibi parçaları `salamis_binalar.py` içindeki "cadde cephe takımı"ndan gelir (`govde`, `bal`, `camli`, `markiz`, `dukkan_kati`, `yan_cephe`). Yeni yapıda önce bunları kullan. Boş duran dükkânların adları (Terzi, Fırın, Kasap...) ve yan girişlerdeki apartman adları uydurma.
